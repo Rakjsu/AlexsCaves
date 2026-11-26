@@ -30,14 +30,15 @@ import java.util.UUID;
 
 public class BeholderEyeEntity extends Entity implements PossessesCamera {
 
-    public static final TicketController TICKET_CONTROLLER = new TicketController(ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "beholder_eye"));
+    public static final TicketController TICKET_CONTROLLER = new TicketController(
+            ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "beholder_eye"), TransientChunkTickets::clearLegacyTickets);
 
     private static final int LOAD_CHUNK_DISTANCE = 2;
     private static final EntityDataAccessor<Optional<UUID>> USING_PLAYER_ID = SynchedEntityData.defineId(BeholderEyeEntity.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Float> Y_ROT = SynchedEntityData.defineId(BeholderEyeEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> X_ROT = SynchedEntityData.defineId(BeholderEyeEntity.class, EntityDataSerializers.FLOAT);
 
-    private boolean loadingChunks = false;
+    private final TransientChunkTickets chunkTickets = new TransientChunkTickets();
     private boolean stopPossession;
     private boolean prevStopPossession = true;
 
@@ -61,17 +62,16 @@ public class BeholderEyeEntity extends Entity implements PossessesCamera {
         super.tick();
         Entity usingPlayer = getUsingPlayer();
         if (usingPlayer == null) {
-            if (!level().isClientSide && loadingChunks) {
-                loadingChunks = false;
-                loadChunksAround(false);
+            if (level() instanceof ServerLevel serverLevel) {
+                chunkTickets.release(serverLevel, getUUID());
             }
             if (this.tickCount > 3) {
                 this.discard();
             }
         } else {
-            if (!level().isClientSide && hasTakenFullControlOfCamera && !loadingChunks) {
-                loadingChunks = true;
-                loadChunksAround(true);
+            if (hasTakenFullControlOfCamera && chunkTickets.isEmpty()
+                    && level() instanceof ServerLevel serverLevel && usingPlayer instanceof ServerPlayer serverPlayer) {
+                loadChunksAround(serverLevel, serverPlayer);
             }
             if (usingPlayer instanceof LivingEntity living) {
                 living.zza = 0;
@@ -136,6 +136,9 @@ public class BeholderEyeEntity extends Entity implements PossessesCamera {
     }
 
     public void remove(Entity.RemovalReason removalReason) {
+        if (level() instanceof ServerLevel serverLevel) {
+            chunkTickets.release(serverLevel, getUUID());
+        }
         this.level().broadcastEntityEvent(this, (byte) 78);
         super.remove(removalReason);
     }
@@ -224,21 +227,16 @@ public class BeholderEyeEntity extends Entity implements PossessesCamera {
         }
     }
 
-    private void loadChunksAround(boolean load) {
-        if (this.level() instanceof ServerLevel serverLevel) {
-            if(this.getUsingPlayer() instanceof ServerPlayer serverPlayer){
-                ChunkPos playerChunkPos = new ChunkPos(serverPlayer.blockPosition());
-                TICKET_CONTROLLER.forceChunk(serverLevel, this, playerChunkPos.x, playerChunkPos.z, load, load);
-            }
-            ChunkPos chunkPos = new ChunkPos(this.blockPosition());
-            int dist = Math.max(LOAD_CHUNK_DISTANCE, serverLevel.getServer().getPlayerList().getViewDistance() / 2);
-            for (int i = -dist; i <= dist; i++) {
-                for (int j = -dist; j <= dist; j++) {
-                    TICKET_CONTROLLER.forceChunk(serverLevel, this, chunkPos.x + i, chunkPos.z + j, load, load);
-                    if (load && this.getUsingPlayer() instanceof ServerPlayer serverPlayer) {
-                        serverPlayer.connection.send(new ClientboundLevelChunkWithLightPacket(level().getChunk(chunkPos.x + i, chunkPos.z + j), level().getLightEngine(), (BitSet)null, (BitSet)null));
-                    }
-                }
+    private void loadChunksAround(ServerLevel level, ServerPlayer player) {
+        chunkTickets.acquire(level, getUUID(), player.chunkPosition());
+        ChunkPos chunkPos = chunkPosition();
+        int dist = Math.max(LOAD_CHUNK_DISTANCE, level.getServer().getPlayerList().getViewDistance() / 2);
+        for (int i = -dist; i <= dist; i++) {
+            for (int j = -dist; j <= dist; j++) {
+                ChunkPos chunk = new ChunkPos(chunkPos.x + i, chunkPos.z + j);
+                chunkTickets.acquire(level, getUUID(), chunk);
+                player.connection.send(new ClientboundLevelChunkWithLightPacket(
+                        level.getChunk(chunk.x, chunk.z), level.getLightEngine(), null, null));
             }
         }
     }

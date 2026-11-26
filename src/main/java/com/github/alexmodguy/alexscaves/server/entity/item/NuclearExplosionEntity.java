@@ -38,7 +38,8 @@ import java.util.Stack;
 
 public class NuclearExplosionEntity extends Entity {
 
-    public static final TicketController TICKET_CONTROLLER = new TicketController(ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "nuclear_explosion"));
+    public static final TicketController TICKET_CONTROLLER = new TicketController(
+            ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "nuclear_explosion"), TransientChunkTickets::clearLegacyTickets);
 
     private static final int TREMORZILLA_EGG_HATCH_RADIUS = 36;
 
@@ -48,7 +49,7 @@ public class NuclearExplosionEntity extends Entity {
     private static final EntityDataAccessor<Float> SIZE = SynchedEntityData.defineId(NuclearExplosionEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> NO_GRIEFING = SynchedEntityData.defineId(NuclearExplosionEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> INTENTIONAL_GAME_DESIGN = SynchedEntityData.defineId(NuclearExplosionEntity.class, EntityDataSerializers.BOOLEAN);
-    private boolean loadingChunks = false;
+    private final TransientChunkTickets chunkTickets = new TransientChunkTickets();
 
     private Explosion dummyExplosion;
 
@@ -72,9 +73,8 @@ public class NuclearExplosionEntity extends Entity {
             this.remove(RemovalReason.DISCARDED);
         } else {
             if (!level().isClientSide && !isNoGriefing()) {
-                if (!loadingChunks && !this.isRemoved()) {
-                    loadingChunks = true;
-                    loadChunksAround(true);
+                if (chunkTickets.isEmpty() && !this.isRemoved() && level() instanceof ServerLevel serverLevel) {
+                    loadChunksAround(serverLevel);
                 }
                 if (!hatchedTremorzillaEggs) {
                     hatchedTremorzillaEggs = true;
@@ -131,9 +131,8 @@ public class NuclearExplosionEntity extends Entity {
 
     @Override
     public void remove(Entity.RemovalReason removalReason) {
-        if (!level().isClientSide && loadingChunks) {
-            loadingChunks = false;
-            loadChunksAround(false);
+        if (level() instanceof ServerLevel serverLevel) {
+            chunkTickets.release(serverLevel, getUUID());
         }
         super.remove(removalReason);
     }
@@ -143,14 +142,12 @@ public class NuclearExplosionEntity extends Entity {
         return (int) Math.ceil(this.getSize());
     }
 
-    private void loadChunksAround(boolean load) {
-        if (this.level() instanceof ServerLevel serverLevel) {
-            ChunkPos chunkPos = new ChunkPos(this.blockPosition());
-            int dist = Math.max(getChunksAffected(), serverLevel.getServer().getPlayerList().getViewDistance() / 2);
-            for (int i = -dist; i <= dist; i++) {
-                for (int j = -dist; j <= dist; j++) {
-                    TICKET_CONTROLLER.forceChunk(serverLevel, this, chunkPos.x + i, chunkPos.z + j, load, load);
-                }
+    private void loadChunksAround(ServerLevel serverLevel) {
+        ChunkPos chunkPos = chunkPosition();
+        int dist = Math.max(getChunksAffected(), serverLevel.getServer().getPlayerList().getViewDistance() / 2);
+        for (int i = -dist; i <= dist; i++) {
+            for (int j = -dist; j <= dist; j++) {
+                chunkTickets.acquire(serverLevel, getUUID(), new ChunkPos(chunkPos.x + i, chunkPos.z + j));
             }
         }
     }
@@ -262,12 +259,11 @@ public class NuclearExplosionEntity extends Entity {
 
     @Override
     protected void readAdditionalSaveData(CompoundTag compoundTag) {
-        loadingChunks = compoundTag.getBoolean("WasLoadingChunks");
+        // A restored explosion acquires its own tickets on its first tick.
     }
 
     @Override
     protected void addAdditionalSaveData(CompoundTag compoundTag) {
-        compoundTag.putBoolean("WasLoadingChunks", loadingChunks);
 
     }
 }
