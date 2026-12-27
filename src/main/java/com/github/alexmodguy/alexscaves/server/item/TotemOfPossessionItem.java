@@ -184,9 +184,7 @@ public class TotemOfPossessionItem extends Item implements UpdatesStackTags {
                                     setPossessed(target, true);
                                     CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
                                     tag.putUUID("BoundEntityUUID", target.getUUID());
-                                    CompoundTag entityTag = target.serializeNBT(level.registryAccess());
-                                    entityTag.putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).toString());
-                                    tag.put("BoundEntityTag", entityTag);
+                                    tag.put("BoundEntityTag", createBoundEntityTag(target));
                                     stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
                                     user.playSound(ACSoundRegistry.TOTEM_OF_POSSESSION_USE.get());
                                     if (level instanceof ServerLevel serverLevel && user instanceof Player player) {
@@ -286,6 +284,26 @@ public class TotemOfPossessionItem extends Item implements UpdatesStackTags {
         return getBoundEntityUUID(stack) != null;
     }
 
+    /** Only the type is ever read back. The full entity data can exceed the packet limit and lock players out of the world. */
+    private static CompoundTag createBoundEntityTag(Entity entity) {
+        CompoundTag entityTag = new CompoundTag();
+        entityTag.putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString());
+        return entityTag;
+    }
+
+    @Override
+    public void verifyComponentsAfterLoad(ItemStack stack) {
+        super.verifyComponentsAfterLoad(stack);
+        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        CompoundTag oldEntityTag = tag.getCompound("BoundEntityTag");
+        if (oldEntityTag.size() > 1) {
+            CompoundTag entityTag = new CompoundTag();
+            entityTag.putString("id", oldEntityTag.getString("id"));
+            tag.put("BoundEntityTag", entityTag);
+            stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+        }
+    }
+
     public boolean hurtEnemy(ItemStack stack, LivingEntity hurtMob, LivingEntity livingEntity1) {
         if (hurtMob.getType().is(ACTagRegistry.RESISTS_TOTEM_OF_POSSESSION) || hurtMob instanceof Player && !AlexsCaves.COMMON_CONFIG.totemOfPossessionPlayers.get()) {
             if (livingEntity1 instanceof Player player) {
@@ -295,9 +313,7 @@ public class TotemOfPossessionItem extends Item implements UpdatesStackTags {
             setPossessed(hurtMob, true);
             CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
             tag.putUUID("BoundEntityUUID", hurtMob.getUUID());
-            CompoundTag entityTag = hurtMob.serializeNBT(hurtMob.level().registryAccess());
-            entityTag.putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(hurtMob.getType()).toString());
-            tag.put("BoundEntityTag", entityTag);
+            tag.put("BoundEntityTag", createBoundEntityTag(hurtMob));
             stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
             livingEntity1.playSound(ACSoundRegistry.TOTEM_OF_POSSESSION_USE.get());
         }

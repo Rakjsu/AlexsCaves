@@ -52,6 +52,8 @@ public class UpdateItemTagMessage implements CustomPacketPayload {
             // For client-bound packets, use the client-side player
             if (context.flow().isClientbound()) {
                 playerSided = AlexsCaves.PROXY.getClientSidePlayer();
+            } else if (playerSided.getId() != message.entityId) {
+                return; // players may only update the items they hold themselves
             }
             if (playerSided != null) {
                 Entity holder = playerSided.level().getEntity(message.entityId);
