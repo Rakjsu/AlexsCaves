@@ -127,7 +127,7 @@ public class TotemOfPossessionItem extends Item implements UpdatesStackTags {
             return;
         }
 
-        if (timeUsing % 2 == 0 && level.isClientSide && !(user instanceof Player player && player.isCreative())) {
+        if (timeUsing % 2 == 0 && !(user instanceof Player player && player.isCreative())) {
             stack.setDamageValue(stack.getDamageValue() + 1);
         }
 
@@ -138,12 +138,13 @@ public class TotemOfPossessionItem extends Item implements UpdatesStackTags {
         float speed = 1.25F + 0.35F * ACEnchantmentHelper.getEnchantmentLevel(level, ACEnchantmentRegistry.RAPID_POSSESSION, stack);
         HitResult hitResult = ProjectileUtil.getHitResultOnViewVector(user, entity -> entity.canBeHitByProjectile() && !entity.equals(controlledEntity), maxDist);
         Vec3 vec3 = hitResult.getLocation();
-        if (controlledEntity instanceof Mob mob) {
+        if (controlledEntity instanceof Mob && ACEnchantmentHelper.getEnchantmentLevel(level, ACEnchantmentRegistry.SIGHTLESS, stack) > 0) {
+            controlledEntity.setGlowingTag(true);
+        }
+        // ghasts and phantoms do not follow their navigation
+        if (controlledEntity instanceof Mob mob && !(mob instanceof FlyingMob)) {
             PathNavigation pathNavigation = mob.getNavigation();
             pathNavigation.moveTo(vec3.x, vec3.y, vec3.z, time * speed);
-            if (ACEnchantmentHelper.getEnchantmentLevel(level, ACEnchantmentRegistry.SIGHTLESS, stack) > 0) {
-                controlledEntity.setGlowingTag(true);
-            }
         } else {
             boolean flying = controlledEntity instanceof FlyingAnimal || controlledEntity instanceof FlyingMob;
             Vec3 vec31 = vec3.subtract(controlledEntity.position());
@@ -166,6 +167,9 @@ public class TotemOfPossessionItem extends Item implements UpdatesStackTags {
                 jumpAdd = jumpAdd.add(0, 0.6, 0);
             }
             controlledEntity.setDeltaMovement(controlledEntity.getDeltaMovement().scale(0.8F).add(jumpAdd));
+            if (controlledEntity instanceof Player) {
+                controlledEntity.hurtMarked = true; // players move themselves, so their client has to know
+            }
         }
         if (level.isClientSide) {
             for (int particles = 0; particles < 1 + controlledEntity.getBbWidth() * 2; particles++) {
