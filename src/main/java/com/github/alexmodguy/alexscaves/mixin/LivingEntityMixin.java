@@ -85,6 +85,12 @@ public abstract class LivingEntityMixin extends Entity implements HeadRotationEn
             at = @At(value = "TAIL")
     )
     public void ac_livingTick(CallbackInfo ci) {
+        if (level().isClientSide) {
+            // sent by our own message, so no one else tells the client that they are over
+            ac_removeExpiredVisual(ACEffectRegistry.IRRADIATED);
+            ac_removeExpiredVisual(ACEffectRegistry.STUNNED);
+            ac_removeExpiredVisual(ACEffectRegistry.MAGNETIZING);
+        }
         if(hasSlowFallingFlag()){
             setSlowFallingFlag(false);
             addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 80, 0, false, false, false));
@@ -99,6 +105,22 @@ public abstract class LivingEntityMixin extends Entity implements HeadRotationEn
             }
         }
     }
+
+    @Unique
+    private void ac_removeExpiredVisual(Holder<MobEffect> effect) {
+        MobEffectInstance instance = this.getEffect(effect);
+        if (instance != null && !instance.isInfiniteDuration() && instance.getDuration() <= 0) {
+            this.removeEffectNoUpdate(effect);
+        }
+    }
+
+    @Shadow
+    @Nullable
+    public abstract MobEffectInstance getEffect(Holder<MobEffect> effect);
+
+    @Shadow
+    @Nullable
+    public abstract MobEffectInstance removeEffectNoUpdate(Holder<MobEffect> effect);
 
     @Inject(
             method = {"Lnet/minecraft/world/entity/LivingEntity;increaseAirSupply(I)I"},

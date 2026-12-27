@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client.event;
 
+import net.neoforged.neoforge.event.level.LevelEvent;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.ClientProxy;
 import com.github.alexmodguy.alexscaves.client.gui.ACAdvancementTabs;
@@ -1092,6 +1093,14 @@ public class ClientEvents {
                             biomeHolder -> Vec3.fromRGB24(biomeHolder.value().getWaterFogColor())), 1.0F);
         }
         return vec3;
+    }
+
+    @SubscribeEvent
+    public void onLevelUnload(LevelEvent.Unload event) {
+        if (event.getLevel().isClientSide()) {
+            // the player of the previous dimension would keep ticking and sending its old position
+            ClientTickRateTracker.getForClient(Minecraft.getInstance()).specialTickRateEntities.clear();
+        }
     }
 
     private boolean waitingForChunksAfterEye = false;

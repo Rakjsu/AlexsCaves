@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.event;
 
+import com.github.alexmodguy.alexscaves.server.message.UpdateEffectVisualityEntityMessage;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.block.fluid.ACFluidRegistry;
@@ -236,15 +237,16 @@ public class CommonEvents {
             event.setNewDamage(0);
             player.playSound(SoundEvents.SHIELD_BLOCK);
         }
-        if (event.getEntity() instanceof Player player && event.getSource().is(DamageTypes.FALL) && player.getItemBySlot(EquipmentSlot.FEET).is(ACItemRegistry.RAINBOUNCE_BOOTS.get())) {
-            player.fallDistance = 0.0F;
-            event.setNewDamage(0);
-        }
     }
 
 
     @SubscribeEvent
     public void livingAttack(LivingIncomingDamageEvent event) {
+        if (event.getSource().is(DamageTypes.FALL) && event.getEntity().getItemBySlot(EquipmentSlot.FEET).is(ACItemRegistry.RAINBOUNCE_BOOTS.get())) {
+            event.getEntity().fallDistance = 0.0F;
+            event.setCanceled(true);
+            return;
+        }
         if (event.getSource().getDirectEntity() instanceof AbstractArrow arrow && canBeInducted(arrow) && event.getEntity().isDamageSourceBlocked(event.getSource()) && event.getEntity().getUseItem().is(ACItemRegistry.RESISTOR_SHIELD.get())) {
             ItemStack shield = event.getEntity().getUseItem();
             // Check for arrow inducting enchantment using 1.21 data-driven system
@@ -344,6 +346,14 @@ public class CommonEvents {
         }
         if (event.getEffect().value() instanceof SugarRushEffect) {
             event.getEntity().level().playSound(null, event.getEntity().getX(), event.getEntity().getY(), event.getEntity().getZ(), ACSoundRegistry.SUGAR_RUSH_EXIT.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+            if (event.getEntity() instanceof Player player) {
+                SugarRushEffect.leaveSlowMotion(player, player.level());
+            }
+        }
+        // other players only know about these effects through our own message
+        int visualType = event.getEffect().is(ACEffectRegistry.IRRADIATED) ? 0 : event.getEffect().is(ACEffectRegistry.MAGNETIZING) ? 2 : event.getEffect().is(ACEffectRegistry.STUNNED) ? 3 : -1;
+        if (visualType != -1 && !event.getEntity().level().isClientSide) {
+            AlexsCaves.sendMSGToAll(new UpdateEffectVisualityEntityMessage(event.getEntity().getId(), event.getEntity().getId(), visualType, 0, true));
         }
     }
 
@@ -358,8 +368,13 @@ public class CommonEvents {
         }
         // In 1.21, isAddedToWorld() is removed - use isAlive() && level() != null
         if (event.getEntity() instanceof Player player && player.isAlive() && player.level() != null && event.getEffectInstance().getEffect().value() instanceof SugarRushEffect && AlexsCaves.COMMON_CONFIG.sugarRushSlowsTime.get()) {
-            float timeBetweenTicksIncrease = 2F;
-            SugarRushEffect.enterSlowMotion(player, player.level(), Mth.ceil(event.getEffectInstance().getDuration() * timeBetweenTicksIncrease), timeBetweenTicksIncrease);
+            // a short treat does not shorten a long potion that is still running
+            int duration = event.getEffectInstance().getDuration();
+            MobEffectInstance old = event.getOldEffectInstance();
+            if (old != null && (old.isInfiniteDuration() || duration >= 0 && old.getDuration() > duration)) {
+                duration = old.getDuration();
+            }
+            SugarRushEffect.enterSlowMotion(player, player.level(), duration, SugarRushEffect.SLOW_MOTION);
         }
     }
 
