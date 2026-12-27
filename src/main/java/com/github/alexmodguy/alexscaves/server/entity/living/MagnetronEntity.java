@@ -83,6 +83,8 @@ public class MagnetronEntity extends Monster {
     private boolean hasFormedAttributes = false;
 
     private boolean droppedHeart = false;
+    // false when the body is only a copy of blocks still in the world, so returning them would duplicate them
+    private boolean tookBlocks = true;
     private int movingSoundTimer;
 
     public MagnetronEntity(EntityType<? extends Monster> type, Level level) {
@@ -272,10 +274,11 @@ public class MagnetronEntity extends Monster {
             syncCooldown = 200;
             //syncBlockStatesWithMultipart();
         }
+        // not isAlive(): the instance left behind by a dimension change is removed too, but its copy keeps the blocks
+        if (!level().isClientSide && this.isDeadOrDying()) {
+            returnBlocks();
+        }
         if (!this.isAlive()) {
-            if (!level().isClientSide) {
-                returnBlocks();
-            }
             removeParts();
         }
         if (isFormed() && !hasFormedAttributes) {
@@ -297,7 +300,7 @@ public class MagnetronEntity extends Monster {
     private void returnBlocks() {
         if (this.isFormed()) {
             for (MagnetronPartEntity part : allParts) {
-                if (part.getBlockState() != null && level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+                if (tookBlocks && part.getBlockState() != null && level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
                     BlockPos placeAt = part.blockPosition();
                     while (!level().getBlockState(placeAt).isAir() && placeAt.getY() < level().getMaxBuildHeight()) {
                         placeAt = placeAt.above();
@@ -339,6 +342,7 @@ public class MagnetronEntity extends Monster {
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
         this.droppedHeart = compound.getBoolean("DroppedHeart");
+        this.tookBlocks = !compound.contains("TookBlocks") || compound.getBoolean("TookBlocks");
         this.setFormed(compound.getBoolean("Formed"));
         if (compound.contains("Blockstates", 10)) {
             this.entityData.set(BLOCKSTATES, compound.getCompound("Blockstates"));
@@ -352,6 +356,7 @@ public class MagnetronEntity extends Monster {
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("DroppedHeart", this.droppedHeart);
+        compound.putBoolean("TookBlocks", this.tookBlocks);
         compound.putBoolean("Formed", this.isFormed());
         compound.put("Blockstates", this.entityData.get(BLOCKSTATES));
         compound.put("BlockPoses", this.entityData.get(BLOCK_POSES));
@@ -553,11 +558,12 @@ public class MagnetronEntity extends Monster {
             this.setFormed(true);
             this.setAllBlockPos(poses);
             List<BlockState> saved = new ArrayList<>();
+            tookBlocks = net.neoforged.neoforge.event.EventHooks.canEntityGrief(level(), this);
             for (MagnetronPartEntity entity : this.allParts) {
                 if (entity.getBlockState() == null && entity.getStartPosition() != null) {
                     BlockState state = level().getBlockState(entity.getStartPosition());
                     saved.add(state);
-                    if (level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) && !level().isClientSide) {
+                    if (tookBlocks && !level().isClientSide) {
                         level().destroyBlock(entity.getStartPosition(), false);
                     }
                 }
