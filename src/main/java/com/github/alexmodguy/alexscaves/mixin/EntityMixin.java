@@ -73,6 +73,7 @@ public abstract class EntityMixin implements MagneticEntityAccessor {
     private float prevAttachChangeProgress = 0F;
     private Direction prevAttachDir = Direction.DOWN;
     private int jumpFlipCooldown = 0;
+    private boolean magneticDataDirty = false;
 
     private BlockPos lastStepPos;
     private Vec3 lastBouncePos;
@@ -97,13 +98,15 @@ public abstract class EntityMixin implements MagneticEntityAccessor {
     }
     
     /**
-     * Sync the magnetic data attachment to clients via network packet.
+     * Sync the magnetic data attachment to clients via network packet, at most once per tick.
      * This replaces 1.20's automatic SynchedEntityData sync.
      */
-    private void syncMagneticData() {
-        if (!supportsMagneticData()) {
+    @Override
+    public void syncMagneticData() {
+        if (!magneticDataDirty) {
             return;
         }
+        magneticDataDirty = false;
         Entity thisEntity = (Entity) (Object) this;
         // Only sync from server side
         if (!thisEntity.level().isClientSide) {
@@ -144,6 +147,7 @@ public abstract class EntityMixin implements MagneticEntityAccessor {
                 this.refreshDimensions();
             }
         }
+        this.syncMagneticData();
     }
 
     @Inject(
@@ -189,9 +193,11 @@ public abstract class EntityMixin implements MagneticEntityAccessor {
         List<VoxelShape> list;
         //fix infinity voxel collection crash for ItemEntity
         if (this.getY() > this.level().getMinBuildHeight() - 200) {
-            list = this.level().getEntityCollisions(thisEntity, aabb.expandTowards(deltaIn));
             List<VoxelShape> list2 = MagnetUtil.getMovingBlockCollisions(thisEntity, aabb);
-            list = ImmutableList.<VoxelShape>builder().addAll(list).addAll(list2).build();
+            if (list2.isEmpty()) {
+                return; // nothing of ours to collide with, leave it to vanilla and to the mods that optimize it
+            }
+            list = ImmutableList.<VoxelShape>builder().addAll(this.level().getEntityCollisions(thisEntity, aabb.expandTowards(deltaIn))).addAll(list2).build();
         } else {
             list = List.of();
         }
@@ -312,8 +318,8 @@ public abstract class EntityMixin implements MagneticEntityAccessor {
     public void setMagneticDeltaX(float f) {
         MagneticEntityData data = getMagneticData();
         if (data != null) {
+            magneticDataDirty |= f != 0.0F || data.getDeltaX() != f;
             data.setDeltaX(f);
-            syncMagneticData();
         }
     }
 
@@ -321,8 +327,8 @@ public abstract class EntityMixin implements MagneticEntityAccessor {
     public void setMagneticDeltaY(float f) {
         MagneticEntityData data = getMagneticData();
         if (data != null) {
+            magneticDataDirty |= f != 0.0F || data.getDeltaY() != f;
             data.setDeltaY(f);
-            syncMagneticData();
         }
     }
 
@@ -330,8 +336,8 @@ public abstract class EntityMixin implements MagneticEntityAccessor {
     public void setMagneticDeltaZ(float f) {
         MagneticEntityData data = getMagneticData();
         if (data != null) {
+            magneticDataDirty |= f != 0.0F || data.getDeltaZ() != f;
             data.setDeltaZ(f);
-            syncMagneticData();
         }
     }
 
@@ -339,8 +345,8 @@ public abstract class EntityMixin implements MagneticEntityAccessor {
     public void setMagneticAttachmentFace(Direction dir) {
         MagneticEntityData data = getMagneticData();
         if (data != null) {
+            magneticDataDirty |= data.getAttachmentDirection() != dir;
             data.setAttachmentDirection(dir);
-            syncMagneticData();
         }
     }
 

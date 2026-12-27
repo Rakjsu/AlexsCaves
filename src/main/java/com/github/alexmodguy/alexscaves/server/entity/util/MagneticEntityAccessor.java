@@ -17,6 +17,8 @@ public interface MagneticEntityAccessor {
 
     float getAttachmentProgress(float partialTicks);
 
+    void syncMagneticData();
+
     void setMagneticDeltaX(float f);
 
     void setMagneticDeltaY(float f);

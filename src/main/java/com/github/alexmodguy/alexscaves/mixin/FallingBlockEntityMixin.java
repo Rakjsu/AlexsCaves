@@ -2,6 +2,7 @@ package com.github.alexmodguy.alexscaves.mixin;
 
 import com.github.alexmodguy.alexscaves.server.entity.util.FallingBlockEntityAccessor;
 import com.github.alexmodguy.alexscaves.server.entity.util.MagnetUtil;
+import com.github.alexmodguy.alexscaves.server.entity.util.MagneticEntityAccessor;
 import com.github.alexthe666.citadel.CitadelConstants;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -56,6 +57,7 @@ public abstract class FallingBlockEntityMixin extends Entity implements FallingB
                 this.setFallBlockingTime();
             }
         }
+        ((MagneticEntityAccessor) this).syncMagneticData(); // this entity does not call Entity#tick
     }
 
     public boolean hasFallBlocking() {
