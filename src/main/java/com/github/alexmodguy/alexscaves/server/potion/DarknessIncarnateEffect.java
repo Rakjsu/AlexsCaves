@@ -16,6 +16,8 @@ import net.neoforged.neoforge.common.EffectCures;
 
 public class DarknessIncarnateEffect extends MobEffect {
 
+    private static final String FLIGHT_BEFORE_KEY = "alexscaves:mayfly_before_darkness";
+
     private int lastDuration = -1;
     private int firstDuration = -1;
 
@@ -39,6 +41,15 @@ public class DarknessIncarnateEffect extends MobEffect {
     @Override
     public void fillEffectCures(java.util.Set<EffectCure> cures, MobEffectInstance instance) {
         cures.add(EffectCures.PROTECTED_BY_TOTEM);
+    }
+
+    @Override
+    public void onEffectAdded(LivingEntity entity, int amplifier) {
+        super.onEffectAdded(entity, amplifier);
+        if (entity instanceof ServerPlayer player) {
+            // creative and spectator flight is decided by the game mode when the effect ends
+            player.getPersistentData().putBoolean(FLIGHT_BEFORE_KEY, player.getAbilities().mayfly && !isCreativePlayer(player));
+        }
     }
 
     public void onEffectStarted(LivingEntity entity, int i) {
@@ -72,7 +83,8 @@ public class DarknessIncarnateEffect extends MobEffect {
 
 
     public void toggleFlight(LivingEntity living, boolean flight) {
-        if (!living.level().isClientSide && living instanceof ServerPlayer player) {
+        // the removal event also fires for players who never had the effect
+        if (!living.level().isClientSide && living instanceof ServerPlayer player && (flight || player.hasEffect(ACEffectRegistry.DARKNESS_INCARNATE))) {
             boolean prevFlying = player.getAbilities().flying;
             boolean trueFlight = isCreativePlayer(living) || flight;
             player.getAbilities().mayfly = trueFlight;
@@ -85,14 +97,18 @@ public class DarknessIncarnateEffect extends MobEffect {
                 if (!player.isSpectator()) {
                     player.getAbilities().flying = false;
                     if(!player.isCreative()){
-                        player.getAbilities().mayfly = false;
+                        player.getAbilities().mayfly = player.getPersistentData().getBoolean(FLIGHT_BEFORE_KEY);
                     }
                     if(player instanceof DarknessIncarnateUserAccessor darknessIncarnateUserAccessor){
                         darknessIncarnateUserAccessor.setSlowFallingFlag(true);
                     }
                 }
             }
-            if (prevFlying != flight) {
+            if (!flight) {
+                player.getPersistentData().remove(FLIGHT_BEFORE_KEY);
+            }
+            // the client may still think it can fly even when the server already saw it land
+            if (prevFlying != flight || !flight) {
                 player.onUpdateAbilities();
             }
         }

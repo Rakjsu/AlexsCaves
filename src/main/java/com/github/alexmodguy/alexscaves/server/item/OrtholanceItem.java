@@ -56,7 +56,8 @@ public class OrtholanceItem extends Item {
 
     public void releaseUsing(ItemStack stack, Level level, LivingEntity livingEntity, int useTime) {
         int i = Mth.clamp(this.getUseDuration(stack, livingEntity) - useTime, 0, 60);
-        int flinging = ACEnchantmentHelper.getEnchantmentLevel(level, ACEnchantmentRegistry.FLINGING, stack);
+        // same charge that already pays durability, so quick taps cannot fly
+        int flinging = i >= 10 ? ACEnchantmentHelper.getEnchantmentLevel(level, ACEnchantmentRegistry.FLINGING, stack) : 0;
         boolean tsunami = ACEnchantmentHelper.getEnchantmentLevel(level, ACEnchantmentRegistry.TSUNAMI, stack) > 0;
         if (i > 0) {
             float f = 0.1F * i + flinging * 0.1F;

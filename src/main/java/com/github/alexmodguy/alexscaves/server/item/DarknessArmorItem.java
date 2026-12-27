@@ -118,13 +118,28 @@ public class DarknessArmorItem extends ArmorItem implements CustomArmorPostRende
         }
     }
 
+    // the charge is counted by the server, so a client must not be able to write it
+    @Override
+    public void updateTagFromServer(Entity holder, ItemStack stack, CompoundTag tag) {
+        if (holder.level().isClientSide) {
+            UpdatesStackTags.super.updateTagFromServer(holder, stack, tag);
+        }
+    }
+
     public void onKeyPacket(Entity wearer, ItemStack itemStack, int key) {
         if (wearer instanceof LivingEntity living && canChargeUp(living, false)) {
             CustomData customData = itemStack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
             CompoundTag tag = customData.copyTag();
+            boolean server = !living.level().isClientSide;
+            // the client decides with its own copy of the config, so the server checks the charge again
+            if (server && tag.getInt("CloakCharge") < AlexsCaves.COMMON_CONFIG.darknessCloakChargeTime.get()) {
+                return;
+            }
             tag.putInt("CloakCharge", 0);
             itemStack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-            living.addEffect(new MobEffectInstance(ACEffectRegistry.DARKNESS_INCARNATE, AlexsCaves.COMMON_CONFIG.darknessCloakFlightTime.get(), 0, false, false, false));
+            if (server) {
+                living.addEffect(new MobEffectInstance(ACEffectRegistry.DARKNESS_INCARNATE, AlexsCaves.COMMON_CONFIG.darknessCloakFlightTime.get(), 0, false, false, false));
+            }
         } else if (wearer instanceof Player player && !wearer.level().isClientSide) {
             player.displayClientMessage(Component.translatable("item.alexscaves.cloak_of_darkness.requires_darkness"), true);
         }
