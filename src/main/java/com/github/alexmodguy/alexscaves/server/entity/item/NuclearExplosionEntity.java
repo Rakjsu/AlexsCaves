@@ -264,10 +264,17 @@ public class NuclearExplosionEntity extends Entity {
     @Override
     protected void readAdditionalSaveData(CompoundTag compoundTag) {
         // A restored explosion acquires its own tickets on its first tick.
+        if (compoundTag.contains("Size")) {
+            this.entityData.set(SIZE, compoundTag.getFloat("Size"));
+        }
+        this.entityData.set(NO_GRIEFING, compoundTag.getBoolean("NoGriefing"));
+        this.entityData.set(INTENTIONAL_GAME_DESIGN, compoundTag.getBoolean("IntentionalGameDesign"));
     }
 
     @Override
     protected void addAdditionalSaveData(CompoundTag compoundTag) {
-
+        compoundTag.putFloat("Size", this.entityData.get(SIZE));
+        compoundTag.putBoolean("NoGriefing", this.entityData.get(NO_GRIEFING));
+        compoundTag.putBoolean("IntentionalGameDesign", this.entityData.get(INTENTIONAL_GAME_DESIGN));
     }
 }
