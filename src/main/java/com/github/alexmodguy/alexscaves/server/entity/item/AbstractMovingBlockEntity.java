@@ -30,7 +30,9 @@ import java.util.List;
 public abstract class AbstractMovingBlockEntity extends Entity {
     private static final EntityDataAccessor<CompoundTag> BLOCK_DATA_TAG = SynchedEntityData.defineId(AbstractMovingBlockEntity.class, EntityDataSerializers.COMPOUND_TAG);
     private List<MovingBlockData> data;
-    private VoxelShape shape = null;
+    private VoxelShape relativeShape = null;
+    private int failedPlacements = 0;
+    private static final int MAX_FAILED_PLACEMENTS = 20;
     private int placementCooldown = 40;
     private static boolean destroyErrorMessage;
 
@@ -42,7 +44,7 @@ public abstract class AbstractMovingBlockEntity extends Entity {
         super.onSyncedDataUpdated(entityDataAccessor);
         if (BLOCK_DATA_TAG.equals(entityDataAccessor)) {
             data = buildDataFromTrackerTag();
-            shape = getShape();
+            relativeShape = null;
             this.setBoundingBox(this.makeBoundingBox());
         }
     }
@@ -75,9 +77,11 @@ public abstract class AbstractMovingBlockEntity extends Entity {
                     }
                     clearance = false;
                 }
-                if (clearance) {
-                    for (MovingBlockData dataBlock : this.getData()) {
-                        BlockPos set = pos.offset(dataBlock.getOffset());
+                List<BlockPos> targets = clearance ? null : ++failedPlacements > MAX_FAILED_PLACEMENTS ? findFreeSpots(pos) : null;
+                if (clearance || targets != null) {
+                    for (int i = 0; i < this.getData().size(); i++) {
+                        MovingBlockData dataBlock = this.getData().get(i);
+                        BlockPos set = clearance ? pos.offset(dataBlock.getOffset()) : targets.get(i);
                         level().setBlockAndUpdate(set, dataBlock.getState());
                         if (dataBlock.blockData != null && dataBlock.getState().hasBlockEntity()) {
                             BlockEntity blockentity = this.level().getBlockEntity(set);
@@ -102,6 +106,26 @@ public abstract class AbstractMovingBlockEntity extends Entity {
             }
         }
         this.setDeltaMovement(this.getDeltaMovement().scale(0.98D));
+    }
+
+    /** Something occupies the spot where a block should settle: use the closest free one so it does not float around as a ghost forever. */
+    private List<BlockPos> findFreeSpots(BlockPos pos) {
+        List<BlockPos> spots = new ArrayList<>();
+        for (MovingBlockData dataBlock : this.getData()) {
+            BlockPos wanted = pos.offset(dataBlock.getOffset());
+            BlockPos free = null;
+            for (BlockPos check : BlockPos.withinManhattan(wanted, 8, 8, 8)) {
+                if (!spots.contains(check) && level().isInWorldBounds(check) && level().getBlockState(check).isAir()) {
+                    free = check.immutable();
+                    break;
+                }
+            }
+            if (free == null) {
+                return null;
+            }
+            spots.add(free);
+        }
+        return spots;
     }
 
     public boolean canBePlaced() {
@@ -192,6 +216,7 @@ public abstract class AbstractMovingBlockEntity extends Entity {
 
     public void setPlacementCooldown(int cooldown) {
         placementCooldown = cooldown;
+        failedPlacements = 0;
     }
 
     public CompoundTag getAllBlockData() {
@@ -205,21 +230,22 @@ public abstract class AbstractMovingBlockEntity extends Entity {
     public List<MovingBlockData> getData() {
         if (data == null) {
             data = buildDataFromTrackerTag();
+            relativeShape = null;
         }
         return data;
     }
 
     public VoxelShape getShape() {
-        Vec3 leftMostCorner = new Vec3(this.getX() - 0.5F, this.getY() - 0.5F, this.getZ() - 0.5F);
-        if (data == null || data.isEmpty()) {
-            VoxelShape building = Shapes.create(leftMostCorner.x, leftMostCorner.y, leftMostCorner.z, leftMostCorner.x + 1F, leftMostCorner.y + 1F, leftMostCorner.z + 1F);
-            return building;
+        if (relativeShape == null) {
+            VoxelShape building = Shapes.block();
+            if (data != null) {
+                for (MovingBlockData data : this.data) {
+                    building = Shapes.join(building, data.getShape().move(data.getOffset().getX(), data.getOffset().getY(), data.getOffset().getZ()), BooleanOp.OR);
+                }
+            }
+            relativeShape = building;
         }
-        VoxelShape building = Shapes.create(leftMostCorner.x, leftMostCorner.y, leftMostCorner.z, leftMostCorner.x + 1F, leftMostCorner.y + 1F, leftMostCorner.z + 1F);
-        for (MovingBlockData data : getData()) {
-            building = Shapes.join(building, data.getShape().move(leftMostCorner.x + data.getOffset().getX(), leftMostCorner.y + data.getOffset().getY(), leftMostCorner.z + data.getOffset().getZ()), BooleanOp.OR);
-        }
-        return building;
+        return relativeShape.move(this.getX() - 0.5F, this.getY() - 0.5F, this.getZ() - 0.5F);
     }
 
     @Override
