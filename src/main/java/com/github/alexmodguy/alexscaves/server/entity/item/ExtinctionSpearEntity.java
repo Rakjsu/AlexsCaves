@@ -32,7 +32,6 @@ import javax.annotation.Nullable;
 
 public class ExtinctionSpearEntity extends AbstractArrow {
     private boolean dealtDamage;
-    private ItemStack spearItem = new ItemStack(ACItemRegistry.EXTINCTION_SPEAR.get());
     private static final EntityDataAccessor<Boolean> WIGGLING = SynchedEntityData.defineId(ExtinctionSpearEntity.class, EntityDataSerializers.BOOLEAN);
     private int ticksWiggling = 0;
     public ExtinctionSpearEntity(EntityType entityType, Level level) {
@@ -41,7 +40,6 @@ public class ExtinctionSpearEntity extends AbstractArrow {
 
     public ExtinctionSpearEntity(Level level, LivingEntity shooter, ItemStack itemStack) {
         super(ACEntityRegistry.EXTINCTION_SPEAR.get(), shooter, level, itemStack.copy(), null);
-        this.spearItem = itemStack.copy();
     }
 
     public ExtinctionSpearEntity(Level level, double x, double y, double z) {
@@ -56,7 +54,7 @@ public class ExtinctionSpearEntity extends AbstractArrow {
 
     @Override
     protected ItemStack getDefaultPickupItem() {
-        return spearItem;
+        return new ItemStack(ACItemRegistry.EXTINCTION_SPEAR.get());
     }
 
     @Nullable
@@ -70,7 +68,7 @@ public class ExtinctionSpearEntity extends AbstractArrow {
         if ((this.inGround || this.isNoPhysics()) && entity != null) {
             if (!this.isAcceptibleReturnOwner()) {
                 if (!this.level().isClientSide && this.pickup == AbstractArrow.Pickup.ALLOWED) {
-                    this.spawnAtLocation(this.getDefaultPickupItem(), 0.1F);
+                    this.spawnAtLocation(this.getPickupItem(), 0.1F);
                 }
 
                 this.discard();
@@ -157,7 +155,7 @@ public class ExtinctionSpearEntity extends AbstractArrow {
                 dinosaurSpirit.setPlayerUUID(entity1.getUUID());
                 dinosaurSpirit.setAttackingEntityId(entity.getId());
                 dinosaurSpirit.lookAt(EntityAnchorArgument.Anchor.EYES, entity1.getEyePosition());
-                dinosaurSpirit.setEnchantmentLevel(ACEnchantmentRegistry.getEnchantmentLevel(this.level(), spearItem, ACEnchantmentRegistry.PLUMMETING_FLIGHT));
+                dinosaurSpirit.setEnchantmentLevel(ACEnchantmentRegistry.getEnchantmentLevel(this.level(), this.getPickupItemStackOrigin(), ACEnchantmentRegistry.PLUMMETING_FLIGHT));
                 this.playSound(ACSoundRegistry.EXTINCTION_SPEAR_SUMMON.get(), 1.0F, 1.0F);
                 level().addFreshEntity(dinosaurSpirit);
             }
