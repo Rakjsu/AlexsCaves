@@ -68,6 +68,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.level.saveddata.maps.MapDecoration;
+import net.minecraft.core.SectionPos;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -411,7 +413,7 @@ public class ClientEvents {
     @OnlyIn(Dist.CLIENT)
     public void onPoseHand(EventPosePlayerHand event) {
         LivingEntity player = (LivingEntity) event.getEntityIn();
-        float f = Minecraft.getInstance().getTimer().getRealtimeDeltaTicks();
+        float f = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
         float rightHandResistorShieldUseProgress = 0.0F;
         float leftHandResistorShieldUseProgress = 0.0F;
         float rightHandGalenaGauntletUseProgress = 0.0F;
@@ -1090,6 +1092,32 @@ public class ClientEvents {
                             biomeHolder -> Vec3.fromRGB24(biomeHolder.value().getWaterFogColor())), 1.0F);
         }
         return vec3;
+    }
+
+    private boolean waitingForChunksAfterEye = false;
+
+    /** The chunks sent for a distant eye can take the slots of the ones around the player: do not fall while those are missing. */
+    @SubscribeEvent
+    public void beforeClientTick(ClientTickEvent.Pre event) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player == null || minecraft.level == null) {
+            waitingForChunksAfterEye = false;
+            return;
+        }
+        boolean usingEye = minecraft.getCameraEntity() instanceof BeholderEyeEntity;
+        if (usingEye || waitingForChunksAfterEye) {
+            AABB box = minecraft.player.getBoundingBox();
+            waitingForChunksAfterEye = isChunkMissing(minecraft, box.minX, box.minZ) || isChunkMissing(minecraft, box.minX, box.maxZ)
+                    || isChunkMissing(minecraft, box.maxX, box.minZ) || isChunkMissing(minecraft, box.maxX, box.maxZ);
+            if (waitingForChunksAfterEye) {
+                minecraft.player.setDeltaMovement(Vec3.ZERO);
+                minecraft.player.fallDistance = 0.0F;
+            }
+        }
+    }
+
+    private static boolean isChunkMissing(Minecraft minecraft, double x, double z) {
+        return minecraft.level.getChunkSource().getChunk(SectionPos.posToSectionCoord(x), SectionPos.posToSectionCoord(z), ChunkStatus.FULL, false) == null;
     }
 
     @SubscribeEvent

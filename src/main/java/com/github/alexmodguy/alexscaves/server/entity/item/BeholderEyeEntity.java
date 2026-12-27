@@ -20,6 +20,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.world.chunk.TicketController;
@@ -126,6 +127,9 @@ public class BeholderEyeEntity extends Entity implements PossessesCamera {
                 this.level().broadcastEntityEvent(this, (byte) 77);
             } else {
                 this.level().broadcastEntityEvent(this, (byte) 78);
+                if (usingPlayer instanceof ServerPlayer serverPlayer) {
+                    resendChunksAround(serverPlayer);
+                }
             }
             if(turnOn){
                 hasTakenFullControlOfCamera = true;
@@ -225,6 +229,21 @@ public class BeholderEyeEntity extends Entity implements PossessesCamera {
         if (possessed != null && possessed.equals(keyPresser)) {
             stopPossession = true;
         }
+    }
+
+    /** The chunks shown through the eye took the place of some of the chunks around the player. */
+    private static void resendChunksAround(ServerPlayer player) {
+        player.getChunkTrackingView().forEach(chunkPos -> {
+            LevelChunk chunk = player.serverLevel().getChunkSource().getChunkNow(chunkPos.x, chunkPos.z);
+            if (chunk != null) {
+                player.connection.chunkSender.markChunkPendingToSend(chunk);
+            }
+        });
+    }
+
+    @Override
+    public boolean shouldBeSaved() {
+        return false;
     }
 
     private void loadChunksAround(ServerLevel level, ServerPlayer player) {
