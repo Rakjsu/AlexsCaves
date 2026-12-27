@@ -172,7 +172,11 @@ public class HullbreakerEntity extends WaterAnimal implements IAnimatedEntity, K
 
     protected void tickDeath() {
         this.deathTime++;
-        this.setAnimation(ANIMATION_DIE);
+        // the counter of an interrupted animation would skip the loot ticks
+        if (this.getAnimation() != ANIMATION_DIE) {
+            this.setAnimation(ANIMATION_DIE);
+            this.setAnimationTick(0);
+        }
         this.setXRot(0.0F);
         this.setYHeadRot(this.getYRot());
         if(!level().isClientSide){
@@ -186,6 +190,10 @@ public class HullbreakerEntity extends WaterAnimal implements IAnimatedEntity, K
             }
         }
         if (this.getAnimation() == ANIMATION_DIE && this.getAnimationTick() > 45 && !this.level().isClientSide() && !this.isRemoved()) {
+            for (ItemStack stack : deathItems) {
+                spawnAtLocation(stack.copy());
+            }
+            deathItems.clear();
             this.level().broadcastEntityEvent(this, (byte)60);
             this.remove(Entity.RemovalReason.KILLED);
         }
