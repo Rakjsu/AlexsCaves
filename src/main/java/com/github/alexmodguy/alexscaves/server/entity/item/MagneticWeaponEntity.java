@@ -132,6 +132,7 @@ public class MagneticWeaponEntity extends Entity {
                 }
             }
         } else if (controller instanceof Player player) {
+            hadPlayerController = true;
             Vec3 moveTo = null;
             this.entityData.set(CONTROLLER_ID, controller.getId());
             this.entityData.set(IDLING, false);
@@ -139,7 +140,6 @@ public class MagneticWeaponEntity extends Entity {
             float speed = 0.1F;
             boolean haste = false;
             if (isOwnerWearingGauntlet()) {
-                hadPlayerController = true;
                 float maxDist = 30F;
                 if(getController() instanceof LivingEntity living && living.getUseItem().is(ACItemRegistry.GALENA_GAUNTLET.get())){
                     ItemStack useItem = living.getUseItem();
@@ -250,6 +250,11 @@ public class MagneticWeaponEntity extends Entity {
         }
         this.move(MoverType.SELF, this.getDeltaMovement());
         this.setDeltaMovement(this.getDeltaMovement().scale(0.9F));
+    }
+
+    @Override
+    public boolean canUsePortal(boolean allowPassengers) {
+        return false;
     }
 
     private void plopItem(){
@@ -395,6 +400,7 @@ public class MagneticWeaponEntity extends Entity {
         if (tag.hasUUID("ControllerUUID")) {
             this.setControllerUUID(tag.getUUID("ControllerUUID"));
         }
+        this.hadPlayerController = tag.getBoolean("HadPlayerController");
     }
 
     public double getDamageForItem(ItemStack itemStack) {
@@ -420,6 +426,8 @@ public class MagneticWeaponEntity extends Entity {
         if (this.getControllerUUID() != null) {
             tag.putUUID("ControllerUUID", this.getControllerUUID());
         }
+        // whoever loads this weapon without its player around must drop the item instead of deleting it
+        tag.putBoolean("HadPlayerController", this.hadPlayerController);
     }
 
     public ItemStack getItemStack() {
