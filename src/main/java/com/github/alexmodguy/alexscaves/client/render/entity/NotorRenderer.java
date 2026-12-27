@@ -190,8 +190,11 @@ public class NotorRenderer extends MobRenderer<NotorEntity, NotorModel> {
                     if(model instanceof GummyBearModel gummyBearModel){
                         gummyBearModel.ignoreColor = true;
                     }
+                    matrixStack.translate(0, -1.5F, 0);
                     matrixStack.scale(-living.getScale(), -living.getScale(), living.getScale());
                     ((LivingEntityRendererAccessor)renderer).scaleForHologram(living, matrixStack, partialTicks);
+                    // models are built 1.5 blocks above the ground, and that offset grows with the scale of the renderer
+                    matrixStack.translate(0, -1.501F, 0);
                     if(entityIn instanceof CaramelCubeEntity caramelCubeEntity){
                         float scaleBy = caramelCubeEntity.getSlimeSize() == 2 ? 4 : caramelCubeEntity.getSlimeSize() == 1 ? 2 : 1;
                         matrixStack.translate(0, -scaleBy * 0.25F, 0);

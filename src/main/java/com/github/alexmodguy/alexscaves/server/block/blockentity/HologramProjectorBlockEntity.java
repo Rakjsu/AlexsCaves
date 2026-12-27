@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block.blockentity;
 
+import java.util.Objects;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import net.minecraft.core.BlockPos;
@@ -86,17 +87,7 @@ public class HologramProjectorBlockEntity extends BlockEntity {
 
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        if (tag.contains("EntityType")) {
-            String str = tag.getString("EntityType");
-            this.entityType = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(str));
-        }
-        if (tag.contains("EntityTag")) {
-            this.entityTag = tag.getCompound("EntityTag");
-        }
-        this.rotation = tag.getFloat("Rotation");
-        if (tag.contains("LastPlayerUUID")) {
-            this.lastPlayerUUID = tag.getUUID("LastPlayerUUID");
-        }
+        readDisplay(tag);
     }
 
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
@@ -127,15 +118,7 @@ public class HologramProjectorBlockEntity extends BlockEntity {
 
     @Override
     public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
-        if (tag.contains("EntityType")) {
-            String str = tag.getString("EntityType");
-            this.entityType = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(str));
-        }
-        this.entityTag = tag.getCompound("EntityTag");
-        this.rotation = tag.getFloat("Rotation");
-        if (tag.contains("LastPlayerUUID")) {
-            this.lastPlayerUUID = tag.getUUID("LastPlayerUUID");
-        }
+        readDisplay(tag);
     }
 
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
@@ -159,6 +142,21 @@ public class HologramProjectorBlockEntity extends BlockEntity {
         this.rotation = playerRot;
         displayEntity = null;
         lastPlayerUUID = null;
+        if (level != null && !level.isClientSide) {
+            markUpdated();
+        }
+    }
+
+    private void readDisplay(CompoundTag tag) {
+        EntityType<?> newType = tag.contains("EntityType") ? BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(tag.getString("EntityType"))) : this.entityType;
+        CompoundTag newTag = tag.contains("EntityTag") ? tag.getCompound("EntityTag") : this.entityTag;
+        if (newType != this.entityType || !Objects.equals(newTag, this.entityTag)) {
+            this.displayEntity = null; // other players would keep seeing the previous hologram
+        }
+        this.entityType = newType;
+        this.entityTag = newTag;
+        this.lastPlayerUUID = tag.contains("LastPlayerUUID") ? tag.getUUID("LastPlayerUUID") : null;
+        this.rotation = tag.getFloat("Rotation");
     }
 
     public boolean isPlayerRender() {
