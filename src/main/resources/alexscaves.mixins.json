@@ -7,6 +7,7 @@
   "mixins": [
     "AbstractArrowMixin",
     "AbstractMinecartMixin",
+    "AbstractPathJobMixin",
     "BiomeSourceMixin",
     "ChunkStatusMixin",
     "CoralFeatureMixin",
@@ -19,6 +20,7 @@
     "FoodDataMixin",
     "FrogMixin",
     "GeodeFeatureMixin",
+    "HurtByTargetGoalMixin",
     "IllagerMixin",
     "ItemEntityMixin",
     "JigsawStructureMixin",
@@ -37,6 +39,7 @@
     "PotionUtilsMixin",
     "SeagrassFeatureMixin",
     "ShipwreckStructureMixin",
+    "TickRateTrackerMixin",
     "SwampHutPieceMixin"
   ],
   "client": [
