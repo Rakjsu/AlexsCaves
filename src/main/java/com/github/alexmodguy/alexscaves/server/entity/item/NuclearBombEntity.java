@@ -52,6 +52,9 @@ public class NuclearBombEntity extends Entity {
     }
 
     public void tick() {
+        if (level() instanceof ServerLevel serverLevel) {
+            serverLevel.resetEmptyTime(); // a remotely detonated bomb must finish even without players in its dimension
+        }
         if (!this.isNoGravity()) {
             this.setDeltaMovement(this.getDeltaMovement().add(0.0D, -0.04D, 0.0D));
         }

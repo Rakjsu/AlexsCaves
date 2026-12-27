@@ -1,6 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
+import com.github.alexmodguy.alexscaves.server.entity.item.TransientChunkTickets;
 import com.github.alexmodguy.alexscaves.server.misc.ACAdvancementTriggerRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
 import net.minecraft.ChatFormatting;
@@ -26,7 +27,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -36,12 +36,11 @@ import net.minecraft.resources.ResourceLocation;
 import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 public class RemoteDetonatorItem extends Item {
 
     public static final TicketController TICKET_CONTROLLER = new TicketController(
-            ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "remote_detonator"));
+            ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "remote_detonator"), TransientChunkTickets::clearLegacyBlockTickets);
 
     public RemoteDetonatorItem() {
         super(new Item.Properties().stacksTo(1));
@@ -81,7 +80,7 @@ public class RemoteDetonatorItem extends Item {
             if(globalPos != null && globalPos.dimension() != null && !level.isClientSide && level instanceof ServerLevel serverLevel){
                 ServerLevel dimensionLevel = serverLevel.getServer().getLevel(globalPos.dimension());
                 if(dimensionLevel != null){
-                    loadChunksAround(dimensionLevel, player.getUUID(), globalPos.pos(), true);
+                    TransientChunkTickets.loadForRemoteUse(dimensionLevel, globalPos.pos());
                     BlockState blockState = dimensionLevel.getBlockState(globalPos.pos());
                     if(blockState.is(ACTagRegistry.REMOTE_DETONATOR_ACTIVATES)){
                         blockState.onCaughtFire(dimensionLevel, globalPos.pos(), Direction.UP, player);
@@ -91,23 +90,13 @@ public class RemoteDetonatorItem extends Item {
                         tag.remove("BombDimension");
                         tag.remove("BombPos");
                         itemstack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-                        level.setBlockAndUpdate(globalPos.pos(), Blocks.AIR.defaultBlockState());
+                        dimensionLevel.setBlockAndUpdate(globalPos.pos(), Blocks.AIR.defaultBlockState());
                     }
                 }
             }
             return InteractionResultHolder.success(itemstack);
         }
         return InteractionResultHolder.pass(itemstack);
-    }
-
-
-    private static void loadChunksAround(ServerLevel serverLevel, UUID ticket, BlockPos center, boolean load){
-        ChunkPos chunkPos = new ChunkPos(center);
-        for(int i = -1; i <= 1; i++){
-            for(int j = -1; j <= 1; j++){
-                TICKET_CONTROLLER.forceChunk(serverLevel, center, chunkPos.x + i, chunkPos.z + j, load, true);
-            }
-        }
     }
 
 

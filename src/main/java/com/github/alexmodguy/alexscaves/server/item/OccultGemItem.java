@@ -1,6 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
+import com.github.alexmodguy.alexscaves.server.entity.item.TransientChunkTickets;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.BeholderBlockEntity;
 import net.minecraft.ChatFormatting;
@@ -25,7 +26,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.world.chunk.TicketController;
@@ -34,12 +34,11 @@ import net.minecraft.resources.ResourceLocation;
 import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 public class OccultGemItem extends Item {
 
     public static final TicketController TICKET_CONTROLLER = new TicketController(
-            ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "occult_gem"));
+            ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "occult_gem"), TransientChunkTickets::clearLegacyBlockTickets);
 
     public OccultGemItem() {
         super(new Properties());
@@ -79,7 +78,7 @@ public class OccultGemItem extends Item {
             if (globalPos != null && globalPos.dimension() != null && globalPos.dimension().equals(level.dimension()) && !level.isClientSide && level instanceof ServerLevel serverLevel) {
                 ServerLevel dimensionLevel = serverLevel.getServer().getLevel(globalPos.dimension());
                 if (dimensionLevel != null) {
-                    loadChunksAround(dimensionLevel, player.getUUID(), globalPos.pos(), true);
+                    TransientChunkTickets.loadForRemoteUse(dimensionLevel, globalPos.pos());
                     BlockState blockState = dimensionLevel.getBlockState(globalPos.pos());
                     if (blockState.is(ACBlockRegistry.BEHOLDER.get())) {
                         if(dimensionLevel.getBlockEntity(globalPos.pos()) instanceof BeholderBlockEntity blockEntity){
@@ -91,16 +90,6 @@ public class OccultGemItem extends Item {
             return InteractionResultHolder.success(itemstack);
         }
         return InteractionResultHolder.pass(itemstack);
-    }
-
-
-    private static void loadChunksAround(ServerLevel serverLevel, UUID ticket, BlockPos center, boolean load) {
-        ChunkPos chunkPos = new ChunkPos(center);
-        for (int i = -1; i <= 1; i++) {
-            for (int j = -1; j <= 1; j++) {
-                TICKET_CONTROLLER.forceChunk(serverLevel, center, chunkPos.x + i, chunkPos.z + j, load, true);
-            }
-        }
     }
 
 
