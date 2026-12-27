@@ -33,6 +33,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
@@ -132,6 +133,14 @@ public class MagneticWeaponEntity extends Entity {
                 }
             }
         } else if (controller instanceof Player player) {
+            // flying back to a dead owner would put the item in an inventory that respawning throws away
+            if (!level().isClientSide && (!player.isAlive() || player.isSpectator())) {
+                if (lastSelectedBlock != null) {
+                    this.level().destroyBlockProgress(player.getId(), lastSelectedBlock, -1);
+                }
+                this.plopItem();
+                return;
+            }
             hadPlayerController = true;
             Vec3 moveTo = null;
             this.entityData.set(CONTROLLER_ID, controller.getId());
@@ -197,12 +206,11 @@ public class MagneticWeaponEntity extends Entity {
                         destroyBlockProgress += j;
                         this.level().destroyBlockProgress(player.getId(), lastSelectedBlock, (int) (destroyBlockProgress * 10F));
                         if (destroyBlockProgress >= 1.0F && !level().isClientSide) {
-                            damageItem(1);
                             ItemStack itemStack = getItemStack();
+                            ItemStack toolBefore = itemStack.copy();
+                            boolean canHarvest = !miningState.requiresCorrectToolForDrops() || itemStack.isCorrectToolForDrops(miningState);
+                            BlockEntity blockEntity = level().getBlockEntity(miningBlock);
                             itemStack.mineBlock(this.level(), miningState, miningBlock, player);
-                            var enchRegistry = level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
-                            // In 1.21 NeoForge: getExpDrop(Level, BlockPos, BlockEntity, Entity breaker, ItemStack tool)
-                            int exp = miningState.getExpDrop(level(), miningBlock, level().getBlockEntity(miningBlock), player, itemStack);
                             net.neoforged.neoforge.event.EventHooks.onPlayerDestroyItem(player, itemStack, InteractionHand.MAIN_HAND);
                             boolean flag;
                             if (miningState.getBlock() instanceof ShulkerBoxBlock) {
@@ -211,11 +219,14 @@ public class MagneticWeaponEntity extends Entity {
                                 player.causeFoodExhaustion(0.005F);
                             }
                             else {
+                                // same order as ServerPlayerGameMode; skipped in creative, where it would drop a second copy of some blocks
+                                if (!player.isCreative()) {
+                                    miningState.getBlock().playerWillDestroy(level(), miningBlock, miningState, player);
+                                }
                                 flag = level().destroyBlock(miningBlock, false);
-                                miningState.getBlock().playerDestroy(level(), player, miningBlock, miningState, level().getBlockEntity(miningBlock), itemStack);
-                            }
-                            if (flag && exp > 0 && level() instanceof ServerLevel serverLevel) {
-                                miningState.getBlock().popExperience(serverLevel, miningBlock, exp);
+                                if (flag && canHarvest) { // also drops the experience
+                                    miningState.getBlock().playerDestroy(level(), player, miningBlock, miningState, blockEntity, toolBefore);
+                                }
                             }
                             destroyBlockProgress = 0.0F;
                         }
