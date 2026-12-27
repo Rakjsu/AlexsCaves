@@ -287,8 +287,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements IDancesToJ
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack itemstack = player.getItemInHand(hand);
         InteractionResult interactionresult = itemstack.interactLivingEntity(player, this, hand);
+        if (interactionresult.consumesAction()) {
+            return interactionresult;
+        }
         InteractionResult type = super.mobInteract(player, hand);
-        if (!interactionresult.consumesAction() && !type.consumesAction()) {
+        if (!type.consumesAction()) {
             int altSkinFromItem = getAltSkinForItem(itemstack);
             if (altSkinFromItem > 0) {
                 this.usePlayerItem(player, hand, itemstack);

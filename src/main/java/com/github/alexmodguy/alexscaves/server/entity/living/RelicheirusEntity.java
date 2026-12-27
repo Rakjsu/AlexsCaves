@@ -117,11 +117,8 @@ public class RelicheirusEntity extends DinosaurEntity implements IAnimatedEntity
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         InteractionResult prev = super.mobInteract(player, hand);
         ItemStack itemstack = player.getItemInHand(hand);
-        if (!prev.consumesAction() && itemstack.is(ACItemRegistry.PRIMORDIAL_SOUP.get())) {
-            if (!itemstack.getCraftingRemainingItem().isEmpty()) {
-                this.spawnAtLocation(itemstack.getCraftingRemainingItem().copy());
-            }
-            this.usePlayerItem(player, hand, itemstack);
+        // The item feeds on the server; here only keep the client from drinking the soup itself
+        if (!prev.consumesAction() && level().isClientSide && itemstack.is(ACItemRegistry.PRIMORDIAL_SOUP.get())) {
             return InteractionResult.SUCCESS;
         }
         return prev;

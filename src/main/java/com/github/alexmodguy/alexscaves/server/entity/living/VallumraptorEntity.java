@@ -648,6 +648,8 @@ public class VallumraptorEntity extends DinosaurEntity implements IAnimatedEntit
             this.heal(5);
             this.setRelaxedForTime(0);
             this.tame(player);
+            this.setTarget(null);
+            this.setLastHurtByMob(null);
             this.setCommand(1);
             this.setOrderedToSit(true);
             this.level().broadcastEntityEvent(this, (byte) 7);

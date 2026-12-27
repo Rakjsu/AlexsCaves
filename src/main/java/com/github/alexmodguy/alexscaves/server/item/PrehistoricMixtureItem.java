@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
+import com.github.alexmodguy.alexscaves.server.entity.living.VallumraptorEntity;
 import com.github.alexmodguy.alexscaves.server.entity.living.DinosaurEntity;
 import com.github.alexmodguy.alexscaves.server.entity.living.RelicheirusEntity;
 import com.github.alexmodguy.alexscaves.server.entity.living.TremorsaurusEntity;
@@ -65,6 +66,10 @@ public class PrehistoricMixtureItem extends ACBowlFoodItem {
         }
         if (mob instanceof RelicheirusEntity relicheirus && relicheirus.getPushingTreesFor() > 0 && this == ACItemRegistry.PRIMORDIAL_SOUP.get()) {
             return false;
+        }
+        // A wild raptor keeps its player target while dozing
+        if (mob instanceof VallumraptorEntity vallumraptor && vallumraptor.getRelaxedFor() > 0 && this == ACItemRegistry.SERENE_SALAD.get()) {
+            return true;
         }
         LivingEntity target = mob.getTarget();
         return target == null || !target.is(player);

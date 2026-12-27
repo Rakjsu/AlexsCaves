@@ -223,15 +223,13 @@ public class AtlatitanEntity extends SauropodBaseEntity implements KeybindUsingM
     }
 
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        boolean holdingSalad = player.getItemInHand(hand).is(ACItemRegistry.SERENE_SALAD.get());
         InteractionResult prev = super.mobInteract(player, hand);
         ItemStack itemstack = player.getItemInHand(hand);
-        if (!prev.consumesAction() && itemstack.is(ACItemRegistry.SERENE_SALAD.get()) && !this.isBaby()) {
-            if (!itemstack.getCraftingRemainingItem().isEmpty()) {
-                this.spawnAtLocation(itemstack.getCraftingRemainingItem().copy());
-            }
-            this.usePlayerItem(player, hand, itemstack);
+        // The item feeds on the server; here only keep the client from eating the salad itself
+        if (!prev.consumesAction() && level().isClientSide && itemstack.is(ACItemRegistry.SERENE_SALAD.get()) && !this.isBaby()) {
             return InteractionResult.SUCCESS;
-        }else if(!prev.consumesAction() && this.getRideableFor() > 0 && !this.isBaby() && this.canAddPassenger(player)){
+        }else if((!prev.consumesAction() || holdingSalad) && this.getRideableFor() > 0 && !this.isBaby() && this.canAddPassenger(player)){
             player.startRiding(this);
         }
         return prev;
