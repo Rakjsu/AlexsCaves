@@ -56,6 +56,7 @@ public class WatcherEntity extends Monster implements IAnimatedEntity, Possesses
     public static final Animation ANIMATION_ATTACK_0 = Animation.create(15);
     public static final Animation ANIMATION_ATTACK_1 = Animation.create(15);
     private Animation currentAnimation;
+    private Player flaggedPlayer;
     private int animationTick;
     private float runProgress;
     private float prevRunProgress;
@@ -244,9 +245,7 @@ public class WatcherEntity extends Monster implements IAnimatedEntity, Possesses
                     this.setPossessionStrength(Math.max(0, this.getPossessionStrength(1.0F) + 0.1F));
                 }
                 if (dist < 1 || stopPossession(possessedEntity) || !this.isAlive()) {
-                    if(possessedEntity instanceof WatcherPossessionAccessor possessionAccessor){
-                        possessionAccessor.setPossessedByWatcher(false);
-                    }
+                    releaseFlaggedPlayer();
                     if(possessedEntity instanceof Player player){
                         setLastPossessedTimeFor(player);
                     }
@@ -267,6 +266,9 @@ public class WatcherEntity extends Monster implements IAnimatedEntity, Possesses
                 }
                 possessedTimeout = 0;
                 this.entityData.set(POSSESSED_ENTITY_ID, -1);
+                // dead or gone to another dimension: let go, or it stays immune to damage
+                releaseFlaggedPlayer();
+                this.setPossessedEntityUUID(null);
             }
         } else if (possessedEntity instanceof LivingEntity living) {
             living.zza = 0;
@@ -355,6 +357,19 @@ public class WatcherEntity extends Monster implements IAnimatedEntity, Possesses
         return (prevRunProgress + (runProgress - prevRunProgress) * partialTick) * 0.2F;
     }
 
+    private void releaseFlaggedPlayer() {
+        if (flaggedPlayer != null) {
+            ((WatcherPossessionAccessor) flaggedPlayer).setPossessedByWatcher(false);
+            flaggedPlayer = null;
+        }
+    }
+
+    @Override
+    public void onRemovedFromLevel() {
+        releaseFlaggedPlayer();
+        super.onRemovedFromLevel();
+    }
+
     public boolean attemptPossession(LivingEntity living) {
         if (tickCount - lastPossessionTimestamp > 100 && (lastPossessionSite == null || lastPossessionSite.distSqr(this.blockPosition()) > 10) && canPossessTargetEntity(living)) {
             lastPossessionSite = this.blockPosition();
@@ -362,6 +377,7 @@ public class WatcherEntity extends Monster implements IAnimatedEntity, Possesses
             if (living instanceof Player player) {
                 setLastPossessedTimeFor(player);
                 ((WatcherPossessionAccessor)player).setPossessedByWatcher(true);
+                flaggedPlayer = player;
             }
             return true;
         }

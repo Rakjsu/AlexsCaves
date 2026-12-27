@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
+import com.github.alexthe666.citadel.server.entity.pathfinding.raycoms.AdvancedPathNavigate;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.enchantment.ACEnchantmentHelper;
 import com.github.alexmodguy.alexscaves.server.enchantment.ACEnchantmentRegistry;
@@ -144,7 +146,12 @@ public class TotemOfPossessionItem extends Item implements UpdatesStackTags {
         // ghasts and phantoms do not follow their navigation
         if (controlledEntity instanceof Mob mob && !(mob instanceof FlyingMob)) {
             PathNavigation pathNavigation = mob.getNavigation();
-            pathNavigation.moveTo(vec3.x, vec3.y, vec3.z, time * speed);
+            float pathSpeed = time * speed;
+            if (pathNavigation instanceof AdvancedPathNavigate) {
+                // refuses anything outside this range: no path at all and an error logged every tick
+                pathSpeed = Mth.clamp(pathSpeed, 0.1F, 2.0F);
+            }
+            pathNavigation.moveTo(vec3.x, vec3.y, vec3.z, pathSpeed);
         } else {
             boolean flying = controlledEntity instanceof FlyingAnimal || controlledEntity instanceof FlyingMob;
             Vec3 vec31 = vec3.subtract(controlledEntity.position());
@@ -176,6 +183,12 @@ public class TotemOfPossessionItem extends Item implements UpdatesStackTags {
                 level.addParticle(DustParticleOptions.REDSTONE, (double) controlledEntity.getRandomX(0.75F), (double) controlledEntity.getRandomY(), (double) controlledEntity.getRandomZ(0.75F), 0.0D, 0.0D, 0.0D);
             }
         } else {
+            // the hit that bound the mob made it angry at whoever controls it
+            if (controlledEntity instanceof Mob mob && mob.getTarget() == user) {
+                mob.setTarget(null);
+                mob.setLastHurtByMob(null);
+                mob.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
+            }
             AABB hitBox = controlledEntity.getBoundingBox().inflate(3F);
             if (controlledEntity instanceof Player || controlledEntity instanceof Mob) {
                 for (Entity entity : level.getEntities(controlledEntity, hitBox, Entity::canBeHitByProjectile)) {
@@ -185,6 +198,7 @@ public class TotemOfPossessionItem extends Item implements UpdatesStackTags {
                                 mob.setTarget(target);
                                 mob.setLastHurtByMob(target);
                                 if (i % 4 == 0 && target.getHealth() > mob.getHealth() && !target.getType().is(ACTagRegistry.RESISTS_TOTEM_OF_POSSESSION) && ACEnchantmentHelper.getEnchantmentLevel(level, ACEnchantmentRegistry.ASTRAL_TRANSFERRING, stack) > 0) {
+                                    setPossessed(controlledEntity, false);
                                     setPossessed(target, true);
                                     CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
                                     tag.putUUID("BoundEntityUUID", target.getUUID());
@@ -314,6 +328,10 @@ public class TotemOfPossessionItem extends Item implements UpdatesStackTags {
                 player.displayClientMessage(Component.translatable("item.alexscaves.totem_of_possession.invalid"), true);
             }
         } else {
+            UUID previous = getBoundEntityUUID(stack);
+            if (previous != null && !previous.equals(hurtMob.getUUID()) && hurtMob.level() instanceof ServerLevel serverLevel) {
+                setPossessed(serverLevel.getEntity(previous), false);
+            }
             setPossessed(hurtMob, true);
             CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
             tag.putUUID("BoundEntityUUID", hurtMob.getUUID());
