@@ -62,6 +62,7 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
     private int turnRightTicks = 0;
     private int turnLeftTicks = 0;
     private int floodlightToggleCooldown = 0;
+    private boolean floodlightKeyWasDown;
     private double damageSustained = 0;
     private int oxidizeTime = 24000 * (2 + random.nextInt(2));
     public int submergedTicks = 0;
@@ -164,10 +165,13 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
                     AlexsCaves.sendMSGToServer(new MountedEntityKeyMessage(this.getId(), player.getId(), 1));
                     controlDownTicks = 10;
                 }
-                if (AlexsCaves.PROXY.isKeyDown(2) && floodlightToggleCooldown <= 0) {
+                // toggle once per press, holding the key would flicker the lights
+                boolean floodlightKeyDown = AlexsCaves.PROXY.isKeyDown(2);
+                if (floodlightKeyDown && !floodlightKeyWasDown && floodlightToggleCooldown <= 0) {
                     AlexsCaves.sendMSGToServer(new MountedEntityKeyMessage(this.getId(), player.getId(), 2));
                     floodlightToggleCooldown = 5;
                 }
+                floodlightKeyWasDown = floodlightKeyDown;
             }
             if (this.isVehicle() && this.isInWaterOrBubble() && this.isAlive()) {
                 AlexsCaves.PROXY.playWorldSound(this, (byte) 15);
@@ -610,7 +614,7 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
     @Override
     public void onInsideBubbleColumn(boolean b) {
         if (!isVehicle()) {
-            super.onAboveBubbleCol(b);
+            super.onInsideBubbleColumn(b);
         }
         this.resetFallDistance();
     }
