@@ -10,7 +10,7 @@
     • {Cuevas Tóxicas|toxic_caves/chapter.json}
     • {Fosas Abisales|abyssal_chasm/chapter.json}
     • {Criptas Desamparadas|forlorn_hollows/chapter.json}
-
+    • {Cavidad Dulce|candy_cavity/chapter.json}
 
 
     para descubrir más de estas cuevas, busca una §lCabina §lSubterránea§r...

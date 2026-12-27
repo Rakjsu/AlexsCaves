@@ -8,6 +8,7 @@
 
     • {Глибинна безодня|abyssal_chasm/chapter.json}
     • {Жалюгідні порожнечі|forlorn_hollows/chapter.json}
+    • {Candy Cavity|candy_cavity/chapter.json}
     • {Магнетичні печери|magnetic_caves/chapter.json}
     • {Первісні печери|primordial_caves/chapter.json}
     • {Токсичні печери|toxic_caves/chapter.json}

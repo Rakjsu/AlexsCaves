@@ -23,4 +23,5 @@
         • {monsuta pi lawa suli|toxic_caves/brainiac.json}
         • {pipi kama|toxic_caves/gammaroach.json}
         • {soweli suwi moli|toxic_caves/raycat.json}
+        • {Tremorzilla|toxic_caves/tremorzilla.json}
     • {kepeken|toxic_caves/utilities.json}

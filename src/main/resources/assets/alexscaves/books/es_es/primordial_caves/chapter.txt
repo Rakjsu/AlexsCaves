@@ -24,4 +24,6 @@
         • {Trilocaris|primordial_caves/trilocaris.json}
         • {Tremorsaurus|primordial_caves/tremorsaurus.json}
         • {Relicheirus|primordial_caves/relicheirus.json}
+        • {Luxtruyesaurio|primordial_caves/luxtructosaurus.json}
+        • {Atlatitán|primordial_caves/atlatitan.json}
     • {Utilities|primordial_caves/utilities.json}

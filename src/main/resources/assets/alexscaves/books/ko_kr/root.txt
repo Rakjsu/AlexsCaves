@@ -14,7 +14,7 @@
     • {독성 동굴|toxic_caves/chapter.json}
     • {심연의 틈새|abyssal_chasm/chapter.json}
     • {외로운 공허|forlorn_hollows/chapter.json}
-
+    • {Candy Cavity|candy_cavity/chapter.json}
 
 
     각 동굴에 대해 자세히 알고 싶다면 §l지하 §l오두막§r을 찾아보세요...
