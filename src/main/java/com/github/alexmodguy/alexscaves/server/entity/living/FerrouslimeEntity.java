@@ -167,7 +167,7 @@ public class FerrouslimeEntity extends Monster {
 
     public void remove(Entity.RemovalReason removalReason) {
         AlexsCaves.PROXY.clearSoundCacheFor(this);
-        if (this.getHeadCount() >= 2 && this.isDeadOrDying()) {
+        if (removalReason.shouldDestroy() && this.getHeadCount() >= 2 && this.isDeadOrDying()) {
             int ours = this.getHeadCount() / 2;
             int theirs = this.getHeadCount() - ours;
             this.mergeCooldown = 1200;
@@ -242,8 +242,22 @@ public class FerrouslimeEntity extends Monster {
         return Math.min((float) (Math.log(smoothHeadCount) + 1) * 1.2F, 3.2F);
     }
 
+    @Override
+    public void addAdditionalSaveData(CompoundTag compound) {
+        super.addAdditionalSaveData(compound);
+        compound.putInt("HeadCount", this.getHeadCount());
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag compound) {
+        super.readAdditionalSaveData(compound);
+        if (compound.contains("HeadCount")) {
+            this.setHeadCount(Math.max(1, compound.getInt("HeadCount")));
+        }
+    }
+
     public boolean split(int cooldown) {
-        if (this.getHeadCount() >= 2) {
+        if (this.getHeadCount() >= 2 && !this.isDeadOrDying()) { // dying ones already split when removed
             int ours = this.getHeadCount() / 2;
             int theirs = this.getHeadCount() - ours;
             this.mergeCooldown = 1200;
