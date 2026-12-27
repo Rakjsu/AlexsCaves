@@ -19,6 +19,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public class BigSplashParticle extends Particle {
@@ -37,8 +38,9 @@ public class BigSplashParticle extends Particle {
         this.setSize(3.0F, 3.0F);
     }
 
-    public boolean shouldCull() {
-        return false;
+    @Override
+    public AABB getRenderBoundingBox(float partialTicks) {
+        return AABB.INFINITE;
     }
 
     public void tick() {

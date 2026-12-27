@@ -17,6 +17,7 @@ import net.minecraft.core.particles.ParticleGroup;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -71,8 +72,9 @@ public class RainbowParticle extends Particle {
         this.angle = Math.atan2(vecForAngle.x, vecForAngle.z);
     }
 
-    public boolean shouldCull() {
-        return false;
+    @Override
+    public AABB getRenderBoundingBox(float partialTicks) {
+        return AABB.INFINITE;
     }
 
     public void render(VertexConsumer consumer, Camera camera, float partialTick) {

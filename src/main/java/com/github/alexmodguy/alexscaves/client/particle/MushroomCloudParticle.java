@@ -23,6 +23,7 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public class MushroomCloudParticle extends Particle {
@@ -52,8 +53,9 @@ public class MushroomCloudParticle extends Particle {
         this.pink = pink;
     }
 
-    public boolean shouldCull() {
-        return false;
+    @Override
+    public AABB getRenderBoundingBox(float partialTicks) {
+        return AABB.INFINITE;
     }
 
     public void tick() {

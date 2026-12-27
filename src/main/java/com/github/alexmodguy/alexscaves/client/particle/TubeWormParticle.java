@@ -51,8 +51,9 @@ public class TubeWormParticle extends Particle {
         this.yRot = Direction.from2DDataValue(2 + random.nextInt(3)).toYRot();
     }
 
-    public boolean shouldCull() {
-        return false;
+    @Override
+    public AABB getRenderBoundingBox(float partialTicks) {
+        return AABB.INFINITE;
     }
 
     public void tick() {
