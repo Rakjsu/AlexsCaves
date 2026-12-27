@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.level.map;
 
+import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.item.CaveMapItem;
 import com.github.alexmodguy.alexscaves.server.level.biome.ACBiomeRarity;
@@ -79,7 +80,7 @@ public class CaveBiomeMapWorldWorker implements WorldWorkerManager.IWorker {
     public boolean doWork() {
         if (hasWork()) {
             samples++;
-            int y = player.getBlockY();
+            int y = Mth.clamp(player.getBlockY(), serverLevel.getMinBuildHeight() + 1, serverLevel.getMaxBuildHeight());
             ServerChunkCache cache = serverLevel.getChunkSource();
             BiomeSource source = cache.getGenerator().getBiomeSource();
             Climate.Sampler sampler = cache.randomState().sampler();
@@ -129,6 +130,7 @@ public class CaveBiomeMapWorldWorker implements WorldWorkerManager.IWorker {
 
     public void onWorkComplete(@Nullable BlockPos biomeCorner) {
         if(!complete){
+            updateMapReference();
             CompoundTag tag = map.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
             if (biomeCorner != null) {
                 BlockPos centered = calculateBiomeCenter(biomeCorner);
@@ -153,6 +155,28 @@ public class CaveBiomeMapWorldWorker implements WorldWorkerManager.IWorker {
             AlexsCaves.sendMSGToAll(new UpdateCaveBiomeMapTagMessage(player.getUUID(), getTaskUUID(), tag));
         }
         complete = true;
+    }
+
+    /** The stack may have been moved, and therefore copied, since the search started. */
+    private void updateMapReference() {
+        if (isSearchedMap(player.containerMenu.getCarried())) {
+            map = player.containerMenu.getCarried();
+            return;
+        }
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            if (isSearchedMap(player.getInventory().getItem(i))) {
+                map = player.getInventory().getItem(i);
+                return;
+            }
+        }
+    }
+
+    private boolean isSearchedMap(ItemStack stack) {
+        return stack.is(ACItemRegistry.CAVE_MAP.get()) && getTaskUUID().equals(CaveMapItem.getMapUUID(stack));
+    }
+
+    public boolean isComplete() {
+        return complete;
     }
 
     @Nullable
@@ -196,7 +220,11 @@ public class CaveBiomeMapWorldWorker implements WorldWorkerManager.IWorker {
             while (biomeDown < 64 && getNoiseBiomeAtPos(source, biomeCorner.below(biomeDown), sampler).is(biomeResourceKey)) {
                 biomeDown += 8;
             }
-            yCentered = biomeCorner.atY((int) (Math.floor(biomeUp * 0.25F)) - biomeDown);
+            int y = Mth.clamp(biomeCorner.getY() + (biomeUp - biomeDown) / 2, serverLevel.getMinBuildHeight() + 8, serverLevel.getMaxBuildHeight());
+            yCentered = biomeCorner.atY(y);
+            if (!getNoiseBiomeAtPos(source, yCentered, sampler).is(biomeResourceKey)) {
+                yCentered = biomeCorner;
+            }
         }
         while (biomeNorth < 800 && getNoiseBiomeAtPos(source, yCentered.north(biomeNorth), sampler).is(biomeResourceKey)) {
             biomeNorth += 8;
@@ -210,7 +238,9 @@ public class CaveBiomeMapWorldWorker implements WorldWorkerManager.IWorker {
         while (biomeWest < 800 && getNoiseBiomeAtPos(source, yCentered.west(biomeWest), sampler).is(biomeResourceKey)) {
             biomeWest += 8;
         }
-        return yCentered.offset(biomeEast - biomeWest, 0, biomeSouth - biomeNorth);
+        // half the difference is the middle, the whole one would mirror the corner to the opposite border
+        BlockPos centered = yCentered.offset((biomeEast - biomeWest) / 2, 0, (biomeSouth - biomeNorth) / 2);
+        return getNoiseBiomeAtPos(source, centered, sampler).is(biomeResourceKey) ? centered : yCentered;
     }
 
     private Holder<Biome> getNoiseBiomeAtPos(BiomeSource source, BlockPos pos, Climate.Sampler sampler){

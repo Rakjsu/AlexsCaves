@@ -31,7 +31,7 @@ public class ACWorldData extends SavedData {
     private long firstPrimordialBossDefeatTimestamp = -1;
     private Set<Integer> trackedLuxtructosaurusIds = new ObjectArraySet();
 
-    private CaveBiomeMapWorldWorker lastMapWorker = null;
+    private final Map<UUID, CaveBiomeMapWorldWorker> mapWorkers = new HashMap<>();
 
     private ACWorldData() {
         super();
@@ -126,15 +126,19 @@ public class ACWorldData extends SavedData {
     }
 
     public void fillOutCaveMap(UUID uuid, ItemStack map, ServerLevel serverLevel, BlockPos center, Player player){
-        if(lastMapWorker != null){
-            lastMapWorker.onWorkComplete(lastMapWorker.getLastFoundBiome());
+        // every map has its own search, starting one must not cut off the others
+        mapWorkers.values().removeIf(CaveBiomeMapWorldWorker::isComplete);
+        if (mapWorkers.containsKey(uuid)) {
+            return;
         }
-        lastMapWorker = new CaveBiomeMapWorldWorker(map, serverLevel, center, player, uuid);
-        WorldWorkerManager.addWorker(lastMapWorker);
+        CaveBiomeMapWorldWorker worker = new CaveBiomeMapWorldWorker(map, serverLevel, center, player, uuid);
+        mapWorkers.put(uuid, worker);
+        WorldWorkerManager.addWorker(worker);
     }
 
-    public boolean isCaveMapTicking(){
-        return lastMapWorker != null && lastMapWorker.hasWork();
+    public boolean isSearchingForMap(@Nullable UUID uuid) {
+        CaveBiomeMapWorldWorker worker = uuid == null ? null : mapWorkers.get(uuid);
+        return worker != null && !worker.isComplete();
     }
 
     public static void clearLoadedChunksCallback(ServerLevel serverLevel, TicketHelper ticketHelper) {

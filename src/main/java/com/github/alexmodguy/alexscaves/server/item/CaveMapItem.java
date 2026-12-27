@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
+import javax.annotation.Nullable;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.level.storage.ACWorldData;
 import com.github.alexmodguy.alexscaves.server.message.UpdateItemTagMessage;
@@ -100,6 +101,12 @@ public class CaveMapItem extends Item implements UpdatesStackTags {
         return tag != null && tag.getBoolean("Filled");
     }
 
+    @Nullable
+    public static UUID getMapUUID(ItemStack stack) {
+        CompoundTag tag = getCustomTag(stack);
+        return tag != null && tag.hasUUID("MapUUID") ? tag.getUUID("MapUUID") : null;
+    }
+
     public static BlockPos getBiomeBlockPos(ItemStack stack) {
         CompoundTag tag = getCustomTag(stack);
         if (tag != null) {
@@ -110,6 +117,16 @@ public class CaveMapItem extends Item implements UpdatesStackTags {
 
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int i, boolean held) {
         super.inventoryTick(stack, level, entity, i, held);
+        if (!level.isClientSide() && isLoading(stack) && entity.tickCount % 20 == 0) {
+            ACWorldData acWorldData = ACWorldData.get(level);
+            if (acWorldData != null && !acWorldData.isSearchingForMap(getMapUUID(stack))) {
+                // the search ended without this stack, for example because the server stopped: let the map be used again
+                CompoundTag tag = getOrCreateCustomTag(stack);
+                tag.putBoolean("Loading", false);
+                tag.remove("MapUUID");
+                stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+            }
+        }
         if (!level.isClientSide() && held && !isLoading(stack) && isFilled(stack) && (entity.tickCount + entity.getId()) % CHECK_REGEN_TICKS == 0 && entity instanceof Player) {
             BlockPos biomePos = getBiomeBlockPos(stack);
             double xD = biomePos.getX() - entity.blockPosition().getX();
