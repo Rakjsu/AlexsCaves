@@ -100,7 +100,7 @@ public class GumWormLeapRandomlyGoal extends Goal {
         BlockPos.MutableBlockPos checkBefore = new BlockPos.MutableBlockPos();
 
         for (int i = 0; i < 20; i++) {
-            check.move(entity.blockPosition());
+            check.set(entity.blockPosition());
             check.move(entity.getRandom().nextInt(32) - 16, entity.getRandom().nextInt(32) - 16, entity.getRandom().nextInt(32) - 16);
             checkBefore.set(check);
             if (check.getY() < entity.level().getMinBuildHeight() || !entity.level().isLoaded(check)) {

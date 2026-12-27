@@ -62,7 +62,7 @@ public class GumWormDigRandomlyGoal extends Goal {
         Entity target = entity.getTarget();
         Entity center = target == null ? entity : target;
         for (int i = 0; i < 20; i++) {
-            check.move(center.blockPosition());
+            check.set(center.blockPosition());
             check.move(entity.getRandom().nextInt(64) - 32, entity.getRandom().nextInt(64) - 32, entity.getRandom().nextInt(64) - 32);
             checkBefore.set(check);
             if (check.getY() < entity.level().getMinBuildHeight() || !entity.level().isLoaded(check)) {
