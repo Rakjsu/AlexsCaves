@@ -97,6 +97,10 @@ public class NuclearExplosionEntity extends Entity {
                         removeChunk(radius);
                     }
                 }
+                // transient tickets are not forced chunks, so an empty dimension would stop ticking mid-explosion
+                if (!destroyingChunks.isEmpty() && level() instanceof ServerLevel serverLevel) {
+                    serverLevel.resetEmptyTime();
+                }
             }
             AABB killBox = this.getBoundingBox().inflate(radius + radius * 0.5F, radius * 0.6, radius + radius * 0.5F);
             float flingStrength = getSize() * 0.33F;
