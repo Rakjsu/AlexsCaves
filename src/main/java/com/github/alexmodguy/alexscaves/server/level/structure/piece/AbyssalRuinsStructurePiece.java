@@ -4,6 +4,7 @@ import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.item.SubmarineEntity;
 import com.github.alexmodguy.alexscaves.server.misc.ACLootTableRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
@@ -25,17 +26,18 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
 
 public class AbyssalRuinsStructurePiece extends TemplateStructurePiece {
 
     public AbyssalRuinsStructurePiece(StructureTemplateManager manager, ResourceLocation resourceLocation, BlockPos pos, Rotation rotation) {
-        super(ACStructurePieceRegistry.ABYSSAL_RUINS.get(), 0, manager, resourceLocation, resourceLocation.toString(), makeSettings(rotation), pos);
+        super(ACStructurePieceRegistry.ABYSSAL_RUINS.get(), 0, manager, resourceLocation, resourceLocation.toString(), settingsFor(resourceLocation, rotation), pos);
     }
 
     public AbyssalRuinsStructurePiece(StructureTemplateManager manager, CompoundTag tag) {
         super(ACStructurePieceRegistry.ABYSSAL_RUINS.get(), tag, manager, (x) -> {
-            return makeSettings(Rotation.valueOf(tag.getString("Rotation")));
+            return settingsFor(x, Rotation.valueOf(tag.getString("Rotation")));
         });
     }
 
@@ -45,6 +47,12 @@ public class AbyssalRuinsStructurePiece extends TemplateStructurePiece {
 
     private static StructurePlaceSettings makeSettings(Rotation rotation) {
         return (new StructurePlaceSettings()).setRotation(rotation).setMirror(Mirror.NONE).setLiquidSettings(LiquidSettings.IGNORE_WATERLOGGING);
+    }
+
+    // ruins_3 is loose rubble with no air room, the only one that can take the sea water
+    private static StructurePlaceSettings settingsFor(ResourceLocation template, Rotation rotation) {
+        StructurePlaceSettings settings = makeSettings(rotation);
+        return template.getPath().equals("abyssal_ruins_3") ? settings.setLiquidSettings(LiquidSettings.APPLY_WATERLOGGING) : settings;
     }
 
     protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
@@ -97,7 +105,10 @@ public class AbyssalRuinsStructurePiece extends TemplateStructurePiece {
     }
 
     protected void handleDataMarker(String string, BlockPos pos, ServerLevelAccessor accessor, RandomSource random, BoundingBox box) {
-        accessor.setBlock(pos, Blocks.CAVE_AIR.defaultBlockState(), 0);
+        // only the current chunk already has the whole template, outside it a future air block may still be water
+        boolean wet = Direction.stream().filter(d -> d != Direction.DOWN).map(pos::relative)
+                .anyMatch(near -> box.isInside(near) && accessor.getFluidState(near).isSourceOfType(Fluids.WATER));
+        accessor.setBlock(pos, (wet ? Blocks.WATER : Blocks.CAVE_AIR).defaultBlockState(), 2);
         switch (string) {
             case "loot_chest":
                 if (accessor.getBlockEntity(pos.below()) instanceof RandomizableContainerBlockEntity container) {

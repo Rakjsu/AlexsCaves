@@ -123,21 +123,28 @@ public class CakeCaveStructurePiece extends AbstractCaveGenerationStructurePiece
             while (riverPos.getY() > blockPos.getY() - riverDepth) {
                 riverPos = riverPos.below();
                 if (riverPos.getY() < (int) plateauHeight1) {
-                    checkedSetBlock(level, riverPos, ACBlockRegistry.PURPLE_SODA.get().defaultBlockState());
+                    setRiverBlock(level, riverPos, ACBlockRegistry.PURPLE_SODA.get().defaultBlockState());
                     level.scheduleTick(riverPos, ACFluidRegistry.PURPLE_SODA_FLUID_SOURCE.get(), ACFluidRegistry.PURPLE_SODA_FLUID_SOURCE.get().getTickDelay(level));
                 } else {
-                    checkedSetBlock(level, riverPos, Blocks.CAVE_AIR.defaultBlockState());
+                    setRiverBlock(level, riverPos, Blocks.CAVE_AIR.defaultBlockState());
                 }
             }
-            checkedSetBlock(level, riverPos.below(), ACBlockRegistry.BLOCK_OF_CHOCOLATE.get().defaultBlockState());
+            setRiverBlock(level, riverPos.below(), ACBlockRegistry.BLOCK_OF_CHOCOLATE.get().defaultBlockState());
             return true;
         }else if(riveriness < RIVER_BANK_WIDTH_SQ){
             for(int i = 0; i < 2 + level.getRandom().nextInt(2); i++){
-                checkedSetBlock(level, blockPos.below(i), ACBlockRegistry.BLOCK_OF_CHOCOLATE.get().defaultBlockState());
+                setRiverBlock(level, blockPos.below(i), ACBlockRegistry.BLOCK_OF_CHOCOLATE.get().defaultBlockState());
             }
             return true;
         }
         return false;
+    }
+
+    // the river bed may reach below this piece, so only the chunk limits it; the pieces underneath ran before
+    private void setRiverBlock(WorldGenLevel level, BlockPos pos, BlockState state) {
+        if (this.getBoundingBox().isInside(pos.getX(), this.getBoundingBox().minY(), pos.getZ()) && !level.getBlockState(pos).is(Blocks.BEDROCK)) {
+            level.setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        }
     }
 
     private double getRiveriness(BlockPos blockPos){

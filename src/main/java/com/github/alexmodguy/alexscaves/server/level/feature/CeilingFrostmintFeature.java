@@ -30,49 +30,42 @@ public class CeilingFrostmintFeature extends Feature<NoneFeatureConfiguration> {
         RandomSource randomsource = context.random();
         boolean aboveSoda = false;
         BlockPos.MutableBlockPos scanPos = new BlockPos.MutableBlockPos();
-        for (scanPos.set(context.origin()); scanPos.getY() > worldgenlevel.getMinBuildHeight(); scanPos.move(0, -1, 0)) {
-            if (worldgenlevel.getBlockState(scanPos).is(ACBlockRegistry.PURPLE_SODA.get())) {
-                aboveSoda = true;
-                break;
+        // the origin is the ceiling block itself: soda bottles and bridges are not cave ceiling
+        BlockState ceiling = worldgenlevel.getBlockState(context.origin());
+        if (ceiling.is(ACBlockRegistry.CAKE_LAYER.get()) || ceiling.is(ACBlockRegistry.BLOCK_OF_CHOCOLATE.get())) {
+            scanPos.set(context.origin()).move(0, -1, 0);
+            while (scanPos.getY() > worldgenlevel.getMinBuildHeight() && (worldgenlevel.isEmptyBlock(scanPos) || worldgenlevel.getBlockState(scanPos).is(ACBlockRegistry.FROSTMINT.get()))) {
+                scanPos.move(0, -1, 0);
             }
+            aboveSoda = worldgenlevel.getBlockState(scanPos).is(ACBlockRegistry.PURPLE_SODA.get());
         }
         if (aboveSoda) {
-            for (scanPos.set(context.origin()); scanPos.getY() >= worldgenlevel.getMaxBuildHeight() - 3; scanPos.move(0, 1, 0)) {
-                if (!worldgenlevel.isEmptyBlock(scanPos)) {
-                    break;
+            BlockPos blockpos = context.origin();
+            for (int l = 0; l < 3; ++l) {
+                int i = 1 + randomsource.nextInt(2);
+                int j = 1 + randomsource.nextInt(2);
+                int k = 1 + randomsource.nextInt(2);
+                float f = (float) (i + j + k) * 0.333F + 0.5F;
+                double radius = f * f;
+                for (BlockPos replacePos : BlockPos.betweenClosed(blockpos.offset(-i, -j, -k), blockpos.offset(i, j, k))) {
+                    BlockState replaceState = worldgenlevel.getBlockState(replacePos);
+                    double dist = replacePos.distSqr(blockpos);
+                    if (dist <= radius && randomsource.nextFloat() < 0.75F && (replaceState.is(ACBlockRegistry.CAKE_LAYER.get()) || replaceState.is(ACBlockRegistry.BLOCK_OF_CHOCOLATE.get()))) {
+                        worldgenlevel.setBlock(replacePos, dist <= radius / 2 ? ACBlockRegistry.CYAN_ROCK_CANDY.get().defaultBlockState() : ACBlockRegistry.WHITE_ROCK_CANDY.get().defaultBlockState(), 3);
+                    }
                 }
             }
-            if (scanPos.getY() >= worldgenlevel.getMaxBuildHeight() - 3) {
-                return false;
-            } else {
-                BlockPos blockpos = scanPos.immutable();
-                for (int l = 0; l < 3; ++l) {
-                    int i = 1 + randomsource.nextInt(2);
-                    int j = 1 + randomsource.nextInt(2);
-                    int k = 1 + randomsource.nextInt(2);
-                    float f = (float) (i + j + k) * 0.333F + 0.5F;
-                    double radius = f * f;
-                    for (BlockPos replacePos : BlockPos.betweenClosed(blockpos.offset(-i, -j, -k), blockpos.offset(i, j, k))) {
-                        BlockState replaceState = worldgenlevel.getBlockState(replacePos);
-                        double dist = replacePos.distSqr(blockpos);
-                        if (dist <= radius && randomsource.nextFloat() < 0.75F && (replaceState.is(ACBlockRegistry.CAKE_LAYER.get()) || replaceState.is(ACBlockRegistry.BLOCK_OF_CHOCOLATE.get()))) {
-                            worldgenlevel.setBlock(replacePos, dist <= radius / 2 ? ACBlockRegistry.CYAN_ROCK_CANDY.get().defaultBlockState() : ACBlockRegistry.WHITE_ROCK_CANDY.get().defaultBlockState(), 3);
-                        }
+            for (int i = 0; i < randomsource.nextInt(5); i++) {
+                BlockPos offset = blockpos.offset(randomsource.nextInt(2) - 1, 2, randomsource.nextInt(2) - 1);
+                int length = 0;
+                int maxLength = 2 + randomsource.nextInt(4);
+                while (length <= maxLength) {
+                    offset = offset.below();
+                    if (!worldgenlevel.getBlockState(offset).is(ACBlockRegistry.FROSTMINT.get())) {
+                        worldgenlevel.setBlock(offset, ACBlockRegistry.FROSTMINT.get().defaultBlockState().setValue(FrostmintBlock.TYPE, length == maxLength && randomsource.nextBoolean() ? SlabType.TOP : SlabType.DOUBLE), 2);
                     }
+                    length++;
                 }
-                for (int i = 0; i < randomsource.nextInt(5); i++) {
-                    BlockPos offset = blockpos.offset(randomsource.nextInt(2) - 1, 2, randomsource.nextInt(2) - 1);
-                    int length = 0;
-                    int maxLength = 2 + randomsource.nextInt(4);
-                    while (length <= maxLength) {
-                        offset = offset.below();
-                        if (!worldgenlevel.getBlockState(offset).is(ACBlockRegistry.FROSTMINT.get())) {
-                            worldgenlevel.setBlock(offset, ACBlockRegistry.FROSTMINT.get().defaultBlockState().setValue(FrostmintBlock.TYPE, length == maxLength && randomsource.nextBoolean() ? SlabType.TOP : SlabType.DOUBLE), 2);
-                        }
-                        length++;
-                    }
-                }
-
             }
             return true;
         } else {

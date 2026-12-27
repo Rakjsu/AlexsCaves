@@ -46,6 +46,10 @@ public class AcidVentFeature extends Feature<NoneFeatureConfiguration> {
         if (!hasClearance(level, ventBottom, height)) {
             return;
         }
+        // nothing under the acid: the side vents may land past a ledge
+        if (level.isEmptyBlock(ventBottom.below())) {
+            return;
+        }
         ventBottom = ventBottom.below();
         drawOrb(level, ventBottom, randomsource, 1 + randomsource.nextInt(1), 2 + randomsource.nextInt(3), 1 + randomsource.nextInt(1));
         level.setBlock(ventBottom.north(), Blocks.TUFF.defaultBlockState(), 2);

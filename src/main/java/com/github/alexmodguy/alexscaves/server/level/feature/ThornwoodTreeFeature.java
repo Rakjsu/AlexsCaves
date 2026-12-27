@@ -9,6 +9,7 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
@@ -155,6 +156,6 @@ public class ThornwoodTreeFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     private static boolean canReplace(BlockState state) {
-        return (state.isAir() || state.canBeReplaced() || state.is(ACBlockRegistry.THORNWOOD_BRANCH.get()) || state.is(BlockTags.DIRT) || state.is(Blocks.PACKED_MUD)) && !state.is(ACTagRegistry.UNMOVEABLE);
+        return (state.isAir() || state.canBeReplaced() || state.is(ACBlockRegistry.THORNWOOD_BRANCH.get()) || state.is(BlockTags.DIRT) || state.is(Blocks.PACKED_MUD)) && !state.is(ACTagRegistry.UNMOVEABLE) && !state.getFluidState().is(FluidTags.LAVA);
     }
 }

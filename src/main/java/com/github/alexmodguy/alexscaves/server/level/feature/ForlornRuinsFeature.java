@@ -21,7 +21,7 @@ public class ForlornRuinsFeature extends UndergroundRuinsFeature {
 
     @Override
     protected boolean canGenerateAt(WorldGenLevel level, BlockPos blockpos) {
-        return level.getBlockState(blockpos).is(Blocks.PACKED_MUD);
+        return level.getBlockState(blockpos).is(Blocks.PACKED_MUD) && level.getFluidState(blockpos.above()).isEmpty();
     }
 
     public void processBoundingBox(WorldGenLevel level, BoundingBox boundingBox, RandomSource randomsource) {

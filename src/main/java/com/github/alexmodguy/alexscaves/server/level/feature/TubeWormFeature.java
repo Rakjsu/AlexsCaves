@@ -6,6 +6,7 @@ import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -33,7 +34,7 @@ public class TubeWormFeature extends Feature<NoneFeatureConfiguration> {
             for (int i = 0; i < 4 + randomsource.nextInt(4); i++) {
                 BlockPos wormAt = ventBottom.immutable().offset(randomsource.nextInt(10) - 5, randomsource.nextInt(4), randomsource.nextInt(10) - 5);
                 Direction wormAttachDirection = Direction.DOWN;
-                Direction randomDirection = Direction.from2DDataValue(2 + randomsource.nextInt(3));
+                Direction randomDirection = Direction.from2DDataValue(randomsource.nextInt(4));
                 BlockPos wormAttachedToPos;
                 BlockPos randomPos = wormAt.relative(randomDirection);
                 BlockState randomState = level.getBlockState(randomPos);
@@ -75,15 +76,15 @@ public class TubeWormFeature extends Feature<NoneFeatureConfiguration> {
             BlockState wormState = defaultWormState;
             prevWorm.set(worm);
             if (worm.getY() > level.getSeaLevel() - 30) {
-                return;
+                break;
             }
             if (canBranch) {
                 if (randomsource.nextBoolean()) {
-                    Direction randomDirection = Direction.from2DDataValue(2 + randomsource.nextInt(3));
+                    Direction randomDirection = Direction.from2DDataValue(randomsource.nextInt(4));
                     worm.move(randomDirection.getStepX(), randomDirection.getStepY(), randomDirection.getStepZ());
                     if (!level.getFluidState(worm).isEmpty()) {
                         if(!level.getBlockState(worm).is(Blocks.WATER) || !level.getBlockState(worm).canBeReplaced()){
-                            return;
+                            break;
                         }
                         if(level.getBlockState(prevWorm).canBeReplaced() || level.getBlockState(prevWorm).is(ACBlockRegistry.TUBE_WORM.get())){
                             level.setBlock(prevWorm, wormState.setValue(TubeWormBlock.TUBE_TYPE, TubeWormBlock.TubeShape.TURN).setValue(TubeWormBlock.FACING, randomDirection), 3);
@@ -99,9 +100,11 @@ public class TubeWormFeature extends Feature<NoneFeatureConfiguration> {
                 worm.move(0, 1, 0);
                 canBranch = placedWorms > 1;
             }
-            if (level.getFluidState(worm).isEmpty()) {
-                break;
-            } else if(level.getBlockState(worm).canBeReplaced()){
+            // an unchosen branch stays in place for one step, anything else in the way ends the worm
+            if (!worm.equals(prevWorm)) {
+                if (!level.getFluidState(worm).is(FluidTags.WATER) || !level.getBlockState(worm).canBeReplaced()) {
+                    break;
+                }
                 level.setBlock(worm, wormState, 3);
             }
 
