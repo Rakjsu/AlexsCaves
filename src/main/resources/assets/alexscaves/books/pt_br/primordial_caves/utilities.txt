@@ -1,12 +1,12 @@
 
 
-	Ocasionalmente, ao quebrar âmbar, pode ser descoberto uma Curiosidade de Âmbar. Elas podem ser usadas para criar §lMonólitos §lde §lÂmbar§r, que também podem ser vistos pontuando as Cavernas Primordiais. Os Monólitos de Âmbar podem repovoar a área próxima com animais ao longo de alguns dias. O tipo de animal gerado depende da presença de animais próximos e da taxa natural de ocorrência desse animal. É possível que os Monólitos de Âmbar sejam a razão pela qual as Cavernas Primordiais permaneceram as mesmas por eras.
+    Ocasionalmente, ao quebrar âmbar, pode ser descoberto uma Curiosidade de Âmbar. Elas podem ser usadas para criar §lMonólitos §lde §lÂmbar§r, que também podem ser vistos pontuando as Cavernas Primordiais. Os Monólitos de Âmbar podem repovoar a área próxima com animais ao longo de alguns dias. O tipo de animal gerado depende da presença de animais próximos e da taxa natural de ocorrência desse animal. É possível que os Monólitos de Âmbar sejam a razão pela qual as Cavernas Primordiais permaneceram as mesmas por eras.
 
 
 
 
 
-	Os numerosos itens de comida das Cavernas Primordiais podem ser cozidos ou transformados diretamente em diferentes pratos.
+    Os numerosos itens de comida das Cavernas Primordiais podem ser cozidos ou transformados diretamente em diferentes pratos.
 
 
 
@@ -39,7 +39,7 @@
 
 
     O Costeleta de Dinossauro Assada também pode ser diretamente transformado em doze §lNuggets §lde §lDinossauro§r.
-	Com o Osso Pesado deixado por muitos dinossauros maiores, o §lPorrete §lPrimitivo§r pode ser fabricado.
+    Com o Osso Pesado deixado por muitos dinossauros maiores, o §lPorrete §lPrimitivo§r pode ser fabricado.
 
 
 

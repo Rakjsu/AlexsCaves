@@ -53,7 +53,7 @@
 
 
     Os Dispositivos Notadores também podem ser combinados com uma Barra de Ferro para criar quatro Luzes Magnéticas.
-	O Peso-Pesado, obtido dos Boundóides, pode ser usado para criar um §lEsmagador §lde §lPedreira §lMagnéticoa§r.
+    O Peso-Pesado, obtido dos Boundóides, pode ser usado para criar um §lEsmagador §lde §lPedreira §lMagnéticoa§r.
 
 
 

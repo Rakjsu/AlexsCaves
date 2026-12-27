@@ -8,7 +8,7 @@
 
 
     Essa capacidade de iluminação confere ao bioma uma luminosidade equivalente ao dia na superfície, explicando a ausência de monstros e o crescimento de plantas pré-históricas neste bioma.
-	Principalmente entre elas estão as árvores Araucaria que cobrem a paisagem, junto com Árvores Antigas da Selva, Samambaias Cacheadas, Cicadáceas e Plantas Carnívoras. O solo é coberto de musgo e grama, e lagos lamacentos aparecem pelo chão da caverna.
+    Principalmente entre elas estão as árvores Araucaria que cobrem a paisagem, junto com Árvores Antigas da Selva, Samambaias Cacheadas, Cicadáceas e Plantas Carnívoras. O solo é coberto de musgo e grama, e lagos lamacentos aparecem pelo chão da caverna.
 
 
 
