@@ -90,6 +90,8 @@ public abstract class GameRendererMixin {
             poseStack.pushPose();
             poseStack.translate(offset.x, offset.y, offset.z);
             SubmarineRenderer.renderSubFirstPerson(submarine, partialTicks, poseStack, renderBuffers.bufferSource());
+            // Draw it now: renderItemInHand replaces the projection and model-view matrices, and batching mods would only draw it after that
+            renderBuffers.bufferSource().endBatch();
             poseStack.popPose();
         }
     }
