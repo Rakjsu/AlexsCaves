@@ -15,6 +15,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
@@ -90,12 +91,12 @@ public class ResistorShieldItem extends ShieldItem {
         if (i >= 10 && i % 5 == 0) {
             AABB bashBox = living.getBoundingBox().inflate(5, 1, 5);
             for (LivingEntity entity : living.level().getEntitiesOfClass(LivingEntity.class, bashBox)) {
-                if (!living.isAlliedTo(entity) && !entity.equals(living) && entity.distanceTo(living) <= range) {
+                if (canShock(living, entity) && !entity.equals(living) && entity.distanceTo(living) <= range) {
                     entity.hurt(living.damageSources().mobAttack(living), firstHit ? 6 + (slamEnchantAmount * 3) : 2);
                     if (scarlet) {
                         entity.knockback(firstHit ? 0.5D : 0.2D, entity.getX() - living.getX(), entity.getZ() - living.getZ());
                     } else {
-                        entity.knockback(firstHit ? 0.5D : 0.2D, living.getX() - living.getX(), living.getZ() - entity.getZ());
+                        entity.knockback(firstHit ? 0.5D : 0.2D, living.getX() - entity.getX(), living.getZ() - entity.getZ());
                     }
                 }
             }
@@ -103,6 +104,14 @@ public class ResistorShieldItem extends ShieldItem {
         if (i == 10 && !level.isClientSide) {
             stack.hurtAndBreak(1, living, EquipmentSlot.MAINHAND);
         }
+    }
+
+    private static boolean canShock(LivingEntity user, LivingEntity target) {
+        if (!user.isAlliedTo(target)) {
+            return true;
+        }
+        boolean ownPet = target instanceof OwnableEntity ownable && user.getUUID().equals(ownable.getOwnerUUID());
+        return !ownPet && user.getTeam() != null && user.getTeam().isAllowFriendlyFire();
     }
 
     public boolean isValidRepairItem(ItemStack item, ItemStack repairItem) {
