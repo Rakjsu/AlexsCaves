@@ -90,7 +90,8 @@ public class RadgillEntity extends WaterAnimal implements Bucketable {
                 return new PathFinder(this.nodeEvaluator, p_26598_);
             }
 
-            public boolean isInLiquid() {
+            @Override
+            protected boolean canUpdatePath() {
                 return RadgillEntity.this.checkInLiquid();
             }
         };

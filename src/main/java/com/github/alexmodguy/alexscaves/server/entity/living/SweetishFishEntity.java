@@ -93,7 +93,8 @@ public class SweetishFishEntity extends WaterAnimal implements Bucketable, HasGu
                 return new PathFinder(this.nodeEvaluator, p_26598_);
             }
 
-            public boolean isInLiquid() {
+            @Override
+            protected boolean canUpdatePath() {
                 return SweetishFishEntity.this.isInLiquidInternal();
             }
         };
