@@ -5,11 +5,11 @@ import com.github.alexmodguy.alexscaves.server.item.HazmatArmorItem;
 import com.github.alexmodguy.alexscaves.server.misc.ACDamageTypes;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-
-import java.util.List;
+import net.neoforged.neoforge.common.EffectCure;
+import net.neoforged.neoforge.common.EffectCures;
 
 public class IrradiatedEffect extends MobEffect {
 
@@ -45,8 +45,9 @@ public class IrradiatedEffect extends MobEffect {
         }
     }
 
-    public List<ItemStack> getCurativeItems() {
-        return List.of();
+    @Override
+    public void fillEffectCures(java.util.Set<EffectCure> cures, MobEffectInstance instance) {
+        cures.add(EffectCures.PROTECTED_BY_TOTEM);
     }
 
 }

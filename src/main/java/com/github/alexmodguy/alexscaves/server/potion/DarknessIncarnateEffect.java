@@ -10,10 +10,9 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.LightLayer;
-
-import java.util.List;
+import net.neoforged.neoforge.common.EffectCure;
+import net.neoforged.neoforge.common.EffectCures;
 
 public class DarknessIncarnateEffect extends MobEffect {
 
@@ -37,8 +36,9 @@ public class DarknessIncarnateEffect extends MobEffect {
         return true;
     }
 
-    public List<ItemStack> getCurativeItems() {
-        return List.of();
+    @Override
+    public void fillEffectCures(java.util.Set<EffectCure> cures, MobEffectInstance instance) {
+        cures.add(EffectCures.PROTECTED_BY_TOTEM);
     }
 
     public void onEffectStarted(LivingEntity entity, int i) {

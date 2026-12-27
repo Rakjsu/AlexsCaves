@@ -10,10 +10,9 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffectUtil;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.List;
+import net.neoforged.neoforge.common.EffectCure;
+import net.neoforged.neoforge.common.EffectCures;
 
 public class BubbledEffect extends MobEffect {
 
@@ -73,7 +72,8 @@ public class BubbledEffect extends MobEffect {
         }
     }
 
-    public List<ItemStack> getCurativeItems() {
-        return List.of();
+    @Override
+    public void fillEffectCures(java.util.Set<EffectCure> cures, MobEffectInstance instance) {
+        cures.add(EffectCures.PROTECTED_BY_TOTEM);
     }
 }
