@@ -20,7 +20,10 @@ import net.minecraft.world.damagesource.DamageSources;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -58,6 +61,7 @@ public class CandyCaneHookEntity extends ThrowableProjectile {
     private double lyd;
     private double lzd;
     private boolean wasReeling = false;
+    private boolean sawHookedEntity = false;
 
     public CandyCaneHookEntity(EntityType type, Level level) {
         super(type, level);
@@ -136,6 +140,12 @@ public class CandyCaneHookEntity extends ThrowableProjectile {
         if (!level().isClientSide) {
             this.entityData.set(OWNER_ID, owner == null ? -1 : owner.getId());
             this.entityData.set(HOOKED_ENTITY_ID, hooked == null ? -1 : hooked.getId());
+            if (hooked != null && hooked.isAlive()) {
+                sawHookedEntity = true;
+            } else if (sawHookedEntity && getHookedEntityUUID() != null) {
+                releaseHookedEntity(playerOwner);
+                hooked = null;
+            }
             boolean reelingFromHook = isOwnerHoldingHook(false);
             if (!isReeling() && reelingFromHook || playerOwner != null && playerOwner.isShiftKeyDown()) {
                 this.setReeling(true);
@@ -184,7 +194,8 @@ public class CandyCaneHookEntity extends ThrowableProjectile {
                 }
                 if (favoredToHookTo != null) {
                     this.setHookedEntityUUID(favoredToHookTo.getUUID());
-                    if(this.getDamage() != 0){
+                    // items and xp orbs have so little health that the enchantment would destroy them
+                    if(this.getDamage() != 0 && !(favoredToHookTo instanceof ItemEntity) && !(favoredToHookTo instanceof ExperienceOrb)){
                         DamageSource damageSource = this.damageSources().thrown(this, owner);
                         favoredToHookTo.hurt(damageSource, this.getDamage());
                     }
@@ -252,6 +263,19 @@ public class CandyCaneHookEntity extends ThrowableProjectile {
         }
     }
 
+    private void releaseHookedEntity(@Nullable Player playerOwner) {
+        sawHookedEntity = false;
+        this.setHookedEntityUUID(null);
+        this.setHookedPosition(null);
+        this.setReeling(true);
+        if (playerOwner != null && isOwnerHoldingHook(true)) {
+            ItemStack itemStack = playerOwner.getItemInHand(getHandLaunchedFrom());
+            if (itemStack.getItem() instanceof CandyCaneHookItem) {
+                CandyCaneHookItem.setReelingIn(itemStack, true);
+            }
+        }
+    }
+
     public void fling() {
         Vec3 flingFrom = this.getHookedPosition();
         Entity hooked = this.getHookedEntity();
@@ -267,6 +291,9 @@ public class CandyCaneHookEntity extends ThrowableProjectile {
                 Vec3 newDelta = owner.position().subtract(hooked.position()).scale(0.2F);
                 if (newDelta.length() > 1.0F) {
                     newDelta = newDelta.scale(1.0F);
+                }
+                if (!(hooked instanceof LivingEntity) && newDelta.length() > 1.0F) {
+                    newDelta = newDelta.normalize();
                 }
                 hooked.setDeltaMovement(newDelta.add(0, 0.2, 0).add(hooked.getDeltaMovement()));
             }
