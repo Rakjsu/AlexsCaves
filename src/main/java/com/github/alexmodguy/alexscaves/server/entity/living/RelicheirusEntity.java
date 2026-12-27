@@ -309,6 +309,11 @@ public class RelicheirusEntity extends DinosaurEntity implements IAnimatedEntity
         return this.isBaby() ? 0.25F : 1.0F;
     }
 
+    // getScale() already shrinks babies; since 1.21 the hitbox is also multiplied by the age scale
+    public float getAgeScale() {
+        return 1.0F;
+    }
+
     public BlockPos getStandAtTreePos(BlockPos target) {
         Vec3 vec3 = Vec3.atCenterOf(target).subtract(this.position());
         float f = -((float) Mth.atan2(vec3.x, vec3.z)) * 180.0F / (float) Math.PI;

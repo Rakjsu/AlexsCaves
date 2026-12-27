@@ -1302,7 +1302,7 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
 
     @Override
     public EntityDimensions getDefaultDimensions(Pose poseIn) {
-        return this.isTremorzillaSwimming() ? SWIMMING_SIZE.scale(this.getScale()) : super.getDefaultDimensions(poseIn);
+        return this.isTremorzillaSwimming() ? SWIMMING_SIZE : super.getDefaultDimensions(poseIn);
     }
 
     public boolean isTremorzillaSwimming() {
@@ -1418,6 +1418,11 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
 
     public float getScale() {
         return this.isBaby() ? 0.15F : 1.0F;
+    }
+
+    // getScale() already shrinks babies; since 1.21 the hitbox is also multiplied by the age scale
+    public float getAgeScale() {
+        return 1.0F;
     }
 
     @Override

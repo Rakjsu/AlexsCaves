@@ -395,6 +395,11 @@ public class TremorsaurusEntity extends DinosaurEntity implements KeybindUsingMo
         return this.isBaby() ? 0.25F : 1.0F;
     }
 
+    // getScale() already shrinks babies; since 1.21 the hitbox is also multiplied by the age scale
+    public float getAgeScale() {
+        return 1.0F;
+    }
+
     public void calculateEntityAnimation(boolean flying) {
         float f1 = (float) Mth.length(this.getX() - this.lastStompX, 0, this.getZ() - this.lastStompZ);
         float walkSpeed = 4.0F;

@@ -380,6 +380,11 @@ public class AtlatitanEntity extends SauropodBaseEntity implements KeybindUsingM
         return this.isBaby() ? 0.15F : 1.0F;
     }
 
+    // getScale() already shrinks babies; since 1.21 the hitbox is also multiplied by the age scale
+    public float getAgeScale() {
+        return 1.0F;
+    }
+
     protected SoundEvent getAmbientSound() {
         return ACSoundRegistry.ATLATITAN_IDLE.get();
     }
