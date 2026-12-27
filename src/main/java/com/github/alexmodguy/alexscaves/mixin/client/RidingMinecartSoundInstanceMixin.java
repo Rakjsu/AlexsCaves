@@ -32,7 +32,7 @@ public abstract class RidingMinecartSoundInstanceMixin extends AbstractTickableS
             cancellable = true
     )
     public void ac_tick(CallbackInfo ci) {
-        if (((MinecartAccessor) minecart).isOnMagLevRail()) {
+        if (!minecart.isRemoved() && ((MinecartAccessor) minecart).isOnMagLevRail()) {
             volume = 0.0F;
             ci.cancel();
         }
