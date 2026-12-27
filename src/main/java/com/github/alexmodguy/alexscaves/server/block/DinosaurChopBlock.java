@@ -42,6 +42,8 @@ public class DinosaurChopBlock extends Block implements SimpleWaterloggedBlock {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     public final Map<BlockState, VoxelShape> shapeMap = new HashMap<>();
 
+    private static final int MAX_FIRE_GAP = 5;
+
     private final int foodAmount;
     private final float saturationAmount;
 
@@ -179,7 +181,8 @@ public class DinosaurChopBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     private boolean isFireBelow(Level level, BlockPos pos) {
-        while (level.getBlockState(pos).isAir() && pos.getY() > level.getMinBuildHeight()) {
+        int gap = 0;
+        while (level.getBlockState(pos).isAir() && gap++ < MAX_FIRE_GAP && pos.getY() > level.getMinBuildHeight()) {
             pos = pos.below();
         }
         BlockState fireState = level.getBlockState(pos);
@@ -188,6 +191,11 @@ public class DinosaurChopBlock extends Block implements SimpleWaterloggedBlock {
         } else {
             return fireState.is(ACTagRegistry.COOKS_MEAT_BLOCKS);
         }
+    }
+
+    @Override
+    public boolean hasAnalogOutputSignal(BlockState blockState) {
+        return true;
     }
 
     public int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos) {
