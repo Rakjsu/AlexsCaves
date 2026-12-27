@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.level.structure.piece;
 
+import net.minecraft.world.level.block.Block;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.block.ForsakenIdolBlock;
 import com.github.alexmodguy.alexscaves.server.block.ThornwoodBranchBlock;
@@ -151,7 +152,7 @@ public class ForlornBridgeStructurePiece extends StructurePiece {
 
     public void checkedSetBlock(WorldGenLevel level, BlockPos position, BlockState state) {
         if (this.getBoundingBox().isInside(position)) {
-            level.setBlock(position, state, 128);
+            level.setBlock(position, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         }
     }
 

@@ -167,7 +167,7 @@ public class DonutArchStructurePiece extends StructurePiece {
 
     public void checkedSetBlock(WorldGenLevel level, BlockPos position, BlockState state) {
         if (this.getBoundingBox().isInside(position)) {
-            level.setBlock(position, state, 128);
+            level.setBlock(position, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         }
     }
 

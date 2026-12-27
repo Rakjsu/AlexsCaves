@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.level.structure.piece;
 
+import java.util.List;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -103,6 +106,11 @@ public abstract class AbstractCaveGenerationStructurePiece extends StructurePiec
                         }
                     }
                 }
+                // /place runs on a live level: clients keep the old biomes unless they are resent
+                if (level instanceof ServerLevel serverLevel) {
+                    chunkAccess.setUnsaved(true);
+                    serverLevel.getChunkSource().chunkMap.resendBiomesForChunks(List.of(chunkAccess));
+                }
             }
         }catch (Exception e){
             replaceBiomesError = true;
@@ -113,7 +121,7 @@ public abstract class AbstractCaveGenerationStructurePiece extends StructurePiec
 
     public void checkedSetBlock(WorldGenLevel level, BlockPos position, BlockState state) {
         if (this.getBoundingBox().isInside(position)) {
-            level.setBlock(position, state, 128);
+            level.setBlock(position, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         }
     }
 

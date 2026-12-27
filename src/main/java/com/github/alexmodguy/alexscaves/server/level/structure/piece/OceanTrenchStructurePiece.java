@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.level.structure.piece;
 
+import net.minecraft.world.level.block.Block;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.level.biome.ACBiomeRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACMath;
@@ -139,7 +140,7 @@ public class OceanTrenchStructurePiece extends AbstractCaveGenerationStructurePi
             } else {
                 toSet = ACBlockRegistry.ABYSSMARINE.get().defaultBlockState();
             }
-            level.setBlock(carve, toSet, 128);
+            level.setBlock(carve, toSet, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         }
 
     }
