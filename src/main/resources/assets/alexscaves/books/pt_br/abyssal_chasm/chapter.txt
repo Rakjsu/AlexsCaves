@@ -13,7 +13,7 @@
 
 
 
-    Bem-vindo as Fendas Abissais...
+    Bem-vindo às Fendas Abissais...
 
     • {Introdução|abyssal_chasm/general.json}
     • {Recursos|abyssal_chasm/resources.json}

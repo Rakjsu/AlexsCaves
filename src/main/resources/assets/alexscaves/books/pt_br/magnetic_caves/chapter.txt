@@ -13,7 +13,7 @@
 
 
 
-    Bem-vindo as Cavernas Magnéticas...
+    Bem-vindo às Cavernas Magnéticas...
 
     • {Introdução|magnetic_caves/general.json}
     • {Recursos|magnetic_caves/resources.json}

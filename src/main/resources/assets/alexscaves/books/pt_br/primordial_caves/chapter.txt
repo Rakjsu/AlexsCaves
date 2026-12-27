@@ -13,7 +13,7 @@
 
 
 
-    Bem-vindo as Cavernas Primordiais...
+    Bem-vindo às Cavernas Primordiais...
 
     • {Introdução|primordial_caves/general.json}
     • {Recursos|primordial_caves/resources.json}
@@ -24,4 +24,6 @@
         • {Trilocaris|primordial_caves/trilocaris.json}
         • {Tremorsaurus|primordial_caves/tremorsaurus.json}
         • {Relicheirus|primordial_caves/relicheirus.json}
+        • {Luxtructosaurus|primordial_caves/luxtructosaurus.json}
+        • {Atlatitan|primordial_caves/atlatitan.json}
     • {Utilidades|primordial_caves/utilities.json}

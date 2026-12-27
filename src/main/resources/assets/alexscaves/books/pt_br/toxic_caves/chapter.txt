@@ -13,7 +13,7 @@
 
 
 
-     Bem-vindo as Cavernas Tóxicas...
+     Bem-vindo às Cavernas Tóxicas...
 
     • {Introdução|toxic_caves/general.json}
     • {Recursos|toxic_caves/resources.json}
@@ -23,4 +23,5 @@
         • {Cerebroico|toxic_caves/brainiac.json}
         • {Gamarata|toxic_caves/gammaroach.json}
         • {Radigato|toxic_caves/raycat.json}
+        • {Tremorzilla|toxic_caves/tremorzilla.json}
     • {Utilidades|toxic_caves/utilities.json}
