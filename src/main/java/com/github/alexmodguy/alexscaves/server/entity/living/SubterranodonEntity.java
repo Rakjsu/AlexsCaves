@@ -536,12 +536,14 @@ public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, F
             ItemStack itemStack = player.getItemInHand(hand);
             if (!this.isTame() && (itemStack.is(ACItemRegistry.TRILOCARIS_TAIL.get()) || itemStack.is(ACItemRegistry.COOKED_TRILOCARIS_TAIL.get()))) {
                 this.usePlayerItem(player, hand, itemStack);
-                if (getRandom().nextInt(3) == 0) {
-                    this.tame(player);
-                    this.clearRestriction();
-                    this.level().broadcastEntityEvent(this, (byte) 7);
-                } else {
-                    this.level().broadcastEntityEvent(this, (byte) 6);
+                if (!level().isClientSide) {
+                    if (getRandom().nextInt(3) == 0) {
+                        this.tame(player);
+                        this.clearRestriction();
+                        this.level().broadcastEntityEvent(this, (byte) 7);
+                    } else {
+                        this.level().broadcastEntityEvent(this, (byte) 6);
+                    }
                 }
                 return InteractionResult.SUCCESS;
             }

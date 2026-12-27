@@ -532,11 +532,13 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
         if (itemstack.is(ACItemRegistry.CARAMEL_APPLE.get())) {
             if (!isTame()) {
                 this.usePlayerItem(player, hand, itemstack);
-                if (getRandom().nextInt(3) == 0) {
-                    this.tame(player);
-                    this.level().broadcastEntityEvent(this, (byte) 7);
-                } else {
-                    this.level().broadcastEntityEvent(this, (byte) 6);
+                if (!level().isClientSide) {
+                    if (getRandom().nextInt(3) == 0) {
+                        this.tame(player);
+                        this.level().broadcastEntityEvent(this, (byte) 7);
+                    } else {
+                        this.level().broadcastEntityEvent(this, (byte) 6);
+                    }
                 }
                 return InteractionResult.SUCCESS;
             }
