@@ -58,6 +58,11 @@ public class PrimitiveClubItem extends Item {
         return stack.getCount() == 1;
     }
 
+    @Override
+    public boolean canAttackBlock(BlockState state, Level level, BlockPos pos, Player player) {
+        return !player.isCreative();
+    }
+
     public boolean hurtEnemy(ItemStack stack, LivingEntity hurtEntity, LivingEntity player) {
         stack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
         if (!hurtEntity.level().isClientSide) {

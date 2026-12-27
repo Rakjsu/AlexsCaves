@@ -120,6 +120,10 @@ public class FrostmintSpearEntity extends AbstractArrow {
     }
 
     protected void doPostHurtEffects(LivingEntity living) {
+        // freezing only thaws on the server
+        if (level().isClientSide) {
+            return;
+        }
         living.setTicksFrozen(living.getTicksRequiredToFreeze() + 200);
         ((FrostmintFreezableAccessor)living).setFrostmintFreezing(true);
     }

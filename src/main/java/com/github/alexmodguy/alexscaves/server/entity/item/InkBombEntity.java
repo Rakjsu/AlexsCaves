@@ -66,6 +66,10 @@ public class InkBombEntity extends ThrowableItemProjectile {
     protected void onHitEntity(EntityHitResult hitResult) {
         super.onHitEntity(hitResult);
         hitResult.getEntity().hurt(damageSources().thrown(this, this.getOwner()), 0F);
+        // a hit that only the client predicted would leave effects the server never removes
+        if (this.level().isClientSide) {
+            return;
+        }
         if (hitResult.getEntity() instanceof SubmarineEntity submarine) {
             submarine.setLightsOn(false);
             if (submarine.getFirstPassenger() instanceof Player player) {

@@ -7,10 +7,13 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
+
+import java.util.function.Function;
 
 
 public class ACRenderTypes extends RenderType {
@@ -144,32 +147,39 @@ public class ACRenderTypes extends RenderType {
                 .createCompositeState(true));
     }
 
-    public static RenderType getRadiationGlow(ResourceLocation locationIn) {
+    // one instance per texture: a new one on every call made each mob its own batch
+    private static final Function<ResourceLocation, RenderType> RADIATION_GLOW = Util.memoize((ResourceLocation locationIn) ->
         // Use NEW_ENTITY format since model.renderToBuffer() outputs NEW_ENTITY vertices
-        return create("radiation_glow", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, true, true, RenderType.CompositeState.builder()
-                .setShaderState(RENDERTYPE_IRRADIATED_SHADER)
-                .setCullState(NO_CULL)
-                .setTextureState(new RenderStateShard.TextureStateShard(locationIn, false, false))
-                .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
-                .setLightmapState(LIGHTMAP)
-                .setOverlayState(OVERLAY)
-                .setDepthTestState(LEQUAL_DEPTH_TEST)
-                .setOutputState(IRRADIATED_OUTPUT)
-                .createCompositeState(true));
+        create("radiation_glow", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, true, true, RenderType.CompositeState.builder()
+                    .setShaderState(RENDERTYPE_IRRADIATED_SHADER)
+                    .setCullState(NO_CULL)
+                    .setTextureState(new RenderStateShard.TextureStateShard(locationIn, false, false))
+                    .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
+                    .setLightmapState(LIGHTMAP)
+                    .setOverlayState(OVERLAY)
+                    .setDepthTestState(LEQUAL_DEPTH_TEST)
+                    .setOutputState(IRRADIATED_OUTPUT)
+                    .createCompositeState(true)));
+
+    public static RenderType getRadiationGlow(ResourceLocation locationIn) {
+        return RADIATION_GLOW.apply(locationIn);
     }
 
-    public static RenderType getBlueRadiationGlow(ResourceLocation locationIn) {
+    private static final Function<ResourceLocation, RenderType> BLUE_RADIATION_GLOW = Util.memoize((ResourceLocation locationIn) ->
         // Use NEW_ENTITY format since model.renderToBuffer() outputs NEW_ENTITY vertices
-        return create("blue_radiation_glow", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, true, true, RenderType.CompositeState.builder()
-                .setShaderState(RENDERTYPE_BLUE_IRRADIATED_SHADER)
-                .setCullState(NO_CULL)
-                .setTextureState(new RenderStateShard.TextureStateShard(locationIn, false, false))
-                .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
-                .setLightmapState(LIGHTMAP)
-                .setOverlayState(OVERLAY)
-                .setDepthTestState(LEQUAL_DEPTH_TEST)
-                .setOutputState(IRRADIATED_OUTPUT)
-                .createCompositeState(true));
+        create("blue_radiation_glow", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, true, true, RenderType.CompositeState.builder()
+                    .setShaderState(RENDERTYPE_BLUE_IRRADIATED_SHADER)
+                    .setCullState(NO_CULL)
+                    .setTextureState(new RenderStateShard.TextureStateShard(locationIn, false, false))
+                    .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
+                    .setLightmapState(LIGHTMAP)
+                    .setOverlayState(OVERLAY)
+                    .setDepthTestState(LEQUAL_DEPTH_TEST)
+                    .setOutputState(IRRADIATED_OUTPUT)
+                    .createCompositeState(true)));
+
+    public static RenderType getBlueRadiationGlow(ResourceLocation locationIn) {
+        return BLUE_RADIATION_GLOW.apply(locationIn);
     }
     public static RenderType getGelTriangles(ResourceLocation locationIn) {
         return create("ferrouslime_gel_triangles", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.TRIANGLES, 256, true, true, RenderType.CompositeState.builder()

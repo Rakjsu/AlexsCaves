@@ -117,7 +117,7 @@ public class RaygunRenderHelper {
                 if(firstPersonPass == 0 || firstPersonPass == 1){
                     RaygunRenderHelper.renderRay(poseStack, bufferSource, vec3, useRaygunAmount, ageInTicks, false, blue);
                 }
-                if(firstPersonPass == 0 || firstPersonPass == 2){
+                if((firstPersonPass == 0 || firstPersonPass == 2) && AlexsCaves.CLIENT_CONFIG.radiationGlowEffect.get()){
                     RaygunRenderHelper.renderRay(poseStack, bufferSource, vec3, useRaygunAmount, ageInTicks, true, blue);
                 }
                 poseStack.popPose();
