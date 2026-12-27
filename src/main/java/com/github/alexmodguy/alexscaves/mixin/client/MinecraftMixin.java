@@ -4,7 +4,9 @@ import com.github.alexmodguy.alexscaves.client.ClientProxy;
 import com.github.alexmodguy.alexscaves.client.sound.ACMusics;
 import com.github.alexmodguy.alexscaves.server.entity.util.PossessesCamera;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.Holder;
@@ -15,6 +17,7 @@ import net.minecraft.world.level.biome.Biome;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -33,6 +36,8 @@ public abstract class MinecraftMixin {
 
     @Shadow @Final public Gui gui;
 
+    @Shadow @Final public Options options;
+
     @Inject(method = "Lnet/minecraft/client/Minecraft;startAttack()Z",
             at = @At("HEAD"),
             cancellable = true)
@@ -48,6 +53,25 @@ public abstract class MinecraftMixin {
     private void ac_startUseItem(CallbackInfo ci) {
         if (getCameraEntity() instanceof PossessesCamera) {
             ci.cancel();
+        }
+    }
+
+    @Inject(method = "Lnet/minecraft/client/Minecraft;handleKeybinds()V",
+            at = @At("HEAD"))
+    private void ac_handleKeybinds(CallbackInfo ci) {
+        if (getCameraEntity() instanceof PossessesCamera) {
+            // the player is looking through something else: do not switch or throw away what they are holding
+            ac_ignoreClicks(this.options.keyDrop);
+            ac_ignoreClicks(this.options.keySwapOffhand);
+            for (KeyMapping hotbarSlot : this.options.keyHotbarSlots) {
+                ac_ignoreClicks(hotbarSlot);
+            }
+        }
+    }
+
+    @Unique
+    private static void ac_ignoreClicks(KeyMapping key) {
+        while (key.consumeClick()) {
         }
     }
 
