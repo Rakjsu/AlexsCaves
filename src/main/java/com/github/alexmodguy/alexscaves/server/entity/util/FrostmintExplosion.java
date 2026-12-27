@@ -141,8 +141,9 @@ public class FrostmintExplosion {
 
                             f -= blockstate.getFluidState().isEmpty() ? (blockstate.getBlock().getExplosionResistance() + 0.3F) * 0.3F : 0.0F;
 
-                            set.add(blockpos);
-
+                            if (f > 0.0F) {
+                                set.add(blockpos);
+                            }
 
                             d4 += d0 * (double) 0.3F;
                             d6 += d1 * (double) 0.3F;
@@ -209,7 +210,7 @@ public class FrostmintExplosion {
                                     break;
                                 }
                             }
-                            if (!flag) {
+                            if (!flag && !this.level.isClientSide) {
                                 living.setTicksFrozen(living.getTicksRequiredToFreeze() + 200);
                                 ((FrostmintFreezableAccessor) living).setFrostmintFreezing(true);
                             }
@@ -241,6 +242,9 @@ public class FrostmintExplosion {
                 if (!blockstate.isAir()) {
                     BlockPos blockpos1 = blockpos.immutable();
                     this.level.getProfiler().push("explosion_blocks");
+                    if (dummyExplosion == null) {
+                        dummyExplosion = new Explosion(level, null, this.x, this.y, this.z, this.radius, false, Explosion.BlockInteraction.KEEP);
+                    }
                     Level level1 = this.level;
                     if (level1 instanceof ServerLevel) {
                         ServerLevel serverlevel = (ServerLevel) level1;
@@ -251,12 +255,11 @@ public class FrostmintExplosion {
                         }
 
                         blockstate.spawnAfterBreak(serverlevel, blockpos, ItemStack.EMPTY, flag1);
-                        blockstate.getDrops(lootcontext$builder).forEach((p_46074_) -> {
-                            addBlockDrops(objectarraylist, p_46074_, blockpos1);
-                        });
-                    }
-                    if (dummyExplosion == null) {
-                        dummyExplosion = new Explosion(level, null, this.x, this.y, this.z, this.radius, false, Explosion.BlockInteraction.KEEP);
+                        if (blockstate.canDropFromExplosion(level, blockpos, dummyExplosion)) {
+                            blockstate.getDrops(lootcontext$builder).forEach((p_46074_) -> {
+                                addBlockDrops(objectarraylist, p_46074_, blockpos1);
+                            });
+                        }
                     }
                     blockstate.onBlockExploded(level, blockpos, dummyExplosion);
                     this.level.getProfiler().pop();

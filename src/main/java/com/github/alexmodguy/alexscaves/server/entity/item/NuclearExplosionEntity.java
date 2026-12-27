@@ -26,13 +26,20 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.world.chunk.TicketController;
+import net.neoforged.neoforge.event.EventHooks;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Stack;
 
@@ -42,10 +49,15 @@ public class NuclearExplosionEntity extends Entity {
             ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "nuclear_explosion"), TransientChunkTickets::clearLegacyTickets);
 
     private static final int TREMORZILLA_EGG_HATCH_RADIUS = 36;
+    private static final int REMOVE_FLUID_QUIETLY = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
     private boolean spawnedParticle = false;
     private boolean hatchedTremorzillaEggs = false;
+    private boolean askedToExplode = false;
     private Stack<BlockPos> destroyingChunks = new Stack<>();
+    // after the crater is carved, one more pass removes the liquid that ran back into it
+    private boolean removingLeftoverFluid = false;
+    private final List<BlockPos> shoreline = new ArrayList<>();
     private static final EntityDataAccessor<Float> SIZE = SynchedEntityData.defineId(NuclearExplosionEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> NO_GRIEFING = SynchedEntityData.defineId(NuclearExplosionEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> INTENTIONAL_GAME_DESIGN = SynchedEntityData.defineId(NuclearExplosionEntity.class, EntityDataSerializers.BOOLEAN);
@@ -69,9 +81,37 @@ public class NuclearExplosionEntity extends Entity {
             }
             level().addAlwaysVisibleParticle(ACParticleRegistry.MUSHROOM_CLOUD.get(), true, this.getX(), particleY + 2, this.getZ(), this.getSize(), isIntentionalGameDesign() ? 1.0F : 0.0F, 0);
         }
-        if (tickCount > 40 && destroyingChunks.isEmpty()) {
-            this.remove(RemovalReason.DISCARDED);
+        if (askedToExplode && !isNoGriefing() && AlexsCaves.COMMON_CONFIG.nukeMaxBlockExplosionResistance.get() > 0 && level() instanceof ServerLevel serverLevel) {
+            holdFluids(serverLevel, chunksAffected);
+        }
+        if (removingLeftoverFluid) {
+            for (int i = Math.min(destroyingChunks.size(), 3); i > 0; i--) {
+                removeLeftoverFluid(radius);
+            }
+            if (destroyingChunks.isEmpty()) {
+                for (BlockPos pos : shoreline) {
+                    Fluid fluid = level().getFluidState(pos).getType();
+                    level().scheduleTick(pos, fluid, fluid.getTickDelay(level()));
+                }
+                this.remove(RemovalReason.DISCARDED);
+            } else if (level() instanceof ServerLevel serverLevel) {
+                serverLevel.resetEmptyTime();
+            }
+        } else if (tickCount > 40 && destroyingChunks.isEmpty()) {
+            if (!level().isClientSide && !isNoGriefing() && AlexsCaves.COMMON_CONFIG.nukeMaxBlockExplosionResistance.get() > 0) {
+                removingLeftoverFluid = true;
+                queueChunks(chunksAffected);
+            } else {
+                this.remove(RemovalReason.DISCARDED);
+            }
         } else {
+            if (!level().isClientSide && !askedToExplode) {
+                askedToExplode = true;
+                // land protection cancels explosions through this event
+                if (!isNoGriefing() && EventHooks.onExplosionStart(level(), new Explosion(level(), this, this.getX(), this.getY(), this.getZ(), 10.0F, false, Explosion.BlockInteraction.DESTROY))) {
+                    setNoGriefing(true);
+                }
+            }
             if (!level().isClientSide && !isNoGriefing()) {
                 if (chunkTickets.isEmpty() && !this.isRemoved() && level() instanceof ServerLevel serverLevel) {
                     loadChunksAround(serverLevel);
@@ -81,16 +121,7 @@ public class NuclearExplosionEntity extends Entity {
                     hatchNearbyTremorzillaEggs();
                 }
                 if (destroyingChunks.isEmpty()) {
-                    BlockPos center = this.blockPosition();
-                    int chunks = chunksAffected;
-                    for (int i = -chunks; i <= chunks; i++) {
-                        for (int j = -chunks; j <= chunks; j++) {
-                            for (int k = -chunks; k <= chunks; k++) {
-                                destroyingChunks.push(center.offset(i * 16, j * 16, k * 16));
-                            }
-                        }
-                    }
-                    destroyingChunks.sort((blockPos1, blockPos2) -> Double.compare(blockPos2.distManhattan(this.blockPosition()), blockPos1.distManhattan(this.blockPosition())));
+                    queueChunks(chunksAffected);
                 } else {
                     int tickChunkCount = Math.min(destroyingChunks.size(), 3);
                     for (int i = 0; i < tickChunkCount; i++) {
@@ -162,6 +193,61 @@ public class NuclearExplosionEntity extends Entity {
         return revert * baseDmg;
     }
 
+    private void queueChunks(int chunks) {
+        BlockPos center = this.blockPosition();
+        for (int i = -chunks; i <= chunks; i++) {
+            for (int j = -chunks; j <= chunks; j++) {
+                for (int k = -chunks; k <= chunks; k++) {
+                    destroyingChunks.push(center.offset(i * 16, j * 16, k * 16));
+                }
+            }
+        }
+        destroyingChunks.sort((blockPos1, blockPos2) -> Double.compare(blockPos2.distManhattan(this.blockPosition()), blockPos1.distManhattan(this.blockPosition())));
+    }
+
+    /** The crater takes many ticks to carve: until it is done, liquid must not run into the carved part. */
+    private void holdFluids(ServerLevel serverLevel, int chunks) {
+        BlockPos center = this.blockPosition();
+        int reach = chunks * 16;
+        serverLevel.getFluidTicks().clearArea(BoundingBox.fromCorners(center.offset(-reach, -reach, -reach), center.offset(reach + 15, reach + 15, reach + 15)));
+    }
+
+    private double getTargetRadiusSqr(BlockPos pos, int radius) {
+        float widthSimplexNoise1 = (ACMath.sampleNoise3D(pos.getX(), pos.getY(), pos.getZ(), radius) - 0.5F) * 0.45F + 0.55F;
+        double yDist = ACMath.smin(0.6F - Math.abs(this.blockPosition().getY() - pos.getY()) / (float) radius, 0.6F, 0.2F);
+        return yDist * (radius + widthSimplexNoise1 * radius) * radius;
+    }
+
+    private double getDistanceToCenterSqr(BlockPos pos) {
+        return pos.distToLowCornerSqr(this.blockPosition().getX(), pos.getY() - 1, this.blockPosition().getZ());
+    }
+
+    private void removeLeftoverFluid(int radius) {
+        BlockPos chunkCorner = destroyingChunks.pop();
+        BlockPos.MutableBlockPos carve = new BlockPos.MutableBlockPos();
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                for (int y = 15; y >= 0; y--) {
+                    carve.set(chunkCorner.getX() + x, Mth.clamp(chunkCorner.getY() + y, level().getMinBuildHeight(), level().getMaxBuildHeight()), chunkCorner.getZ() + z);
+                    double targetRadius = getTargetRadiusSqr(carve, radius);
+                    double distToCenter = getDistanceToCenterSqr(carve);
+                    if (distToCenter <= targetRadius) {
+                        BlockState state = level().getBlockState(carve);
+                        if (state.getBlock() instanceof LiquidBlock && isDestroyable(state)) {
+                            level().setBlock(carve, Blocks.AIR.defaultBlockState(), REMOVE_FLUID_QUIETLY);
+                        }
+                    } else {
+                        FluidState fluid = level().getFluidState(carve);
+                        // woken once at the end, so the sea flows back in on its own and what was already running goes on
+                        if (!fluid.isEmpty() && (!fluid.isSource() || distToCenter <= Mth.square(Math.sqrt(Math.max(targetRadius, 0)) + 2))) {
+                            shoreline.add(carve.immutable());
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     private void removeChunk(int radius) {
         BlockPos chunkCorner = destroyingChunks.pop();
         BlockPos.MutableBlockPos carve = new BlockPos.MutableBlockPos();
@@ -180,11 +266,7 @@ public class NuclearExplosionEntity extends Entity {
                 for (int y = 15; y >= 0; y--) {
                     boolean canSetToFire = false;
                     carve.set(chunkCorner.getX() + x, Mth.clamp(chunkCorner.getY() + y, level().getMinBuildHeight(), level().getMaxBuildHeight()), chunkCorner.getZ() + z);
-                    float widthSimplexNoise1 = (ACMath.sampleNoise3D(carve.getX(), carve.getY(), carve.getZ(), radius) - 0.5F) * 0.45F + 0.55F;
-                    double yDist = ACMath.smin(0.6F - Math.abs(this.blockPosition().getY() - carve.getY()) / (float) radius, 0.6F, 0.2F);
-                    double distToCenter = carve.distToLowCornerSqr(this.blockPosition().getX(), carve.getY() - 1, this.blockPosition().getZ());
-                    double targetRadius = yDist * (radius + widthSimplexNoise1 * radius) * radius;
-                    if (distToCenter <= targetRadius) {
+                    if (getDistanceToCenterSqr(carve) <= getTargetRadiusSqr(carve, radius)) {
                         BlockState state = level().getBlockState(carve);
                         if ((!state.isAir() || !state.getFluidState().isEmpty()) && isDestroyable(state)) {
                             carveBelow.set(carve.getX(), carve.getY() - 1, carve.getZ());
@@ -193,12 +275,15 @@ public class NuclearExplosionEntity extends Entity {
                                 tremorzillaEggBlock.spawnDinosaurs(level(), carve, state);
                             }else if (AlexsCaves.COMMON_CONFIG.nukesSpawnItemDrops.get() && random.nextFloat() < itemDropModifier && state.getFluidState().isEmpty()) {
                                 level().destroyBlock(carve, true);
+                            } else if (state.getBlock() instanceof LiquidBlock) {
+                                // telling the neighbors would make the liquid around run into what is already carved
+                                level().setBlock(carve, Blocks.AIR.defaultBlockState(), REMOVE_FLUID_QUIETLY);
                             } else {
                                 state.onBlockExploded(level(), carve, dummyExplosion);
                             }
                         }
                     }
-                    if (canSetToFire && random.nextFloat() < 0.15 && !level().getBlockState(carveBelow).isAir()) {
+                    if (canSetToFire && random.nextFloat() < 0.15 && !level().getBlockState(carveBelow).isAir() && level().getFluidState(carveBelow).isEmpty()) {
                         level().setBlockAndUpdate(carveBelow.above(), Blocks.FIRE.defaultBlockState());
                     }
                 }
