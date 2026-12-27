@@ -16,6 +16,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
+import javax.annotation.Nullable;
+
 public class SeekingArrowEntity extends AbstractArrow {
     private static final EntityDataAccessor<Integer> ARC_TOWARDS_ENTITY_ID = SynchedEntityData.defineId(SeekingArrowEntity.class, EntityDataSerializers.INT);
     private boolean stopSeeking;
@@ -26,6 +28,10 @@ public class SeekingArrowEntity extends AbstractArrow {
 
     public SeekingArrowEntity(Level level, LivingEntity shooter) {
         super(ACEntityRegistry.SEEKING_ARROW.get(), shooter, level, new ItemStack(ACItemRegistry.SEEKING_ARROW.get()), null);
+    }
+
+    public SeekingArrowEntity(Level level, LivingEntity shooter, ItemStack ammo, @Nullable ItemStack weapon) {
+        super(ACEntityRegistry.SEEKING_ARROW.get(), shooter, level, ammo, weapon);
     }
 
     public SeekingArrowEntity(Level level, double x, double y, double z) {

@@ -19,6 +19,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
+import javax.annotation.Nullable;
+
 public class BurrowingArrowEntity extends AbstractArrow {
     private static final EntityDataAccessor<Integer> DUG_BLOCK_COUNT = SynchedEntityData.defineId(BurrowingArrowEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DIGGING = SynchedEntityData.defineId(BurrowingArrowEntity.class, EntityDataSerializers.BOOLEAN);
@@ -37,8 +39,8 @@ public class BurrowingArrowEntity extends AbstractArrow {
         this.setBaseDamage(3.5D);
     }
 
-    public BurrowingArrowEntity(Level level, LivingEntity shooter) {
-        super(ACEntityRegistry.BURROWING_ARROW.get(), shooter, level, new ItemStack(ACItemRegistry.BURROWING_ARROW.get()), null);
+    public BurrowingArrowEntity(Level level, LivingEntity shooter, ItemStack ammo, @Nullable ItemStack weapon) {
+        super(ACEntityRegistry.BURROWING_ARROW.get(), shooter, level, ammo, weapon);
         this.setBaseDamage(3.5D);
     }
 
@@ -79,6 +81,8 @@ public class BurrowingArrowEntity extends AbstractArrow {
             Vec3 centerOf = hitPos.getCenter().subtract(this.position());
             if (miningTime++ > hardness) {
                 this.level().destroyBlock(hitPos, true);
+                // a neighbour within 0.06 would keep the arrow stuck aiming at air
+                this.inGround = false;
                 this.setDugBlockCount(this.getDugBlockCount() + 1);
                 miningTime = 0;
                 lastMineBlockBreakProgress = -1;
@@ -108,10 +112,6 @@ public class BurrowingArrowEntity extends AbstractArrow {
         }
     }
 
-    public void startFalling() {
-        this.inGround = false;
-    }
-
     @Override
     public void remove(Entity.RemovalReason removalReason) {
         if (hitPos != null) {
@@ -127,7 +127,7 @@ public class BurrowingArrowEntity extends AbstractArrow {
             return false;
         }
         BlockState state = level().getBlockState(hitPos);
-        return !state.is(ACTagRegistry.UNMOVEABLE) && state.getFluidState().isEmpty() && state.getDestroySpeed(level(), hitPos) != -1.0F && this.getDugBlockCount() < 5;
+        return !state.isAir() && !state.is(ACTagRegistry.UNMOVEABLE) && state.getFluidState().isEmpty() && state.getDestroySpeed(level(), hitPos) != -1.0F && this.getDugBlockCount() < 5;
     }
 
     @Override

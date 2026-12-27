@@ -295,6 +295,10 @@ public class DreadbowItem extends ProjectileWeaponItem implements UpdatesStackTa
             if(respite && ammoStack.isEmpty()){
                 ammoStack = new ItemStack(Items.ARROW);
             }
+            // use() only checks ammo when the stream starts
+            if(ammoStack.isEmpty()){
+                return;
+            }
             AbstractArrow abstractArrow = createArrow(player, itemStack, ammoStack);
             boolean darkArrows = isConvertibleArrow(abstractArrow);
             int maxArrows = darkArrows ? 1 + living.getRandom().nextInt(2) : 1;
