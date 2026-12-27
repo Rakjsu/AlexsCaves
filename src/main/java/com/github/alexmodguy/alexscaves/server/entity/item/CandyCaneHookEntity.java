@@ -283,8 +283,9 @@ public class CandyCaneHookEntity extends ThrowableProjectile {
         if (owner != null && flingFrom != null) {
             if (hooked == null) {
                 Vec3 newDelta = flingFrom.subtract(owner.position()).scale(0.2F);
-                if (newDelta.length() > 1.0F) {
-                    newDelta = newDelta.scale(1.0F);
+                // only cuts the extreme case of being carried far from a stuck hook, normal reach stays below this
+                if (newDelta.length() > 5.0D) {
+                    newDelta = newDelta.normalize().scale(5.0D);
                 }
                 owner.setDeltaMovement(newDelta.add(0, 0.2, 0).add(owner.getDeltaMovement()));
             } else if (!(hooked instanceof GumWormEntity)) {

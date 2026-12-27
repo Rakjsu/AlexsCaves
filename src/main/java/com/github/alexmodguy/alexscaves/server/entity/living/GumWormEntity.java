@@ -461,15 +461,18 @@ public class GumWormEntity extends Monster implements ICustomCollisions, KaijuMo
                 this.setDeltaMovement(this.getDeltaMovement().scale(0.8).add(0, -0.6, 0));
                 flag = true;
             }
-        } else if (!forcingReturnToGobthumper && (!isSafeDig(level(), this.blockPosition())) && !this.isLeaping()) {
-            // Skip the bounce-up logic if we're forcing return to gobthumper
+        } else if (!forcingReturnToGobthumper && !this.isLeaping() && isRidingMode() && !isSafeDig(level(), this.blockPosition())) {
             if (!canDigBlock(centralStateBelow)) {
                 this.setDeltaMovement(random.nextFloat() - 0.5F, 0.8F, random.nextFloat() - 0.5F);
                 flag = true;
-            } else if((surfaceY < this.getEyeY() || centralStateBelow.isAir() || this.isInFluidType()) && isSafeDig(level(), this.blockPosition().below()) && !isRidingMode()){
-                if(outOfGroundTime++ > 10){
-                    this.setDeltaMovement(this.getDeltaMovement().add(0, -0.5, 0));
-                }
+            }
+        } else if (!forcingReturnToGobthumper && !this.isLeaping() && !isRidingMode() && centralStateBelow.is(ACTagRegistry.GUM_WORM_BLOCKS_DIGGING)) {
+            // Only bounce off what cannot be dug: air is not diggable either, and bouncing on it sends the worm to the ceiling
+            this.setDeltaMovement(random.nextFloat() - 0.5F, 0.8F, random.nextFloat() - 0.5F);
+            flag = true;
+        } else if (!forcingReturnToGobthumper && !this.isLeaping() && !isRidingMode() && (surfaceY < this.getEyeY() || centralStateBelow.isAir() || this.isInFluidType())) {
+            if(outOfGroundTime++ > 10){
+                this.setDeltaMovement(this.getDeltaMovement().add(0, -0.5, 0));
             }
         }else if (!forcingReturnToGobthumper) {
             outOfGroundTime = 0;
@@ -479,7 +482,9 @@ public class GumWormEntity extends Monster implements ICustomCollisions, KaijuMo
             int worldHeight = level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) this.getX(), (int) this.getZ());
             if(isTouchingBedrock()){
                 noPhysics = false;
-                this.setDeltaMovement(this.getDeltaMovement().scale(0.9).add(0, this.getY() < worldHeight - 6.0F ? 0.2F : -0.2F, 0));
+                // under a bedrock roof "up" is into the roof
+                boolean underRoof = level().dimensionType().hasCeiling() && this.getY() > level().getMinBuildHeight() + level().dimensionType().logicalHeight() / 2;
+                this.setDeltaMovement(this.getDeltaMovement().scale(0.9).add(0, this.getY() < worldHeight - 6.0F && !underRoof ? 0.2F : -0.2F, 0));
             }else if((centralState.isSolid() || this.horizontalCollision || ridingPlayer != null && ridingPlayer.getY() > this.getY() + this.getBbHeight() + 4.0F) && !this.isLeaping()){
                 float upOrDown = 0.4F;
                 if(surfaceY < worldHeight + 1.0F){

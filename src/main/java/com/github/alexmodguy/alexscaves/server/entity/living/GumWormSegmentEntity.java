@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
@@ -312,7 +313,7 @@ public class GumWormSegmentEntity extends Entity implements ICustomCollisions, K
                 boolean isHeadReturning = head instanceof GumWormEntity gumWorm2 && gumWorm2.isReturningToGround();
                 // Skip surface Y clamping if head is leaping OR returning to ground
                 if ((!front.isInWall() || riddenFlag) && !(head instanceof GumWormEntity gumWorm && gumWorm.isLeaping()) && !isHeadReturning) {
-                    float f = Mth.approach((float) this.getY(), riddenFlag ? (float) Math.max(surfaceY, ideal.y) :  (float) Math.min(surfaceY, vec31.y), 1F);
+                    float f = Mth.approach((float) this.getY(), riddenFlag ? (float) Math.max(surfaceY, ideal.y) :  (float) Math.min(surfaceY, vec32.y), 1F);
                     vec32 = new Vec3(vec32.x, f, vec32.z);
                 }
                 // Also set noPhysics on segment when head is returning
@@ -520,7 +521,7 @@ public class GumWormSegmentEntity extends Entity implements ICustomCollisions, K
         float f = (float) (this.getBbHeight() + 0.25F + playerOwner.getVehicleAttachmentPoint(this).y);
         Vec3 offset = new Vec3(0.0F, f, 0.15F).xRot((float) -Math.toRadians(this.getXRot())).yRot((float) -Math.toRadians(this.getYRot()));
         Vec3 position = this.position().add(offset);
-        double setY = surfaceY;
+        double setY = isUnderUndiggableRoof() ? position.y : surfaceY;
         int worldHeight = level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) position.x, (int) position.z);
         if(position.y > setY || surfaceY > worldHeight - 3.0F){
             setY = position.y;
@@ -583,7 +584,22 @@ public class GumWormSegmentEntity extends Entity implements ICustomCollisions, K
     @Override
     public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
         // Return the surface position so the player dismounts on the ground instead of at the entity's bounding box top
-        return new Vec3(this.getX(), surfaceY, this.getZ());
+        // the top of a column that reaches bedrock is on top of the world's roof
+        return isUnderUndiggableRoof() ? super.getDismountLocationForPassenger(passenger) : new Vec3(this.getX(), surfaceY, this.getZ());
+    }
+
+    private boolean isUnderUndiggableRoof() {
+        if (!level().dimensionType().hasCeiling()) {
+            return false;
+        }
+        BlockPos.MutableBlockPos pos = this.blockPosition().mutable();
+        while (pos.getY() < surfaceY && pos.getY() < level().getMaxBuildHeight()) {
+            if (level().getBlockState(pos).is(ACTagRegistry.GUM_WORM_BLOCKS_DIGGING)) {
+                return true;
+            }
+            pos.move(0, 1, 0);
+        }
+        return false;
     }
 
     public boolean shouldBeSaved() {
