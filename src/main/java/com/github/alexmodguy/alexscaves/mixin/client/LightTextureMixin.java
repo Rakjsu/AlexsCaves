@@ -16,6 +16,7 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
@@ -77,13 +78,14 @@ public abstract class LightTextureMixin {
     )
     private static void ac_getBrightness(DimensionType dimensionType, int lightTextureIndex, CallbackInfoReturnable<Float> cir) {
         if (AlexsCaves.CLIENT_CONFIG.biomeAmbientLight.get()) {
-            float f = ClientProxy.lastBiomeAmbientLightAmountPrev + (ClientProxy.lastBiomeAmbientLightAmount - ClientProxy.lastBiomeAmbientLightAmountPrev) * Minecraft.getInstance().getTimer().getRealtimeDeltaTicks();
-            float primordialBossAmount = AlexsCaves.PROXY.getPrimordialBossActiveAmount(Minecraft.getInstance().getTimer().getRealtimeDeltaTicks());
+            float f = ClientProxy.lastBiomeAmbientLightAmountPrev + (ClientProxy.lastBiomeAmbientLightAmount - ClientProxy.lastBiomeAmbientLightAmountPrev) * Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+            float primordialBossAmount = AlexsCaves.PROXY.getPrimordialBossActiveAmount(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
             if (Minecraft.getInstance().getCameraEntity() instanceof PossessesCamera || Minecraft.getInstance().getCameraEntity() instanceof LivingEntity afflicted && afflicted.hasEffect(ACEffectRegistry.DARKNESS_INCARNATE)) {
                 f = Math.max(f, 0.35F);
             }
-            if (Minecraft.getInstance().player.hasEffect(ACEffectRegistry.DEEPSIGHT) && Minecraft.getInstance().player.isUnderWater()) {
-                f = Math.min(1.0F, f + 0.05F * DeepsightEffect.getIntensity(Minecraft.getInstance().player, Minecraft.getInstance().getTimer().getRealtimeDeltaTicks()));
+            Player player = Minecraft.getInstance().player;
+            if (player != null && player.hasEffect(ACEffectRegistry.DEEPSIGHT) && player.isUnderWater()) {
+                f = Math.min(1.0F, f + 0.05F * DeepsightEffect.getIntensity(player, Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false)));
             }
             float light = f + cir.getReturnValue();
             if(primordialBossAmount > 0.0F){
@@ -179,7 +181,7 @@ public abstract class LightTextureMixin {
 
                             float f14 = this.minecraft.options.gamma().get().floatValue();
                             //INSERTION BY AC
-                            float biomeAmbientLight = ClientProxy.lastBiomeAmbientLightAmountPrev + (ClientProxy.lastBiomeAmbientLightAmount - ClientProxy.lastBiomeAmbientLightAmountPrev) * Minecraft.getInstance().getTimer().getRealtimeDeltaTicks();
+                            float biomeAmbientLight = ClientProxy.lastBiomeAmbientLightAmountPrev + (ClientProxy.lastBiomeAmbientLightAmount - ClientProxy.lastBiomeAmbientLightAmountPrev) * Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
                             if(biomeAmbientLight > 0.0F){
                                 f14 = Mth.clamp(f14 + biomeAmbientLight, 0.0F, 1.0F);
                             }
@@ -207,7 +209,7 @@ public abstract class LightTextureMixin {
     private void applyACLightingColors(ClientLevel clientLevel, Vector3f vector3f) {
         if (!clientLevel.effects().forceBrightLightmap()) {
             Vec3 in = new Vec3(vector3f);
-            Vec3 to = ClientProxy.lastBiomeLightColorPrev.add(ClientProxy.lastBiomeLightColor.subtract(ClientProxy.lastBiomeLightColorPrev).scale(Minecraft.getInstance().getTimer().getRealtimeDeltaTicks()));
+            Vec3 to = ClientProxy.lastBiomeLightColorPrev.add(ClientProxy.lastBiomeLightColor.subtract(ClientProxy.lastBiomeLightColorPrev).scale(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false)));
             vector3f.set(to.x * in.x, to.y * in.y, to.z * in.z);
         }
     }

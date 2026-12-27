@@ -252,7 +252,7 @@ public class SpelunkeryTableScreen extends AbstractContainerScreen<SpelunkeryTab
         BufferBuilder bufferbuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,
                 DefaultVertexFormat.POSITION_TEX);
         Matrix4f matrix4f = guiGraphics.pose().last().pose();
-        float actualPartialTick = Minecraft.getInstance().getTimer().getRealtimeDeltaTicks();
+        float actualPartialTick = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
         float lerpX = getMagnifyPosX(actualPartialTick);
         float lerpY = getMagnifyPosY(actualPartialTick);
         float size = 38 / 256F;
