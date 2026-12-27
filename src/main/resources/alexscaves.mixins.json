@@ -24,6 +24,7 @@
     "JigsawStructureMixin",
     "KelpFeatureMixin",
     "LakeFeatureMixin",
+    "LivingEntityAccessor",
     "LivingEntityMixin",
     "MobMixin",
     "MonsterMixin",

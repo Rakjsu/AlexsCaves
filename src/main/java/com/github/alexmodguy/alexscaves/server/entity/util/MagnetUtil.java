@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.entity.util;
 
+import com.github.alexmodguy.alexscaves.mixin.LivingEntityAccessor;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.block.poi.ACPOIRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.item.AbstractMovingBlockEntity;
@@ -265,14 +266,8 @@ public class MagnetUtil {
         return entity instanceof Player player && player.isSpectator();
     }
 
-    /**
-     * Helper method to check if a living entity is jumping.
-     * Since LivingEntity.jumping is protected, we use a workaround:
-     * Check if the entity has upward vertical momentum while on ground.
-     */
     private static boolean isEntityJumping(LivingEntity living) {
-        // Check for upward movement when on ground - indicates a jump was initiated
-        return living.getDeltaMovement().y > 0 && living.onGround();
+        return ((LivingEntityAccessor) living).isJumping();
     }
 
     public static boolean isPulledByMagnets(Entity entity) {
