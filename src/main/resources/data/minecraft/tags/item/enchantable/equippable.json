@@ -1,0 +1,23 @@
+{
+  "replace": false,
+  "values": [
+    "alexscaves:primordial_helmet",
+    "alexscaves:hazmat_mask",
+    "alexscaves:diving_helmet",
+    "alexscaves:hood_of_darkness",
+    "alexscaves:gingerbread_helmet",
+    "alexscaves:primordial_tunic",
+    "alexscaves:hazmat_chestplate",
+    "alexscaves:diving_chestplate",
+    "alexscaves:cloak_of_darkness",
+    "alexscaves:gingerbread_chestplate",
+    "alexscaves:primordial_pants",
+    "alexscaves:hazmat_leggings",
+    "alexscaves:diving_leggings",
+    "alexscaves:gingerbread_leggings",
+    "alexscaves:hazmat_boots",
+    "alexscaves:diving_boots",
+    "alexscaves:gingerbread_boots",
+    "alexscaves:rainbounce_boots"
+  ]
+}
