@@ -96,6 +96,10 @@ public class AmberMonolithBlockEntity extends BlockEntity {
         }
         if (entity.spawnsMobIn > 0) {
             entity.spawnsMobIn--;
+            // The countdown only needs to reach the disk now and then
+            if (!level.isClientSide && entity.spawnsMobIn % 200 == 0) {
+                entity.setChanged();
+            }
         }
     }
 
@@ -190,6 +194,7 @@ public class AmberMonolithBlockEntity extends BlockEntity {
         }
         int i = Math.max(1000, AlexsCaves.COMMON_CONFIG.amberMonolithMeanTime.get());
         spawnsMobIn = i / 2 + level.getRandom().nextInt(i);
+        this.setChanged();
         level.sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), 2);
     }
 
