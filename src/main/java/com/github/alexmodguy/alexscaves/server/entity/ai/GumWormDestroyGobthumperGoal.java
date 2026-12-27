@@ -73,7 +73,9 @@ public class GumWormDestroyGobthumperGoal extends Goal {
             if(entity.isLeaping() && distance < 20.0F){
                 entity.attemptPlayAttackNoise();
                 Vec3 leapDelta = new Vec3(0, -0.2F, 1).yRot((float) -Math.toRadians(entity.yBodyRot));
-                entity.level().destroyBlock(gobthumperPos, false);
+                if (net.neoforged.neoforge.event.EventHooks.canEntityGrief(entity.level(), entity)) {
+                    entity.level().destroyBlock(gobthumperPos, false);
+                }
                 entity.setGobthumperPos(null);
                 entity.setDeltaMovement(entity.getDeltaMovement().add(leapDelta));
             }

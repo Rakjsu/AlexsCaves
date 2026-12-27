@@ -29,7 +29,7 @@ public class GrottoceratopsEatPlantsGoal extends MoveToBlockGoal {
 
     @Override
     public boolean canUse() {
-        return super.canUse();
+        return super.canUse() && net.neoforged.neoforge.event.EventHooks.canEntityGrief(mob.level(), mob);
     }
 
     @Override

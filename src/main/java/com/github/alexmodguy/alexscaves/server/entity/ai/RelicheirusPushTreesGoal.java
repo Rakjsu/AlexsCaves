@@ -37,7 +37,7 @@ public class RelicheirusPushTreesGoal extends MoveToBlockGoal {
     }
 
     public boolean canUse() {
-        return relicheirus.getPushingTreesFor() > 0 && !relicheirus.isBaby() && super.canUse();
+        return relicheirus.getPushingTreesFor() > 0 && !relicheirus.isBaby() && super.canUse() && net.neoforged.neoforge.event.EventHooks.canEntityGrief(relicheirus.level(), relicheirus);
     }
 
     public boolean canContinueToUse() {

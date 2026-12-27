@@ -385,7 +385,7 @@ public class BrainiacEntity extends Monster implements IAnimatedEntity {
             if (BrainiacEntity.this.hasBarrel()) {
                 return false;
             }
-            return super.canUse();
+            return super.canUse() && net.neoforged.neoforge.event.EventHooks.canEntityGrief(level(), BrainiacEntity.this);
         }
 
         @Override

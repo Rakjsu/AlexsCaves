@@ -391,7 +391,7 @@ public class LuxtructosaurusEntity extends SauropodBaseEntity implements Enemy {
                     this.setEnraged(false);
                 }
             }
-            if ((this.horizontalCollision || this.isInWater()) || net.neoforged.neoforge.event.EventHooks.canEntityGrief(this.level(), this)) {
+            if (net.neoforged.neoforge.event.EventHooks.canEntityGrief(this.level(), this)) {
                 AABB aabb = this.getBoundingBox().inflate(0.2D);
                 if (this.getAnimation() == ANIMATION_JUMP && this.getAnimationTick() > 24 && this.onGround()) {
                     return;

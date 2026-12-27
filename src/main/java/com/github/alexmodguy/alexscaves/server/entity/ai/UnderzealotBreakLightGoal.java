@@ -10,6 +10,7 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.MoveToBlockGoal;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -28,12 +29,14 @@ public class UnderzealotBreakLightGoal extends MoveToBlockGoal {
 
     @Override
     public boolean canUse() {
-        return super.canUse() && !isTargetBlocked(blockPos.getCenter());
+        return super.canUse() && net.neoforged.neoforge.event.EventHooks.canEntityGrief(mob.level(), mob) && !isTargetBlocked(blockPos.getCenter());
     }
 
     public boolean isTargetBlocked(Vec3 target) {
         Vec3 Vector3d = new Vec3(mob.getX(), mob.getEyeY(), mob.getZ());
-        return mob.level().clip(new ClipContext(Vector3d, target, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mob)).getType() != HitResult.Type.MISS;
+        // hitting the light itself does not count, most of them have collision at their center
+        BlockHitResult hit = mob.level().clip(new ClipContext(Vector3d, target, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mob));
+        return hit.getType() != HitResult.Type.MISS && !hit.getBlockPos().equals(blockPos);
     }
 
     @Override
