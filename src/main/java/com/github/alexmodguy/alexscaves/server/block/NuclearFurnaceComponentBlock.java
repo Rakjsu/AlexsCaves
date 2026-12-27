@@ -34,6 +34,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
 
 public class NuclearFurnaceComponentBlock extends Block implements WorldlyContainerHolder {
 
@@ -218,6 +220,51 @@ public class NuclearFurnaceComponentBlock extends Block implements WorldlyContai
     public void playerDestroy(Level level, Player player, BlockPos blockPos, BlockState state, @javax.annotation.Nullable BlockEntity entity, ItemStack itemStack) {
         checkCriticalityExplosion(level, blockPos);
         super.playerDestroy(level, player, blockPos, state, entity, itemStack);
+    }
+
+    @Override
+    public BlockState playerWillDestroy(Level level, BlockPos blockPos, BlockState state, Player player) {
+        removeWholeFurnace(level, blockPos, player);
+        return super.playerWillDestroy(level, blockPos, state, player);
+    }
+
+    // in creative the other parts must not break on their own, that would drop them
+    static void removeWholeFurnace(Level level, BlockPos broken, Player player) {
+        if (level.isClientSide || !player.isCreative()) {
+            return;
+        }
+        BlockPos corner = null;
+        for (BlockPos pos : BlockPos.betweenClosed(broken.offset(-1, -1, -1), broken)) {
+            if (level.getBlockState(pos).is(ACBlockRegistry.NUCLEAR_FURNACE.get()) && isCornerForFurnace(level, pos, false, true)) {
+                corner = pos.immutable();
+                break;
+            }
+        }
+        if (corner == null || !(level.getBlockEntity(corner) instanceof NuclearFurnaceBlockEntity furnace)) {
+            return;
+        }
+        boolean critical = furnace.getCriticality() >= 2F;
+        BlockPos kept = critical ? corner : broken;
+        List<BlockPos> removed = new ArrayList<>();
+        for (BlockPos pos : BlockPos.betweenClosed(corner, corner.offset(1, 1, 1))) {
+            if (!pos.equals(kept)) {
+                removed.add(pos.immutable());
+                level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+        }
+        if (critical) {
+            furnace.destroyWhileCritical(false);
+            return;
+        }
+        for (BlockPos pos : removed) {
+            level.updateNeighborsAt(pos, Blocks.AIR);
+            for (Direction direction : Direction.values()) {
+                BlockPos outside = pos.relative(direction);
+                if (!outside.equals(broken)) {
+                    level.neighborShapeChanged(direction.getOpposite(), Blocks.AIR.defaultBlockState(), outside, pos, Block.UPDATE_ALL, 512);
+                }
+            }
+        }
     }
 
     private void checkCriticalityExplosion(LevelReader level, BlockPos pos){

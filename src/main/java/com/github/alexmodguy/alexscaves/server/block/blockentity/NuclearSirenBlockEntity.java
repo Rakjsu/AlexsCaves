@@ -4,7 +4,6 @@ import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.block.NuclearSirenBlock;
-import com.github.alexmodguy.alexscaves.server.block.poi.ACPOIRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.util.ActivatesSirens;
 import com.github.alexmodguy.alexscaves.server.misc.ACMath;
 import net.minecraft.core.BlockPos;
@@ -13,16 +12,12 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.stream.Stream;
 
 public class NuclearSirenBlockEntity extends BlockEntity {
 
@@ -70,17 +65,6 @@ public class NuclearSirenBlockEntity extends BlockEntity {
         if (!level.isClientSide) {
             if (entity.nearestMeltdownFurnace == null || !entity.isTrackedFurnaceCritical()) {
                 entity.nearestMeltdownFurnace = null;
-                boolean flag = false;
-                if (entity.age % 20 == 0 && level instanceof ServerLevel) {
-                    BlockPos pos = entity.getNearbyCriticalFurnaces((ServerLevel) level, 128).findAny().orElse(null);
-                    if (pos != null && entity.nearestMeltdownFurnace == null) {
-                        entity.nearestMeltdownFurnace = pos;
-                        flag = true;
-                    }
-                }
-                if (flag) {
-                    level.sendBlockUpdated(entity.getBlockPos(), entity.getBlockState(), entity.getBlockState(), 2);
-                }
             }
             if (entity.nearestNuclearBomb == null || entity.nearestNuclearBomb.isRemoved() || entity.nearestNuclearBomb instanceof ActivatesSirens sirens && sirens.shouldStopBlaringSirens()) {
                 entity.nearestNuclearBomb = null;
@@ -110,6 +94,14 @@ public class NuclearSirenBlockEntity extends BlockEntity {
         return false;
     }
 
+    // called by critical furnaces, so sirens do not have to search for them
+    public void setNearestMeltdownFurnace(BlockPos furnace) {
+        if (!isTrackedFurnaceCritical()) {
+            nearestMeltdownFurnace = furnace;
+            level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), 2);
+        }
+    }
+
     public void setNearestNuclearBomb(Entity bomb) {
         Vec3 center = getBlockPos().getCenter();
         if (nearestNuclearBomb == null || nearestNuclearBomb.distanceToSqr(center) > bomb.distanceToSqr(center)) {
@@ -123,15 +115,6 @@ public class NuclearSirenBlockEntity extends BlockEntity {
 
     public float getVolume(float partialTicks) {
         return (prevVolumeProgress + (volumeProgress - prevVolumeProgress) * partialTicks) * 0.1F;
-    }
-
-    private Stream<BlockPos> getNearbyCriticalFurnaces(ServerLevel world, int range) {
-        PoiManager pointofinterestmanager = world.getPoiManager();
-        return pointofinterestmanager.findAll(poiTypeHolder -> poiTypeHolder.is(ACPOIRegistry.NUCLEAR_FURNACE.getKey()), this::isCriticalFurnace, this.getBlockPos(), range, PoiManager.Occupancy.ANY);
-    }
-
-    private boolean isCriticalFurnace(BlockPos pos) {
-        return level.getBlockEntity(pos) instanceof NuclearFurnaceBlockEntity nuclearFurnaceBlockEntity && nuclearFurnaceBlockEntity.getCriticality() >= 2;
     }
 
     @Override

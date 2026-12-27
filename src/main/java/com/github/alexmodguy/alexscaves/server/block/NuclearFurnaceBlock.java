@@ -95,6 +95,12 @@ public class NuclearFurnaceBlock extends BaseEntityBlock {
         super.playerDestroy(level, player, blockPos, state, entity, itemStack);
     }
 
+    @Override
+    public BlockState playerWillDestroy(Level level, BlockPos blockPos, BlockState state, Player player) {
+        NuclearFurnaceComponentBlock.removeWholeFurnace(level, blockPos, player);
+        return super.playerWillDestroy(level, blockPos, state, player);
+    }
+
     private void checkCriticalityExplosion(LevelReader level, BlockPos pos) {
         if (level.getBlockEntity(pos) instanceof NuclearFurnaceBlockEntity nuclearFurnaceBlockEntity && nuclearFurnaceBlockEntity.getCriticality() >= 2F) {
             nuclearFurnaceBlockEntity.destroyWhileCritical(false);

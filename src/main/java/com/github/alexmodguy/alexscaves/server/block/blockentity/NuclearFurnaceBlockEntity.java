@@ -4,6 +4,7 @@ import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.block.NuclearFurnaceBlock;
+import com.github.alexmodguy.alexscaves.server.block.poi.ACPOIRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.item.NuclearExplosionEntity;
 import com.github.alexmodguy.alexscaves.server.entity.util.FallingBlockEntityAccessor;
@@ -35,6 +36,7 @@ import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.player.Inventory;
@@ -222,6 +224,9 @@ public class NuclearFurnaceBlockEntity extends BaseContainerBlockEntity implemen
             if (flag) {
                 entity.syncWithClient();
             }
+            if (entity.age % 20 == 0 && entity.getCriticality() >= 2) {
+                entity.alertSirens((ServerLevel) level);
+            }
             if (entity.currentWaste >= MAX_WASTE) {
                 entity.destroyWhileCritical(true);
             }
@@ -272,6 +277,14 @@ public class NuclearFurnaceBlockEntity extends BaseContainerBlockEntity implemen
             areaeffectcloud.setRadiusPerTick(-areaeffectcloud.getRadius() / (float) areaeffectcloud.getDuration());
             level.addFreshEntity(areaeffectcloud);
         }
+    }
+
+    private void alertSirens(ServerLevel level) {
+        level.getPoiManager().findAll(poiTypeHolder -> poiTypeHolder.is(ACPOIRegistry.NUCLEAR_SIREN.getKey()), pos -> true, this.getBlockPos(), 128, PoiManager.Occupancy.ANY).forEach(pos -> {
+            if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof NuclearSirenBlockEntity siren) {
+                siren.setNearestMeltdownFurnace(this.getBlockPos());
+            }
+        });
     }
 
     private void spreadFire(Level level, int range) {
@@ -562,7 +575,8 @@ public class NuclearFurnaceBlockEntity extends BaseContainerBlockEntity implemen
     }
 
     public static int getMaxFissionTime() {
-        return (int) Math.ceil(100 * 64 * getSpeedReduction());
+        // 64 items a rod, each taking its cook time plus the output tick, plus the tick that takes the rod
+        return 64 * ((int) Math.ceil(100 * SPEED_REDUCTION) + 1) + 1;
     }
 
 }
