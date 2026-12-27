@@ -837,8 +837,7 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
     public boolean hurtEntitiesAround(Vec3 center, float radius, float damageAmount, float knockbackAmount, boolean radioactive, boolean hurtsOtherKaiju, boolean stretchY) {
         AABB aabb = new AABB(center.subtract(radius, radius, radius), center.add(radius, radius, radius));
         if (stretchY) {
-            aabb.setMinY(this.getY() - 1);
-            aabb.setMaxY(this.getEyeY() + 3);
+            aabb = aabb.setMinY(this.getY() - 1).setMaxY(this.getEyeY() + 3);
         }
         boolean flag = false;
         DamageSource damageSource = radioactive ? ACDamageTypes.causeTremorzillaBeamDamage(level().registryAccess(), this) : this.damageSources().mobAttack(this);
