@@ -226,7 +226,7 @@ public class CommonEvents {
     @SubscribeEvent
     public void livingHurt(LivingDamageEvent.Pre event) {
         // In 1.21, use LivingDamageEvent.Pre and setNewDamage(0) instead of setCanceled()
-        if (event.getEntity().isPassenger() && event.getEntity() instanceof FlyingMount && (event.getSource().is(DamageTypes.IN_WALL) || event.getSource().is(DamageTypes.FALL) || event.getSource().is(DamageTypes.FLY_INTO_WALL))) {
+        if (event.getEntity().getVehicle() instanceof FlyingMount && (event.getSource().is(DamageTypes.IN_WALL) || event.getSource().is(DamageTypes.FALL) || event.getSource().is(DamageTypes.FLY_INTO_WALL))) {
             event.setNewDamage(0);
         }
         if (event.getEntity() instanceof WatcherPossessionAccessor possessed && possessed.isPossessedByWatcher() && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY) && !(event.getSource().getEntity() instanceof WatcherEntity)) {
