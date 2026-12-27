@@ -98,6 +98,7 @@ public abstract class AbstractMovingBlockEntity extends Entity {
                             }
                         }
                     }
+                    updatePlacedShapes(pos, targets);
                     this.remove(RemovalReason.KILLED);
 
                 } else {
@@ -106,6 +107,16 @@ public abstract class AbstractMovingBlockEntity extends Entity {
             }
         }
         this.setDeltaMovement(this.getDeltaMovement().scale(0.98D));
+    }
+
+    /** The states are the ones saved when lifted: recalculate connections, support and redstone power once all blocks are in. */
+    private void updatePlacedShapes(BlockPos pos, List<BlockPos> targets) {
+        for (int i = 0; i < this.getData().size(); i++) {
+            BlockPos set = targets == null ? pos.offset(this.getData().get(i).getOffset()) : targets.get(i);
+            BlockState state = level().getBlockState(set);
+            Block.updateOrDestroy(state, Block.updateFromNeighbourShapes(state, level(), set), level(), set, 3);
+            level().neighborChanged(set, level().getBlockState(set).getBlock(), set);
+        }
     }
 
     /** Something occupies the spot where a block should settle: use the closest free one so it does not float around as a ghost forever. */
@@ -240,10 +251,11 @@ public abstract class AbstractMovingBlockEntity extends Entity {
             VoxelShape building = Shapes.block();
             if (data != null) {
                 for (MovingBlockData data : this.data) {
-                    building = Shapes.join(building, data.getShape().move(data.getOffset().getX(), data.getOffset().getY(), data.getOffset().getZ()), BooleanOp.OR);
+                    building = Shapes.joinUnoptimized(building, data.getShape().move(data.getOffset().getX(), data.getOffset().getY(), data.getOffset().getZ()), BooleanOp.OR);
                 }
             }
-            relativeShape = building;
+            // optimizing once at the end: doing it on every join is close to cubic for a whole tree
+            relativeShape = building.optimize();
         }
         return relativeShape.move(this.getX() - 0.5F, this.getY() - 0.5F, this.getZ() - 0.5F);
     }

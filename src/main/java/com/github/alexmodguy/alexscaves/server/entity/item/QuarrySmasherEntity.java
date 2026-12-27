@@ -150,7 +150,11 @@ public class QuarrySmasherEntity extends Entity {
             }
             BlockPos targetPos = getTargetPos();
             if (!level().isClientSide) {
-                if (targetPos == null) {
+                // whatever is there now may not be what was aimed at
+                if (targetPos != null && !QuarryBlockEntity.isMinable(level(), targetPos)) {
+                    this.setSlamming(false);
+                    this.setTargetPos(null);
+                } else if (targetPos == null) {
                     this.setTargetPos(findTarget());
                 } else {
                     Vec3 dist = Vec3.upFromBottomCenterOf(quarryPos == null ? targetPos : targetPos.atY(quarryPos.getY()), 4).subtract(this.position());
