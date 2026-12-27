@@ -2,6 +2,7 @@ package com.github.alexmodguy.alexscaves.server.entity.living;
 
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.block.HeartOfIronBlock;
+import com.github.alexmodguy.alexscaves.server.block.MagnetBlock;
 import com.github.alexmodguy.alexscaves.server.entity.util.MagnetronJoint;
 import com.github.alexmodguy.alexscaves.server.misc.ACMath;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
@@ -271,22 +272,9 @@ public class MagnetronEntity extends Monster {
             syncCooldown = 200;
             //syncBlockStatesWithMultipart();
         }
-        if (!this.isAlive() && shouldDropBlocks()) {
-            if (this.isFormed()) {
-                for (MagnetronPartEntity part : allParts) {
-                    if (part.getBlockState() != null && level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
-                        BlockPos placeAt = part.blockPosition();
-                        while (!level().getBlockState(placeAt).isAir() && placeAt.getY() < level().getMaxBuildHeight()) {
-                            placeAt = placeAt.above();
-                        }
-                        FallingBlockEntity.fall(level(), placeAt, part.getBlockState());
-                        part.setBlockState(null);
-                    }
-                }
-            }
-            if (!droppedHeart) {
-                droppedHeart = true;
-                FallingBlockEntity.fall(level(), this.blockPosition(), ACBlockRegistry.HEART_OF_IRON.get().defaultBlockState().setValue(HeartOfIronBlock.AXIS, this.getDirection().getAxis()));
+        if (!this.isAlive()) {
+            if (!level().isClientSide) {
+                returnBlocks();
             }
             removeParts();
         }
@@ -306,12 +294,30 @@ public class MagnetronEntity extends Monster {
         }
     }
 
-    private boolean shouldDropBlocks() {
-        DamageSource lastDamageSource = getLastDamageSource();
-        if (lastDamageSource != null) {
-            return lastDamageSource.getEntity() != null || lastDamageSource.getDirectEntity() != null || this.lastHurtByPlayer != null;
+    private void returnBlocks() {
+        if (this.isFormed()) {
+            for (MagnetronPartEntity part : allParts) {
+                if (part.getBlockState() != null && level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+                    BlockPos placeAt = part.blockPosition();
+                    while (!level().getBlockState(placeAt).isAir() && placeAt.getY() < level().getMaxBuildHeight()) {
+                        placeAt = placeAt.above();
+                    }
+                    FallingBlockEntity.fall(level(), placeAt, part.getBlockState());
+                    part.setBlockState(null);
+                }
+            }
         }
-        return false;
+        if (!droppedHeart) {
+            droppedHeart = true;
+            // FallingBlockEntity.fall erases whatever is at the position, so start from a free one
+            BlockPos heartAt = this.blockPosition();
+            while (!level().getBlockState(heartAt).canBeReplaced() && heartAt.getY() < level().getMaxBuildHeight()) {
+                heartAt = heartAt.above();
+            }
+            FallingBlockEntity.fall(level(), heartAt, ACBlockRegistry.HEART_OF_IRON.get().defaultBlockState().setValue(HeartOfIronBlock.AXIS, this.getDirection().getAxis()));
+        }
+        // these are saved with the entity; forget them so a reload during the death animation cannot return them again
+        this.entityData.set(BLOCKSTATES, new CompoundTag());
     }
 
 
@@ -331,6 +337,8 @@ public class MagnetronEntity extends Monster {
 
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
+        super.readAdditionalSaveData(compound);
+        this.droppedHeart = compound.getBoolean("DroppedHeart");
         this.setFormed(compound.getBoolean("Formed"));
         if (compound.contains("Blockstates", 10)) {
             this.entityData.set(BLOCKSTATES, compound.getCompound("Blockstates"));
@@ -342,6 +350,8 @@ public class MagnetronEntity extends Monster {
 
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
+        super.addAdditionalSaveData(compound);
+        compound.putBoolean("DroppedHeart", this.droppedHeart);
         compound.putBoolean("Formed", this.isFormed());
         compound.put("Blockstates", this.entityData.get(BLOCKSTATES));
         compound.put("BlockPoses", this.entityData.get(BLOCK_POSES));
@@ -364,7 +374,9 @@ public class MagnetronEntity extends Monster {
                 for (int searchX = 0; searchX <= searchWidth; searchX = searchX > 0 ? -searchX : 1 - searchX) {
                     for (int searchZ = searchX < searchWidth && searchX > -searchWidth ? searchWidth : 0; searchZ <= searchWidth; searchZ = searchZ > 0 ? -searchZ : 1 - searchZ) {
                         mutableBlockPos.setWithOffset(this.blockPosition(), searchX, searchY - 1, searchZ);
-                        if (blockMatch.test(this.level().getBlockState(mutableBlockPos)) && !list.contains(mutableBlockPos.immutable()) && !ignoreMatch.test(mutableBlockPos.immutable()) && random.nextFloat() < rngDiscard) {
+                        BlockState found = this.level().getBlockState(mutableBlockPos);
+                        // block entity data would not survive the trip; magnets drop their ingots when removed
+                        if ((!found.hasBlockEntity() || found.getBlock() instanceof MagnetBlock) && blockMatch.test(found) && !list.contains(mutableBlockPos.immutable()) && !ignoreMatch.test(mutableBlockPos.immutable()) && random.nextFloat() < rngDiscard) {
                             list.add(mutableBlockPos.immutable());
                             if (list.size() > maxCount) {
                                 return list;
