@@ -4,6 +4,7 @@ import com.github.alexmodguy.alexscaves.server.level.biome.ACBiomeRarity;
 import com.github.alexmodguy.alexscaves.server.misc.VoronoiGenerator;
 import net.minecraft.core.QuartPos;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.phys.Vec3;
@@ -85,6 +86,10 @@ public class BiomeGenerationNoiseCondition {
         return x * x + z * z >= dist * dist;
     }
 
+
+    public boolean generatesIn(ResourceLocation dimension) {
+        return !disabledCompletely && dimensions.contains(dimension.toString());
+    }
 
     public boolean isDisabledCompletely() {
         return disabledCompletely;

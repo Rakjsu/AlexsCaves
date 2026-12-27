@@ -3,9 +3,12 @@ package com.github.alexmodguy.alexscaves.server.event;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.block.fluid.ACFluidRegistry;
+import com.github.alexmodguy.alexscaves.server.config.BiomeGenerationConfig;
+import com.github.alexmodguy.alexscaves.server.config.BiomeGenerationNoiseCondition;
 import com.github.alexmodguy.alexscaves.server.enchantment.ACEnchantmentRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACFrogRegistry;
+import com.github.alexmodguy.alexscaves.server.entity.item.DarkArrowEntity;
 import com.github.alexmodguy.alexscaves.server.entity.item.SeekingArrowEntity;
 import com.github.alexmodguy.alexscaves.server.entity.item.SubmarineEntity;
 import com.github.alexmodguy.alexscaves.server.entity.living.*;
@@ -32,6 +35,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
@@ -96,6 +101,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 public class CommonEvents {
     @SuppressWarnings("removal")
@@ -183,6 +189,9 @@ public class CommonEvents {
             // In 1.21, serializeNBT requires RegistryAccess provider
             CompoundTag entityTag = event.getTarget() instanceof Player ? new CompoundTag() : event.getTarget().serializeNBT(event.getLevel().registryAccess());
             entityTag.putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(event.getTarget().getType()).toString());
+            // a hologram does not show the cargo, and a full one can exceed the packet limit
+            entityTag.remove("Items");
+            entityTag.remove("Inventory");
             if (event.getTarget() instanceof Player) {
                 entityTag.putUUID("UUID", event.getTarget().getUUID());
             }
@@ -236,7 +245,7 @@ public class CommonEvents {
 
     @SubscribeEvent
     public void livingAttack(LivingIncomingDamageEvent event) {
-        if (event.getSource().getDirectEntity() instanceof AbstractArrow arrow && event.getEntity().isBlocking() && event.getEntity().getUseItem().is(ACItemRegistry.RESISTOR_SHIELD.get())) {
+        if (event.getSource().getDirectEntity() instanceof AbstractArrow arrow && canBeInducted(arrow) && event.getEntity().isDamageSourceBlocked(event.getSource()) && event.getEntity().getUseItem().is(ACItemRegistry.RESISTOR_SHIELD.get())) {
             ItemStack shield = event.getEntity().getUseItem();
             // Check for arrow inducting enchantment using 1.21 data-driven system
             if (hasEnchantment(shield, event.getEntity().level(), ACEnchantmentRegistry.ARROW_INDUCTING) && arrow.getType() != ACEntityRegistry.SEEKING_ARROW.get()) {
@@ -253,6 +262,11 @@ public class CommonEvents {
         }
     }
     
+    /** Tridents and spears are arrows for the game too, but turning them into a seeking arrow would delete the weapon. */
+    private static boolean canBeInducted(AbstractArrow arrow) {
+        return arrow.getType().is(EntityTypeTags.ARROWS) || arrow instanceof DarkArrowEntity || arrow.getPickupItemStackOrigin().is(ItemTags.ARROWS);
+    }
+
     /**
      * Helper method to check if an item has an enchantment (1.21 data-driven enchantments)
      */
@@ -396,12 +410,19 @@ public class CommonEvents {
                     multiNoiseBiomeSource.setLastSampledSeed(worldSeed);
                     multiNoiseBiomeSource.setLastSampledDimension(ResourceKey.create(Registries.DIMENSION, levelStemResourceKey.location()));
                 }
-                if (levelStemResourceKey.equals(LevelStem.OVERWORLD)) {
+                // only sources and dimensions where our biomes can really generate
+                if (expandedBiomeSource instanceof MultiNoiseBiomeSourceAccessor) {
                     ImmutableSet.Builder<Holder<Biome>> biomeHolders = ImmutableSet.builder();
                     for (ResourceKey<Biome> biomeResourceKey : ACBiomeRegistry.ALEXS_CAVES_BIOMES) {
-                        allBiomes.getHolder(biomeResourceKey).ifPresent(biomeHolders::add);
+                        BiomeGenerationNoiseCondition condition = BiomeGenerationConfig.BIOMES.get(biomeResourceKey);
+                        if (condition != null && condition.generatesIn(levelStemResourceKey.location())) {
+                            allBiomes.getHolder(biomeResourceKey).ifPresent(biomeHolders::add);
+                        }
                     }
-                    expandedBiomeSource.expandBiomesWith(biomeHolders.build());
+                    Set<Holder<Biome>> newBiomes = biomeHolders.build();
+                    if (!newBiomes.isEmpty()) {
+                        expandedBiomeSource.expandBiomesWith(newBiomes);
+                    }
                 }
             }
         }
