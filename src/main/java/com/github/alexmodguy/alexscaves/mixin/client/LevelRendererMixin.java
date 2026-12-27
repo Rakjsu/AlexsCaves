@@ -115,7 +115,8 @@ public abstract class LevelRendererMixin {
         
         // In 1.21, we need to create our own PoseStack since it's no longer passed
         PoseStack poseStack = new PoseStack();
-        
+        poseStack.mulPose(frustumMatrix);
+
         runnable.run();
         if (!foggy) {
             FogType fogtype = camera.getFluidInCamera();
