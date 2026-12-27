@@ -46,7 +46,9 @@ public class PurpleSodaBlock extends LiquidBlock {
         // Movement sound implementation - plays sound based on entity movement speed
         if (entity instanceof LivingEntity living && !(entity instanceof SweetishFishEntity)) {
             Vec3 vec3 = entity.getDeltaMovement();
-            float f1 = Math.min(1.0F, (float) vec3.length());
+            // landing clears the vertical motion, so the height lost this tick counts too
+            double fall = Math.max(Math.abs(vec3.y), entity.yo - entity.getY());
+            float f1 = Math.min(1.0F, (float) Math.sqrt(vec3.x * vec3.x + fall * fall + vec3.z * vec3.z));
             if (f1 > 0.1F) {
                 entity.playSound(ACSoundRegistry.PURPLE_SODA_SWIM.get(), f1, 1.0F + (level.random.nextFloat() - level.random.nextFloat()) * 0.4F);
             }

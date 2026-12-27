@@ -16,8 +16,14 @@ import net.minecraft.world.item.MobBucketItem;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.LiquidBlockContainer;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.BlockHitResult;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidType;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -38,6 +44,20 @@ public class ModFishBucketItem extends MobBucketItem {
 
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
         EntityType<?> fishType = getFishType();
+    }
+
+    // mob buckets have no fluid capability, so vanilla never evaporates the modded fluids in them
+    @Override
+    public boolean emptyContents(@Nullable Player player, Level level, BlockPos pos, @Nullable BlockHitResult result, @Nullable ItemStack container) {
+        FluidStack fluid = new FluidStack(content, FluidType.BUCKET_VOLUME);
+        if (!content.isSame(Fluids.WATER) && content.getFluidType().isVaporizedOnPlacement(level, pos, fluid)) {
+            BlockState state = level.getBlockState(pos);
+            if (state.canBeReplaced(content) || state.getBlock() instanceof LiquidBlockContainer liquidContainer && liquidContainer.canPlaceLiquid(player, level, pos, state, content)) {
+                content.getFluidType().onVaporize(player, level, pos, fluid);
+                return true;
+            }
+        }
+        return super.emptyContents(player, level, pos, result, container);
     }
 
     @Override

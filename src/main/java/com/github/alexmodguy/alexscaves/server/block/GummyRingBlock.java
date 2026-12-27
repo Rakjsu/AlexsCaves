@@ -6,6 +6,7 @@ import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -77,10 +78,18 @@ public class GummyRingBlock extends DirectionalBlock implements BucketPickup, Li
         if (liquidType == 1) {
             levelAccessor.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
         } else if (liquidType == 2) {
-            levelAccessor.scheduleTick(blockPos, ACFluidRegistry.ACID_FLUID_SOURCE.get(), ACFluidRegistry.ACID_FLUID_SOURCE.get().getTickDelay(levelAccessor));
+            levelAccessor.scheduleTick(blockPos, ACFluidRegistry.PURPLE_SODA_FLUID_SOURCE.get(), ACFluidRegistry.PURPLE_SODA_FLUID_SOURCE.get().getTickDelay(levelAccessor));
         }
         boolean flag = liquidType == 0 && state.getValue(FACING) == Direction.UP && !levelAccessor.getFluidState(blockPos.below()).isEmpty();
         return state.setValue(FLOATING, flag);
+    }
+
+    // a ring full of liquid breaks the fall
+    @Override
+    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, float fallDistance) {
+        if (state.getValue(LIQUID_LOGGED) == 0) {
+            super.fallOn(level, state, pos, entity, fallDistance);
+        }
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
@@ -138,7 +147,7 @@ public class GummyRingBlock extends DirectionalBlock implements BucketPickup, Li
 
     @Override
     public boolean canPlaceLiquid(Player player, BlockGetter getter, BlockPos blockPos, BlockState blockState, Fluid fluid) {
-        return fluid == Fluids.WATER || fluid.getFluidType() == ACFluidRegistry.PURPLE_SODA_FLUID_TYPE.get();
+        return fluid == Fluids.WATER || fluid == ACFluidRegistry.PURPLE_SODA_FLUID_SOURCE.get();
     }
 
     public boolean placeLiquid(LevelAccessor levelAccessor, BlockPos pos, BlockState blockState, FluidState fluidState) {

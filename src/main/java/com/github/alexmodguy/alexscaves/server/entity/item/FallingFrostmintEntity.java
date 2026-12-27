@@ -28,6 +28,7 @@ import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -118,6 +119,7 @@ public class FallingFrostmintEntity extends FallingBlockEntity {
                             }
                         }
                         if (flag2 && flag4) {
+                            setState = waterlog(setState, blockpos);
                             boolean flag5 = false;
                             if (this.level().setBlockAndUpdate(blockpos, setState)) {
                                 this.discard();
@@ -130,7 +132,7 @@ public class FallingFrostmintEntity extends FallingBlockEntity {
                                 BlockPos abovePos = blockpos.above();
                                 BlockState aboveState = this.level().getBlockState(abovePos);
                                 if (aboveState.canBeReplaced(new DirectionalPlaceContext(this.level(), abovePos, Direction.DOWN, ItemStack.EMPTY, Direction.UP))) {
-                                    this.level().setBlockAndUpdate(abovePos, setAboveState);
+                                    this.level().setBlockAndUpdate(abovePos, waterlog(setAboveState, abovePos));
                                 } else {
                                     this.spawnAtLocation(block);
                                 }
@@ -159,6 +161,15 @@ public class FallingFrostmintEntity extends FallingBlockEntity {
 
             this.setDeltaMovement(this.getDeltaMovement().scale(0.98D));
         }
+    }
+
+    // the falling state is dry, the slab takes the water of where it lands
+    private BlockState waterlog(BlockState state, BlockPos pos) {
+        if (!state.hasProperty(BlockStateProperties.WATERLOGGED)) {
+            return state;
+        }
+        boolean water = state.getValue(FrostmintBlock.TYPE) != SlabType.DOUBLE && level().getFluidState(pos).getType() == Fluids.WATER;
+        return state.setValue(BlockStateProperties.WATERLOGGED, water);
     }
 
     protected void addAdditionalSaveData(CompoundTag tag) {

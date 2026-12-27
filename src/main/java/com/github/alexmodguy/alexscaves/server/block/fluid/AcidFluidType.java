@@ -112,6 +112,8 @@ public class AcidFluidType extends FluidType {
         for (int l = 0; l < 8; ++l) {
             level.addAlwaysVisibleParticle(ACParticleRegistry.RADGILL_SPLASH.get(), (double) pos.getX() + Math.random(), (double) pos.getY() + Math.random(), (double) pos.getZ() + Math.random(), (Math.random() - 0.5F) * 0.25F, Math.random() * 0.25F, (Math.random() - 0.5F) * 0.25F);
         }
-        level.setBlockAndUpdate(pos, ACBlockRegistry.UNREFINED_WASTE.get().defaultBlockState());
+        if (level.getBlockState(pos).canBeReplaced()) {
+            level.setBlockAndUpdate(pos, ACBlockRegistry.UNREFINED_WASTE.get().defaultBlockState());
+        }
     }
 }

@@ -53,7 +53,7 @@ public class AcidBlock extends LiquidBlock {
         }
     }
 
-    public void entityInside(BlockState blockState, Level level, BlockPos pos, Entity entity) {
+    public static void hurtInAcid(Level level, Entity entity) {
         // radgills live in acid, what they drop has to survive it
         if (entity instanceof ItemEntity item && (item.getItem().is(ACItemRegistry.RADGILL.get()) || item.getItem().is(ACItemRegistry.COOKED_RADGILL.get()))) {
             return;
@@ -87,6 +87,10 @@ public class AcidBlock extends LiquidBlock {
                 entity.playSound(ACSoundRegistry.ACID_BURN.get());
             }
         }
+    }
+
+    public void entityInside(BlockState blockState, Level level, BlockPos pos, Entity entity) {
+        hurtInAcid(level, entity);
         // Movement sound implementation - plays sound based on entity movement speed
         if (entity instanceof LivingEntity living && !(entity instanceof RadgillEntity)) {
             Vec3 vec3 = entity.getDeltaMovement();

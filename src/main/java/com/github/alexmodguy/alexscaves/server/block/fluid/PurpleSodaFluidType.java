@@ -15,7 +15,6 @@ import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
@@ -69,6 +68,5 @@ public class PurpleSodaFluidType extends FluidType {
         for (int l = 0; l < 8; ++l) {
             level.addAlwaysVisibleParticle(ACParticleRegistry.PURPLE_SODA_FIZZ.get(), (double) pos.getX() + Math.random(), (double) pos.getY() + Math.random(), (double) pos.getZ() + Math.random(), (Math.random() - 0.5F) * 0.25F, Math.random() * 0.25F, (Math.random() - 0.5F) * 0.25F);
         }
-        level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
     }
 }

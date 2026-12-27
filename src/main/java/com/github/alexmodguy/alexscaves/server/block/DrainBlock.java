@@ -5,6 +5,7 @@ import com.github.alexmodguy.alexscaves.server.message.WorldEventMessage;
 import com.github.alexmodguy.alexscaves.server.misc.ACMath;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -15,7 +16,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BucketPickup;
-import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.SoundType;
@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -32,6 +33,7 @@ import net.neoforged.neoforge.fluids.FluidType;
 
 import java.util.List;
 import java.util.Queue;
+import java.util.Set;
 
 public class DrainBlock extends TransparentBlock {
     public static final BooleanProperty OPEN = BooleanProperty.create("open");
@@ -83,7 +85,6 @@ public class DrainBlock extends TransparentBlock {
             highestWaterMutable.move(0, -1, 0);
             BlockPos highestWater = findHighestWater(worldIn, highestWaterMutable.immutable());
             FluidState copyState = worldIn.getFluidState(highestWater);
-            BlockState fluidBlockCopyState = worldIn.getBlockState(highestWater);
             if (!copyState.isEmpty()) {
                 int count = removeWaterBreadthFirstSearch(worldIn, highestWater);
                 if(count > 0){
@@ -97,7 +98,7 @@ public class DrainBlock extends TransparentBlock {
                 }
                 lowestAir.move(0, 1, 0);
                 BlockPos lowest = lowestAir.immutable();
-                BlockState fullBlock = fluidBlockCopyState.getFluidState().isEmpty() ? Blocks.AIR.defaultBlockState() : fluidBlockCopyState.getFluidState().createLegacyBlock();
+                BlockState fullBlock = copyState.getType() instanceof FlowingFluid flowing ? flowing.getSource(false).createLegacyBlock() : copyState.createLegacyBlock();
                 boolean flag = false;
                 for (int i = 0; i < count; i++) {
                     List<BlockPos> ignoredPoses = Lists.newArrayList();
@@ -187,85 +188,67 @@ public class DrainBlock extends TransparentBlock {
         return level.getBlockState(pos).isAir() && level.getFluidState(pos).isEmpty() || !level.getFluidState(pos).isEmpty() && !level.getFluidState(pos).isSource();
     }
 
+    // counts only the sources taken, since each one is placed back below as a source
     private int removeWaterBreadthFirstSearch(Level level, BlockPos pos) {
         Queue<Tuple<BlockPos, Integer>> queue = Lists.newLinkedList();
         queue.add(new Tuple<>(pos, 0));
+        Set<BlockPos> visited = Sets.newHashSet(pos);
         int i = 0;
-        int fullBlocks = 0;
-        FluidState lastFluidState = null;
+        int sources = 0;
+        FluidType fluidType = level.getFluidState(pos).getFluidType();
         while (!queue.isEmpty()) {
             Tuple<BlockPos, Integer> tuple = queue.poll();
             BlockPos blockpos = tuple.getA();
             BlockState state = level.getBlockState(blockpos);
             int j = tuple.getB();
+            // only the start is still wet when polled, neighbors are emptied as they are found
             if (!state.getFluidState().isEmpty()) {
-                fullBlocks++;
-                if (state.getBlock() instanceof BucketPickup) {
-                    ((BucketPickup) state.getBlock()).pickupBlock(null, level, blockpos, state);
-                }else{
-                    level.setBlockAndUpdate(blockpos, Blocks.AIR.defaultBlockState());
-                }
+                sources += removeFluid(level, blockpos, state);
             }
             for (Direction direction : DRAIN_DIRECTIONS) {
                 BlockPos blockpos1 = blockpos.relative(direction);
                 BlockState blockstate = level.getBlockState(blockpos1);
                 FluidState fluidstate = level.getFluidState(blockpos1);
-                if (lastFluidState != null && !fluidstate.isEmpty() && lastFluidState.getFluidType() != fluidstate.getFluidType()) {
+                if (!fluidstate.isEmpty() && fluidstate.getFluidType() != fluidType) {
                     continue;
                 }
-                if (blockstate.getBlock() instanceof SimpleWaterloggedBlock) {
-                    if (!fluidstate.isEmpty()) {
-                        lastFluidState = fluidstate;
-                    }
-                    ++i;
-                    fullBlocks++;
-                    level.setBlockAndUpdate(blockpos1, blockstate.setValue(BlockStateProperties.WATERLOGGED, false));
-                    if (j < MAX_FLUID_SPREAD) {
-                        queue.add(new Tuple<>(blockpos1, j + 1));
-                    }
-                } else if (blockstate.getBlock() instanceof BucketPickup) {
-                    if (!fluidstate.isEmpty()) {
-                        lastFluidState = fluidstate;
-                    }
-                    ++i;
-                    fullBlocks++;
-                    ((BucketPickup) blockstate.getBlock()).pickupBlock(null, level, blockpos1, blockstate);
-                    if (j < MAX_FLUID_SPREAD) {
-                        queue.add(new Tuple<>(blockpos1, j + 1));
-                    }
-                } else if (blockstate.getBlock() instanceof LiquidBlock) {
-                    if (!fluidstate.isEmpty()) {
-                        lastFluidState = fluidstate;
-                    }
-                    level.setBlockAndUpdate(blockpos1, Blocks.AIR.defaultBlockState());
-                    ++i;
-                    if (blockstate.getFluidState().isSource()) {
-                        fullBlocks++;
-                    }
-                    if (j < MAX_FLUID_SPREAD) {
-                        queue.add(new Tuple<>(blockpos1, j + 1));
-                    }
-                } else if (blockstate.is(ACTagRegistry.DRAIN_BREAKS)) {
-                    if (!fluidstate.isEmpty()) {
-                        lastFluidState = fluidstate;
-                    }
+                boolean breaks = blockstate.is(ACTagRegistry.DRAIN_BREAKS);
+                if (!breaks && (fluidstate.isEmpty() || !(blockstate.getBlock() instanceof BucketPickup)) || !visited.add(blockpos1)) {
+                    continue;
+                }
+                if (breaks) {
                     BlockEntity blockentity = blockstate.hasBlockEntity() ? level.getBlockEntity(blockpos1) : null;
                     dropResources(blockstate, level, blockpos1, blockentity);
-                    if (blockstate.getFluidState().isSource()) {
-                        fullBlocks++;
+                    if (fluidstate.isSource()) {
+                        sources++;
                     }
                     level.setBlockAndUpdate(blockpos1, Blocks.AIR.defaultBlockState());
-                    ++i;
-                    if (j < MAX_FLUID_SPREAD) {
-                        queue.add(new Tuple<>(blockpos1, j + 1));
-                    }
+                } else {
+                    sources += removeFluid(level, blockpos1, blockstate);
+                }
+                ++i;
+                if (j < MAX_FLUID_SPREAD) {
+                    queue.add(new Tuple<>(blockpos1, j + 1));
                 }
             }
             if (i > MAXIMUM_BLOCKS_DRAINED) {
                 break;
             }
         }
-        return fullBlocks;
+        return sources;
+    }
+
+    private int removeFluid(Level level, BlockPos pos, BlockState state) {
+        int source = state.getFluidState().isSource() ? 1 : 0;
+        if (state.getBlock() instanceof SimpleWaterloggedBlock && state.hasProperty(BlockStateProperties.WATERLOGGED)) {
+            level.setBlockAndUpdate(pos, state.setValue(BlockStateProperties.WATERLOGGED, false));
+        } else if (state.getBlock() instanceof BucketPickup bucketPickup && source == 1) {
+            bucketPickup.pickupBlock(null, level, pos, state);
+        } else {
+            // flowing fluid cannot be picked up
+            level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+        }
+        return source;
     }
 
 
