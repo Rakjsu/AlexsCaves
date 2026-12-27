@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.client;
 
+import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.event.ClientEvents;
 import com.github.alexmodguy.alexscaves.client.gui.NuclearFurnaceScreen;
@@ -646,7 +648,7 @@ public class ClientProxy extends CommonProxy {
             return Minecraft.getInstance().options.keyJump.isDown();
         }
         if (keyType == 1) {
-            return Minecraft.getInstance().options.keySprint.isDown();
+            return isSprintKeyHeld();
         }
         if (keyType == 2) {
             return ACKeybindRegistry.KEY_SPECIAL_ABILITY.isDown();
@@ -658,6 +660,20 @@ public class ClientProxy extends CommonProxy {
             return Minecraft.getInstance().options.keyShift.isDown();
         }
         return false;
+    }
+
+    /** With "Sprint: Toggle" the mapping stays down after one press, which would make mounts and submarines descend forever. */
+    private static boolean isSprintKeyHeld() {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (!minecraft.options.toggleSprint().get()) {
+            return minecraft.options.keySprint.isDown();
+        }
+        InputConstants.Key key = minecraft.options.keySprint.getKey();
+        if (minecraft.screen != null || key.equals(InputConstants.UNKNOWN)) {
+            return false;
+        }
+        long window = minecraft.getWindow().getWindow();
+        return key.getType() == InputConstants.Type.MOUSE ? GLFW.glfwGetMouseButton(window, key.getValue()) == GLFW.GLFW_PRESS : InputConstants.isKeyDown(window, key.getValue());
     }
 
     @Override
@@ -721,6 +737,8 @@ public class ClientProxy extends CommonProxy {
         }
     }
 
+    private static int distantBeholderEyeId = -1;
+
     @Override
     public void handleBeholderSync(int beholderId, boolean active, double x, double y, double z, float yRot, float xRot, UUID usingPlayerUUID) {
         Player playerSided = getClientSidePlayer();
@@ -728,7 +746,7 @@ public class ClientProxy extends CommonProxy {
             Entity watcher = clientLevel.getEntity(beholderId);
             // If entity doesn't exist on client and we have spawn data, create it
             // This is necessary when viewing a Beholder from far away (unloaded chunks)
-            if (watcher == null && active && usingPlayerUUID != null) {
+            if (watcher == null && active && playerSided.getUUID().equals(usingPlayerUUID)) {
                 BeholderEyeEntity beholderEye = ACEntityRegistry.BEHOLDER_EYE.get().create(clientLevel);
                 if (beholderEye != null) {
                     beholderEye.setId(beholderId);
@@ -738,6 +756,7 @@ public class ClientProxy extends CommonProxy {
                     beholderEye.setUsingPlayerUUID(usingPlayerUUID);
                     beholderEye.hasTakenFullControlOfCamera = true;
                     clientLevel.addEntity(beholderEye);
+                    distantBeholderEyeId = beholderId;
                     watcher = beholderEye;
                 }
             }
@@ -750,6 +769,11 @@ public class ClientProxy extends CommonProxy {
                     } else {
                         resetRenderViewEntity(playerSided);
                     }
+                }
+                if (!active && distantBeholderEyeId == beholderId) {
+                    // nothing tracks this one, so the server never tells us to remove it
+                    distantBeholderEyeId = -1;
+                    clientLevel.removeEntity(beholderId, Entity.RemovalReason.DISCARDED);
                 }
             }
         }
