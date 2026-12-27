@@ -6,6 +6,7 @@ import net.minecraft.client.resources.sounds.RidingMinecartSoundInstance;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -21,6 +22,10 @@ public abstract class RidingMinecartSoundInstanceMixin extends AbstractTickableS
     @Final
     private AbstractMinecart minecart;
 
+    @Shadow
+    @Final
+    private Player player;
+
     protected RidingMinecartSoundInstanceMixin(SoundEvent soundEvent, SoundSource soundSource, RandomSource randomSource) {
         super(soundEvent, soundSource, randomSource);
     }
@@ -32,7 +37,7 @@ public abstract class RidingMinecartSoundInstanceMixin extends AbstractTickableS
             cancellable = true
     )
     public void ac_tick(CallbackInfo ci) {
-        if (!minecart.isRemoved() && ((MinecartAccessor) minecart).isOnMagLevRail()) {
+        if (!minecart.isRemoved() && player.getVehicle() == minecart && ((MinecartAccessor) minecart).isOnMagLevRail()) {
             volume = 0.0F;
             ci.cancel();
         }
