@@ -1164,11 +1164,17 @@ public class ClientProxy extends CommonProxy {
     }
 
     public void clearSoundCacheFor(Entity entity) {
-        ENTITY_SOUND_INSTANCE_MAP.remove(entity.getId());
+        int id = entity.getId();
+        runOnClientThread(() -> ENTITY_SOUND_INSTANCE_MAP.remove(id));
     }
 
     public void clearSoundCacheFor(BlockEntity entity) {
-        BLOCK_ENTITY_SOUND_INSTANCE_MAP.remove(entity);
+        runOnClientThread(() -> BLOCK_ENTITY_SOUND_INSTANCE_MAP.remove(entity));
+    }
+
+    /** The integrated server removes entities on its own thread, and these maps are not thread safe. */
+    private static void runOnClientThread(Runnable runnable) {
+        Minecraft.getInstance().execute(runnable);
     }
 
     public Vec3 getDarknessTrailPosFor(LivingEntity living, int pointer, float partialTick) {
