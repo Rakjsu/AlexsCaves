@@ -28,7 +28,7 @@ public class WebHelper {
             return new BufferedReader(reader);
         } catch (Exception var7) {
             try {
-                return new BufferedReader(new InputStreamReader(WebHelper.class.getClass().getClassLoader().getResourceAsStream(backupFileLoc), StandardCharsets.UTF_8));
+                return new BufferedReader(new InputStreamReader(WebHelper.class.getClassLoader().getResourceAsStream(backupFileLoc), StandardCharsets.UTF_8));
             } catch (NullPointerException var6) {
                 AlexsCaves.LOGGER.warn("Could not download list of mod incompatibilities");
                 return null;
