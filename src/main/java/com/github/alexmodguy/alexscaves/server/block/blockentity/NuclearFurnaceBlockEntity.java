@@ -294,6 +294,7 @@ public class NuclearFurnaceBlockEntity extends BaseContainerBlockEntity implemen
     }
 
     private void syncWithClient() {
+        this.setChanged();
         this.level.sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), 2);
     }
 
@@ -384,7 +385,7 @@ public class NuclearFurnaceBlockEntity extends BaseContainerBlockEntity implemen
         this.recipesUsed.forEach((resLoc, count) -> {
             compoundtag.putInt(resLoc.toString(), count);
         });
-        compoundtag.put("RecipesUsed", compoundtag);
+        compoundTag.put("RecipesUsed", compoundtag);
     }
 
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
@@ -420,7 +421,11 @@ public class NuclearFurnaceBlockEntity extends BaseContainerBlockEntity implemen
     }
 
     public ItemStack removeItem(int slot, int count) {
-        return ContainerHelper.removeItem(this.items, slot, count);
+        ItemStack removed = ContainerHelper.removeItem(this.items, slot, count);
+        if (!removed.isEmpty()) {
+            this.setChanged();
+        }
+        return removed;
     }
 
     public ItemStack removeItemNoUpdate(int slot) {
@@ -435,7 +440,7 @@ public class NuclearFurnaceBlockEntity extends BaseContainerBlockEntity implemen
             itemStack.setCount(this.getMaxStackSize());
         }
 
-        if (slot == 0 && !flag) {
+        if (!flag) {
             this.setChanged();
         }
     }
