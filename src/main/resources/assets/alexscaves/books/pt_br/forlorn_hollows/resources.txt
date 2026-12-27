@@ -1,17 +1,20 @@
 
 
-    Os montes de guano que cobrem o chão das Cavernas Desoladas podem ser transformados em Adubo.
+    Os Montes de Guano no chão podem virar Adubo.
 
 
 
 
 
 
-    O Adubo funciona como a farinha de ossos, mas é muito mais poderoso. Também pode ser usado para criar mudas de Espinheiros a partir de galhos.
+
+
+    O Adubo age como farinha de ossos, mas é bem mais forte. Também faz Mudas de Espinheiro a partir de galhos.
 
 
 
 
 
 
-     As camadas de Guanopedra depositadas também podem conter minério de Redstone, tornando as Cavernas Desoladas uma fonte de redstone em profundidades mais elevadas do que o habitual. O Coprólito também pode conter minério de carvão.
+
+    A Guanopedra pode ter minério de Redstone, então aqui há redstone em alturas maiores que o normal. O Coprólito também pode ter carvão.

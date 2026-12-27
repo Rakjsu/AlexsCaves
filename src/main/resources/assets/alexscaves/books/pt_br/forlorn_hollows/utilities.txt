@@ -1,6 +1,6 @@
 
 
-    O Pó de Mariposa deixado pelas Mariposas Sombrias pode ser segurado para lançar a uma curta distância. Qualquer criatura atingida por ele será marcada como uma mariposa e será atacada pela maioria das criaturas das Cavernas Desoladas próximas. Também pode ser transformado em Bolas de Naftalina, que podem afastar as Mariposas Sombrias de fontes de luz quando colocadas.
+    O Pó de Mariposa das Mariposas Sombrias pode ser lançado perto, segurando o botão. Quem for atingido fica com cheiro de mariposa e é atacado pela maioria das criaturas próximas. Também vira §lBolas §lde §lNaftalina§r, que afastam Mariposas Sombrias das luzes.
 
 
 
@@ -8,44 +8,23 @@
 
 
 
-    A Adaga Desolada dropada pelos Fanáticos Toupeira pode parecer fraca com base em seu baixo dano de ataque, mas após cada golpe, uma versão fantasmagórica vermelha da adaga pairará sobre o alvo. Esta lâmina vermelha inflige um ataque adicional, com atraso.
-    A Gema Oculta tem múltiplos usos. Pode ser transformada em um §lTotem §lda §lPossessão§r, que pode ser vinculado a qualquer criatura ao atingi-la.
 
 
 
-
-    Uma vez vinculada, a criatura pode ser controlada segurando o totem e olhando para onde deve se mover. Note que a criatura deve ser visível para que essa magia sombria funcione. O totem possui uma durabilidade limitada, mas qualquer outra criatura com a qual a possuída colidir a fará atacar.
-    A Gema Oculta também pode ser transformada em um §lEspectador§r.
-
-
-
-
-
-
-    Outra Gema Oculta pode ser vinculada a este bloco, e usá-lo em qualquer outro lugar do mundo permitirá ver através dos olhos do Espectador. Note que não pode ser usado entre dimensões.
-    Os dentes do Corrodente podem ser usados para fazer uma Poção de Pressa, que permite cavar mais rapidamente. Mas também podem ser transformados em §lFlechas §lEscavadoras§r.
+    A Adaga Desolada dos Fanáticos Toupeira parece fraca, mas a cada golpe uma adaga vermelha e fantasma paira sobre o alvo e ataca depois.
+    A Gema Oculta tem vários usos. Vira um §lTotem §lde §lPossessão§r, que se liga a uma criatura ao atingi-la.
 
 
 
 
 
 
-    As Flechas Escavadoras perfuram até 5 blocos quando atingem o alvo e também atravessam os alvos.
-    As Asa de Véspora podem ser transformadas em Ensopado de Véspora, uma das poucas fontes de alimento nas profundezas das Cavernas Desoladas.
 
 
 
 
-
-    A Escuridão Pura dropada pelos Renegados pode ser transformada em Seda Sombria, um novo ingrediente de criação.
-
-
-
-
-
-
-    Esta seda pode ser usada para criar o §lArco §ldo §lTerror§r. Os Arcos do Terror carregam flechas mais lentamente do que os arcos normais, mas quando disparados, uma saraivada de múltiplas flechas cairá de cima do alvo. Se flechas normais forem carregadas, elas serão transformadas em flechas sombrias que causam vários ataques e aparecem em um número muito maior.
-    A Seda das Sombras também pode ser usada para criar o §lCapuz §la §lEscuridão§r e o §lManto §lda §lEscuridão§r.
+    Ligada, a criatura é controlada ao segurar o totem e olhar para onde ela deve ir. Você precisa vê-la. O totem gasta, e outra criatura em que ela esbarrar será atacada.
+    A Gema Oculta também vira um §lEspectador§r.
 
 
 
@@ -58,5 +37,73 @@
 
 
 
-    Quando ambas as peças de armadura são usadas juntas, um medidor aparece mostrando o poder das trevas atual, que é aumentado ao permanecer em áreas sem luz. Uma vez que este medidor esteja cheio, o usuário pode entrar no modo sombra, que lhes concederá um voo extremamente rápido por dez segundos - mas essa habilidade só funciona se permanecerem na escuridão.
-    Para aumentar o tempo desse efeito de forma não natural, pode-se comer uma §lMaçã §lObscura§r enquanto estiver no modo sombra.
+    Outra Gema Oculta se liga a este bloco. Usando-a de qualquer lugar, você vê pelo olho do Espectador, mas não entre dimensões.
+    Os Dentes de
+Corrodente fazem Poção de Pressa, para cavar mais rápido. Também viram §lFlechas
+§lEscavadoras§r.
+
+
+
+
+
+
+
+
+
+    As Flechas
+Escavadoras cavam até 5 blocos ao cair e atravessam alvos.
+    As Asas de Véspora viram §lEnsopado §lde §lVéspora§r, uma das poucas comidas daqui.
+
+
+
+
+
+
+
+
+
+    A Escuridão Pura dos Renegados vira Seda Sombria.
+
+
+
+
+
+
+
+    Essa seda faz o §lArco §ldo §lTerror§r. Ele carrega mais devagar que um arco comum, mas faz cair uma chuva de flechas sobre o alvo. Flechas normais viram flechas sombrias, muito mais numerosas e com vários ataques.
+    A Seda Sombria também faz o §lCapuz §lda
+§lEscuridão§r e o §lManto §lda §lEscuridão§r.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    Vestindo as duas peças, surge um medidor de escuridão, que enche em lugares sem luz. Cheio, permite o modo sombra: voo muito rápido por dez segundos, mas só enquanto você ficar no escuro.
+    Para prolongá-lo, coma uma §lMaçã §lObscura§r durante o modo sombra.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -25,8 +25,8 @@ energia
 campo
 pedreira
 manopla
-notor
-boundroid
+notador
+boundoide
 teletor
 magnetron
 resistor

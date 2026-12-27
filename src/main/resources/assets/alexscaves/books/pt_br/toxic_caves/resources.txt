@@ -1,12 +1,6 @@
 
 
-    O Minério de Urânio frequente neste bioma pode ser transformado em Pepitas ou Blocos, como outros minérios. Também pode ser convertido em Varas de Urânio, uma nova fonte de luz.
-
-
-
-
-
-    Outro recurso comum nas Cavernas Tóxicas é o Pó de Enxofre, que pode ser colhido quebrando grandes Aglomerados de Enxofre. Pode ser usado para criar alimentos que podem curar o consumidor, mesmo com o efeito Irradiado ativo.
+    O Urânio, farto aqui, vira pepitas ou blocos. Também faz Bastões de Urânio, uma nova luz.
 
 
 
@@ -16,15 +10,45 @@
 
 
 
-
-
-    O gás verde borbulhante que sai dos Respiradouros Geotérmais acima do Ácido também pode ser engarrafado como Gás Radônio. Isso pode ser usado para criar grandes Lâmpadas de Radônio brilhantes, em qualquer cor.
-
+    Também é comum o Pó de Enxofre, dos grandes Aglomerados de Enxofre. Faz comida que cura mesmo com Irradiado.
 
 
 
 
 
 
-    Tijolos Escória podem ser feitos com blocos de concreto e podem ser encontrados nos restos que poluem as Cavernas Tóxicas. Eles podem ser usados para criar uma variedade de blocos industriais decorativos ou lançados para quebrar qualquer bloco fraco.
+
+
+
+
+
+
+
+
+    O gás verde dos Respiradouros Geotérmicos sobre o Ácido pode ser engarrafado como Gás Radônio. Ele faz grandes Lâmpadas de Radônio, de qualquer cor.
+
+
+
+
+
+
+
+    Tijolos de Escória vêm do concreto e há restos deles aqui. Viram blocos decorativos ou, lançados, quebram blocos fracos.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
