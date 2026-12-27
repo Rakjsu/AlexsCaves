@@ -138,6 +138,7 @@ public class CaveBiomeMapWorldWorker implements WorldWorkerManager.IWorker {
                 tag.putInt("BiomeX", centered.getX());
                 tag.putInt("BiomeY", centered.getY());
                 tag.putInt("BiomeZ", centered.getZ());
+                tag.putString("BiomeDimension", serverLevel.dimension().location().toString());
                 tag.putLong("RandomSeed", serverLevel.getRandom().nextLong());
                 tag.putBoolean("Filled", true);
                 AlexsCaves.LOGGER.info("Found {} at {} {} {} in {}s", biomeResourceKey.location(), centered.getX(), centered.getY(), centered.getZ(), stopwatch.elapsed().toSeconds());

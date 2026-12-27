@@ -17,6 +17,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -24,6 +26,7 @@ import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.phys.Vec3;
@@ -33,8 +36,8 @@ import java.util.*;
 
 public class CaveMapRenderer {
 
-    private static final Map<ItemStack, CaveMapRenderer> CAVE_MAPS_ITEM_FRAME = new HashMap<>();
-    private static final Map<ItemStack, CaveMapRenderer> CAVE_MAPS_HAND = new HashMap<>();
+    private static final Map<MapKey, CaveMapRenderer> CAVE_MAPS_ITEM_FRAME = new HashMap<>();
+    private static final Map<MapKey, CaveMapRenderer> CAVE_MAPS_HAND = new HashMap<>();
     public static final ResourceLocation MAP_BACKGROUND = ResourceLocation.withDefaultNamespace("textures/map/map_background.png");
     public static final RenderType CAVE_MAP_PLAYER_TEXTURE = RenderType.text(ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "textures/misc/map/cave_map_player.png"));
     public static final RenderType CAVE_MAP_PLAYER_DIRECTION_TEXTURE = RenderType.text(ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "textures/misc/map/cave_map_player_direction.png"));
@@ -61,22 +64,22 @@ public class CaveMapRenderer {
     }
 
     public static CaveMapRenderer getMapFor(ItemStack item, boolean transparent) {
-        if (transparent) {
-            if (CAVE_MAPS_HAND.containsKey(item)) {
-                return CAVE_MAPS_HAND.get(item);
-            } else {
-                CaveMapRenderer mapRenderer = new CaveMapRenderer(CaveMapItem.getBiomeBlockPos(item), CaveMapItem.createBiomeArray(item), CaveMapItem.getSeed(item), transparent, CAVE_MAPS_HAND.size());
-                CAVE_MAPS_HAND.put(item, mapRenderer);
-                return mapRenderer;
-            }
-        } else {
-            if (CAVE_MAPS_ITEM_FRAME.containsKey(item)) {
-                return CAVE_MAPS_ITEM_FRAME.get(item);
-            } else {
-                CaveMapRenderer mapRenderer = new CaveMapRenderer(CaveMapItem.getBiomeBlockPos(item), CaveMapItem.createBiomeArray(item), CaveMapItem.getSeed(item), transparent, CAVE_MAPS_ITEM_FRAME.size());
-                CAVE_MAPS_ITEM_FRAME.put(item, mapRenderer);
-                return mapRenderer;
-            }
+        Map<MapKey, CaveMapRenderer> maps = transparent ? CAVE_MAPS_HAND : CAVE_MAPS_ITEM_FRAME;
+        MapKey key = MapKey.of(item);
+        CaveMapRenderer mapRenderer = maps.get(key);
+        if (mapRenderer == null) {
+            mapRenderer = new CaveMapRenderer(CaveMapItem.getBiomeBlockPos(item), CaveMapItem.createBiomeArray(item), CaveMapItem.getSeed(item), transparent, maps.size());
+            maps.put(key, mapRenderer);
+        }
+        return mapRenderer;
+    }
+
+    // keyed by what was found and not by stack: every sync brings a new stack, which would leak a texture each time
+    private record MapKey(long seed, int x, int y, int z) {
+        @SuppressWarnings("deprecation") // read only, copying the whole map data every frame is wasteful
+        private static MapKey of(ItemStack stack) {
+            CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).getUnsafe();
+            return new MapKey(tag.getLong("RandomSeed"), tag.getInt("BiomeX"), tag.getInt("BiomeY"), tag.getInt("BiomeZ"));
         }
     }
 

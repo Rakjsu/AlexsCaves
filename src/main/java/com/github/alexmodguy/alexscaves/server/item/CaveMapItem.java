@@ -127,7 +127,7 @@ public class CaveMapItem extends Item implements UpdatesStackTags {
                 stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
             }
         }
-        if (!level.isClientSide() && held && !isLoading(stack) && isFilled(stack) && (entity.tickCount + entity.getId()) % CHECK_REGEN_TICKS == 0 && entity instanceof Player) {
+        if (!level.isClientSide() && held && !isLoading(stack) && isFilled(stack) && isSearchedDimension(stack, level) && (entity.tickCount + entity.getId()) % CHECK_REGEN_TICKS == 0 && entity instanceof Player) {
             BlockPos biomePos = getBiomeBlockPos(stack);
             double xD = biomePos.getX() - entity.blockPosition().getX();
             double zD = biomePos.getZ() - entity.blockPosition().getZ();
@@ -155,6 +155,14 @@ public class CaveMapItem extends Item implements UpdatesStackTags {
                 }
             }
         }
+    }
+
+    /** The stored position only means something in the dimension it was found in. */
+    private static boolean isSearchedDimension(ItemStack stack, Level level) {
+        CompoundTag tag = getCustomTag(stack);
+        String dimension = tag == null ? "" : tag.getString("BiomeDimension");
+        // maps filled before the dimension was stored are taken as overworld ones
+        return level.dimension().location().toString().equals(dimension.isEmpty() ? Level.OVERWORLD.location().toString() : dimension);
     }
 
     public static int[] createBiomeArray(ItemStack stack) {
