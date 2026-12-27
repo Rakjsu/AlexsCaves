@@ -81,8 +81,8 @@ public class BiomeGenerationNoiseCondition {
     }
 
     private static boolean isFarEnoughFromSpawn(int xIn, int zIn, double dist) {
-        int x = QuartPos.fromSection(xIn);
-        int z = QuartPos.toBlock(zIn);
+        double x = QuartPos.toBlock(xIn); // squared ints overflow 46 thousand blocks away
+        double z = QuartPos.toBlock(zIn);
         return x * x + z * z >= dist * dist;
     }
 
