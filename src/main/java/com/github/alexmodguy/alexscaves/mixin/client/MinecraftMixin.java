@@ -63,6 +63,7 @@ public abstract class MinecraftMixin {
             // the player is looking through something else: do not switch or throw away what they are holding
             ac_ignoreClicks(this.options.keyDrop);
             ac_ignoreClicks(this.options.keySwapOffhand);
+            ac_ignoreClicks(this.options.keyPickItem);
             for (KeyMapping hotbarSlot : this.options.keyHotbarSlots) {
                 ac_ignoreClicks(hotbarSlot);
             }

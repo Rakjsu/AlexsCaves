@@ -379,6 +379,13 @@ public class ClientEvents {
     }
 
     @SubscribeEvent
+    public void onMouseScroll(InputEvent.MouseScrollingEvent event) {
+        if (Minecraft.getInstance().getCameraEntity() instanceof PossessesCamera) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
     public void onRenderHand(RenderHandEvent event) {
         if (Minecraft.getInstance().getCameraEntity() instanceof PossessesCamera) {
             event.setCanceled(true);
