@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client.model.layered;
 
+import com.github.alexmodguy.alexscaves.server.item.HazmatArmorItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -59,14 +60,14 @@ public class HazmatArmorModel extends HumanoidModel {
     }
 
     public HazmatArmorModel withAnimations(LivingEntity entity) {
-        float partialTick = Minecraft.getInstance().getTimer().getRealtimeDeltaTicks();
+        float partialTick = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
         float f = entity.tickCount + partialTick;
         float fromRads = (float) Mth.wrapDegrees(Math.toDegrees(this.head.yRot - this.body.yRot));
 
         this.mask.yRot = (float) (-(Math.toRadians(fromRads)) * 0.3F);
         float breathScale1 = (float) (Math.sin(f * 0.05F) + 1f) * 0.1F + 1F;
         float breathScale2 = (float) (Math.cos(f * 0.05F) + 1f) * 0.25F + 0.75F;
-        if (entity instanceof ArmorStand) {
+        if (entity instanceof ArmorStand || HazmatArmorItem.isSubmerged(entity)) {
             breathScale1 = 1.0F;
             breathScale2 = 1.0F;
         }

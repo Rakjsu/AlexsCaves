@@ -2,6 +2,7 @@ package com.github.alexmodguy.alexscaves.server.item;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
+import com.github.alexmodguy.alexscaves.server.block.fluid.ACFluidRegistry;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -12,6 +13,7 @@ import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 
 import javax.annotation.Nullable;
@@ -36,7 +38,7 @@ public class HazmatArmorItem extends ArmorItem {
         super.inventoryTick(stack, level, entity, slotId, isSelected);
         // Moved from onArmorTick - check if worn on head slot
         if (entity instanceof Player player && player.getItemBySlot(EquipmentSlot.HEAD) == stack) {
-            if (stack.is(ACItemRegistry.HAZMAT_MASK.get()) && Math.cos(player.tickCount * 0.05F) >= 0.9F) {
+            if (stack.is(ACItemRegistry.HAZMAT_MASK.get()) && Math.cos(player.tickCount * 0.05F) >= 0.9F && !isSubmerged(player)) {
                 Vec3 eyes = player.getEyePosition();
                 if (level.random.nextBoolean()) {
                     Vec3 leftOffset = new Vec3(0.25F, -0.3F, 0.25F).xRot((float) Math.toRadians(-player.getXRot())).yRot((float) Math.toRadians(-player.getYHeadRot()));
@@ -58,6 +60,10 @@ public class HazmatArmorItem extends ArmorItem {
         } else {
             return ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "textures/armor/hazmat_suit_0.png");
         }
+    }
+
+    public static boolean isSubmerged(LivingEntity entity) {
+        return entity.isEyeInFluidType(NeoForgeMod.WATER_TYPE.value()) || entity.isEyeInFluidType(ACFluidRegistry.ACID_FLUID_TYPE.get());
     }
 
     public static int getWornAmount(LivingEntity entity) {
