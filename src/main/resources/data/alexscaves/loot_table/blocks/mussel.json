@@ -26,7 +26,65 @@
                   }
                 }
               ],
-              "name": "alexscaves:mussel"
+              "name": "alexscaves:mussel",
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": 2.0,
+                  "add": false,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "alexscaves:mussel",
+                      "properties": {
+                        "mussels": "2"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "function": "minecraft:set_count",
+                  "count": 3.0,
+                  "add": false,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "alexscaves:mussel",
+                      "properties": {
+                        "mussels": "3"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "function": "minecraft:set_count",
+                  "count": 4.0,
+                  "add": false,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "alexscaves:mussel",
+                      "properties": {
+                        "mussels": "4"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "function": "minecraft:set_count",
+                  "count": 5.0,
+                  "add": false,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "alexscaves:mussel",
+                      "properties": {
+                        "mussels": "5"
+                      }
+                    }
+                  ]
+                }
+              ]
             },
             {
               "type": "minecraft:alternatives",
@@ -34,6 +92,13 @@
                 {
                   "type": "minecraft:item",
                   "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "alexscaves:mussel",
+                      "properties": {
+                        "mussels": "1"
+                      }
+                    },
                     {
                       "chances": [
                         0.1,
@@ -49,7 +114,65 @@
                 },
                 {
                   "type": "minecraft:item",
-                  "name": "alexscaves:mussel"
+                  "name": "alexscaves:mussel",
+                  "functions": [
+                    {
+                      "function": "minecraft:set_count",
+                      "count": 2.0,
+                      "add": false,
+                      "conditions": [
+                        {
+                          "condition": "minecraft:block_state_property",
+                          "block": "alexscaves:mussel",
+                          "properties": {
+                            "mussels": "2"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "function": "minecraft:set_count",
+                      "count": 3.0,
+                      "add": false,
+                      "conditions": [
+                        {
+                          "condition": "minecraft:block_state_property",
+                          "block": "alexscaves:mussel",
+                          "properties": {
+                            "mussels": "3"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "function": "minecraft:set_count",
+                      "count": 4.0,
+                      "add": false,
+                      "conditions": [
+                        {
+                          "condition": "minecraft:block_state_property",
+                          "block": "alexscaves:mussel",
+                          "properties": {
+                            "mussels": "4"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "function": "minecraft:set_count",
+                      "count": 5.0,
+                      "add": false,
+                      "conditions": [
+                        {
+                          "condition": "minecraft:block_state_property",
+                          "block": "alexscaves:mussel",
+                          "properties": {
+                            "mussels": "5"
+                          }
+                        }
+                      ]
+                    }
+                  ]
                 }
               ],
               "conditions": [
