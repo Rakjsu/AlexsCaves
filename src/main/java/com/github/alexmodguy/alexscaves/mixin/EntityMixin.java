@@ -241,6 +241,24 @@ public abstract class EntityMixin implements MagneticEntityAccessor {
     }
 
     @Inject(
+            method = {"Lnet/minecraft/world/entity/Entity;absRotateTo(FF)V"},
+            remap = true,
+            cancellable = true,
+            at = @At(value = "HEAD")
+    )
+    public void ac_absRotateTo(float yRot, float xRot, CallbackInfo ci) {
+        // the server gets the rotation of players through here, and on a ceiling or wall they look beyond the usual 90 degrees
+        if (getMagneticAttachmentFace() != Direction.DOWN) {
+            ci.cancel();
+            Entity thisEntity = (Entity) (Object) this;
+            thisEntity.setYRot(yRot % 360.0F);
+            thisEntity.setXRot(xRot % 360.0F);
+            thisEntity.yRotO = thisEntity.getYRot();
+            thisEntity.xRotO = thisEntity.getXRot();
+        }
+    }
+
+    @Inject(
             method = {"Lnet/minecraft/world/entity/Entity;makeBoundingBox()Lnet/minecraft/world/phys/AABB;"},
             remap = true,
             cancellable = true,
