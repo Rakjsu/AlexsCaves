@@ -565,7 +565,7 @@ public class ConversionCrucibleBlockEntity extends BlockEntity {
             Optional<Holder.Reference<Biome>> biomeHolder = registry.getHolder(this.convertingToBiome);
             this.wantStack = biomeHolder.isPresent() ? getFinalSacrificeForBiome(biomeHolder.get()) : new ItemStack(Items.DIAMOND);
         } else {
-            int choice = level.random.nextInt(2);
+            int choice = level.random.nextInt(3);
             switch (choice) {
                 case 0:
                     this.wantStack = new ItemStack(topBlockForBiome.getBlock().asItem());
