@@ -4,6 +4,7 @@ package com.github.alexmodguy.alexscaves.server.potion;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -74,27 +75,27 @@ public class ACEffectRegistry {
     }
 
     public static ItemStack createPotion(Potion potion) {
-        // For Potion instances, we need to create a direct holder
+        // the registry holder: a direct one cannot be saved
         ItemStack stack = new ItemStack(Items.POTION);
-        stack.set(DataComponents.POTION_CONTENTS, new PotionContents(Holder.direct(potion)));
+        stack.set(DataComponents.POTION_CONTENTS, new PotionContents(BuiltInRegistries.POTION.wrapAsHolder(potion)));
         return stack;
     }
 
     public static ItemStack createSplashPotion(Potion potion) {
         ItemStack stack = new ItemStack(Items.SPLASH_POTION);
-        stack.set(DataComponents.POTION_CONTENTS, new PotionContents(Holder.direct(potion)));
+        stack.set(DataComponents.POTION_CONTENTS, new PotionContents(BuiltInRegistries.POTION.wrapAsHolder(potion)));
         return stack;
     }
 
     public static ItemStack createLingeringPotion(Potion potion) {
         ItemStack stack = new ItemStack(Items.LINGERING_POTION);
-        stack.set(DataComponents.POTION_CONTENTS, new PotionContents(Holder.direct(potion)));
+        stack.set(DataComponents.POTION_CONTENTS, new PotionContents(BuiltInRegistries.POTION.wrapAsHolder(potion)));
         return stack;
     }
 
     public static ItemStack createJellybean(Potion potion) {
         ItemStack stack = new ItemStack(ACItemRegistry.JELLY_BEAN.get());
-        stack.set(DataComponents.POTION_CONTENTS, new PotionContents(Holder.direct(potion)));
+        stack.set(DataComponents.POTION_CONTENTS, new PotionContents(BuiltInRegistries.POTION.wrapAsHolder(potion)));
         return stack;
     }
 }

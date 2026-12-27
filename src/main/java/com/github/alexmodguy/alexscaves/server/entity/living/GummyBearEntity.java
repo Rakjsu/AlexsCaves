@@ -21,6 +21,7 @@ import com.github.alexthe666.citadel.server.entity.IDancesToJukebox;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -51,11 +52,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.Holder;
 import java.util.Optional;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -108,7 +107,8 @@ public class GummyBearEntity extends Animal implements IDancesToJukebox, IAnimat
     public float stomachAlpha;
     public BlockPos jukeboxPosition;
     public boolean lookForTheGummyBearAlbumInStoresOnNovember13th = checkNovember13th();
-    private ResourceLocation digestingEffect;
+    @javax.annotation.Nullable
+    private PotionContents digestingContents;
     private int standFor = 0;
     private int sitFor = 0;
     private int sleepFor = 0;
@@ -184,8 +184,8 @@ public class GummyBearEntity extends Animal implements IDancesToJukebox, IAnimat
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
         compound.putInt("GummyColor", this.getGummyColor().ordinal());
-        if (digestingEffect != null) {
-            compound.putString("DigestingEffect", digestingEffect.toString());
+        if (digestingContents != null) {
+            PotionContents.CODEC.encodeStart(this.registryAccess().createSerializationContext(NbtOps.INSTANCE), digestingContents).result().ifPresent(tag -> compound.put("DigestingPotion", tag));
             compound.putInt("JellyBeansToMake", this.jellybeansToMake);
         }
         compound.putBoolean("BearSleeping", this.isBearSleeping());
@@ -197,9 +197,14 @@ public class GummyBearEntity extends Animal implements IDancesToJukebox, IAnimat
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
         this.setGummyColor(GummyColors.fromOrdinal(compound.getInt("GummyColor")));
-        if (compound.contains("DigestingEffect")) {
-            this.digestEffect(BuiltInRegistries.POTION.get(ResourceLocation.parse(compound.getString("DigestingEffect"))));
-            this.setDigesting(digestingEffect != null);
+        if (compound.contains("DigestingPotion") || compound.contains("DigestingEffect")) {
+            if (compound.contains("DigestingPotion")) {
+                PotionContents.CODEC.parse(this.registryAccess().createSerializationContext(NbtOps.INSTANCE), compound.get("DigestingPotion")).result().ifPresent(this::digestEffect);
+            } else {
+                // bears saved by older versions only kept the potion id
+                BuiltInRegistries.POTION.getHolder(ResourceLocation.parse(compound.getString("DigestingEffect"))).ifPresent(potion -> this.digestEffect(new PotionContents(potion)));
+            }
+            this.setDigesting(digestingContents != null);
             this.jellybeansToMake = compound.getInt("JellyBeansToMake");
         }
         this.setBearSleeping(compound.getBoolean("BearSleeping"));
@@ -291,44 +296,48 @@ public class GummyBearEntity extends Animal implements IDancesToJukebox, IAnimat
         return super.canAttack(living);
     }
 
-    public boolean digestEffect(Potion potion) {
-        digestingEffect = BuiltInRegistries.POTION.getKey(potion);
+    public boolean digestEffect(PotionContents potionContents) {
+        digestingContents = potionContents;
         updateDigestionColors();
         return true;
 
     }
 
     private void updateDigestionColors() {
-        Potion potion = BuiltInRegistries.POTION.get(digestingEffect);
-        if (potion != null) {
-            Holder<Potion> potionHolder = BuiltInRegistries.POTION.wrapAsHolder(potion);
-            PotionContents potionContents = new PotionContents(potionHolder);
-            int colorizer = potionContents.getColor();
-            if (colorizer != -1) {
-                float f = (float) (colorizer >> 16 & 255) / 255.0F;
-                float f1 = (float) (colorizer >> 8 & 255) / 255.0F;
-                float f2 = (float) (colorizer & 255) / 255.0F;
-                this.setStomachRed(f);
-                this.setStomachGreen(f1);
-                this.setStomachBlue(f2);
-            }
+        int colorizer = digestingContents.getColor();
+        if (colorizer != -1) {
+            float f = (float) (colorizer >> 16 & 255) / 255.0F;
+            float f1 = (float) (colorizer >> 8 & 255) / 255.0F;
+            float f2 = (float) (colorizer & 255) / 255.0F;
+            this.setStomachRed(f);
+            this.setStomachGreen(f1);
+            this.setStomachBlue(f2);
         }
     }
 
     public boolean isDigestiblePotion(ItemStack itemStack) {
         if (itemStack.is(Items.POTION)) {
             PotionContents potionContents = itemStack.get(DataComponents.POTION_CONTENTS);
-            if (potionContents != null && potionContents.potion().isPresent()) {
-                Potion potion = potionContents.potion().get().value();
-                return !potion.hasInstantEffects() && !potion.getEffects().isEmpty();
+            if (potionContents != null) {
+                boolean any = false;
+                for (MobEffectInstance effect : potionContents.getAllEffects()) {
+                    if (effect.getEffect().value().isInstantenous()) {
+                        return false;
+                    }
+                    any = true;
+                }
+                return any;
             }
         }
         return false;
     }
 
     public ItemStack createJellybean() {
-        Potion potion = BuiltInRegistries.POTION.get(digestingEffect);
-        return potion == null ? new ItemStack(ACItemRegistry.JELLY_BEAN.get()) : ACEffectRegistry.createJellybean(potion);
+        ItemStack bean = new ItemStack(ACItemRegistry.JELLY_BEAN.get());
+        if (digestingContents != null) {
+            bean.set(DataComponents.POTION_CONTENTS, digestingContents);
+        }
+        return bean;
     }
 
     @javax.annotation.Nullable
@@ -442,8 +451,8 @@ public class GummyBearEntity extends Animal implements IDancesToJukebox, IAnimat
             stomachAlpha = Mth.approach(stomachAlpha, 1.0F, 0.05F);
         } else {
             stomachAlpha = Mth.approach(stomachAlpha, 0.0F, 0.05F);
-            if (stomachAlpha <= 0.0F && digestingEffect != null) {
-                digestingEffect = null;
+            if (stomachAlpha <= 0.0F && digestingContents != null) {
+                digestingContents = null;
             }
         }
         if (level().isClientSide) {
@@ -657,13 +666,12 @@ public class GummyBearEntity extends Animal implements IDancesToJukebox, IAnimat
         ItemStack itemstack = player.getItemInHand(hand);
         if (isDigestiblePotion(itemstack) && !this.isDigesting()) {
             PotionContents potionContents = itemstack.get(DataComponents.POTION_CONTENTS);
-            if (potionContents != null && potionContents.potion().isPresent()) {
-                Potion potion = potionContents.potion().get().value();
+            if (potionContents != null) {
                 this.setDigesting(true);
-                this.digestEffect(potion);
+                this.digestEffect(potionContents);
                 this.usePlayerItem(player, hand, itemstack);
                 if (!player.getAbilities().instabuild) {
-                    player.addItem(new ItemStack(Items.GLASS_BOTTLE));
+                    player.getInventory().placeItemBackInInventory(new ItemStack(Items.GLASS_BOTTLE));
                 }
                 this.sleepFor = 24000 * (2 + random.nextInt(2));
                 this.jellybeansToMake = random.nextInt(2) + 3;
