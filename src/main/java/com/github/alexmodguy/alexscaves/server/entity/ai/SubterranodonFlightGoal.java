@@ -28,7 +28,7 @@ public class SubterranodonFlightGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (entity.isVehicle() || (entity.getTarget() != null && entity.getTarget().isAlive()) || entity.isPassenger() || entity.isDancing() || entity.isInSittingPose()) {
+        if (entity.isVehicle() || (entity.getTarget() != null && entity.getTarget().isAlive()) || entity.isPassenger() || entity.isDancing() || entity.isInSittingPose() || entity.isSittingOverWater()) {
             return false;
         } else {
             boolean flag = false;

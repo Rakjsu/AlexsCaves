@@ -21,6 +21,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -241,6 +242,9 @@ public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, F
             }
         }
         if (!level().isClientSide) {
+            if (isFlying() && isSittingOverWater()) {
+                this.setFlying(false);
+            }
             this.setHovering(isHoveringFromServer() && isFlying());
             if (this.isHovering() && isFlying() && this.isAlive() && !this.isVehicle()) {
                 if (timeFlying < 30) {
@@ -371,6 +375,18 @@ public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, F
     public boolean doHurtTarget(Entity entityIn) {
         this.entityData.set(ATTACK_TICK, 7);
         return true;
+    }
+
+    /** Told to sit but with only water below: it has to drop and float, as there is nowhere to land. */
+    public boolean isSittingOverWater() {
+        if (!this.isTame() || !this.isOrderedToSit() || this.isVehicle() || this.isPassenger() || this.getTarget() != null && this.getTarget().isAlive()) {
+            return false;
+        }
+        BlockPos pos = this.blockPosition();
+        while (pos.getY() > level().getMinBuildHeight() && level().isEmptyBlock(pos)) {
+            pos = pos.below();
+        }
+        return level().getFluidState(pos).is(FluidTags.WATER);
     }
 
     private boolean isHoveringFromServer() {

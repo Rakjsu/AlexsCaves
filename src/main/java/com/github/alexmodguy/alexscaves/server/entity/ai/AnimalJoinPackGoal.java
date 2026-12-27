@@ -3,6 +3,7 @@ package com.github.alexmodguy.alexscaves.server.entity.ai;
 
 import com.github.alexmodguy.alexscaves.server.entity.util.PackAnimal;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.goal.Goal;
 
 import java.util.List;
@@ -22,7 +23,15 @@ public class AnimalJoinPackGoal extends Goal {
         this.packSize = packSize;
     }
 
+    // pets would trail a wild leader out of their owner's reach
+    private static boolean isPet(LivingEntity animal) {
+        return animal instanceof TamableAnimal tamable && tamable.isTame();
+    }
+
     public boolean canUse() {
+        if (isPet(entity)) {
+            return false;
+        }
         long worldTime = entity.level().getGameTime() % 10;
         if (worldTime != 0 && entity.getRandom().nextInt(reducedTickDelay(rate)) != 0) {
             return false;
@@ -33,6 +42,9 @@ public class AnimalJoinPackGoal extends Goal {
             LivingEntity closestTail = null;
             double d0 = Double.MAX_VALUE;
             for (LivingEntity animal : list) {
+                if (isPet(animal)) {
+                    continue;
+                }
                 if (!((PackAnimal) animal).hasPackFollower() && ((PackAnimal) animal).isValidLeader(((PackAnimal) animal).getPackLeader()) && !animal.getUUID().equals(entity.getUUID()) && !((PackAnimal) animal).isInPack(packAnimal) && ((PackAnimal) animal).getPackSize() < packSize) {
                     double d1 = this.entity.distanceToSqr(animal);
                     if (!(d1 > d0)) {
@@ -57,7 +69,7 @@ public class AnimalJoinPackGoal extends Goal {
     }
 
     public boolean canContinueToUse() {
-        if (this.packAnimal.isPackFollower() && packAnimal.isValidLeader(packAnimal.getPackLeader())) {
+        if (!isPet(entity) && this.packAnimal.isPackFollower() && packAnimal.isValidLeader(packAnimal.getPackLeader())) {
             double d0 = this.entity.distanceToSqr((LivingEntity) this.packAnimal.getPriorPackMember());
             if (d0 > 676.0D) {
                 if (this.distCheckCounter == 0) {
