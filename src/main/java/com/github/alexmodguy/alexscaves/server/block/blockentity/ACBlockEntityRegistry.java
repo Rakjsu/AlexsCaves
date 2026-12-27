@@ -1,5 +1,14 @@
 package com.github.alexmodguy.alexscaves.server.block.blockentity;
 
+import javax.annotation.Nullable;
+import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.minecraft.world.WorldlyContainer;
+import net.minecraft.core.Direction;
+import com.github.alexmodguy.alexscaves.server.block.NuclearFurnaceComponentBlock;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.google.common.collect.ImmutableSet;
@@ -37,6 +46,22 @@ public class ACBlockEntityRegistry {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ConversionCrucibleBlockEntity>> CONVERSION_CRUCIBLE = DEF_REG.register("conversion_crucible", () -> BlockEntityType.Builder.of(ConversionCrucibleBlockEntity::new, ACBlockRegistry.CONVERSION_CRUCIBLE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GingerbarrelBlockEntity>> GINGERBARREL = DEF_REG.register("gingerbarrel", () -> BlockEntityType.Builder.of(GingerbarrelBlockEntity::new, ACBlockRegistry.GINGERBARREL.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ConfectionOvenBlockEntity>> CONFECTION_OVEN = DEF_REG.register("confection_oven", () -> BlockEntityType.Builder.of(ConfectionOvenBlockEntity::new, ACBlockRegistry.CONFECTION_OVEN.get()).build(null));
+
+    public static void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, NUCLEAR_FURNACE.get(), (be, side) -> itemHandler(be, side));
+        event.registerBlock(Capabilities.ItemHandler.BLOCK, (level, pos, state, be, side) -> {
+            WorldlyContainer furnace = ((NuclearFurnaceComponentBlock) state.getBlock()).getContainer(state, level, pos);
+            return furnace == null ? null : itemHandler(furnace, side);
+        }, ACBlockRegistry.NUCLEAR_FURNACE_COMPONENT.get());
+        // Sided even for a null side, so that nothing can pull the offering out of the altar
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ABYSSAL_ALTAR.get(), (be, side) -> new SidedInvWrapper(be, side));
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, GINGERBARREL.get(), (be, side) -> new InvWrapper(be));
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, METAL_BARREL.get(), (be, side) -> new InvWrapper(be));
+    }
+
+    private static IItemHandler itemHandler(WorldlyContainer container, @Nullable Direction side) {
+        return side == null ? new InvWrapper(container) : new SidedInvWrapper(container, side);
+    }
 
     // Custom sign blocks are added to vanilla BlockEntityType.SIGN and BlockEntityType.HANGING_SIGN
     // using access transformers to make validBlocks accessible (public-f in accesstransformer.cfg)

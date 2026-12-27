@@ -107,6 +107,7 @@ public class AlexsCaves {
         modEventBus.addListener(this::registerLayerDefinitions);
         modEventBus.addListener(this::registerPayloads);
         modEventBus.addListener(this::registerTicketControllers);
+        modEventBus.addListener(ACBlockEntityRegistry::registerCapabilities);
         NeoForge.EVENT_BUS.register(new CommonEvents());
         NeoForge.EVENT_BUS.addListener(ACEffectRegistry::registerBrewingRecipes);
         ACBlockRegistry.DEF_REG.register(modEventBus);

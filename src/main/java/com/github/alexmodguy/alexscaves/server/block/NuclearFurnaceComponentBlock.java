@@ -179,6 +179,19 @@ public class NuclearFurnaceComponentBlock extends Block implements WorldlyContai
         }
     }
 
+    // No block entity here, so cached item handlers must be told when the furnace is formed or broken
+    @Override
+    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+        level.invalidateCapabilities(pos);
+    }
+
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        super.onRemove(state, level, pos, newState, movedByPiston);
+        level.invalidateCapabilities(pos);
+    }
+
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> blockStateBuilder) {
         blockStateBuilder.add(ACTIVE);
     }
