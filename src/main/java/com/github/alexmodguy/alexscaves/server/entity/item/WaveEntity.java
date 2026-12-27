@@ -51,7 +51,8 @@ public class WaveEntity extends Entity {
         super(entityType, level);
     }
 
-    public float getStepHeight() {
+    @Override
+    public float maxUpStep() {
         return 2F;
     }
 

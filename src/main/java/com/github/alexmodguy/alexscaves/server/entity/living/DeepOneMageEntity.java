@@ -306,8 +306,9 @@ public class DeepOneMageEntity extends DeepOneBaseEntity {
     }
 
 
-    public float getStepHeight() {
-        return 1.3F;
+    @Override
+    public float maxUpStep() {
+        return Math.max(1.3F, super.maxUpStep());
     }
 
     @Override

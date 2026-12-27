@@ -536,8 +536,9 @@ public abstract class SauropodBaseEntity extends DinosaurEntity implements Shake
     protected void playStepSound(BlockPos pos, BlockState state) {
     }
 
-    public float getStepHeight() {
-        return 3.2F;
+    @Override
+    public float maxUpStep() {
+        return Math.max(3.2F, super.maxUpStep());
     }
 
     public boolean hurtEntitiesAround(Vec3 center, float radius, float damageAmount, float knockbackAmount, boolean setsOnFire, boolean disablesShields){

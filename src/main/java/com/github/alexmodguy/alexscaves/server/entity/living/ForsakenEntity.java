@@ -508,8 +508,9 @@ public class ForsakenEntity extends Monster implements IAnimatedEntity, ShakesSc
         return target.getType().is(ACTagRegistry.WEAK_TO_FORSAKEN_SONIC_ATTACK) ? 45.0F : 4.0F;
     }
 
-    public float getStepHeight() {
-        return hasRunningAttributes ? 1.1F : 0.6F;
+    @Override
+    public float maxUpStep() {
+        return Math.max(hasRunningAttributes ? 1.1F : 0.6F, super.maxUpStep());
     }
 
     protected SoundEvent getAmbientSound() {

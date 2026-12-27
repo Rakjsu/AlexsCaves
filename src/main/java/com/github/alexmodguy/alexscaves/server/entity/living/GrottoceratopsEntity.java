@@ -232,7 +232,8 @@ public class GrottoceratopsEntity extends DinosaurEntity implements IAnimatedEnt
         return ACSoundRegistry.GROTTOCERATOPS_DEATH.get();
     }
 
-    public float getStepHeight() {
-        return 1.1F;
+    @Override
+    public float maxUpStep() {
+        return Math.max(1.1F, super.maxUpStep());
     }
 }

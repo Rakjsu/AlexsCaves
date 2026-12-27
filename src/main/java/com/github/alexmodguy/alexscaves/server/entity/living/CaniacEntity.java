@@ -290,8 +290,9 @@ public class CaniacEntity extends Monster implements IAnimatedEntity, PossessedB
         return (prevRunProgress + (runProgress - prevRunProgress) * partialTick) * 0.2F;
     }
 
-    public float getStepHeight() {
-        return hasRunningAttributes ? 1.1F : 0.6F;
+    @Override
+    public float maxUpStep() {
+        return Math.max(hasRunningAttributes ? 1.1F : 0.6F, super.maxUpStep());
     }
 
     public boolean canBeAffected(MobEffectInstance effectInstance) {

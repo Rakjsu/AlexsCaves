@@ -480,8 +480,9 @@ public class TremorsaurusEntity extends DinosaurEntity implements KeybindUsingMo
         return ACBlockRegistry.TREMORSAURUS_EGG.get().defaultBlockState();
     }
 
-    public float getStepHeight() {
-        return 1.1F;
+    @Override
+    public float maxUpStep() {
+        return Math.max(1.1F, super.maxUpStep());
     }
 
     protected Vec3 getRiddenInput(Player player, Vec3 deltaIn) {

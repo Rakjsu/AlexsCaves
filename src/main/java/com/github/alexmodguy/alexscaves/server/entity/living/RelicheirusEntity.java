@@ -362,8 +362,9 @@ public class RelicheirusEntity extends DinosaurEntity implements IAnimatedEntity
         return ACBlockRegistry.RELICHEIRUS_EGG.get().defaultBlockState();
     }
 
-    public float getStepHeight() {
-        return 1.1F;
+    @Override
+    public float maxUpStep() {
+        return Math.max(1.1F, super.maxUpStep());
     }
 
     protected SoundEvent getAmbientSound() {

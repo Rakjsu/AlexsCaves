@@ -600,8 +600,9 @@ public class VallumraptorEntity extends DinosaurEntity implements IAnimatedEntit
         return ACBlockRegistry.VALLUMRAPTOR_EGG.get().defaultBlockState().setValue(MultipleDinosaurEggsBlock.EGGS, 1 + random.nextInt(3));
     }
 
-    public float getStepHeight() {
-        return hasRunningAttributes ? 1.1F : 0.6F;
+    @Override
+    public float maxUpStep() {
+        return Math.max(hasRunningAttributes ? 1.1F : 0.6F, super.maxUpStep());
     }
 
     public boolean tamesFromHatching() {

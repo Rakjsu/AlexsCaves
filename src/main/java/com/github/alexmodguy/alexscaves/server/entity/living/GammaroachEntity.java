@@ -220,8 +220,9 @@ public class GammaroachEntity extends PathfinderMob implements IAnimatedEntity {
         this.walkAnimation.update(f2, 0.4F);
     }
 
-    public float getStepHeight() {
-        return 1.1F;
+    @Override
+    public float maxUpStep() {
+        return Math.max(1.1F, super.maxUpStep());
     }
 
     @Override

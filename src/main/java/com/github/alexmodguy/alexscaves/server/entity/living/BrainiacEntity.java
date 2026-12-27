@@ -270,8 +270,9 @@ public class BrainiacEntity extends Monster implements IAnimatedEntity {
         this.entityData.set(HAS_BARREL, barrel);
     }
 
-    public float getStepHeight() {
-        return 1.1F;
+    @Override
+    public float maxUpStep() {
+        return Math.max(1.1F, super.maxUpStep());
     }
 
     protected SoundEvent getAmbientSound() {

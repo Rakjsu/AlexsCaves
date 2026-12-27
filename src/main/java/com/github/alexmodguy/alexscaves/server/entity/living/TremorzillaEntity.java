@@ -1403,8 +1403,9 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
         return this.entityData.get(MAX_BEAM_BREAK_LENGTH);
     }
 
-    public float getStepHeight() {
-        return 1.6F;
+    @Override
+    public float maxUpStep() {
+        return Math.max(1.6F, super.maxUpStep());
     }
 
     public Vec3 getBeamShootFrom(float partialTicks) {

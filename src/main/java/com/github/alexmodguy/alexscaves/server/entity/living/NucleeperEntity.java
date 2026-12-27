@@ -254,8 +254,9 @@ public class NucleeperEntity extends Monster implements ActivatesSirens, Powerab
         this.walkAnimation.update(f2, 0.4F);
     }
 
-    public float getStepHeight() {
-        return 1.1F;
+    @Override
+    public float maxUpStep() {
+        return Math.max(1.1F, super.maxUpStep());
     }
 
     protected SoundEvent getAmbientSound() {

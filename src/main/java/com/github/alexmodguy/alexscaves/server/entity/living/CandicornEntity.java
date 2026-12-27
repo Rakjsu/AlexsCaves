@@ -504,8 +504,9 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
         return (prevLeapPitch + (leapPitch - prevLeapPitch) * partialTicks);
     }
 
-    public float getStepHeight() {
-        return isCharging() && this.isVehicle() ? 2.2F : 1.2F;
+    @Override
+    public float maxUpStep() {
+        return Math.max(isCharging() && this.isVehicle() ? 2.2F : 1.2F, super.maxUpStep());
     }
 
     @Override
