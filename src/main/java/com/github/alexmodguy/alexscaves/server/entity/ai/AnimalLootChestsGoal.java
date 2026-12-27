@@ -105,7 +105,7 @@ public class AnimalLootChestsGoal extends MoveToBlockGoal {
         } else if (items.size() == 1) {
             return items.get(0);
         } else {
-            return items.get(random.nextInt(items.size() - 1));
+            return items.get(random.nextInt(items.size()));
         }
     }
 

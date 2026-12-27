@@ -113,7 +113,7 @@ public class MagneticNodeFeature extends Feature<MagneticNodeFeatureConfiguratio
         } else if (directionList.size() <= 1) {
             return directionList.get(0);
         } else {
-            return directionList.get(randomSource.nextInt(directionList.size() - 1));
+            return directionList.get(randomSource.nextInt(directionList.size()));
         }
     }
 }

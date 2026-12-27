@@ -49,7 +49,7 @@ public class LollipopProcessor extends StructureProcessor {
     }
 
     public LollipopProcessor(RandomSource randomSource){
-        this(randomSource.nextInt(BLOCK_COLOR_PALETTES.length - 1));
+        this(randomSource.nextInt(BLOCK_COLOR_PALETTES.length));
     }
 
     @Nullable

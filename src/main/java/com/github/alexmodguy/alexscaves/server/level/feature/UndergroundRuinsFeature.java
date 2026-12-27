@@ -54,7 +54,7 @@ public class UndergroundRuinsFeature extends Feature<UndergroundRuinsFeatureConf
         if (genPos.isEmpty()) {
             return false;
         }
-        BlockPos blockpos = genPos.size() <= 1 ? genPos.get(0) : genPos.get(randomsource.nextInt(genPos.size() - 1));
+        BlockPos blockpos = genPos.size() <= 1 ? genPos.get(0) : genPos.get(randomsource.nextInt(genPos.size()));
         if (!canGenerateAt(level, blockpos)) {
             return false;
         }

@@ -106,7 +106,7 @@ public class MusselBlock extends Block implements SimpleWaterloggedBlock {
                         if (possiblities.size() <= 1) {
                             chosen = possiblities.get(0);
                         } else {
-                            chosen = possiblities.get(randomSource.nextInt(possiblities.size() - 1));
+                            chosen = possiblities.get(randomSource.nextInt(possiblities.size()));
                         }
                     }
                     if (chosen != null) {

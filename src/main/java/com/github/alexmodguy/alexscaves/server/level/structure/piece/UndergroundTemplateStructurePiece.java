@@ -116,7 +116,7 @@ public abstract class UndergroundTemplateStructurePiece extends TemplateStructur
             possibilities.sort(Comparator.comparingInt(Vec3i::getY).reversed());
             return possibilities.get(0);
         }else{
-            return possibilities.size() <= 1 ? possibilities.get(0) : possibilities.get(randomSource.nextInt(possibilities.size() - 1));
+            return possibilities.size() <= 1 ? possibilities.get(0) : possibilities.get(randomSource.nextInt(possibilities.size()));
         }
     }
 
