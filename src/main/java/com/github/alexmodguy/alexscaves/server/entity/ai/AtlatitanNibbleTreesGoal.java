@@ -53,6 +53,9 @@ public class AtlatitanNibbleTreesGoal extends MoveToBlockGoal {
 
     @Override
     public void tick() {
+        if (stopFlag) {
+            return; // blockPos was already cleared, ticking again would path towards the world origin
+        }
         super.tick();
         BlockPos target = getMoveToTarget();
         if (target != null) {
