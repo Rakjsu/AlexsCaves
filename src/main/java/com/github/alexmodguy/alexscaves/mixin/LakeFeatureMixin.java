@@ -44,11 +44,11 @@ public class LakeFeatureMixin {
     /**
      * Other mods (Serene Seasons, for one) look the biome up again inside shouldFreeze. That lookup blends the neighbouring quarts,
      * so near the far edge of the region it asks for a chunk that has no biomes yet and world generation crashes.
-     * Lakes in warm biomes never freeze, so there is nothing to ask in those columns.
+     * Do not ask in those columns: at worst one row at the edge of a lake is left without ice.
      */
     @WrapOperation(method = "place", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/biome/Biome;shouldFreeze(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;Z)Z"))
     private boolean ac_wrapShouldFreeze(Biome biome, LevelReader level, BlockPos pos, boolean mustBeAtEdge, Operation<Boolean> original) {
-        if (level instanceof WorldGenRegion region && biome.getBaseTemperature() >= 0.15F) {
+        if (level instanceof WorldGenRegion region) {
             int quartX = (pos.getX() - 2) >> 2;
             int quartZ = (pos.getZ() - 2) >> 2;
             ChunkPos center = region.getCenter();
