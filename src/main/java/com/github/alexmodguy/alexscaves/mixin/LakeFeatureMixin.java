@@ -7,6 +7,8 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
@@ -37,5 +39,23 @@ public class LakeFeatureMixin {
             return level.getUncachedNoiseBiome(pos.getX() >> 2, pos.getY() >> 2, pos.getZ() >> 2);
         }
         return original.call(level, pos);
+    }
+
+    /**
+     * Other mods (Serene Seasons, for one) look the biome up again inside shouldFreeze. That lookup blends the neighbouring quarts,
+     * so near the far edge of the region it asks for a chunk that has no biomes yet and world generation crashes.
+     * Lakes in warm biomes never freeze, so there is nothing to ask in those columns.
+     */
+    @WrapOperation(method = "place", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/biome/Biome;shouldFreeze(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;Z)Z"))
+    private boolean ac_wrapShouldFreeze(Biome biome, LevelReader level, BlockPos pos, boolean mustBeAtEdge, Operation<Boolean> original) {
+        if (level instanceof WorldGenRegion region && biome.getBaseTemperature() >= 0.15F) {
+            int quartX = (pos.getX() - 2) >> 2;
+            int quartZ = (pos.getZ() - 2) >> 2;
+            ChunkPos center = region.getCenter();
+            if (center.getChessboardDistance(quartX >> 2, quartZ >> 2) > 1 || center.getChessboardDistance((quartX + 1) >> 2, (quartZ + 1) >> 2) > 1) {
+                return false;
+            }
+        }
+        return original.call(biome, level, pos, mustBeAtEdge);
     }
 }
