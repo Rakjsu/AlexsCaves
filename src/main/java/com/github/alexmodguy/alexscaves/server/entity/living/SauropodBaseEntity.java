@@ -412,7 +412,7 @@ public abstract class SauropodBaseEntity extends DinosaurEntity implements Shake
         return allParts;
     }
 
-    public void lerpTo(double x, double y, double z, float yr, float xr, int steps) {
+    public void lerpTo(double x, double y, double z, float yr, float xr, int steps, boolean b) {
         this.lx = x;
         this.ly = y;
         this.lz = z;
