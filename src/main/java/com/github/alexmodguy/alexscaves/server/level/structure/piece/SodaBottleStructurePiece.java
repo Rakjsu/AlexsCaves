@@ -10,6 +10,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
@@ -30,7 +31,7 @@ public class SodaBottleStructurePiece extends UndergroundTemplateStructurePiece 
     }
 
     private static StructurePlaceSettings makeSettings(Rotation rotation) {
-        return (new StructurePlaceSettings()).setRotation(rotation).setIgnoreEntities(true).addProcessor(SodaBottleProcessor.INSTANCE);
+        return (new StructurePlaceSettings()).setRotation(rotation).setIgnoreEntities(true).setLiquidSettings(LiquidSettings.IGNORE_WATERLOGGING).addProcessor(SodaBottleProcessor.INSTANCE);
     }
 
     protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
