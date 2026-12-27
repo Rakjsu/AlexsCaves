@@ -203,7 +203,7 @@ public class WaterBoltEntity extends Projectile {
         AABB bashBox = this.getBoundingBox().inflate(2.0D, 2, 2.0D);
         Entity lastHitMob = null;
         for (LivingEntity entity : this.level().getEntitiesOfClass(LivingEntity.class, bashBox)) {
-            if (!isAlliedTo(entity) && !(entity instanceof DeepOneBaseEntity) && (owner == null || !entity.is(owner) && !entity.isAlliedTo(owner))) {
+            if (!isAlliedTo(entity) && !(entity instanceof DeepOneBaseEntity) && (owner == null || !entity.is(owner) && !entity.isAlliedTo(owner) && !owner.isAlliedTo(entity))) {
                 lastHitMob = entity;
                 entity.hurt(source, 3.0F);
                 if (this.isBubbling() && !entity.hasEffect(ACEffectRegistry.BUBBLED)) {
@@ -222,7 +222,7 @@ public class WaterBoltEntity extends Projectile {
         AABB searchBox = hitBy.getBoundingBox().inflate(32.0D, 32.0D, 32.0D);
         Entity ricochetTo = null;
         for (LivingEntity entity : this.level().getEntitiesOfClass(LivingEntity.class, searchBox)) {
-            if (!isAlliedTo(entity) && !(entity instanceof DeepOneBaseEntity) && !entity.is(hitBy) && (owner == null || !entity.is(owner) && !entity.isAlliedTo(owner)) && entity.distanceTo(hitBy) > 3.0D) {
+            if (!isAlliedTo(entity) && !(entity instanceof DeepOneBaseEntity) && !entity.is(hitBy) && (owner == null || !entity.is(owner) && !entity.isAlliedTo(owner) && !owner.isAlliedTo(entity)) && entity.distanceTo(hitBy) > 3.0D) {
                 if(ricochetTo == null || ricochetTo.distanceTo(hitBy) > entity.distanceTo(hitBy)){
                     ricochetTo = entity;
                 }

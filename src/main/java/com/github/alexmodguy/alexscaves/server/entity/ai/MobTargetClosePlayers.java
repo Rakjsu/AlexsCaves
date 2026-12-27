@@ -3,6 +3,7 @@ package com.github.alexmodguy.alexscaves.server.entity.ai;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 
@@ -15,6 +16,8 @@ public class MobTargetClosePlayers extends NearestAttackableTargetGoal<Player> {
         super(mob, Player.class, chance, true, true, null);
         this.mob = mob;
         this.range = range;
+        // super() built these from getFollowDistance() before range was set, leaving them unlimited
+        this.targetConditions = TargetingConditions.forCombat().range(range);
     }
 
     public boolean canUse() {

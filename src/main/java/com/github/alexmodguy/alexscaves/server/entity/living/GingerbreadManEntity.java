@@ -376,6 +376,12 @@ public class GingerbreadManEntity extends Monster implements IAnimatedEntity, ID
         return fleeFor;
     }
 
+    // despawning drops nothing, which would delete the items in its hands
+    @Override
+    public boolean removeWhenFarAway(double distanceToClosestPlayer) {
+        return !this.isOvenSpawned() && !this.isCarryingItem();
+    }
+
     public void calculateEntityAnimation(boolean flying) {
         float f1 = (float) Mth.length(this.getX() - this.lastStepX, 0, this.getZ() - this.lastStepZ);
         float f2 = Math.min(f1 * 10.0F, 1.0F);

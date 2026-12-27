@@ -105,7 +105,7 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
     protected float tailXRot;
     protected float tailYRot;
     public TremorzillaLegSolver legSolver = new TremorzillaLegSolver(1F, 2.15F, 3);
-    private static final EntityDimensions SWIMMING_SIZE = EntityDimensions.fixed(4.0F, 5.0F);
+    private static final EntityDimensions SWIMMING_SIZE = EntityDimensions.scalable(4.0F, 5.0F);
     private Animation currentAnimation;
     private int animationTick;
     private float lastYawBeforeWhip;

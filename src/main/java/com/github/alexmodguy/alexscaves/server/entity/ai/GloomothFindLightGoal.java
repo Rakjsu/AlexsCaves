@@ -10,6 +10,7 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.MoveToBlockGoal;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -32,7 +33,9 @@ public class GloomothFindLightGoal extends MoveToBlockGoal {
 
     public boolean isTargetBlocked(Vec3 target) {
         Vec3 Vector3d = new Vec3(mob.getX(), mob.getEyeY(), mob.getZ());
-        return mob.level().clip(new ClipContext(Vector3d, target, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mob)).getType() != HitResult.Type.MISS;
+        // hitting the light itself does not count, most of them have collision at their center
+        BlockHitResult hit = mob.level().clip(new ClipContext(Vector3d, target, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mob));
+        return hit.getType() != HitResult.Type.MISS && !hit.getBlockPos().equals(blockPos);
     }
 
     @Override
@@ -73,7 +76,7 @@ public class GloomothFindLightGoal extends MoveToBlockGoal {
     @Override
     protected boolean isValidTarget(LevelReader worldIn, BlockPos pos) {
          if(pos != null && worldIn.getBlockState(pos).is(ACTagRegistry.GLOOMOTH_LIGHT_SOURCES) && worldIn.getLightEmission(pos) > 0 && worldIn instanceof ServerLevel serverLevel){
-            return gloomoth.getNearestMothBall(serverLevel, blockPos, 10) == null;
+            return gloomoth.getNearestMothBall(serverLevel, pos, 10) == null;
          }else{
              return false;
          }

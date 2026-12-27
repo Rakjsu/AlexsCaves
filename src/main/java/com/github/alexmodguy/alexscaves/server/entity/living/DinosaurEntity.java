@@ -115,7 +115,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements IDancesToJ
     }
 
     public boolean isDancing() {
-        return this.entityData.get(DANCING);
+        // a ridden dinosaur does not dance, travel() would freeze it
+        return this.entityData.get(DANCING) && !this.isVehicle();
     }
 
     public void setDancing(boolean bool) {

@@ -82,8 +82,13 @@ public class NotorFlightGoal extends Goal {
             while (ceiling.getY() < entity.level().getMaxBuildHeight() && !entity.level().getBlockState(ceiling).isSolid()) {
                 ceiling = ceiling.above();
             }
-            float randCeilVal = 0.3F + entity.getRandom().nextFloat() * 0.5F;
-            heightAdjusted = new Vec3(heightAdjusted.x, ground.y + (ceiling.getY() - ground.y) * randCeilVal, heightAdjusted.z);
+            if (ceiling.getY() >= entity.level().getMaxBuildHeight()) {
+                // no ceiling: the point was just inside terrain, stay close to the ground
+                heightAdjusted = new Vec3(heightAdjusted.x, ground.y + 4 + entity.getRandom().nextInt(3), heightAdjusted.z);
+            } else {
+                float randCeilVal = 0.3F + entity.getRandom().nextFloat() * 0.5F;
+                heightAdjusted = new Vec3(heightAdjusted.x, ground.y + (ceiling.getY() - ground.y) * randCeilVal, heightAdjusted.z);
+            }
         }
 
         BlockHitResult result = entity.level().clip(new ClipContext(entity.getEyePosition(), heightAdjusted, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity));
