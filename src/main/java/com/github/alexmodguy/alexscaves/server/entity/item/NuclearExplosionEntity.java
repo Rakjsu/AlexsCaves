@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
@@ -76,7 +78,7 @@ public class NuclearExplosionEntity extends Entity {
         if (!spawnedParticle) {
             spawnedParticle = true;
             int particleY = (int) Math.ceil(this.getY());
-            while (particleY > level().getMinBuildHeight() && particleY > this.getY() - radius / 2F && isDestroyable(level().getBlockState(BlockPos.containing(this.getX(), particleY, this.getZ())))) {
+            while (particleY > level().getMinY() && particleY > this.getY() - radius / 2F && isDestroyable(level().getBlockState(BlockPos.containing(this.getX(), particleY, this.getZ())))) {
                 particleY--;
             }
             level().addAlwaysVisibleParticle(ACParticleRegistry.MUSHROOM_CLOUD.get(), true, this.getX(), particleY + 2, this.getZ(), this.getSize(), isIntentionalGameDesign() ? 1.0F : 0.0F, 0);
@@ -98,21 +100,21 @@ public class NuclearExplosionEntity extends Entity {
                 serverLevel.resetEmptyTime();
             }
         } else if (tickCount > 40 && destroyingChunks.isEmpty()) {
-            if (!level().isClientSide && !isNoGriefing() && AlexsCaves.COMMON_CONFIG.nukeMaxBlockExplosionResistance.get() > 0) {
+            if (!level().isClientSide() && !isNoGriefing() && AlexsCaves.COMMON_CONFIG.nukeMaxBlockExplosionResistance.get() > 0) {
                 removingLeftoverFluid = true;
                 queueChunks(chunksAffected);
             } else {
                 this.remove(RemovalReason.DISCARDED);
             }
         } else {
-            if (!level().isClientSide && !askedToExplode) {
+            if (!level().isClientSide() && !askedToExplode) {
                 askedToExplode = true;
                 // land protection cancels explosions through this event
                 if (!isNoGriefing() && EventHooks.onExplosionStart(level(), new Explosion(level(), this, this.getX(), this.getY(), this.getZ(), 10.0F, false, Explosion.BlockInteraction.DESTROY))) {
                     setNoGriefing(true);
                 }
             }
-            if (!level().isClientSide && !isNoGriefing()) {
+            if (!level().isClientSide() && !isNoGriefing()) {
                 if (chunkTickets.isEmpty() && !this.isRemoved() && level() instanceof ServerLevel serverLevel) {
                     loadChunksAround(serverLevel);
                 }
@@ -228,7 +230,7 @@ public class NuclearExplosionEntity extends Entity {
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
                 for (int y = 15; y >= 0; y--) {
-                    carve.set(chunkCorner.getX() + x, Mth.clamp(chunkCorner.getY() + y, level().getMinBuildHeight(), level().getMaxBuildHeight()), chunkCorner.getZ() + z);
+                    carve.set(chunkCorner.getX() + x, Math.clamp(chunkCorner.getY() + y, level().getMinY(), (level().getMaxY() + 1)), chunkCorner.getZ() + z);
                     double targetRadius = getTargetRadiusSqr(carve, radius);
                     double distToCenter = getDistanceToCenterSqr(carve);
                     if (distToCenter <= targetRadius) {
@@ -265,7 +267,7 @@ public class NuclearExplosionEntity extends Entity {
             for (int z = 0; z < 16; z++) {
                 for (int y = 15; y >= 0; y--) {
                     boolean canSetToFire = false;
-                    carve.set(chunkCorner.getX() + x, Mth.clamp(chunkCorner.getY() + y, level().getMinBuildHeight(), level().getMaxBuildHeight()), chunkCorner.getZ() + z);
+                    carve.set(chunkCorner.getX() + x, Math.clamp(chunkCorner.getY() + y, level().getMinY(), (level().getMaxY() + 1)), chunkCorner.getZ() + z);
                     if (getDistanceToCenterSqr(carve) <= getTargetRadiusSqr(carve, radius)) {
                         BlockState state = level().getBlockState(carve);
                         if ((!state.isAir() || !state.getFluidState().isEmpty()) && isDestroyable(state)) {
@@ -347,17 +349,17 @@ public class NuclearExplosionEntity extends Entity {
 
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compoundTag) {
+    protected void readAdditionalSaveData(ValueInput compoundTag) {
         // A restored explosion acquires its own tickets on its first tick.
         if (compoundTag.contains("Size")) {
-            this.entityData.set(SIZE, compoundTag.getFloat("Size"));
+            this.entityData.set(SIZE, compoundTag.getFloatOr("Size", 0.0F));
         }
-        this.entityData.set(NO_GRIEFING, compoundTag.getBoolean("NoGriefing"));
-        this.entityData.set(INTENTIONAL_GAME_DESIGN, compoundTag.getBoolean("IntentionalGameDesign"));
+        this.entityData.set(NO_GRIEFING, compoundTag.getBooleanOr("NoGriefing", false));
+        this.entityData.set(INTENTIONAL_GAME_DESIGN, compoundTag.getBooleanOr("IntentionalGameDesign", false));
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compoundTag) {
+    protected void addAdditionalSaveData(ValueOutput compoundTag) {
         compoundTag.putFloat("Size", this.entityData.get(SIZE));
         compoundTag.putBoolean("NoGriefing", this.entityData.get(NO_GRIEFING));
         compoundTag.putBoolean("IntentionalGameDesign", this.entityData.get(INTENTIONAL_GAME_DESIGN));

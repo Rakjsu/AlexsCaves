@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import com.github.alexmodguy.alexscaves.lib.server.entity.LibSerializers;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.living.MineGuardianEntity;
 import net.minecraft.nbt.CompoundTag;
@@ -20,7 +23,7 @@ import java.util.UUID;
 
 public class MineGuardianAnchorEntity extends Entity {
 
-    private static final EntityDataAccessor<Optional<UUID>> GUARDIAN_UUID = SynchedEntityData.defineId(MineGuardianAnchorEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Optional<UUID>> GUARDIAN_UUID = SynchedEntityData.defineId(MineGuardianAnchorEntity.class, LibSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Integer> GUARDIAN_ID = SynchedEntityData.defineId(MineGuardianAnchorEntity.class, EntityDataSerializers.INT);
 
     public MineGuardianAnchorEntity(EntityType<?> entityType, Level level) {
@@ -50,7 +53,7 @@ public class MineGuardianAnchorEntity extends Entity {
         }
         this.move(MoverType.SELF, this.getDeltaMovement().scale(0.9F));
         this.setDeltaMovement(this.getDeltaMovement().multiply(0.9F, 0.9F, 0.9F));
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             if (guardian == null && this.tickCount > 20) {
                 this.remove(RemovalReason.DISCARDED);
             }
@@ -61,10 +64,10 @@ public class MineGuardianAnchorEntity extends Entity {
                 mineGuardian.setAnchorUUID(this.getUUID());
                 double distance = this.distanceTo(mineGuardian);
                 int i = mineGuardian.getMaxChainLength();
-                double distanceGoal = (mineGuardian.isInWaterOrBubble() ? i + Math.sin(tickCount * 0.1F + i * 0.5F) * 0.25F : 5) + (hasTarget ? 5 : 0);
+                double distanceGoal = (mineGuardian.isInWater() ? i + Math.sin(tickCount * 0.1F + i * 0.5F) * 0.25F : 5) + (hasTarget ? 5 : 0);
                 double waterHeight = mineGuardian.getFluidTypeHeight(NeoForgeMod.WATER_TYPE.value());
                 double waterUp = Math.min(waterHeight, 1F) * 0.005F;
-                if (mineGuardian.isInWaterOrBubble() && !hasTarget) {
+                if (mineGuardian.isInWater() && !hasTarget) {
                     double f = this.getX() + (float) -Math.sin(tickCount * 0.025F + i) * 0.5F;
                     double f1 = this.getZ() + (float) Math.cos(tickCount * 0.025F + i) * 0.5F;
                     double f2 = this.getY() + distanceGoal;
@@ -93,7 +96,7 @@ public class MineGuardianAnchorEntity extends Entity {
     }
 
     public Entity getGuardian() {
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             final UUID id = getGuardianUUID();
             return id == null ? null : ((ServerLevel) level()).getEntity(id);
         } else {
@@ -108,14 +111,14 @@ public class MineGuardianAnchorEntity extends Entity {
     }
 
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         if (compound.hasUUID("GuardianUUID")) {
             this.setGuardianUUID(compound.getUUID("GuardianUUID"));
         }
     }
 
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         if (this.getGuardianUUID() != null) {
             compound.putUUID("GuardianUUID", this.getGuardianUUID());
         }

@@ -3,9 +3,9 @@ package com.github.alexmodguy.alexscaves.server.level.feature;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.Feature;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.FeaturePlaceContext;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.NoneFeatureConfiguration;
 
 class FillInBubblesWithWaterFeature extends Feature<NoneFeatureConfiguration> {
     public FillInBubblesWithWaterFeature(Codec<NoneFeatureConfiguration> p_66836_) {

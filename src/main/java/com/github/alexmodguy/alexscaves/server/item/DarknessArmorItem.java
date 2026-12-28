@@ -46,7 +46,7 @@ public class DarknessArmorItem extends ArmorItem implements CustomArmorPostRende
             return true;
         }
         CompoundTag tag = customData.copyTag();
-        return tag.getBoolean("CanCharge");
+        return tag.getBooleanOr("CanCharge", false);
     }
 
     public static boolean hasMeter(Player player) {
@@ -59,7 +59,7 @@ public class DarknessArmorItem extends ArmorItem implements CustomArmorPostRende
             return 0.0F;
         }
         CompoundTag tag = customData.copyTag();
-        return tag.getInt("CloakCharge") / (float) AlexsCaves.COMMON_CONFIG.darknessCloakChargeTime.get();
+        return tag.getIntOr("CloakCharge", 0) / (float) AlexsCaves.COMMON_CONFIG.darknessCloakChargeTime.get();
     }
 
     @SuppressWarnings("removal")
@@ -74,10 +74,10 @@ public class DarknessArmorItem extends ArmorItem implements CustomArmorPostRende
         if (stack.is(ACItemRegistry.CLOAK_OF_DARKNESS.get()) && entity instanceof LivingEntity living) {
             // Moved from onArmorTick - handle charging when worn on chest
             if (living.getItemBySlot(EquipmentSlot.CHEST) == stack && entity instanceof Player player) {
-                if (!level.isClientSide) {
+                if (!level.isClientSide()) {
                     CustomData customData = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
                     CompoundTag tag = customData.copyTag();
-                    int charge = tag.getInt("CloakCharge");
+                    int charge = tag.getIntOr("CloakCharge", 0);
                     boolean flag = false;
                     if (charge < AlexsCaves.COMMON_CONFIG.darknessCloakChargeTime.get() && canChargeUp(stack)) {
                         charge += 1;
@@ -93,9 +93,9 @@ public class DarknessArmorItem extends ArmorItem implements CustomArmorPostRende
             if (living.getItemBySlot(EquipmentSlot.CHEST) == stack) {
                 CustomData customData = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
                 CompoundTag tag = customData.copyTag();
-                if (!level.isClientSide) {
-                    long lastLightTimestamp = tag.getLong("LastLightTimestamp");
-                    long lastEquipMessageTime = tag.getLong("LastEquipMessageTime");
+                if (!level.isClientSide()) {
+                    long lastLightTimestamp = tag.getLongOr("LastLightTimestamp", 0L);
+                    long lastEquipMessageTime = tag.getLongOr("LastEquipMessageTime", 0L);
                     boolean modified = false;
                     if (lastLightTimestamp <= 0 || level.getGameTime() - lastLightTimestamp > 10) {
                         tag.putLong("LastLightTimestamp", level.getGameTime());
@@ -104,7 +104,7 @@ public class DarknessArmorItem extends ArmorItem implements CustomArmorPostRende
                     }
                     if (lastEquipMessageTime <= 0 && entity instanceof Player player) {
                         tag.putLong("LastEquipMessageTime", level.getGameTime());
-                        player.displayClientMessage(Component.translatable("item.alexscaves.cloak_of_darkness.equip"), true);
+                        player.sendOverlayMessage(Component.translatable("item.alexscaves.cloak_of_darkness.equip"));
                         modified = true;
                     }
                     if (modified) {
@@ -121,7 +121,7 @@ public class DarknessArmorItem extends ArmorItem implements CustomArmorPostRende
     // the charge is counted by the server, so a client must not be able to write it
     @Override
     public void updateTagFromServer(Entity holder, ItemStack stack, CompoundTag tag) {
-        if (holder.level().isClientSide) {
+        if (holder.level().isClientSide()) {
             UpdatesStackTags.super.updateTagFromServer(holder, stack, tag);
         }
     }
@@ -130,9 +130,9 @@ public class DarknessArmorItem extends ArmorItem implements CustomArmorPostRende
         if (wearer instanceof LivingEntity living && canChargeUp(living, false)) {
             CustomData customData = itemStack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
             CompoundTag tag = customData.copyTag();
-            boolean server = !living.level().isClientSide;
+            boolean server = !living.level().isClientSide();
             // the client decides with its own copy of the config, so the server checks the charge again
-            if (server && tag.getInt("CloakCharge") < AlexsCaves.COMMON_CONFIG.darknessCloakChargeTime.get()) {
+            if (server && tag.getIntOr("CloakCharge", 0) < AlexsCaves.COMMON_CONFIG.darknessCloakChargeTime.get()) {
                 return;
             }
             tag.putInt("CloakCharge", 0);
@@ -140,8 +140,8 @@ public class DarknessArmorItem extends ArmorItem implements CustomArmorPostRende
             if (server) {
                 living.addEffect(new MobEffectInstance(ACEffectRegistry.DARKNESS_INCARNATE, AlexsCaves.COMMON_CONFIG.darknessCloakFlightTime.get(), 0, false, false, false));
             }
-        } else if (wearer instanceof Player player && !wearer.level().isClientSide) {
-            player.displayClientMessage(Component.translatable("item.alexscaves.cloak_of_darkness.requires_darkness"), true);
+        } else if (wearer instanceof Player player && !wearer.level().isClientSide()) {
+            player.sendOverlayMessage(Component.translatable("item.alexscaves.cloak_of_darkness.requires_darkness"));
         }
     }
 

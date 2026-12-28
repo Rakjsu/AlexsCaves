@@ -151,7 +151,7 @@ public class VesperEntity extends Monster implements IAnimatedEntity, Underzealo
         if (!captured && capturedProgress > 0F) {
             capturedProgress--;
         }
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             if (captured) {
                 this.setFlying(false);
                 this.setHanging(false);
@@ -207,7 +207,7 @@ public class VesperEntity extends Monster implements IAnimatedEntity, Underzealo
         }
         AnimationHandler.INSTANCE.updateAnimations(this);
         tickRotation((float) this.getDeltaMovement().y * 2 * -(float) (180F / (float) Math.PI));
-        if (isBeingSacrificed && this.isPassenger() && !level().isClientSide) {
+        if (isBeingSacrificed && this.isPassenger() && !level().isClientSide()) {
             sacrificeTime--;
             if (sacrificeTime < 10) {
                 this.level().broadcastEntityEvent(this, (byte) 61);
@@ -259,7 +259,7 @@ public class VesperEntity extends Monster implements IAnimatedEntity, Underzealo
                 flightRoll = Math.min(flightRoll + 5, 0);
             }
         }
-        flightRoll = Mth.clamp(flightRoll, -60, 60);
+        flightRoll = Math.clamp(flightRoll, -60, 60);
     }
 
     @Override
@@ -365,7 +365,7 @@ public class VesperEntity extends Monster implements IAnimatedEntity, Underzealo
         BlockPos above = this.blockPosition();
         int upBy = 100;
         int k = 0;
-        while (world.isEmptyBlock(above) && above.getY() < level().getMaxBuildHeight() && k < upBy) {
+        while (world.isEmptyBlock(above) && above.getY() < (level().getMaxY() + 1) && k < upBy) {
             above = above.above();
             k++;
         }
@@ -378,19 +378,19 @@ public class VesperEntity extends Monster implements IAnimatedEntity, Underzealo
     }
 
     @javax.annotation.Nullable
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor worldIn, DifficultyInstance difficultyIn, MobSpawnType reason, @javax.annotation.Nullable SpawnGroupData spawnDataIn) {
-        if (reason == MobSpawnType.NATURAL) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor worldIn, DifficultyInstance difficultyIn, EntitySpawnReason reason, @javax.annotation.Nullable SpawnGroupData spawnDataIn) {
+        if (reason == EntitySpawnReason.NATURAL) {
             doInitialPosing(worldIn);
         }
         return super.finalizeSpawn(worldIn, difficultyIn, reason, spawnDataIn);
     }
 
-    public static boolean checkVesperSpawnRules(EntityType<? extends Monster> entityType, ServerLevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, RandomSource randomSource) {
+    public static boolean checkVesperSpawnRules(EntityType<? extends Monster> entityType, ServerLevelAccessor levelAccessor, EntitySpawnReason mobSpawnType, BlockPos blockPos, RandomSource randomSource) {
         if (checkMonsterSpawnRules(entityType, levelAccessor, mobSpawnType, blockPos, randomSource)) {
             BlockPos.MutableBlockPos above = new BlockPos.MutableBlockPos();
             above.set(blockPos);
             int k = 0;
-            while (levelAccessor.isEmptyBlock(above) && above.getY() < levelAccessor.getMaxBuildHeight()) {
+            while (levelAccessor.isEmptyBlock(above) && above.getY() < (levelAccessor.getMaxY() + 1)) {
                 above.move(0, 1, 0);
                 k++;
                 if (k > 5) {

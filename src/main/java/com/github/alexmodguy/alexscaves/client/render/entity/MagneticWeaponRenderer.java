@@ -7,9 +7,9 @@ import com.github.alexmodguy.alexscaves.lib.client.render.LightningRender;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -77,8 +77,8 @@ public class MagneticWeaponRenderer extends EntityRenderer<MagneticWeaponEntity>
             Vec3 toVec = entity.position().add(0, 0.24F, 0);
             poseStack.pushPose();
             poseStack.translate(-x, -y, -z);
-            int segCount = Mth.clamp((int) entity.distanceTo(player) + 2, 3, 30);
-            float spreadFactor = Mth.clamp((10 - entity.distanceTo(player)) / 10F * 0.2F, 0.01F, 0.2F);
+            int segCount = Math.clamp((int) entity.distanceTo(player) + 2, 3, 30);
+            float spreadFactor = Math.clamp((10 - entity.distanceTo(player)) / 10F * 0.2F, 0.01F, 0.2F);
             float returnProgress = entity.getReturnProgress(partialTicks);
             LightningBoltData.BoltRenderInfo boltData = new LightningBoltData.BoltRenderInfo(0.0F, spreadFactor, 0.0F, 0.0F, new Vector4f(0.1F + returnProgress * 0.9F, 0.1F, 0.9F - returnProgress * 0.8F, 0.8F), 0.1F);
             LightningBoltData bolt1 = new LightningBoltData(boltData, fromVec, toVec, segCount)
@@ -93,10 +93,10 @@ public class MagneticWeaponRenderer extends EntityRenderer<MagneticWeaponEntity>
 
             poseStack.popPose();
         }
-        poseStack.mulPose(Axis.YN.rotationDegrees(Mth.lerp(partialTicks, entity.yRotO, entity.getYRot()) - 180.0F));
-        poseStack.mulPose(Axis.XN.rotationDegrees(Mth.lerp(partialTicks, entity.xRotO, entity.getXRot())));
+        poseStack.rotate(Axis.YN.rotationDegrees(Mth.lerp(partialTicks, entity.yRotO, entity.getYRot()) - 180.0F));
+        poseStack.rotate(Axis.XN.rotationDegrees(Mth.lerp(partialTicks, entity.xRotO, entity.getXRot())));
         poseStack.translate(0, strikeProgress * 0.1F, strikeProgress * 0.2F);
-        poseStack.mulPose(Axis.XN.rotationDegrees(strikeProgress * 90F));
+        poseStack.rotate(Axis.XN.rotationDegrees(strikeProgress * 90F));
         Minecraft.getInstance().getItemRenderer().render(itemStack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false, poseStack, source, i, OverlayTexture.NO_OVERLAY, bakedModel);
         poseStack.popPose();
 

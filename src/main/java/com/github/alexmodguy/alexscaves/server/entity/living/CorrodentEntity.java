@@ -27,7 +27,7 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.MoveControl;
@@ -149,7 +149,7 @@ public class CorrodentEntity extends Monster implements ICustomCollisions, IAnim
         if (!this.isAfraid() && fearProgress > 0F) {
             fearProgress--;
         }
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             if (this.isDigging()) {
                 timeDigging++;
                 if (this.isLandNavigator) {
@@ -188,7 +188,7 @@ public class CorrodentEntity extends Monster implements ICustomCollisions, IAnim
             surfacePosition = calculateLightAbovePosition();
         }
         if (isDigging() && surfacePosition != null) {
-            if (level().isClientSide && isMoving()) {
+            if (level().isClientSide() && isMoving()) {
                 BlockState surfaceState = this.level().getBlockState(BlockPos.containing(surfacePosition).below());
                 BlockState onState = this.getBlockStateOn();
                 if (surfaceState.isSolid()) {
@@ -228,7 +228,7 @@ public class CorrodentEntity extends Monster implements ICustomCollisions, IAnim
                 BlockPos ground = BlockPos.containing(ACMath.getGroundBelowPosition(level(), new Vec3(Mth.floor(this.getX() + extraX), Mth.floor(this.getY() + extraY) + 2, Mth.floor(this.getZ() + extraZ))));
                 BlockState groundState = this.level().getBlockState(ground);
                 if (groundState.isSolid()) {
-                    if (level().isClientSide) {
+                    if (level().isClientSide()) {
                         level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, groundState), true, this.getX() + extraX, ground.getY() + extraY, this.getZ() + extraZ, motionX, motionY, motionZ);
                     }
                 }
@@ -261,7 +261,7 @@ public class CorrodentEntity extends Monster implements ICustomCollisions, IAnim
     private Vec3 calculateLightAbovePosition() {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
         mutableBlockPos.set(this.getBlockX(), this.getBlockY(), this.getBlockZ());
-        while (mutableBlockPos.getY() < level().getMaxBuildHeight() && level().getBlockState(mutableBlockPos).isSuffocating(level(), mutableBlockPos)) {
+        while (mutableBlockPos.getY() < (level().getMaxY() + 1) && level().getBlockState(mutableBlockPos).isSuffocating(level(), mutableBlockPos)) {
             mutableBlockPos.move(0, 1, 0);
         }
         return new Vec3(this.getX(), mutableBlockPos.getY(), this.getZ());
@@ -460,7 +460,7 @@ public class CorrodentEntity extends Monster implements ICustomCollisions, IAnim
     }
 
 
-    public static boolean checkCorrodentSpawnRules(EntityType<? extends Monster> entityType, ServerLevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, RandomSource randomSource) {
+    public static boolean checkCorrodentSpawnRules(EntityType<? extends Monster> entityType, ServerLevelAccessor levelAccessor, EntitySpawnReason mobSpawnType, BlockPos blockPos, RandomSource randomSource) {
         return checkMonsterSpawnRules(entityType, levelAccessor, mobSpawnType, blockPos, randomSource);
     }
 
@@ -487,7 +487,7 @@ public class CorrodentEntity extends Monster implements ICustomCollisions, IAnim
             if (def == PathType.LAVA || def == PathType.OPEN || def == PathType.WATER || def == PathType.WATER_BORDER || def == PathType.DANGER_OTHER || def == PathType.DAMAGE_FIRE || def == PathType.DANGER_POWDER_SNOW) {
                 return PathType.BLOCKED;
             }
-            return isSafeDig(context.level(), pos) && pos.getY() > context.level().getMinBuildHeight() ? PathType.WALKABLE : PathType.BLOCKED;
+            return isSafeDig(context.level(), pos) && pos.getY() > context.level().getMinY() ? PathType.WALKABLE : PathType.BLOCKED;
         }
     }
 

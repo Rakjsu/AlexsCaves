@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client.render.misc;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.item.CaveMapItem;
 import com.github.alexmodguy.alexscaves.server.level.biome.ACBiomeRegistry;
@@ -10,7 +11,7 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.BlockPos;
@@ -23,7 +24,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BiomeTags;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
@@ -39,8 +40,8 @@ public class CaveMapRenderer {
     private static final Map<MapKey, CaveMapRenderer> CAVE_MAPS_ITEM_FRAME = new HashMap<>();
     private static final Map<MapKey, CaveMapRenderer> CAVE_MAPS_HAND = new HashMap<>();
     public static final Identifier MAP_BACKGROUND = Identifier.withDefaultNamespace("textures/map/map_background.png");
-    public static final RenderType CAVE_MAP_PLAYER_TEXTURE = RenderType.text(Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/misc/map/cave_map_player.png"));
-    public static final RenderType CAVE_MAP_PLAYER_DIRECTION_TEXTURE = RenderType.text(Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/misc/map/cave_map_player_direction.png"));
+    public static final RenderType CAVE_MAP_PLAYER_TEXTURE = RenderTypes.text(Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/misc/map/cave_map_player.png"));
+    public static final RenderType CAVE_MAP_PLAYER_DIRECTION_TEXTURE = RenderTypes.text(Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/misc/map/cave_map_player_direction.png"));
     private final RenderType renderType;
 
     public BlockPos target;
@@ -58,7 +59,7 @@ public class CaveMapRenderer {
         this.mapBiomes = mapBiomes;
         this.texture = new DynamicTexture(128, 128, true);
         Identifier resourcelocation = Minecraft.getInstance().getTextureManager().register("cave_map/" + index + (transparent ? "" : "_frame"), this.texture);
-        this.renderType = RenderType.text(resourcelocation);
+        this.renderType = RenderTypes.text(resourcelocation);
         updateTexture();
         updateLabels();
     }
@@ -79,7 +80,7 @@ public class CaveMapRenderer {
         @SuppressWarnings("deprecation") // read only, copying the whole map data every frame is wasteful
         private static MapKey of(ItemStack stack) {
             CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).getUnsafe();
-            return new MapKey(tag.getLong("RandomSeed"), tag.getInt("BiomeX"), tag.getInt("BiomeY"), tag.getInt("BiomeZ"));
+            return new MapKey(tag.getLongOr("RandomSeed", 0L), tag.getIntOr("BiomeX", 0), tag.getIntOr("BiomeY", 0), tag.getIntOr("BiomeZ", 0));
         }
     }
 
@@ -92,12 +93,12 @@ public class CaveMapRenderer {
                     int biomeId = mapBiomes[k];
                     Holder<Biome> biome = registry.asHolderIdMap().byId(biomeId);
                     int biomeColor = biome == null ? DefaultMapBackgrounds.DEFAULT.getMapColor(i, j) : biome.is(ACTagRegistry.CAVE_MAP_BORDER_ON) && isBorderBiome(registry, biome, i, j) ? DefaultMapBackgrounds.BORDER.getMapColor(i, j) : getBiomeColor(biome, j, i);
-                    int r = FastColor.ABGR32.red(biomeColor);
-                    int g = FastColor.ABGR32.green(biomeColor);
-                    int b = FastColor.ABGR32.blue(biomeColor);
+                    int r = ARGB.red(biomeColor);
+                    int g = ARGB.green(biomeColor);
+                    int b = ARGB.blue(biomeColor);
                     double edge = Math.sqrt((i - 64) * (i - 64) + (j - 64) * (j - 64)) / 128;
                     int alpha = transparent ? Math.max(255 - (int) (255F * (edge * edge)), 10) : 255;
-                    this.texture.getPixels().setPixelRGBA(j, i, FastColor.ABGR32.color(alpha, b, g, r));
+                    this.texture.getPixels().setPixelRGBA(j, i, ARGB.color(alpha, b, g, r));
                 }
             }
         }
@@ -136,8 +137,8 @@ public class CaveMapRenderer {
             labels.add(centerLabel);
             for (int i = 0; i < extraBiomes; i++) {
                 Vec3 randomOffsetFromCenterVec = new Vec3(0, 0, random.nextInt(20) + 40).yRot((float) Math.toRadians((360 / (float) extraBiomes) * i + random.nextFloat() * 40));
-                int offsetX = Mth.clamp(centerLabel.x() + (int) randomOffsetFromCenterVec.x, 10, 118);
-                int offsetY = Mth.clamp(centerLabel.y() + (int) randomOffsetFromCenterVec.z, 10, 118);
+                int offsetX = Math.clamp(centerLabel.x() + (int) randomOffsetFromCenterVec.x, 10, 118);
+                int offsetY = Math.clamp(centerLabel.y() + (int) randomOffsetFromCenterVec.z, 10, 118);
 
                 Pair<Integer, Integer> extraBiomeLoc = centerBiomeCoordinates(offsetX, offsetY);
                 BiomeLabel builtLabel = buildLabelFrom(extraBiomeLoc, registry, (extraBiomeLoc.getFirst() - 64) / 2, false);
@@ -284,13 +285,13 @@ public class CaveMapRenderer {
             Component component = Component.translatable(getBiomeString(label.biome.location().toString()));
             int textWidth = font.width(component.getVisualOrderText());
             float distFromCenter = (float) Math.sqrt((label.x() - 64) * (label.x() - 64) + (label.y() - 64) * (label.y() - 64));
-            float textScale = (float) Mth.clamp((128 - distFromCenter) / 128, 0.5F, 1F) * Math.min(100F / (float) textWidth, 1F);
+            float textScale = (float) Math.clamp((128 - distFromCenter) / 128, 0.5F, 1F) * Math.min(100F / (float) textWidth, 1F);
             if (label.x() - textWidth * 0.5F < 0) {
                 poseStack.translate(textWidth * 0.25F, 0, 0);
             }
             poseStack.translate(0.0F + (float) label.x() - (textWidth * textScale) / 2.0F, (float) label.y(), -0.025F);
             poseStack.scale(textScale, textScale, -1.0F);
-            poseStack.mulPose(Axis.ZP.rotationDegrees(label.rotation()));
+            poseStack.rotate(Axis.ZP.rotationDegrees(label.rotation()));
             poseStack.pushPose();
             poseStack.scale(1.1F, 1.1F, 1.1F);
             float f1 = (float) (-textWidth / 4);
@@ -321,11 +322,11 @@ public class CaveMapRenderer {
             double dimensionScale = Minecraft.getInstance().player.level().dimensionType().coordinateScale();
             double playerX = (Minecraft.getInstance().player.getX() * dimensionScale - (double) this.target.getX()) / (double) CaveMapItem.MAP_SCALE;
             double playerZ = (Minecraft.getInstance().player.getZ() * dimensionScale - (double) this.target.getZ()) / (double) CaveMapItem.MAP_SCALE;
-            double renderPlayerX = Mth.clamp(playerX + 64.0F, 0, 128);
-            double renderPlayerZ = Mth.clamp( playerZ + 64.0F, 0, 128);
+            double renderPlayerX = Math.clamp(playerX + 64.0F, 0, 128);
+            double renderPlayerZ = Math.clamp( playerZ + 64.0F, 0, 128);
             poseStack.translate(renderPlayerX, renderPlayerZ, -0.05F);
             poseStack.pushPose();
-            poseStack.mulPose(Axis.ZP.rotationDegrees((float) Minecraft.getInstance().player.getYRot() + 180));
+            poseStack.rotate(Axis.ZP.rotationDegrees((float) Minecraft.getInstance().player.getYRot() + 180));
             renderDetail(multiBufferSource.getBuffer(CAVE_MAP_PLAYER_TEXTURE), poseStack, 3, light, 4);
             poseStack.popPose();
             poseStack.popPose();

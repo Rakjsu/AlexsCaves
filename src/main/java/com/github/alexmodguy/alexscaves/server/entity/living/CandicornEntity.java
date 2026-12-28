@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
@@ -52,7 +54,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
@@ -112,7 +114,7 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
         return Monster.createMonsterAttributes().add(Attributes.MOVEMENT_SPEED, 0.25D).add(Attributes.MAX_HEALTH, 30.0D).add(Attributes.ATTACK_DAMAGE, 6.0D).add(Attributes.FOLLOW_RANGE, 64.0D);
     }
 
-    public static boolean checkCandicornSpawnRules(EntityType<? extends Animal> type, LevelAccessor levelAccessor, MobSpawnType mobType, BlockPos pos, RandomSource randomSource) {
+    public static boolean checkCandicornSpawnRules(EntityType<? extends Animal> type, LevelAccessor levelAccessor, EntitySpawnReason mobType, BlockPos pos, RandomSource randomSource) {
         return levelAccessor.getBlockState(pos.below()).is(ACBlockRegistry.BLOCK_OF_FROSTED_CHOCOLATE.get()) && levelAccessor.getFluidState(pos).isEmpty() && levelAccessor.getFluidState(pos.below()).isEmpty();
     }
 
@@ -278,18 +280,18 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
         this.entityData.set(CHARGE_YAW, chargeYaw);
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putInt("Command", this.getCommand());
         compound.putBoolean("Saddled", this.isSaddled());
         compound.putInt("Variant", this.getVariant());
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setCommand(compound.getInt("Command"));
-        this.setSaddled(compound.getBoolean("Saddled"));
-        this.setVariant(compound.getInt("Variant"));
+        this.setCommand(compound.getIntOr("Command", 0));
+        this.setSaddled(compound.getBooleanOr("Saddled", false));
+        this.setVariant(compound.getIntOr("Variant", 0));
     }
 
     @Override
@@ -303,7 +305,7 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
         prevVehicleProgress = vehicleProgress;
         prevManeAngle = maneAngle;
         prevLeapPitch = leapPitch;
-        leapPitch = Mth.clamp((float) this.getDeltaMovement().y, -0.5F, 1.5F) * -(float) (180F / (float) Math.PI);
+        leapPitch = Math.clamp((float) this.getDeltaMovement().y, -0.5F, 1.5F) * -(float) (180F / (float) Math.PI);
         if (this.isLeaping() && leapProgress < 5F) {
             leapProgress++;
         }
@@ -365,7 +367,7 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
         if(chargeParticleCooldown > 0){
             chargeParticleCooldown--;
         }
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             if (this.getDeltaMovement().horizontalDistance() < 0.02 && random.nextInt(200) == 0 && controllerForwardsTicks <= 0 && this.getAnimation() == NO_ANIMATION && !this.isNoAi() && !this.isInSittingPose()) {
                 Animation idle;
                 float rand = random.nextFloat();
@@ -405,7 +407,7 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
                     maneAngle = Mth.approach(maneAngle, 1F, 0.3F);
                 }
             }
-            if(!level().isClientSide) {
+            if(!level().isClientSide()) {
                 if(this.touchingWall()){
                     this.setRunning(false);
                     this.setCharging(false);
@@ -532,7 +534,7 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
         if (itemstack.is(ACItemRegistry.CARAMEL_APPLE.get())) {
             if (!isTame()) {
                 this.usePlayerItem(player, hand, itemstack);
-                if (!level().isClientSide) {
+                if (!level().isClientSide()) {
                     if (getRandom().nextInt(3) == 0) {
                         this.tame(player);
                         this.level().broadcastEntityEvent(this, (byte) 7);
@@ -564,7 +566,7 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
                     if (this.getCommand() == 3) {
                         this.setCommand(0);
                     }
-                    player.displayClientMessage(Component.translatable("entity.alexscaves.all.command_" + this.getCommand(), this.getName()), true);
+                    player.sendOverlayMessage(Component.translatable("entity.alexscaves.all.command_" + this.getCommand(), this.getName()));
                     boolean sit = this.getCommand() == 1;
                     if (sit) {
                         this.setOrderedToSit(true);
@@ -573,7 +575,7 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
                     }
                     return InteractionResult.SUCCESS;
                 } else if(this.isSaddled()){
-                    if (!level().isClientSide && player.startRiding(this)) {
+                    if (!level().isClientSide() && player.startRiding(this)) {
                         return InteractionResult.CONSUME;
                     }
                     return InteractionResult.SUCCESS;
@@ -782,7 +784,7 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
     }
 
     @javax.annotation.Nullable
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficultyIn, MobSpawnType reason, @javax.annotation.Nullable SpawnGroupData spawnDataIn) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficultyIn, EntitySpawnReason reason, @javax.annotation.Nullable SpawnGroupData spawnDataIn) {
         if (spawnDataIn == null) {
             spawnDataIn = new AgeableMob.AgeableMobGroupData(0.2F);
         }

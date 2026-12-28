@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.client.particle;
 
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.particle.CustomParticle;
+import net.minecraft.util.RandomSource;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -13,7 +16,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 
-public class MagneticCavesAmbientParticle extends Particle {
+public class MagneticCavesAmbientParticle extends CustomParticle {
 
     protected MagneticCavesAmbientParticle(ClientLevel clientLevel, double x, double y, double z) {
         super(clientLevel, x, y, z);
@@ -36,7 +39,7 @@ public class MagneticCavesAmbientParticle extends Particle {
     }
 
     @Override
-    public void render(VertexConsumer p_107261_, Camera p_107262_, float p_107263_) {
+    public void render(MultiBufferSource source, Camera p_107262_, float p_107263_) {
 
     }
 
@@ -48,11 +51,11 @@ public class MagneticCavesAmbientParticle extends Particle {
     public static Vec3 getStartPosition(ClientLevel level, boolean goUp, double x, double y, double z) {
         BlockPos pos = BlockPos.containing(x, y, z);
         if (goUp) {
-            while (pos.getY() < level.getMaxBuildHeight() && level.getBlockState(pos).isAir()) {
+            while (pos.getY() < (level.getMaxY() + 1) && level.getBlockState(pos).isAir()) {
                 pos = pos.above();
             }
         } else {
-            while (pos.getY() > level.getMinBuildHeight() && level.getBlockState(pos).isAir()) {
+            while (pos.getY() > level.getMinY() && level.getBlockState(pos).isAir()) {
                 pos = pos.below();
             }
         }
@@ -65,7 +68,7 @@ public class MagneticCavesAmbientParticle extends Particle {
         public Factory() {
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             return new MagneticCavesAmbientParticle(worldIn, x, y, z);
         }
     }

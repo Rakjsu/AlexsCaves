@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import com.mojang.serialization.MapCodec;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.ACBlockEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.AbyssalAltarBlockEntity;
@@ -10,7 +11,6 @@ import net.minecraft.world.Container;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -50,7 +50,7 @@ public class AbyssalAltarBlock extends BaseEntityBlock implements SimpleWaterlog
     };
 
     public AbyssalAltarBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).dynamicShape().strength(2.5F, 10.0F).sound(SoundType.DEEPSLATE).lightLevel(LIGHT_EMISSION));
+        super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).dynamicShape().strength(2.5F, 10.0F).sound(BlockSoundSets.DEEPSLATE).lightLevel(LIGHT_EMISSION));
         this.registerDefaultState(this.defaultBlockState().setValue(WATERLOGGED, Boolean.valueOf(false)).setValue(ACTIVE, Boolean.valueOf(false)));
     }
 
@@ -110,7 +110,7 @@ public class AbyssalAltarBlock extends BaseEntityBlock implements SimpleWaterlog
 
 
     @Override
-    public ItemInteractionResult useItemOn(ItemStack heldItem, BlockState state, Level worldIn, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
+    public InteractionResult useItemOn(ItemStack heldItem, BlockState state, Level worldIn, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
         if (worldIn.getBlockEntity(pos) instanceof AbyssalAltarBlockEntity altarBlockEntity && !player.isShiftKeyDown()) {
             ItemStack copy = heldItem.copy();
             copy.setCount(1);
@@ -120,13 +120,13 @@ public class AbyssalAltarBlock extends BaseEntityBlock implements SimpleWaterlog
                 if (!player.isCreative()) {
                     heldItem.shrink(1);
                 }
-                return ItemInteractionResult.SUCCESS;
+                return InteractionResult.SUCCESS;
             } else {
                 if (altarBlockEntity.queueItemDrop(altarBlockEntity.getItem(0).copy())) {
                     altarBlockEntity.onEntityInteract(player, true);
                     altarBlockEntity.setItem(0, ItemStack.EMPTY);
                 }
-                return ItemInteractionResult.SUCCESS;
+                return InteractionResult.SUCCESS;
             }
         }
         return super.useItemOn(heldItem, state, worldIn, pos, player, handIn, hit);

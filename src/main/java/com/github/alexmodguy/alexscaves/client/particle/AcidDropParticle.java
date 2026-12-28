@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.client.particle;
 
+import com.github.alexmodguy.alexscaves.lib.client.particle.TextureSheetParticle;
+import net.minecraft.util.RandomSource;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.ParticleTypes;
@@ -27,7 +29,7 @@ public class AcidDropParticle extends TextureSheetParticle {
     }
 
     public float getQuadSize(float f) {
-        return this.quadSize * Mth.clamp(((float) this.age + f) / (float) this.lifetime * 32.0F, 0.0F, 1.0F);
+        return this.quadSize * Math.clamp(((float) this.age + f) / (float) this.lifetime * 32.0F, 0.0F, 1.0F);
     }
 
     public void tick() {
@@ -49,12 +51,12 @@ public class AcidDropParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_LIT;
+    protected SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.OPAQUE;
     }
 
 
-    public int getLightColor(float partialTicks) {
+    public int getLightCoords(float partialTicks) {
         return 240;
     }
 
@@ -65,7 +67,7 @@ public class AcidDropParticle extends TextureSheetParticle {
             this.spriteSet = spriteSet;
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             AcidDropParticle particle = new AcidDropParticle(worldIn, x, y, z, xSpeed, ySpeed, zSpeed, spriteSet);
             return particle;
         }

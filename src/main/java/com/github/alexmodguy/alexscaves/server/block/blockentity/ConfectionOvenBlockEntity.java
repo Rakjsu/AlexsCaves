@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.block.blockentity;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
@@ -72,7 +74,7 @@ public class ConfectionOvenBlockEntity extends BlockEntity {
         if(entity.cooldown < 0){
             entity.cooldown++;
             entity.makeGingerbreadMen();
-            if(level.random.nextFloat() < 0.55F){
+            if(level.getRandom().nextFloat() < 0.55F){
                 makeParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, level, blockPos, state, true);
             }
             if(entity.cooldown == 0){
@@ -81,7 +83,7 @@ public class ConfectionOvenBlockEntity extends BlockEntity {
             }
         }
         if(entity.cooldown > 0){
-            if(level.random.nextFloat() < 0.55F) {
+            if(level.getRandom().nextFloat() < 0.55F) {
                 makeParticles(ParticleTypes.SMOKE, level, blockPos, state, false);
             }
             entity.cooldown--;
@@ -101,12 +103,12 @@ public class ConfectionOvenBlockEntity extends BlockEntity {
             gingerbreadMan.setPos(spawnVec.add(this.getBlockPos().getCenter()));
             gingerbreadMan.setDeltaMovement(spawnVec.scale(0.25F).add(0, 0.3, 0));
             gingerbreadMan.setYRot(facing.toYRot());
-            gingerbreadMan.setVariant(level.random.nextInt(GingerbreadManEntity.MAX_VARIANTS + 1));
+            gingerbreadMan.setVariant(level.getRandom().nextInt(GingerbreadManEntity.MAX_VARIANTS + 1));
             gingerbreadMan.setOvenSpawned(true);
             gingerbreadMan.setGingerbreadTeamColor(gingerbreadTeamColor);
             gingerbreadMan.setDespawnFromOvenCooldown(COOKING_TIME);
-            if(!level.isClientSide){
-                gingerbreadMan.hasImpulse = true;
+            if(!level.isClientSide()){
+                gingerbreadMan.needsSync = true;
                 level.addFreshEntity(gingerbreadMan);
             }
             spawnedGingerbreads.add(gingerbreadMan);
@@ -183,9 +185,9 @@ public class ConfectionOvenBlockEntity extends BlockEntity {
 
     private static void makeParticles(ParticleOptions particleOptions, Level level, BlockPos pos, BlockState blockState, boolean top){
         Direction facing = blockState.getValue(ConfectionOvenBlock.FACING);
-        Vec3 offset = top ? new Vec3(0.4F * (level.random.nextFloat() - 0.5F), 0.5F, 0.4F * 0.4F * (level.random.nextFloat() - 0.5F)) : new Vec3(0.4F * (level.random.nextFloat() - 0.5F), -0.15F, -0.5F - 0.1F * level.random.nextFloat());
+        Vec3 offset = top ? new Vec3(0.4F * (level.getRandom().nextFloat() - 0.5F), 0.5F, 0.4F * 0.4F * (level.getRandom().nextFloat() - 0.5F)) : new Vec3(0.4F * (level.getRandom().nextFloat() - 0.5F), -0.15F, -0.5F - 0.1F * level.getRandom().nextFloat());
         Vec3 rotate = rotateCenteredVec(offset, facing);
-        level.addParticle(particleOptions, rotate.x + 0.5F + pos.getX(), rotate.y + 0.5F + pos.getY(), rotate.z + 0.5F + pos.getZ(), 0, 0.025F + level.random.nextFloat() * 0.01F, 0);
+        level.addParticle(particleOptions, rotate.x + 0.5F + pos.getX(), rotate.y + 0.5F + pos.getY(), rotate.z + 0.5F + pos.getZ(), 0, 0.025F + level.getRandom().nextFloat() * 0.01F, 0);
     }
 
     private static Vec3 rotateCenteredVec(Vec3 offset, Direction facing){
@@ -214,16 +216,16 @@ public class ConfectionOvenBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        this.cooldown = tag.getInt("Cooldown");
-        this.gingerbreadTeamColor = tag.getInt("TeamColor");
-        this.gingerbreadSpawns = tag.getInt("GingerbreadSpawns");
+    public void loadAdditional(ValueInput tag) {
+        super.loadAdditional(tag);
+        this.cooldown = tag.getIntOr("Cooldown", 0);
+        this.gingerbreadTeamColor = tag.getIntOr("TeamColor", 0);
+        this.gingerbreadSpawns = tag.getIntOr("GingerbreadSpawns", 0);
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
         tag.putInt("Cooldown", this.cooldown);
         tag.putInt("TeamColor", this.gingerbreadTeamColor);
         tag.putInt("GingerbreadSpawns", this.gingerbreadSpawns);
@@ -236,8 +238,8 @@ public class ConfectionOvenBlockEntity extends BlockEntity {
 
     @Override
     public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
-        this.cooldown = tag.getInt("Cooldown");
-        this.gingerbreadTeamColor = tag.getInt("TeamColor");
-        this.gingerbreadSpawns = tag.getInt("GingerbreadSpawns");
+        this.cooldown = tag.getIntOr("Cooldown", 0);
+        this.gingerbreadTeamColor = tag.getIntOr("TeamColor", 0);
+        this.gingerbreadSpawns = tag.getIntOr("GingerbreadSpawns", 0);
     }
 }

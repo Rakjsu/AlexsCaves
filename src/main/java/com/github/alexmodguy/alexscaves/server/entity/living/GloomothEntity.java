@@ -141,7 +141,7 @@ public class GloomothEntity extends PathfinderMob implements UnderzealotSacrific
                 switchNavigator(true);
             }
         }
-        if (lightPos != null && this.isAlive() && !level().isClientSide) {
+        if (lightPos != null && this.isAlive() && !level().isClientSide()) {
             if (refreshLightPosIn-- < 0) {
                 refreshLightPosIn = 40 + random.nextInt(100);
                 if (this.distanceToSqr(Vec3.atCenterOf(lightPos)) >= 256 || !level().getBlockState(lightPos).is(ACTagRegistry.GLOOMOTH_LIGHT_SOURCES) || level().getLightEmission(lightPos) <= 0) {
@@ -150,7 +150,7 @@ public class GloomothEntity extends PathfinderMob implements UnderzealotSacrific
             }
         }
         tickRotation(yMov * 2.5F * -(float) (180F / (float) Math.PI));
-        if (isBeingSacrificed && !level().isClientSide) {
+        if (isBeingSacrificed && !level().isClientSide()) {
             sacrificeTime--;
             if (sacrificeTime < 10) {
                 this.level().broadcastEntityEvent(this, (byte) 61);
@@ -201,7 +201,7 @@ public class GloomothEntity extends PathfinderMob implements UnderzealotSacrific
                 flightRoll = Math.min(flightRoll + 5, 0);
             }
         }
-        flightRoll = Mth.clamp(flightRoll, -60, 60);
+        flightRoll = Math.clamp(flightRoll, -60, 60);
     }
 
     public boolean isFlying() {
@@ -271,16 +271,16 @@ public class GloomothEntity extends PathfinderMob implements UnderzealotSacrific
         }
     }
 
-    public static boolean canMonsterSpawnInLight(EntityType<GloomothEntity> entityType, ServerLevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, RandomSource randomSource) {
+    public static boolean canMonsterSpawnInLight(EntityType<GloomothEntity> entityType, ServerLevelAccessor levelAccessor, EntitySpawnReason mobSpawnType, BlockPos blockPos, RandomSource randomSource) {
         return isValidLightLevel(levelAccessor, blockPos, randomSource) && checkMobSpawnRules(entityType, levelAccessor, mobSpawnType, blockPos, randomSource);
     }
 
-    public static <T extends Mob> boolean checkGloomothSpawnRules(EntityType<GloomothEntity> entityType, ServerLevelAccessor iServerWorld, MobSpawnType reason, BlockPos pos, RandomSource random) {
+    public static <T extends Mob> boolean checkGloomothSpawnRules(EntityType<GloomothEntity> entityType, ServerLevelAccessor iServerWorld, EntitySpawnReason reason, BlockPos pos, RandomSource random) {
         if (canMonsterSpawnInLight(entityType, iServerWorld, reason, pos, random)) {
             BlockPos.MutableBlockPos above = new BlockPos.MutableBlockPos();
             above.set(pos);
             int k = 0;
-            while (iServerWorld.isEmptyBlock(above) && above.getY() < iServerWorld.getMaxBuildHeight()) {
+            while (iServerWorld.isEmptyBlock(above) && above.getY() < (iServerWorld.getMaxY() + 1)) {
                 above.move(0, 1, 0);
                 k++;
                 if (k > 4) {
@@ -321,7 +321,7 @@ public class GloomothEntity extends PathfinderMob implements UnderzealotSacrific
         BlockPos above = this.blockPosition();
         int upBy = 3 + random.nextInt(5);
         int k = 0;
-        while (world.isEmptyBlock(above) && above.getY() < level().getMaxBuildHeight() && k < upBy) {
+        while (world.isEmptyBlock(above) && above.getY() < (level().getMaxY() + 1) && k < upBy) {
             above = above.above();
             k++;
         }
@@ -330,8 +330,8 @@ public class GloomothEntity extends PathfinderMob implements UnderzealotSacrific
     }
 
     @javax.annotation.Nullable
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor worldIn, DifficultyInstance difficultyIn, MobSpawnType reason, @javax.annotation.Nullable SpawnGroupData spawnDataIn) {
-        if (reason == MobSpawnType.NATURAL) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor worldIn, DifficultyInstance difficultyIn, EntitySpawnReason reason, @javax.annotation.Nullable SpawnGroupData spawnDataIn) {
+        if (reason == EntitySpawnReason.NATURAL) {
             doInitialPosing(worldIn);
         }
         return super.finalizeSpawn(worldIn, difficultyIn, reason, spawnDataIn);

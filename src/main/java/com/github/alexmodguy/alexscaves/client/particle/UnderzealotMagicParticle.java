@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client.particle;
 
+import com.github.alexmodguy.alexscaves.lib.client.particle.TextureSheetParticle;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -33,11 +34,11 @@ public class UnderzealotMagicParticle extends TextureSheetParticle {
         this.setSpriteFromAge(spriteSet);
     }
 
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    protected SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
-    public int getLightColor(float partialTicks) {
+    public int getLightCoords(float partialTicks) {
         return 240;
     }
 
@@ -62,9 +63,9 @@ public class UnderzealotMagicParticle extends TextureSheetParticle {
             this.sprite = p_107868_;
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             UnderzealotMagicParticle spellparticle = new UnderzealotMagicParticle(worldIn, x, y, z, xSpeed, ySpeed, zSpeed, this.sprite);
-            float f = worldIn.random.nextFloat() * 0.15F + 0.85F;
+            float f = worldIn.getRandom().nextFloat() * 0.15F + 0.85F;
             spellparticle.setColor(0.1F * f, 0.1F * f, 0.1F * f);
             return spellparticle;
         }

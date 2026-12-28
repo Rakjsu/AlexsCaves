@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import com.github.alexmodguy.alexscaves.lib.server.entity.LibSerializers;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.util.TephraExplosion;
@@ -30,7 +33,7 @@ import java.util.UUID;
 
 public class TephraEntity extends Projectile {
 
-    private static final EntityDataAccessor<Optional<UUID>> ARC_TOWARDS_ENTITY_UUID = SynchedEntityData.defineId(TephraEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Optional<UUID>> ARC_TOWARDS_ENTITY_UUID = SynchedEntityData.defineId(TephraEntity.class, LibSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Float> MAX_SCALE = SynchedEntityData.defineId(TephraEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> SCALE = SynchedEntityData.defineId(TephraEntity.class, EntityDataSerializers.FLOAT);
     private int lSteps;
@@ -72,9 +75,9 @@ public class TephraEntity extends Projectile {
         prevScale = this.getScale();
         if(!playedSpawnSound){
             playedSpawnSound = true;
-            this.playSound(ACSoundRegistry.TEPHRA_WHISTLE.get(), 8.0F, Mth.clamp(2.0F - this.getMaxScale() * 0.5F, 0.5F, 2.0F));
+            this.playSound(ACSoundRegistry.TEPHRA_WHISTLE.get(), 8.0F, Math.clamp(2.0F - this.getMaxScale() * 0.5F, 0.5F, 2.0F));
         }
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             Entity arcTowards = getArcingTowards();
             if (arcTowards != null && tickCount > 3 && dieIn == -1 && this.distanceTo(arcTowards) > 1.5F && tickCount < 20) {
                 Vec3 arcVec = arcTowards.position().add(0, 0.3 * arcTowards.getBbHeight(), 0).subtract(this.position()).normalize();
@@ -92,14 +95,14 @@ public class TephraEntity extends Projectile {
         double d1 = this.getY() + vec3.y;
         double d2 = this.getZ() + vec3.z;
         this.updateRotation();
-        if (this.level().getBlockStates(this.getBoundingBox()).noneMatch(BlockBehaviour.BlockStateBase::isAir) && !this.isInWaterOrBubble()) {
+        if (this.level().getBlockStates(this.getBoundingBox()).noneMatch(BlockBehaviour.BlockStateBase::isAir) && !this.isInWater()) {
             this.discard();
         } else {
             this.setDeltaMovement(vec3.scale((double) 0.9F));
             if (!this.isNoGravity()) {
                 this.setDeltaMovement(this.getDeltaMovement().add(0.0D, (double) -0.1F, 0.0D));
             }
-            if (this.level().isClientSide) {
+            if (this.level().isClientSide()) {
                 if (this.lSteps > 0) {
                     double d5 = this.getX() + (this.lx - this.getX()) / (double) this.lSteps;
                     double d6 = this.getY() + (this.ly - this.getY()) / (double) this.lSteps;
@@ -155,7 +158,7 @@ public class TephraEntity extends Projectile {
 
     protected void onHitEntity(EntityHitResult hitResult) {
         super.onHitEntity(hitResult);
-        if (!this.level().isClientSide && !ownedBy(hitResult.getEntity()) && !this.noPhysics) {
+        if (!this.level().isClientSide() && !ownedBy(hitResult.getEntity()) && !this.noPhysics) {
             explode();
         }
     }
@@ -190,7 +193,7 @@ public class TephraEntity extends Projectile {
 
     protected void onHitBlock(BlockHitResult hitResult) {
         super.onHitBlock(hitResult);
-        if (!this.level().isClientSide && !this.noPhysics) {
+        if (!this.level().isClientSide() && !this.noPhysics) {
             explode();
         }
     }
@@ -200,13 +203,13 @@ public class TephraEntity extends Projectile {
         return id == null ? null : ((ServerLevel) level()).getEntity(id);
     }
 
-    protected void readAdditionalSaveData(CompoundTag tag) {
-        this.setScale(tag.getFloat("Scale"));
-        this.setMaxScale(tag.getFloat("MaxScale"));
+    protected void readAdditionalSaveData(ValueInput tag) {
+        this.setScale(tag.getFloatOr("Scale", 0.0F));
+        this.setMaxScale(tag.getFloatOr("MaxScale", 0.0F));
 
     }
 
-    protected void addAdditionalSaveData(CompoundTag compoundTag) {
+    protected void addAdditionalSaveData(ValueOutput compoundTag) {
         compoundTag.putFloat("Scale", this.getScale());
         compoundTag.putFloat("MaxScale", this.getMaxScale());
     }

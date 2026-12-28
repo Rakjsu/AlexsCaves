@@ -9,7 +9,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -33,7 +33,6 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 import javax.annotation.Nullable;
 import java.util.List;
-import net.minecraft.core.registries.Registries;
 
 public class ItemWidget extends BookWidget {
 
@@ -94,10 +93,10 @@ public class ItemWidget extends BookWidget {
             poseStack.scale(scale, scale, scale);
             CaveBookScreen.fixLighting();
             if (!sepia) {
-                poseStack.mulPose(Axis.YP.rotationDegrees(180F));
-                poseStack.mulPose(Axis.ZP.rotationDegrees(180F));
+                poseStack.rotate(Axis.YP.rotationDegrees(180F));
+                poseStack.rotate(Axis.ZP.rotationDegrees(180F));
             } else {
-                poseStack.mulPose(Axis.ZN.rotationDegrees(180F));
+                poseStack.rotate(Axis.ZN.rotationDegrees(180F));
                 poseStack.scale(-1F, 1F, 1F);
                 ACItemstackRenderer.sepiaFlag = true;
             }
@@ -142,9 +141,9 @@ public class ItemWidget extends BookWidget {
             float f;
             float f1;
             float f2;
-            f = Mth.clamp(p_111061_, 0.0F, 1.0F);
-            f1 = Mth.clamp(p_111062_, 0.0F, 1.0F);
-            f2 = Mth.clamp(p_111063_, 0.0F, 1.0F);
+            f = Math.clamp(p_111061_, 0.0F, 1.0F);
+            f1 = Math.clamp(p_111062_, 0.0F, 1.0F);
+            f2 = Math.clamp(p_111063_, 0.0F, 1.0F);
             p_111060_.putBulkData(p_111059_, bakedquad, new float[]{1.0F, 1.0F, 1.0F, 1.0F}, f, f1, f2, alpha, new int[]{p_111065_, p_111065_, p_111065_, p_111065_}, p_111066_, false);
         }
 

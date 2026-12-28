@@ -5,8 +5,8 @@ import com.github.alexmodguy.alexscaves.server.entity.item.ThrownWasteDrumEntity
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -38,10 +38,10 @@ public class ThrownWasteDrumEntityRenderer extends EntityRenderer<ThrownWasteDru
         poseStack.scale(expandScale, expandScale - progress * 0.3F, expandScale);
         poseStack.translate(0D, 0.5D, 0D);
         if (entity.onGround()) {
-            poseStack.mulPose(Axis.XP.rotationDegrees(90));
+            poseStack.rotate(Axis.XP.rotationDegrees(90));
         } else {
-            poseStack.mulPose(Axis.YN.rotationDegrees(Mth.lerp(partialTicks, entity.yRotO, entity.getYRot()) - 90.0F));
-            poseStack.mulPose(Axis.ZP.rotationDegrees((float) (ageInTicks * 25)));
+            poseStack.rotate(Axis.YN.rotationDegrees(Mth.lerp(partialTicks, entity.yRotO, entity.getYRot()) - 90.0F));
+            poseStack.rotate(Axis.ZP.rotationDegrees((float) (ageInTicks * 25)));
         }
         poseStack.translate(-0.5D, -0.5D, -0.5D);
         BlockState state = ACBlockRegistry.WASTE_DRUM.get().defaultBlockState();

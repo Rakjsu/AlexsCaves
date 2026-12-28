@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client.render.entity;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.SeaPigModel;
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
@@ -8,12 +9,12 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.ItemInHandRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.LivingEntityRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MobRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.RenderLayer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -65,8 +66,8 @@ public class SeaPigRenderer extends MobRenderer<SeaPigEntity, SeaPigModel> imple
                 getParentModel().translateToBody(matrixStackIn);
                 matrixStackIn.translate(0F, 0.25F - invProgress * 0.1F, -0.5F + progress * 0.2F);
                 matrixStackIn.scale(invProgress, invProgress, invProgress);
-                matrixStackIn.mulPose(Axis.XN.rotationDegrees(200F));
-                matrixStackIn.mulPose(Axis.ZN.rotationDegrees((float) (Math.sin(progress * 15) * 4F)));
+                matrixStackIn.rotate(Axis.XN.rotationDegrees(200F));
+                matrixStackIn.rotate(Axis.ZN.rotationDegrees((float) (Math.sin(progress * 15) * 4F)));
                 this.itemInHandRenderer.renderItem(entitylivingbaseIn, itemStack, ItemDisplayContext.GROUND, false, matrixStackIn, bufferIn, packedLightIn);
                 matrixStackIn.popPose();
 
@@ -74,7 +75,7 @@ public class SeaPigRenderer extends MobRenderer<SeaPigEntity, SeaPigModel> imple
             if (entitylivingbaseIn.isInvisible()) {
                 return;
             }
-            VertexConsumer ivertexbuilder1 = bufferIn.getBuffer(SeaPigRenderer.this.sepia ? ACRenderTypes.getBookWidget(TEXTURE, true) : RenderType.entityTranslucent(TEXTURE));
+            VertexConsumer ivertexbuilder1 = bufferIn.getBuffer(SeaPigRenderer.this.sepia ? ACRenderTypes.getBookWidget(TEXTURE, true) : RenderTypes.entityTranslucent(TEXTURE));
             this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder1, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), -1);
         }
     }

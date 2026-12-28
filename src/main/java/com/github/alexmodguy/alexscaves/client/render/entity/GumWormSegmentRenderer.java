@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client.render.entity;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.GumWormSegmentModel;
 import com.github.alexmodguy.alexscaves.server.entity.living.GumWormEntity;
@@ -7,10 +8,10 @@ import com.github.alexmodguy.alexscaves.server.entity.living.GumWormSegmentEntit
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
@@ -53,12 +54,12 @@ public class GumWormSegmentRenderer extends EntityRenderer<GumWormSegmentEntity>
         float xRotLerp = Mth.lerp(partialTicks, entity.xRotO, entity.getXRot());
         poseStack.pushPose();
         poseStack.translate(0.0D, (double) 1F, 0.0D);
-        poseStack.mulPose(Axis.YN.rotationDegrees(yRotLerp));
-        poseStack.mulPose(Axis.XP.rotationDegrees(xRotLerp + 180));
+        poseStack.rotate(Axis.YN.rotationDegrees(yRotLerp));
+        poseStack.rotate(Axis.XP.rotationDegrees(xRotLerp + 180));
         poseStack.translate(0.0D, (double) -0.5F, 0.0D);
         MODEL.setGumVisible(frontAttachedEntity != null, backAttachedEntity != null);
         MODEL.setupAnim(entity, 0.0F, 0.0F, entity.tickCount + partialTicks, 0.0F, 0.0F);
-        VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(entity)));
+        VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderTypes.entityCutout(getTextureLocation(entity)));
         MODEL.renderToBuffer(poseStack, ivertexbuilder, packedLightIn, getOverlayCoords(entity, 0.0F), -1);
         super.render(entity, entityYaw, partialTicks, poseStack, bufferIn, packedLightIn);
         poseStack.popPose();
@@ -76,7 +77,7 @@ public class GumWormSegmentRenderer extends EntityRenderer<GumWormSegmentEntity>
                 zBack = -1.7F;
             }
             Vec3 to = attachment.add(new Vec3(0F, yUp, zBack).xRot(-(float) Math.toRadians(theirXRotLerp)).yRot(-(float) Math.toRadians(theirYRotLerp))).subtract(entity.getPosition(partialTicks));
-            VertexConsumer gumConsumer = bufferIn.getBuffer(RenderType.entityCutoutNoCull(TEXTURE_CONNECTOR));
+            VertexConsumer gumConsumer = bufferIn.getBuffer(RenderTypes.entityCutout(TEXTURE_CONNECTOR));
             poseStack.pushPose();
             poseStack.translate(from.x, from.y, from.z);
             renderGum(to.subtract(from), poseStack, gumConsumer, packedLightIn, getOverlayCoords(entity, 0.0F));
@@ -90,8 +91,8 @@ public class GumWormSegmentRenderer extends EntityRenderer<GumWormSegmentEntity>
         float rotX = (float) (-(Mth.atan2(to.y, d) * (double) (180F / (float) Math.PI))) - 90.0F;
         float length = (float) to.length();
         poseStack.pushPose();
-        poseStack.mulPose(Axis.YP.rotationDegrees(rotY));
-        poseStack.mulPose(Axis.XP.rotationDegrees(rotX));
+        poseStack.rotate(Axis.YP.rotationDegrees(rotY));
+        poseStack.rotate(Axis.XP.rotationDegrees(rotX));
         poseStack.translate(0, -length, 0);
         PoseStack.Pose posestack$pose = poseStack.last();
         Matrix4f matrix4f = posestack$pose.pose();

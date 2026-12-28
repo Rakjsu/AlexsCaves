@@ -72,7 +72,7 @@ public class CaniacEntity extends Monster implements IAnimatedEntity, PossessedB
         return Monster.createMonsterAttributes().add(Attributes.MOVEMENT_SPEED, 0.25D).add(Attributes.MAX_HEALTH, 38.0D).add(Attributes.ATTACK_DAMAGE, 2).add(Attributes.FOLLOW_RANGE, 48.0D);
     }
 
-    public static boolean checkCaniacSpawnRules(EntityType<? extends Monster> entityType, ServerLevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, RandomSource randomSource) {
+    public static boolean checkCaniacSpawnRules(EntityType<? extends Monster> entityType, ServerLevelAccessor levelAccessor, EntitySpawnReason mobSpawnType, BlockPos blockPos, RandomSource randomSource) {
         return checkAnyLightMonsterSpawnRules(entityType, levelAccessor, mobSpawnType, blockPos, randomSource) && randomSource.nextInt(10) == 0;
     }
 
@@ -95,7 +95,7 @@ public class CaniacEntity extends Monster implements IAnimatedEntity, PossessedB
         float armSpinSpeed = getArmSpinSpeed();
         if (armSpinSpeed > 0 && this.isAlive()) {
             if(swingSoundTimer-- < 0){
-                swingSoundTimer = 5 + level().random.nextInt(10);
+                swingSoundTimer = 5 + level().getRandom().nextInt(10);
                 this.playSound(ACSoundRegistry.CANIAC_SWING.get());
             }
             if(this.isLeftHanded()){
@@ -115,7 +115,7 @@ public class CaniacEntity extends Monster implements IAnimatedEntity, PossessedB
                     leftArmRot += armSpinSpeed;
                 }
             }
-            if(level().isClientSide){
+            if(level().isClientSide()){
                 if(Mth.wrapDegrees(leftArmRot) % 180 > 70){
                     spawnArmSwingParticles(true);
                 }
@@ -154,7 +154,7 @@ public class CaniacEntity extends Monster implements IAnimatedEntity, PossessedB
         if (!isRunning() && runProgress > 0F) {
             runProgress--;
         }
-        if(level().isClientSide){
+        if(level().isClientSide()){
             spawnPossessedParticles(getRandomX(0.5D), getRandomY(), getRandomZ(0.5D), this.level());
         }
         if(this.getAnimation() == ANIMATION_LUNGE && this.getAnimationTick() == 10){

@@ -664,7 +664,7 @@ public class RelicheirusModel extends AdvancedEntityModel<RelicheirusEntity> {
                 animationIntensity = ACMath.cullAnimationTick(entity.getAnimationTick(), 3, animation, partialTick, 0);
             }
             float peckY = (float) (entity.getPeckY() - (entity.getEyePosition(partialTick).y - bodyDown / 16));
-            float peckYPixel = Mth.clamp(peckY, -2F, 2F) * animationIntensity * entity.getScale();
+            float peckYPixel = Math.clamp(peckY, -2F, 2F) * animationIntensity * entity.getScale();
             this.neck.rotateAngleX -= peckYPixel * 0.2F;
             this.head.rotateAngleX -= peckYPixel * 0.2F;
             this.neck.rotationPointY -= peckYPixel * 16 * 0.15F;

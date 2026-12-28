@@ -6,7 +6,7 @@ import com.github.alexmodguy.alexscaves.client.render.entity.layer.RelicheirusHe
 import com.github.alexmodguy.alexscaves.server.entity.living.RelicheirusEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MobRenderer;
 import net.minecraft.resources.Identifier;
 
 public class RelicheirusRenderer extends MobRenderer<RelicheirusEntity, RelicheirusModel> {

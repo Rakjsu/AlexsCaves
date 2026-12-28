@@ -6,8 +6,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.Feature;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.FeaturePlaceContext;
 
 public class CoveredBlockBlobFeature extends Feature<CoveredBlockBlobConfiguration> {
 
@@ -21,7 +21,7 @@ public class CoveredBlockBlobFeature extends Feature<CoveredBlockBlobConfigurati
         RandomSource randomsource = context.random();
 
         CoveredBlockBlobConfiguration blockstateconfiguration;
-        for (blockstateconfiguration = context.config(); blockpos.getY() > worldgenlevel.getMinBuildHeight() + 3; blockpos = blockpos.below()) {
+        for (blockstateconfiguration = context.config(); blockpos.getY() > worldgenlevel.getMinY() + 3; blockpos = blockpos.below()) {
             if (!worldgenlevel.isEmptyBlock(blockpos.below())) {
                 BlockState blockstate = worldgenlevel.getBlockState(blockpos.below());
                 if (isDirt(blockstate) || isStone(blockstate)) {
@@ -30,7 +30,7 @@ public class CoveredBlockBlobFeature extends Feature<CoveredBlockBlobConfigurati
             }
         }
 
-        if (blockpos.getY() <= worldgenlevel.getMinBuildHeight() + 3) {
+        if (blockpos.getY() <= worldgenlevel.getMinY() + 3) {
             return false;
         } else {
             for (int l = 0; l < 3; ++l) {

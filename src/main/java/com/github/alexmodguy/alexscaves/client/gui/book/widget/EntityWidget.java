@@ -14,11 +14,11 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.model.basic.BasicEntityModel;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-import net.minecraft.client.renderer.entity.EntityRenderer;
-import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.EntityRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.LivingEntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.resources.Identifier;
@@ -85,9 +85,9 @@ public class EntityWidget extends BookWidget {
         poseStack.pushPose();
         poseStack.translate(getX(), getY(), 120);
         poseStack.scale(entityScale, entityScale, entityScale);
-        poseStack.mulPose(Axis.XP.rotationDegrees(rotX));
-        poseStack.mulPose(Axis.YP.rotationDegrees(rotY));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(rotZ));
+        poseStack.rotate(Axis.XP.rotationDegrees(rotX));
+        poseStack.rotate(Axis.YP.rotationDegrees(rotY));
+        poseStack.rotate(Axis.ZP.rotationDegrees(rotZ));
         Lighting.setupForEntityInInventory();
         renderEntityInSepia(actualRenderEntity, 0, partialTicks, poseStack, bufferSource, 240);
         Lighting.setupFor3DItems();
@@ -110,8 +110,8 @@ public class EntityWidget extends BookWidget {
                     if(sepia){
                         customBookEntityRenderer.setSepiaFlag(true);
                     }
-                    matrixStack.mulPose(Axis.YP.rotationDegrees(180));
-                    matrixStack.mulPose(Axis.ZP.rotationDegrees(180));
+                    matrixStack.rotate(Axis.YP.rotationDegrees(180));
+                    matrixStack.rotate(Axis.ZP.rotationDegrees(180));
                     RenderSystem.runAsFancy(() -> {
                         manager.render(entityIn, 0.0D, 0.0D, 0.0D, 0.0F, 0.0F, matrixStack, bufferIn, packedLight);
                     });
@@ -119,7 +119,7 @@ public class EntityWidget extends BookWidget {
                         customBookEntityRenderer.setSepiaFlag(false);
                     }
                 }else if (render instanceof LivingEntityRenderer<?, ?> renderer) {
-                    EntityModel model = renderer.getModel();
+                    BasicEntityModel model = renderer.getModel();
                     VertexConsumer ivertexbuilder = bufferIn.getBuffer(ACRenderTypes.getBookWidget(render.getTextureLocation(entityIn), sepia));
                     matrixStack.pushPose();
                     boolean shouldSit = entityIn.isPassenger() && (entityIn.getVehicle() != null && entityIn.getVehicle().shouldRiderSit());

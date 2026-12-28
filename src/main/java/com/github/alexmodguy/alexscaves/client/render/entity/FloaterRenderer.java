@@ -7,8 +7,8 @@ import com.github.alexmodguy.alexscaves.server.entity.item.FloaterEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
@@ -28,7 +28,7 @@ public class FloaterRenderer extends EntityRenderer<FloaterEntity> {
 
         poseStack.pushPose();
         poseStack.translate(0.0D, (double) 1.5F, 0.0D);
-        poseStack.mulPose(Axis.XP.rotationDegrees(180));
+        poseStack.rotate(Axis.XP.rotationDegrees(180));
         FLOATER_MODEL.setupAnim(entity, 0.0F, 0.0F, ageInTicks, 0.0F, 0.0F);
         VertexConsumer textureVertexConsumer = bufferIn.getBuffer(ACRenderTypes.getGhostly(TEXTURE));
         FLOATER_MODEL.renderToBuffer(poseStack, textureVertexConsumer, packedLightIn, OverlayTexture.NO_OVERLAY, -1);

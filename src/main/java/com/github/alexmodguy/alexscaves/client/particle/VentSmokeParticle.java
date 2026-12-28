@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.client.particle;
 
+import com.github.alexmodguy.alexscaves.lib.client.particle.TextureSheetParticle;
+import net.minecraft.util.RandomSource;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -17,7 +19,7 @@ public class VentSmokeParticle extends TextureSheetParticle {
         this.yd = ySpeed;
         this.zd = zSpeed;
         this.setSize(0.5F, 0.5F);
-        this.quadSize = 0.8F + world.random.nextFloat() * 0.3F;
+        this.quadSize = 0.8F + world.getRandom().nextFloat() * 0.3F;
         this.lifetime = (int) (Math.random() * 20.0D) + 40;
         this.friction = 0.99F;
         this.fullbright = fullbright;
@@ -41,16 +43,16 @@ public class VentSmokeParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    protected SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
     public float getQuadSize(float scaleFactor) {
-        return this.quadSize * Mth.clamp(((float) this.age + scaleFactor) / (float) this.lifetime * 4.0F, 0.0F, 1.0F);
+        return this.quadSize * Math.clamp(((float) this.age + scaleFactor) / (float) this.lifetime * 4.0F, 0.0F, 1.0F);
     }
 
-    public int getLightColor(float partialTicks) {
-        int i = super.getLightColor(partialTicks);
+    public int getLightCoords(float partialTicks) {
+        int i = super.getLightCoords(partialTicks);
         if (fullbright) {
             return 240;
         } else {
@@ -66,10 +68,10 @@ public class VentSmokeParticle extends TextureSheetParticle {
             this.spriteSet = spriteSet;
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             VentSmokeParticle particle = new VentSmokeParticle(worldIn, x, y, z, xSpeed, ySpeed, zSpeed, false);
             particle.pickSprite(spriteSet);
-            float randCol = worldIn.random.nextFloat() * 0.05F;
+            float randCol = worldIn.getRandom().nextFloat() * 0.05F;
             particle.setColor(randCol + 0.1F, randCol + 0.1F, randCol + 0.1F);
             return particle;
         }
@@ -83,10 +85,10 @@ public class VentSmokeParticle extends TextureSheetParticle {
             this.spriteSet = spriteSet;
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             VentSmokeParticle particle = new VentSmokeParticle(worldIn, x, y, z, xSpeed, ySpeed, zSpeed, false);
             particle.pickSprite(spriteSet);
-            float randCol = worldIn.random.nextFloat() * 0.05F;
+            float randCol = worldIn.getRandom().nextFloat() * 0.05F;
             particle.setColor(randCol + 0.95F, randCol + 0.95F, randCol + 0.95F);
             return particle;
         }
@@ -100,10 +102,10 @@ public class VentSmokeParticle extends TextureSheetParticle {
             this.spriteSet = spriteSet;
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             VentSmokeParticle particle = new VentSmokeParticle(worldIn, x, y, z, xSpeed, ySpeed, zSpeed, true);
             particle.pickSprite(spriteSet);
-            float randCol = worldIn.random.nextFloat() * 0.05F;
+            float randCol = worldIn.getRandom().nextFloat() * 0.05F;
             particle.setColor(randCol + 0.05F, randCol + 0.95F, 0);
             return particle;
         }
@@ -117,10 +119,10 @@ public class VentSmokeParticle extends TextureSheetParticle {
             this.spriteSet = spriteSet;
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             VentSmokeParticle particle = new VentSmokeParticle(worldIn, x, y, z, xSpeed, ySpeed, zSpeed, true);
             particle.pickSprite(spriteSet);
-            float randCol = worldIn.random.nextFloat() * 0.15F;
+            float randCol = worldIn.getRandom().nextFloat() * 0.15F;
             particle.setColor(randCol + 0.85F, randCol + 0.55F, randCol + 0.35F);
             return particle;
         }

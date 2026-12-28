@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.client.particle;
 
+import com.github.alexmodguy.alexscaves.lib.client.particle.TextureSheetParticle;
+import net.minecraft.util.RandomSource;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -14,17 +16,17 @@ public class WitchCookieParticle extends TextureSheetParticle {
 
     protected WitchCookieParticle(ClientLevel world, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, SpriteSet spriteSet) {
         super(world, x, y, z, xSpeed, ySpeed, zSpeed);
-        this.quadSize = 0.22F + world.random.nextFloat() * 0.05F;
-        this.gravity = -0.02F - 0.03F * level.random.nextFloat();
+        this.quadSize = 0.22F + world.getRandom().nextFloat() * 0.05F;
+        this.gravity = -0.02F - 0.03F * level.getRandom().nextFloat();
         this.speedUpWhenYMotionIsBlocked = true;
         this.hasPhysics = true;
-        this.xd = xSpeed + level.random.nextFloat() * 0.1F - 0.05F;
-        this.yd = ySpeed + 0.025F + level.random.nextFloat() * 0.025F;
-        this.zd = zSpeed + level.random.nextFloat() * 0.1F - 0.05F;
+        this.xd = xSpeed + level.getRandom().nextFloat() * 0.1F - 0.05F;
+        this.yd = ySpeed + 0.025F + level.getRandom().nextFloat() * 0.025F;
+        this.zd = zSpeed + level.getRandom().nextFloat() * 0.1F - 0.05F;
         this.spriteSet = spriteSet;
         this.friction = 0.95F;
-        this.lifetime = 18 + world.random.nextInt(20);
-        this.eatSpeed = Math.min(8 + world.random.nextInt(12), lifetime - 5);
+        this.lifetime = 18 + world.getRandom().nextInt(20);
+        this.eatSpeed = Math.min(8 + world.getRandom().nextInt(12), lifetime - 5);
     }
 
     public void tick() {
@@ -50,8 +52,8 @@ public class WitchCookieParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+    protected SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.OPAQUE;
     }
 
     @OnlyIn(Dist.CLIENT)
@@ -62,7 +64,7 @@ public class WitchCookieParticle extends TextureSheetParticle {
             this.spriteSet = spriteSet;
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             WitchCookieParticle particle = new WitchCookieParticle(worldIn, x, y, z, xSpeed, ySpeed, zSpeed, this.spriteSet);
             particle.setSprite(spriteSet.get(0, 1));
             return particle;

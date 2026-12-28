@@ -34,7 +34,7 @@ public class SugarRushEffect extends MobEffect {
 
     @Override
     public boolean applyEffectTick(LivingEntity entity, int amplifier) {
-        if(entity.level().isClientSide){
+        if(entity.level().isClientSide()){
             AlexsCaves.PROXY.playWorldSound(entity, (byte)18);
         } else if (entity instanceof Player player && entity.tickCount % 10 == 0 && !player.isSpectator() && AlexsCaves.COMMON_CONFIG.sugarRushSlowsTime.get() && !isInSlowMotion(player, player.level())) {
             // the slow motion is lost when changing dimensions or logging in again, the effect is not
@@ -48,7 +48,7 @@ public class SugarRushEffect extends MobEffect {
 
     /** Restarts the slow motion with the given effect duration, a negative one lasts as long as the effect. */
     public static void enterSlowMotion(Player entity, Level level, int effectDuration, float speed) {
-        if (!level.isClientSide && level instanceof ServerLevel) {
+        if (!level.isClientSide() && level instanceof ServerLevel) {
             ServerTickRateTracker tracker = ServerTickRateTracker.getForServer(level.getServer());
             tracker.tickRateModifierList.removeIf(modifier -> isSlowMotionOf(modifier, entity));
             float duration = effectDuration < 0 ? INFINITE_DURATION : Math.min(effectDuration * speed, INFINITE_DURATION);
@@ -57,7 +57,7 @@ public class SugarRushEffect extends MobEffect {
     }
 
     public static void leaveSlowMotion(Player entity, Level level) {
-        if (!level.isClientSide && level instanceof ServerLevel) {
+        if (!level.isClientSide() && level instanceof ServerLevel) {
             // an expired modifier is removed by the tracker itself, which also tells the clients
             for (TickRateModifier modifier : ServerTickRateTracker.getForServer(level.getServer()).tickRateModifierList) {
                 if (isSlowMotionOf(modifier, entity)) {

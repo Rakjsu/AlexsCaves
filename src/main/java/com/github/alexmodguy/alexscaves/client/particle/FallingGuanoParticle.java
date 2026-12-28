@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.client.particle;
 
+import com.github.alexmodguy.alexscaves.lib.client.particle.TextureSheetParticle;
+import net.minecraft.util.RandomSource;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -21,12 +23,12 @@ public class FallingGuanoParticle extends TextureSheetParticle {
         this.xd += xMotion;
         this.yd += yMotion;
         this.zd += zMotion;
-        initialColor = 0.8F + level.random.nextFloat() * 0.2F;
+        initialColor = 0.8F + level.getRandom().nextFloat() * 0.2F;
         this.rCol = initialColor * 0.42F;
         this.gCol = initialColor * 0.31F;
         this.bCol = initialColor * 0.23F;
         this.quadSize *= 0.75F + random.nextFloat() * 0.5F;
-        this.lifetime = (int) ((double) 30 / ((double) level.random.nextFloat() * 0.8D + 0.2D));
+        this.lifetime = (int) ((double) 30 / ((double) level.getRandom().nextFloat() * 0.8D + 0.2D));
         this.lifetime = Math.max(this.lifetime, 1);
         this.setSpriteFromAge(sprites);
         alphaOff = this.random.nextFloat();
@@ -35,7 +37,7 @@ public class FallingGuanoParticle extends TextureSheetParticle {
 
 
     public float getQuadSize(float f) {
-        return this.quadSize * Mth.clamp(((float) this.age + f) / (float) this.lifetime * 10.0F, 0.0F, 1.0F);
+        return this.quadSize * Math.clamp(((float) this.age + f) / (float) this.lifetime * 10.0F, 0.0F, 1.0F);
     }
 
     public void tick() {
@@ -46,8 +48,8 @@ public class FallingGuanoParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    protected SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
 
@@ -58,7 +60,7 @@ public class FallingGuanoParticle extends TextureSheetParticle {
             this.spriteSet = spriteSet;
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             FallingGuanoParticle particle = new FallingGuanoParticle(worldIn, x, y, z, xSpeed, ySpeed, zSpeed, spriteSet);
             return particle;
         }

@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
@@ -101,7 +103,7 @@ public class AtlatitanEntity extends SauropodBaseEntity implements KeybindUsingM
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide) {
+        if (level().isClientSide()) {
             if (this.getAnimation() == ANIMATION_EAT_LEAVES && this.getAnimationTick() > 35 && this.getAnimationTick() < 90) {
                 BlockState lastEatenBlock = getLastEatenBlock();
                 if (lastEatenBlock != null) {
@@ -109,7 +111,7 @@ public class AtlatitanEntity extends SauropodBaseEntity implements KeybindUsingM
                     this.level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, lastEatenBlock), crumbPos.x, crumbPos.y, crumbPos.z, ((double) this.random.nextFloat() - 0.5D) * 0.1D, ((double) this.random.nextFloat() - 0.5D) * 0.1D, ((double) this.random.nextFloat() - 0.5D) * 0.1D);
                 }
             }
-            if(this.getRideableFor() > 0 && level().random.nextInt(2) == 0 && !this.isDancing()){
+            if(this.getRideableFor() > 0 && level().getRandom().nextInt(2) == 0 && !this.isDancing()){
                 Vec3 particlePos = this.headPart.position().add((random.nextFloat() - 0.5F) * 2.0F * this.getScale(), random.nextFloat() * 2.0F * this.getScale(), (random.nextFloat() - 0.5F) * 2.0F * this.getScale()).add(this.getDeltaMovement());
                 this.level().addParticle(ACParticleRegistry.HAPPINESS.get(), particlePos.x, particlePos.y, particlePos.z, ((double) this.random.nextFloat() - 0.5D) * 0.1D, ((double) this.random.nextFloat() - 0.5D) * 0.1D, ((double) this.random.nextFloat() - 0.5D) * 0.1D);
             }
@@ -126,7 +128,7 @@ public class AtlatitanEntity extends SauropodBaseEntity implements KeybindUsingM
                     this.screenShakeAmount = 4.0F;
                 }
                 crushBlocksInRing(15, this.getBlockX(), this.getBlockZ(), 1.0F);
-                if(this.isVehicle() && !this.level().isClientSide){
+                if(this.isVehicle() && !this.level().isClientSide()){
                     for(Entity passenger : this.getPassengers()){
                         ACAdvancementTriggerRegistry.ATLATITAN_STOMP.get().triggerForEntity(passenger);
                     }
@@ -196,13 +198,13 @@ public class AtlatitanEntity extends SauropodBaseEntity implements KeybindUsingM
         return stack.is(ACBlockRegistry.TREE_STAR.get().asItem());
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setRideableFor(compound.getInt("RideableTime"));
+        this.setRideableFor(compound.getIntOr("RideableTime", 0));
     }
 
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putInt("RideableTime", this.getRideableFor());
     }
@@ -227,7 +229,7 @@ public class AtlatitanEntity extends SauropodBaseEntity implements KeybindUsingM
         InteractionResult prev = super.mobInteract(player, hand);
         ItemStack itemstack = player.getItemInHand(hand);
         // The item feeds on the server; here only keep the client from eating the salad itself
-        if (!prev.consumesAction() && level().isClientSide && itemstack.is(ACItemRegistry.SERENE_SALAD.get()) && !this.isBaby()) {
+        if (!prev.consumesAction() && level().isClientSide() && itemstack.is(ACItemRegistry.SERENE_SALAD.get()) && !this.isBaby()) {
             return InteractionResult.SUCCESS;
         }else if((!prev.consumesAction() || holdingSalad) && this.getRideableFor() > 0 && !this.isBaby() && this.canAddPassenger(player)){
             player.startRiding(this);
@@ -240,7 +242,7 @@ public class AtlatitanEntity extends SauropodBaseEntity implements KeybindUsingM
         if (this.getAnimation() == ANIMATION_EAT_LEAVES && this.getAnimationTick() <= 35) {
             BlockPos eatingPos = getEatingPos();
             if (eatingPos != null) {
-                float peckDist = (float) Mth.clamp(eatingPos.getY() + 0.5F - this.getY(), -6.0F, 12.0F) - 6.0F;
+                float peckDist = (float) Math.clamp(eatingPos.getY() + 0.5F - this.getY(), -6.0F, 12.0F) - 6.0F;
                 return peckDist * 1.2F / 6.0F * -90F;
             }
         }

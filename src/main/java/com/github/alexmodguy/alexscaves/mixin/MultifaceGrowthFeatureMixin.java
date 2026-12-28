@@ -2,7 +2,7 @@ package com.github.alexmodguy.alexscaves.mixin;
 
 import com.github.alexmodguy.alexscaves.server.level.biome.ACBiomeRegistry;
 import com.github.alexmodguy.alexscaves.server.level.feature.FeaturePositionValidator;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.MultifaceGrowthFeature;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

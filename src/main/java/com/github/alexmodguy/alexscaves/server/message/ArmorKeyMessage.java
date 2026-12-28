@@ -53,7 +53,7 @@ public class ArmorKeyMessage implements CustomPacketPayload {
             Player player = context.player();
             if (player != null) {
                 // only the sender's own armor: the id in the packet is not trusted
-                EquipmentSlot equipmentSlot1 = EquipmentSlot.values()[Mth.clamp(message.equipmentSlot, 0, EquipmentSlot.values().length - 1)];
+                EquipmentSlot equipmentSlot1 = EquipmentSlot.values()[Math.clamp(message.equipmentSlot, 0, EquipmentSlot.values().length - 1)];
                 ItemStack stack = player.getItemBySlot(equipmentSlot1);
                 if (stack.getItem() instanceof KeybindUsingArmor armor) {
                     armor.onKeyPacket(player, stack, message.type);

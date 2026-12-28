@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.util.AlexsCavesBoat;
 import net.minecraft.core.BlockPos;
@@ -48,16 +50,16 @@ public class AlexsCavesChestBoatEntity extends ChestBoat implements AlexsCavesBo
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag nbt) {
+    protected void addAdditionalSaveData(ValueOutput nbt) {
         super.addAdditionalSaveData(nbt);
         nbt.putString("ACBoatType", getACBoatType().getName());
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag nbt) {
+    protected void readAdditionalSaveData(ValueInput nbt) {
         super.readAdditionalSaveData(nbt);
         if (nbt.contains("ACBoatType")) {
-            this.entityData.set(DATA_ID_AC_BOAT_TYPE, AlexsCavesBoat.Type.byName(nbt.getString("ACBoatType")).ordinal());
+            this.entityData.set(DATA_ID_AC_BOAT_TYPE, AlexsCavesBoat.Type.byName(nbt.getStringOr("ACBoatType", "")).ordinal());
         }
     }
 
@@ -73,7 +75,7 @@ public class AlexsCavesChestBoatEntity extends ChestBoat implements AlexsCavesBo
                     }
 
                     this.causeFallDamage(this.fallDistance, 1.0F, this.damageSources().fall());
-                    if (!this.level().isClientSide && !this.isRemoved()) {
+                    if (!this.level().isClientSide() && !this.isRemoved()) {
                         this.kill();
                         if (this.level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
                             for (int i = 0; i < 3; ++i) {

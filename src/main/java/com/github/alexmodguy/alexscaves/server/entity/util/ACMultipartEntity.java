@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.util;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.message.MultipartEntityMessage;
 import net.minecraft.nbt.CompoundTag;
@@ -31,7 +33,7 @@ public abstract class ACMultipartEntity<T extends Entity> extends PartEntity<T> 
         if (parent == null) {
             return InteractionResult.PASS;
         } else {
-            if (player.level().isClientSide) {
+            if (player.level().isClientSide()) {
                 AlexsCaves.sendMSGToServer(new MultipartEntityMessage(parent.getId(), player.getId(), 0));
             }
             return parent.interact(player, hand);
@@ -63,11 +65,11 @@ public abstract class ACMultipartEntity<T extends Entity> extends PartEntity<T> 
         Entity parent = this.getParent();
         if (!this.isInvulnerableTo(source) && parent != null) {
             Entity attacker = source.getEntity();
-            if (attacker != null && attacker.level().isClientSide) {
+            if (attacker != null && attacker.level().isClientSide()) {
                 // Client-side: send packet to server to handle the attack
                 AlexsCaves.sendMSGToServer(new MultipartEntityMessage(parent.getId(), attacker.getId(), 1));
                 return true;
-            } else if (attacker == null || !attacker.level().isClientSide) {
+            } else if (attacker == null || !attacker.level().isClientSide()) {
                 // Server-side: directly apply damage to parent
                 return parent.hurt(source, amount);
             }
@@ -89,12 +91,12 @@ public abstract class ACMultipartEntity<T extends Entity> extends PartEntity<T> 
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compound) {
+    protected void readAdditionalSaveData(ValueInput compound) {
 
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compound) {
+    protected void addAdditionalSaveData(ValueOutput compound) {
 
     }
 

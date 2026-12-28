@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.client.particle;
 
+import net.minecraft.util.RandomSource;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -10,10 +12,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
@@ -42,13 +44,13 @@ public class ProtonParticle extends MagneticOrbitParticle {
         this.lifetime = 30 + this.random.nextInt(20);
     }
 
-    public int getLightColor(float partialTicks) {
+    public int getLightCoords(float partialTicks) {
         return 240;
     }
 
-    public void render(VertexConsumer vertexConsumer, Camera camera, float partialTick) {
-        super.render(vertexConsumer, camera, partialTick);
-        Vec3 vec3 = camera.getPosition();
+    public void render(MultiBufferSource source, Camera camera, float partialTick) {
+        super.render(source, camera, partialTick);
+        Vec3 vec3 = camera.position();
         float f = (float) (Mth.lerp((double) partialTick, this.xo, this.x) - vec3.x());
         float f1 = (float) (Mth.lerp((double) partialTick, this.yo, this.y) - vec3.y());
         float f2 = (float) (Mth.lerp((double) partialTick, this.zo, this.z) - vec3.z());
@@ -61,8 +63,7 @@ public class ProtonParticle extends MagneticOrbitParticle {
             quaternion.mul(Axis.ZP.rotation(f3));
         }
 
-        MultiBufferSource.BufferSource multibuffersource$buffersource = Minecraft.getInstance().renderBuffers().bufferSource();
-        VertexConsumer vertexconsumer = multibuffersource$buffersource.getBuffer(ACRenderTypes.itemEntityTranslucentCull(getTexture()));
+        VertexConsumer vertexconsumer = source.getBuffer(RenderTypes.entityTranslucentCull(getTexture()));
 
         Vector3f vector3f1 = new Vector3f(-1.0F, -1.0F, 0.0F);
         vector3f1.rotate(quaternion);
@@ -81,7 +82,7 @@ public class ProtonParticle extends MagneticOrbitParticle {
         float f6 = 1;
         float alpha = this.getAlpha();
         int j = 240;
-        int packedColor = FastColor.ARGB32.color((int)(alpha * 255), (int)(this.rCol * 255), (int)(this.gCol * 255), (int)(this.bCol * 255));
+        int packedColor = ARGB.color((int)(alpha * 255), (int)(this.rCol * 255), (int)(this.gCol * 255), (int)(this.bCol * 255));
         PoseStack posestack = new PoseStack();
         PoseStack.Pose posestack$pose = posestack.last();
         Matrix4f matrix4f = posestack$pose.pose();
@@ -90,11 +91,10 @@ public class ProtonParticle extends MagneticOrbitParticle {
         vertexconsumer.addVertex(avector3f[1].x(), avector3f[1].y(), avector3f[1].z()).setColor(packedColor).setUv(f8, f5).setOverlay(NO_OVERLAY).setLight(j).setNormal(0.0F, 1.0F, 0.0F);
         vertexconsumer.addVertex(avector3f[2].x(), avector3f[2].y(), avector3f[2].z()).setColor(packedColor).setUv(f7, f5).setOverlay(NO_OVERLAY).setLight(j).setNormal(0.0F, 1.0F, 0.0F);
         vertexconsumer.addVertex(avector3f[3].x(), avector3f[3].y(), avector3f[3].z()).setColor(packedColor).setUv(f7, f6).setOverlay(NO_OVERLAY).setLight(j).setNormal(0.0F, 1.0F, 0.0F);
-        multibuffersource$buffersource.endBatch();
     }
 
     public float getAlpha() {
-        return Mth.clamp( 1F - age / (float) this.lifetime, 0.0F, 1.0F);
+        return Math.clamp( 1F - age / (float) this.lifetime, 0.0F, 1.0F);
     }
 
     public Identifier getTexture() {
@@ -106,8 +106,8 @@ public class ProtonParticle extends MagneticOrbitParticle {
         this.yd *= 0.9;
         this.zd *= 0.9;
         super.tick();
-        float fadeIn = 0.8F * Mth.clamp(age / (float) this.lifetime * 32.0F, 0.0F, 1.0F);
-        float fadeOut = Mth.clamp( 1F - age / (float) this.lifetime, 0.0F, 1.0F);
+        float fadeIn = 0.8F * Math.clamp(age / (float) this.lifetime * 32.0F, 0.0F, 1.0F);
+        float fadeOut = Math.clamp( 1F - age / (float) this.lifetime, 0.0F, 1.0F);
         this.trailA = fadeIn * fadeOut;
     }
 
@@ -148,7 +148,7 @@ public class ProtonParticle extends MagneticOrbitParticle {
 
     public static class Factory implements ParticleProvider<SimpleParticleType> {
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             ProtonParticle particle = new ProtonParticle(worldIn, x, y, z, xSpeed, ySpeed, zSpeed);
             particle.trailR = 0F;
             particle.trailG = 1.0F;

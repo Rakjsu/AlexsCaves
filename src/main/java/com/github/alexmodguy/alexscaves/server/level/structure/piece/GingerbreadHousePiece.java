@@ -53,7 +53,7 @@ public class GingerbreadHousePiece extends UndergroundTemplateStructurePiece {
 
     public GingerbreadHousePiece(StructureTemplateManager manager, CompoundTag tag) {
         super(ACStructurePieceRegistry.GINGERBREAD_HOUSE.get(), tag, manager, (x) -> {
-            return makeSettings(Rotation.valueOf(tag.getString("Rotation")));
+            return makeSettings(Rotation.valueOf(tag.getStringOr("Rotation", "")));
         });
     }
 
@@ -123,7 +123,7 @@ public class GingerbreadHousePiece extends UndergroundTemplateStructurePiece {
             if(boundingBox.isInside(groundedInBox)){
                 int yDown = 0;
                 int maxYDown = 3 + randomSource.nextInt(3);
-                while ((!level.getBlockState(grounded).getFluidState().isEmpty() || !level.getBlockState(grounded).isCollisionShapeFullBlock(level, grounded)) && grounded.getY() > level.getMinBuildHeight() && yDown < maxYDown) {
+                while ((!level.getBlockState(grounded).getFluidState().isEmpty() || !level.getBlockState(grounded).isCollisionShapeFullBlock(level, grounded)) && grounded.getY() > level.getMinY() && yDown < maxYDown) {
                     if(yDown == 0 && !level.getBlockState(above).isCollisionShapeFullBlock(level, above)){
                         level.setBlock(grounded, ACBlockRegistry.BLOCK_OF_FROSTED_CHOCOLATE.get().defaultBlockState(), 3);
                         level.setBlock(grounded.below(), ACBlockRegistry.BLOCK_OF_CHOCOLATE.get().defaultBlockState(), 3);

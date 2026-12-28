@@ -5,8 +5,8 @@ import com.github.alexmodguy.alexscaves.server.entity.util.MovingBlockData;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -37,7 +37,7 @@ public class FallingTreeBlockRenderer extends EntityRenderer<FallingTreeBlockEnt
                 if (blockstate.getRenderShape() == RenderShape.ENTITYBLOCK_ANIMATED && blockstate.hasProperty(HorizontalDirectionalBlock.FACING)) {
                     float f = blockstate.getValue(HorizontalDirectionalBlock.FACING).toYRot();
                     stack.translate(0.5D, 0.5D, 0.5D);
-                    stack.mulPose(Axis.YP.rotationDegrees(-f));
+                    stack.rotate(Axis.YP.rotationDegrees(-f));
                     stack.translate(-0.5D, -0.5D, -0.5D);
                 }
                 Minecraft.getInstance().getBlockRenderer().renderSingleBlock(blockstate, stack, source, i, OverlayTexture.NO_OVERLAY);
@@ -52,16 +52,16 @@ public class FallingTreeBlockRenderer extends EntityRenderer<FallingTreeBlockEnt
     private void rotateBasedOnDirection(PoseStack poseStack, Direction fallDirection, float f) {
         switch (fallDirection) {
             case NORTH:
-                poseStack.mulPose(Axis.XN.rotationDegrees(f));
+                poseStack.rotate(Axis.XN.rotationDegrees(f));
                 break;
             case SOUTH:
-                poseStack.mulPose(Axis.XP.rotationDegrees(f));
+                poseStack.rotate(Axis.XP.rotationDegrees(f));
                 break;
             case EAST:
-                poseStack.mulPose(Axis.ZN.rotationDegrees(f));
+                poseStack.rotate(Axis.ZN.rotationDegrees(f));
                 break;
             case WEST:
-                poseStack.mulPose(Axis.ZP.rotationDegrees(f));
+                poseStack.rotate(Axis.ZP.rotationDegrees(f));
                 break;
         }
     }

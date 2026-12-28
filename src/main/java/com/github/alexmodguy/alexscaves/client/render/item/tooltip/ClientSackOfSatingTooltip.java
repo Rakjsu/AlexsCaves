@@ -2,7 +2,7 @@ package com.github.alexmodguy.alexscaves.client.render.item.tooltip;
 
 import com.github.alexmodguy.alexscaves.server.item.tooltip.SackOfSatingTooltip;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -28,7 +28,7 @@ public class ClientSackOfSatingTooltip implements ClientTooltipComponent {
         return isTruncated() ? font.width(getHungerValueMultiplierText()) + 9 : Mth.ceil(tooltipComponent.getHungerValue() / 2.0D) * 9;
     }
 
-    public void renderImage(Font font, int x, int y, GuiGraphics guiGraphics) {
+    public void renderImage(Font font, int x, int y, GuiGraphicsExtractor guiGraphics) {
         int hungerValue = tooltipComponent.getHungerValue();
         int shanks = (int) Math.ceil(hungerValue / 2.0D);
         if (isTruncated()) {

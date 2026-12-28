@@ -10,9 +10,9 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.Feature;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.FeaturePlaceContext;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.NoneFeatureConfiguration;
 
 public class GuanoPileFeature extends Feature<NoneFeatureConfiguration> {
 
@@ -29,7 +29,7 @@ public class GuanoPileFeature extends Feature<NoneFeatureConfiguration> {
         if (!level.getBlockState(pileBottom).isAir() || level.canSeeSky(pileBottom)) {
             return false;
         }
-        while (pileBottom.getY() > level.getMinBuildHeight() && level.getBlockState(pileBottom).canBeReplaced()) {
+        while (pileBottom.getY() > level.getMinY() && level.getBlockState(pileBottom).canBeReplaced()) {
             pileBottom.move(0, -1, 0);
         }
         int centerLayerHeight = 1 + randomsource.nextInt(3);
@@ -40,10 +40,10 @@ public class GuanoPileFeature extends Feature<NoneFeatureConfiguration> {
             for (int z = -radius; z <= radius; z++) {
                 int placedLayers = 0;
                 side.set(pileBottom.getX() + x, pileBottom.getY() + placedLayers, pileBottom.getZ() + z);
-                while (!level.getBlockState(side).canBeReplaced() && side.getY() < level.getMaxBuildHeight()) {
+                while (!level.getBlockState(side).canBeReplaced() && side.getY() < (level.getMaxY() + 1)) {
                     side.move(0, 1, 0);
                 }
-                while (level.getBlockState(side).canBeReplaced() && side.getY() > level.getMinBuildHeight()) {
+                while (level.getBlockState(side).canBeReplaced() && side.getY() > level.getMinY()) {
                     side.move(0, -1, 0);
                 }
                 double dist = side.distToLowCornerSqr(center.getX(), side.getY(), center.getZ());
@@ -58,7 +58,7 @@ public class GuanoPileFeature extends Feature<NoneFeatureConfiguration> {
                         if (y < centerLayerHeight) {
                             guanoState = guanoState.setValue(GuanoLayerBlock.LAYERS, 8);
                         } else {
-                            int j = Mth.clamp((int) Math.round(8 * invDist * invDist) - randomsource.nextInt(2), 1, 8);
+                            int j = Math.clamp((int) Math.round(8 * invDist * invDist) - randomsource.nextInt(2), 1, 8);
                             guanoState = guanoState.setValue(GuanoLayerBlock.LAYERS, j);
                         }
                         if (canReplace(level.getBlockState(side)) && !level.canSeeSky(side.above()) && level.getBlockState(side.below()).isCollisionShapeFullBlock(level, side.below())) {

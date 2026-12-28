@@ -5,10 +5,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -36,9 +36,9 @@ public class DesolateDaggerRenderer extends EntityRenderer<DesolateDaggerEntity>
         double stab = Math.max(entity.getStab(partialTicks), Math.sin(ageInTicks * 0.1F) * 0.2F);
         poseStack.pushPose();
         poseStack.translate(0.0D, 0.5D, 0.0D);
-        poseStack.mulPose(Axis.YN.rotationDegrees(Mth.lerp(partialTicks, entity.yRotO, entity.getYRot()) + 90.0F));
-        poseStack.mulPose(Axis.ZN.rotationDegrees((float) (Mth.lerp(partialTicks, entity.xRotO, entity.getXRot()) + 5F * Math.sin(ageInTicks * 0.2F))));
-        poseStack.mulPose(Axis.ZN.rotationDegrees(45));
+        poseStack.rotate(Axis.YN.rotationDegrees(Mth.lerp(partialTicks, entity.yRotO, entity.getYRot()) + 90.0F));
+        poseStack.rotate(Axis.ZN.rotationDegrees((float) (Mth.lerp(partialTicks, entity.xRotO, entity.getXRot()) + 5F * Math.sin(ageInTicks * 0.2F))));
+        poseStack.rotate(Axis.ZN.rotationDegrees(45));
         poseStack.translate(-0.5D, -0.5D, -0.5D);
         float f = 1.0F;
         float f1 = 0;
@@ -72,9 +72,9 @@ public class DesolateDaggerRenderer extends EntityRenderer<DesolateDaggerEntity>
             float f;
             float f1;
             float f2;
-            f = Mth.clamp(p_111061_, 0.0F, 1.0F);
-            f1 = Mth.clamp(p_111062_, 0.0F, 1.0F);
-            f2 = Mth.clamp(p_111063_, 0.0F, 1.0F);
+            f = Math.clamp(p_111061_, 0.0F, 1.0F);
+            f1 = Math.clamp(p_111062_, 0.0F, 1.0F);
+            f2 = Math.clamp(p_111063_, 0.0F, 1.0F);
             p_111060_.putBulkData(p_111059_, bakedquad, new float[]{1.0F, 1.0F, 1.0F, 1.0F}, f, f1, f2, alpha, new int[]{p_111065_, p_111065_, p_111065_, p_111065_}, p_111066_, false);
         }
 

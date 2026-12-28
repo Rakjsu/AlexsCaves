@@ -17,8 +17,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.Feature;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
@@ -36,7 +36,7 @@ public class WhalefallFeature extends Feature<WhalefallFeatureConfiguration> {
         WorldGenLevel level = context.level();
         BlockPos.MutableBlockPos trenchBottom = new BlockPos.MutableBlockPos();
         trenchBottom.set(context.origin());
-        while (!level.getBlockState(trenchBottom).getFluidState().isEmpty() && trenchBottom.getY() > level.getMinBuildHeight()) {
+        while (!level.getBlockState(trenchBottom).getFluidState().isEmpty() && trenchBottom.getY() > level.getMinY()) {
             trenchBottom.move(0, -1, 0);
         }
         if (level.getBlockState(trenchBottom.below()).is(ACBlockRegistry.MUCK.get())) {

@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client.render.entity;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.ClientProxy;
 import com.github.alexmodguy.alexscaves.client.model.*;
@@ -15,7 +16,7 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.EntityModel;
+import com.github.alexmodguy.alexscaves.lib.client.model.basic.BasicEntityModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.monster.skeleton.SkeletonModel;
 import net.minecraft.client.model.monster.slime.SlimeModel;
@@ -25,11 +26,11 @@ import net.minecraft.client.model.TropicalFishModelB;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.*;
-import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.Identifier;
@@ -88,7 +89,7 @@ public class NotorRenderer extends MobRenderer<NotorEntity, NotorModel> {
                 poseStack.pushPose();
                 poseStack.translate(hologramScanPos.x - renderAt.x, hologramScanPos.y - renderAt.y, hologramScanPos.z - renderAt.z);
                 poseStack.scale(1F, entity.getHologramProgress(partialTicks), 1F);
-                poseStack.mulPose(Axis.YP.rotationDegrees((entity.tickCount + partialTicks) * 3F));
+                poseStack.rotate(Axis.YP.rotationDegrees((entity.tickCount + partialTicks) * 3F));
                 renderEntityInHologram(hologramEntity, 0, 0, 0, 0, partialTicks, poseStack, source, 240);
                 poseStack.popPose();
             }
@@ -102,11 +103,11 @@ public class NotorRenderer extends MobRenderer<NotorEntity, NotorModel> {
                 float width = hologramEntity == null ? 1.3F : hologramEntity.getBbHeight() / 2F;
                 poseStack.pushPose();
                 poseStack.translate(modelOffset.x, modelOffset.y, modelOffset.z);
-                poseStack.mulPose(Axis.YP.rotationDegrees(yRot - 90));
-                poseStack.mulPose(Axis.ZN.rotationDegrees(xRot));
-                poseStack.mulPose(Axis.ZN.rotationDegrees(90));
+                poseStack.rotate(Axis.YP.rotationDegrees(yRot - 90));
+                poseStack.rotate(Axis.ZN.rotationDegrees(xRot));
+                poseStack.rotate(Axis.ZN.rotationDegrees(90));
                 if (scanning) {
-                    poseStack.mulPose(Axis.YN.rotationDegrees(90));
+                    poseStack.rotate(Axis.YN.rotationDegrees(90));
                 }
                 PoseStack.Pose posestack$pose = poseStack.last();
                 Matrix4f matrix4f1 = posestack$pose.pose();
@@ -154,7 +155,7 @@ public class NotorRenderer extends MobRenderer<NotorEntity, NotorModel> {
                 entityIn.setYRot(0);
                 entityIn.yRotO = 0;
                 if (render instanceof LivingEntityRenderer renderer && renderer.getModel() != null) {
-                    EntityModel model = renderer.getModel();
+                    BasicEntityModel model = renderer.getModel();
                     Identifier texture = render.getTextureLocation(entityIn);
                     int color = -1;
                     if(entityIn instanceof DeepOneMageEntity){
@@ -257,11 +258,11 @@ public class NotorRenderer extends MobRenderer<NotorEntity, NotorModel> {
     }
 
     /** What the vanilla renderers of these mobs draw in a layer, on top of their model. */
-    private static void renderLayerInHologram(LivingEntity living, LivingEntityRenderer renderer, EntityModel model, PoseStack matrixStack, MultiBufferSource bufferIn) {
+    private static void renderLayerInHologram(LivingEntity living, LivingEntityRenderer renderer, BasicEntityModel model, PoseStack matrixStack, MultiBufferSource bufferIn) {
         if (living instanceof TropicalFish fish && renderer instanceof TropicalFishRenderer) {
             boolean small = isSmallFish(fish);
             Identifier pattern = Identifier.withDefaultNamespace("textures/entity/fish/tropical_" + (small ? "a" : "b") + "_pattern_" + ((fish.getVariant().getPackedId() >> 8) + 1) + ".png");
-            EntityModel patternModel = small ? HologramLayers.FISH_SMALL_PATTERN : HologramLayers.FISH_LARGE_PATTERN;
+            BasicEntityModel patternModel = small ? HologramLayers.FISH_SMALL_PATTERN : HologramLayers.FISH_LARGE_PATTERN;
             patternModel.setupAnim(fish, 0.0F, 0.0F, -0.1F, 0.0F, 0.0F);
             patternModel.renderToBuffer(matrixStack, bufferIn.getBuffer(ACRenderTypes.getHologram(pattern)), 240, OverlayTexture.NO_OVERLAY, fish.getPatternColor().getTextureDiffuseColor());
         } else if (renderer instanceof StrayRenderer && model instanceof HumanoidModel humanoidModel) {
@@ -273,7 +274,7 @@ public class NotorRenderer extends MobRenderer<NotorEntity, NotorModel> {
             matrixStack.pushPose();
             snowGolemModel.getHead().translateAndRotate(matrixStack);
             matrixStack.translate(0.0F, -0.34375F, 0.0F);
-            matrixStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+            matrixStack.rotate(Axis.YP.rotationDegrees(180.0F));
             matrixStack.scale(0.625F, -0.625F, -0.625F);
             matrixStack.translate(-0.5F, -0.5F, -0.5F);
             Minecraft.getInstance().getBlockRenderer().renderSingleBlock(Blocks.CARVED_PUMPKIN.defaultBlockState(), matrixStack, renderType -> bufferIn.getBuffer(ACRenderTypes.getHologram(TextureAtlas.LOCATION_BLOCKS)), 240, OverlayTexture.NO_OVERLAY);
@@ -305,10 +306,10 @@ public class NotorRenderer extends MobRenderer<NotorEntity, NotorModel> {
     /** Baked the first time one of these mobs is shown. */
     private static class HologramLayers {
         private static final Identifier STRAY_CLOTHES_TEXTURE = Identifier.withDefaultNamespace("textures/entity/skeleton/stray_overlay.png");
-        private static final EntityModel<TropicalFish> FISH_SMALL = new TropicalFishModelA<>(bake(ModelLayers.TROPICAL_FISH_SMALL));
-        private static final EntityModel<TropicalFish> FISH_LARGE = new TropicalFishModelB<>(bake(ModelLayers.TROPICAL_FISH_LARGE));
-        private static final EntityModel<TropicalFish> FISH_SMALL_PATTERN = new TropicalFishModelA<>(bake(ModelLayers.TROPICAL_FISH_SMALL_PATTERN));
-        private static final EntityModel<TropicalFish> FISH_LARGE_PATTERN = new TropicalFishModelB<>(bake(ModelLayers.TROPICAL_FISH_LARGE_PATTERN));
+        private static final BasicEntityModel<TropicalFish> FISH_SMALL = new TropicalFishModelA<>(bake(ModelLayers.TROPICAL_FISH_SMALL));
+        private static final BasicEntityModel<TropicalFish> FISH_LARGE = new TropicalFishModelB<>(bake(ModelLayers.TROPICAL_FISH_LARGE));
+        private static final BasicEntityModel<TropicalFish> FISH_SMALL_PATTERN = new TropicalFishModelA<>(bake(ModelLayers.TROPICAL_FISH_SMALL_PATTERN));
+        private static final BasicEntityModel<TropicalFish> FISH_LARGE_PATTERN = new TropicalFishModelB<>(bake(ModelLayers.TROPICAL_FISH_LARGE_PATTERN));
         private static final SkeletonModel<?> STRAY_CLOTHES = new SkeletonModel<>(bake(ModelLayers.STRAY_OUTER_LAYER));
         private static final SlimeModel<?> SLIME_OUTER = new SlimeModel<>(bake(ModelLayers.SLIME_OUTER));
 
@@ -334,7 +335,7 @@ public class NotorRenderer extends MobRenderer<NotorEntity, NotorModel> {
                 PostEffectRegistry.renderEffectForNextTick(ClientProxy.HOLOGRAM_SHADER);
                 ivertexbuilder2 = bufferIn.getBuffer(ACRenderTypes.getHologram(TEXTURE_EYES));
             } else {
-                ivertexbuilder2 = bufferIn.getBuffer(RenderType.eyes(TEXTURE_EYES));
+                ivertexbuilder2 = bufferIn.getBuffer(RenderTypes.eyes(TEXTURE_EYES));
             }
             this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder2, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), ColorUtil.packColor(1.0F, 1.0F, 1.0F, 1.0F));
 

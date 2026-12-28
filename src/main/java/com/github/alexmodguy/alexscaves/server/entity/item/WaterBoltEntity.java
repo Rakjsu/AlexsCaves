@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import com.github.alexmodguy.alexscaves.lib.server.entity.LibSerializers;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.living.DeepOneBaseEntity;
@@ -30,7 +33,7 @@ import java.util.UUID;
 
 public class WaterBoltEntity extends Projectile {
 
-    private static final EntityDataAccessor<Optional<UUID>> ARC_TOWARDS_ENTITY_UUID = SynchedEntityData.defineId(WaterBoltEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Optional<UUID>> ARC_TOWARDS_ENTITY_UUID = SynchedEntityData.defineId(WaterBoltEntity.class, LibSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Boolean> BUBBLING = SynchedEntityData.defineId(WaterBoltEntity.class, EntityDataSerializers.BOOLEAN);
     private int lSteps;
     private double lx;
@@ -71,7 +74,7 @@ public class WaterBoltEntity extends Projectile {
 
     public void tick() {
         super.tick();
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             Entity arcTowards = getArcingTowards();
             if (arcTowards != null && (tickCount > 3 || seekAmount > 0.3) && dieIn == -1 && this.distanceTo(arcTowards) > 1.5F && (tickCount < 20 || seekAmount > 0.3 && tickCount < 40)) {
                 Vec3 arcVec = arcTowards.position().add(0, 0.85F * arcTowards.getBbHeight(), 0).subtract(this.position()).normalize();
@@ -80,11 +83,11 @@ public class WaterBoltEntity extends Projectile {
             }
         } else {
             for (int j = 0; j < 3 + random.nextInt(2); ++j) {
-                this.level().addParticle(this.isInWaterOrBubble() || isBubbling() ? ParticleTypes.BUBBLE_COLUMN_UP : ParticleTypes.FALLING_WATER, this.getRandomX(0.5D), this.getRandomY(), this.getRandomZ(0.5D), 0, -0.1F, 0);
+                this.level().addParticle(this.isInWater() || isBubbling() ? ParticleTypes.BUBBLE_COLUMN_UP : ParticleTypes.FALLING_WATER, this.getRandomX(0.5D), this.getRandomY(), this.getRandomZ(0.5D), 0, -0.1F, 0);
             }
         }
         if(wooshSoundTime <= 0){
-            wooshSoundTime = 30 + level().random.nextInt(30);
+            wooshSoundTime = 30 + level().getRandom().nextInt(30);
             this.playSound(ACSoundRegistry.SEA_STAFF_WOOSH.get());
         }
         Vec3 vec3 = this.getDeltaMovement();
@@ -94,14 +97,14 @@ public class WaterBoltEntity extends Projectile {
         this.updateRotation();
         float f = 0.99F;
         float f1 = 0.06F;
-        if (this.level().getBlockStates(this.getBoundingBox()).noneMatch(BlockBehaviour.BlockStateBase::isAir) && !this.isInWaterOrBubble()) {
+        if (this.level().getBlockStates(this.getBoundingBox()).noneMatch(BlockBehaviour.BlockStateBase::isAir) && !this.isInWater()) {
             this.discard();
         } else {
             this.setDeltaMovement(vec3.scale((double) 0.9F));
             if (!this.isNoGravity()) {
                 this.setDeltaMovement(this.getDeltaMovement().add(0.0D, (double) -0.07F, 0.0D));
             }
-            if (this.level().isClientSide) {
+            if (this.level().isClientSide()) {
                 if (this.lSteps > 0) {
                     double d5 = this.getX() + (this.lx - this.getX()) / (double) this.lSteps;
                     double d6 = this.getY() + (this.ly - this.getY()) / (double) this.lSteps;
@@ -146,7 +149,7 @@ public class WaterBoltEntity extends Projectile {
         if (!spawnedSplash && level() instanceof ServerLevel serverLevel) {
             spawnedSplash = true;
             BlockPos pos = this.blockPosition().above();
-            while (level().isEmptyBlock(pos) && pos.getY() > level().getMinBuildHeight()) {
+            while (level().isEmptyBlock(pos) && pos.getY() > level().getMinY()) {
                 pos = pos.below();
             }
             serverLevel.sendParticles(ACParticleRegistry.BIG_SPLASH.get(), this.getX(), pos.getY() + 1.5F, this.getZ(), 0, 1.3F, 1, 0, 1.0D);
@@ -189,7 +192,7 @@ public class WaterBoltEntity extends Projectile {
             playedSplashSound = true;
             this.playSound(ACSoundRegistry.SEA_STAFF_HIT.get());
         }
-        if (!this.level().isClientSide && !ownedBy(hitResult.getEntity()) && tickCount > 2) {
+        if (!this.level().isClientSide() && !ownedBy(hitResult.getEntity()) && tickCount > 2) {
             damageMobs();
             if (dieIn == -1) {
                 dieIn = 5;
@@ -253,7 +256,7 @@ public class WaterBoltEntity extends Projectile {
             playedSplashSound = true;
             this.playSound(ACSoundRegistry.SEA_STAFF_HIT.get());
         }
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             damageMobs();
             if (dieIn == -1) {
                 dieIn = 5;
@@ -266,12 +269,12 @@ public class WaterBoltEntity extends Projectile {
         return id == null ? null : ((ServerLevel) level()).getEntity(id);
     }
 
-    protected void readAdditionalSaveData(CompoundTag tag) {
-        this.setBubbling(tag.getBoolean("Bubbling"));
+    protected void readAdditionalSaveData(ValueInput tag) {
+        this.setBubbling(tag.getBooleanOr("Bubbling", false));
 
     }
 
-    protected void addAdditionalSaveData(CompoundTag compoundTag) {
+    protected void addAdditionalSaveData(ValueOutput compoundTag) {
         compoundTag.putBoolean("Bubbling", this.isBubbling());
     }
 

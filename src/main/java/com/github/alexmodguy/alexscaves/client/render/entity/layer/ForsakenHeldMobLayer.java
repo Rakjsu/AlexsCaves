@@ -11,10 +11,10 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-import net.minecraft.client.renderer.entity.EntityRenderer;
-import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.EntityRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.RenderLayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
@@ -46,8 +46,8 @@ public class ForsakenHeldMobLayer extends RenderLayer<ForsakenEntity, ForsakenMo
             }
             Vec3 handPosition = getParentModel().getHandPosition(right, offset);
             matrixStackIn.translate(handPosition.x, handPosition.y, handPosition.z);
-            matrixStackIn.mulPose(Axis.ZP.rotationDegrees(180F));
-            matrixStackIn.mulPose(Axis.YP.rotationDegrees(vehicleRot - riderRot));
+            matrixStackIn.rotate(Axis.ZP.rotationDegrees(180F));
+            matrixStackIn.rotate(Axis.YP.rotationDegrees(vehicleRot - riderRot));
             if (!AlexsCaves.PROXY.isFirstPersonPlayer(heldMob)) {
                 renderEntity(heldMob, 0, 0, 0, 0, partialTicks, matrixStackIn, bufferIn, packedLightIn);
             }

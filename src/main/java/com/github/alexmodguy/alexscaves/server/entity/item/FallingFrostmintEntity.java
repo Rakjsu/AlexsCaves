@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.block.FrostmintBlock;
 import com.github.alexmodguy.alexscaves.server.block.fluid.ACFluidRegistry;
@@ -71,7 +73,7 @@ public class FallingFrostmintEntity extends FallingBlockEntity {
             }
             BlockPos blockpos = this.blockPosition();
             if(level().getFluidState(blockpos).getFluidType() == ACFluidRegistry.PURPLE_SODA_FLUID_TYPE.get()){
-                if(!level().isClientSide){
+                if(!level().isClientSide()){
                     FrostmintExplosion explosion = new FrostmintExplosion(level(), this, this.getX(), this.getY() + 0.5F, this.getZ(), 4.0F, Explosion.BlockInteraction.DESTROY_WITH_DECAY, false);
                     explosion.explode();
                     explosion.finalizeExplosion(true);
@@ -83,9 +85,9 @@ public class FallingFrostmintEntity extends FallingBlockEntity {
                 return;
             }
             this.move(MoverType.SELF, this.getDeltaMovement());
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 if (!this.onGround()) {
-                    if (!this.level().isClientSide && (this.time > 100 && (blockpos.getY() <= this.level().getMinBuildHeight() || blockpos.getY() > this.level().getMaxBuildHeight()) || this.time > 600)) {
+                    if (!this.level().isClientSide() && (this.time > 100 && (blockpos.getY() <= this.level().getMinY() || blockpos.getY() > (this.level().getMaxY() + 1)) || this.time > 600)) {
                         if (this.dropItem && this.level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
                             this.spawnAtLocation(block);
                         }
@@ -172,14 +174,14 @@ public class FallingFrostmintEntity extends FallingBlockEntity {
         return state.setValue(BlockStateProperties.WATERLOGGED, water);
     }
 
-    protected void addAdditionalSaveData(CompoundTag tag) {
+    protected void addAdditionalSaveData(ValueOutput tag) {
         super.addAdditionalSaveData(tag);
         tag.put("BlockState", NbtUtils.writeBlockState(this.frostMintState));
     }
 
-    protected void readAdditionalSaveData(CompoundTag tag) {
+    protected void readAdditionalSaveData(ValueInput tag) {
         super.readAdditionalSaveData(tag);
-        this.frostMintState = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), tag.getCompound("BlockState"));
+        this.frostMintState = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), tag.getCompoundOrEmpty("BlockState"));
     }
 
     public BlockState getBlockState() {

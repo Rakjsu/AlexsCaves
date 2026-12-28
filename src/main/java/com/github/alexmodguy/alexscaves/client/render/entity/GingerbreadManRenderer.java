@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client.render.entity;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.CaniacModel;
 import com.github.alexmodguy.alexscaves.client.model.GingerbreadManModel;
@@ -16,13 +17,13 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ItemInHandRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.MobRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.LivingEntityRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
-import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.RenderLayer;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -79,7 +80,7 @@ public class GingerbreadManRenderer extends MobRenderer<GingerbreadManEntity, Gi
                 return TEXTURE_VAKY;
             }
         }
-        return TEXTURES_FOR_VARIANT[Mth.clamp(entity.getVariant(), 0, GingerbreadManEntity.MAX_VARIANTS)];
+        return TEXTURES_FOR_VARIANT[Math.clamp(entity.getVariant(), 0, GingerbreadManEntity.MAX_VARIANTS)];
     }
 
 
@@ -89,7 +90,7 @@ public class GingerbreadManRenderer extends MobRenderer<GingerbreadManEntity, Gi
             yawIn += (float) (Math.cos((double) entity.tickCount * 3.25D) * Math.PI * (double) 0.4F);
         }
         if (!entity.hasPose(Pose.SLEEPING)) {
-            poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - yawIn));
+            poseStack.rotate(Axis.YP.rotationDegrees(180.0F - yawIn));
         }
         if (entity.deathTime > 0) {
             float f = ((float) entity.deathTime + partialTicks - 1.0F) / 20.0F * 1.6F;
@@ -97,19 +98,19 @@ public class GingerbreadManRenderer extends MobRenderer<GingerbreadManEntity, Gi
             if (f > 1.0F) {
                 f = 1.0F;
             }
-            poseStack.mulPose(Axis.XP.rotationDegrees(f * this.getFlipDegrees(entity)));
+            poseStack.rotate(Axis.XP.rotationDegrees(f * this.getFlipDegrees(entity)));
         } else if (entity.isAutoSpinAttack()) {
-            poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F - entity.getXRot()));
-            poseStack.mulPose(Axis.YP.rotationDegrees(((float) entity.tickCount + partialTicks) * -75.0F));
+            poseStack.rotate(Axis.XP.rotationDegrees(-90.0F - entity.getXRot()));
+            poseStack.rotate(Axis.YP.rotationDegrees(((float) entity.tickCount + partialTicks) * -75.0F));
         } else if (entity.hasPose(Pose.SLEEPING)) {
             Direction direction = entity.getBedOrientation();
             float f1 = direction != null ? sleepDirectionToRotation(direction) : yawIn;
-            poseStack.mulPose(Axis.YP.rotationDegrees(f1));
-            poseStack.mulPose(Axis.ZP.rotationDegrees(this.getFlipDegrees(entity)));
-            poseStack.mulPose(Axis.YP.rotationDegrees(270.0F));
+            poseStack.rotate(Axis.YP.rotationDegrees(f1));
+            poseStack.rotate(Axis.ZP.rotationDegrees(this.getFlipDegrees(entity)));
+            poseStack.rotate(Axis.YP.rotationDegrees(270.0F));
         } else if (isEntityUpsideDown(entity)) {
             poseStack.translate(0.0F, entity.getBbHeight() + 0.1F, 0.0F);
-            poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
+            poseStack.rotate(Axis.ZP.rotationDegrees(180.0F));
         }
     }
 
@@ -136,7 +137,7 @@ public class GingerbreadManRenderer extends MobRenderer<GingerbreadManEntity, Gi
 
         public void render(PoseStack poseStack, MultiBufferSource bufferIn, int packedLightIn, GingerbreadManEntity entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
             if(entitylivingbaseIn.isOvenSpawned()){
-                VertexConsumer ivertexbuilder2 = bufferIn.getBuffer(RenderType.entityCutoutNoCull(TEXTURE_TEAM_OVERLAY));
+                VertexConsumer ivertexbuilder2 = bufferIn.getBuffer(RenderTypes.entityCutout(TEXTURE_TEAM_OVERLAY));
                 int color = entitylivingbaseIn.getGingerbreadTeamColor();
                 float r = (float) ((color & 16711680) >> 16) / 255.0F;
                 float g = (float) ((color & '\uff00') >> 8) / 255.0F;
@@ -165,10 +166,10 @@ public class GingerbreadManRenderer extends MobRenderer<GingerbreadManEntity, Gi
                 poseStack.pushPose();
                 this.getParentModel().translateToHand(humanoidArm, poseStack);
                 poseStack.translate(0.2F * (flag ? 1F : -1F), -0.05F + 0.1F * carryItemProgress, -0.15F);
-                poseStack.mulPose(Axis.XP.rotationDegrees(-160.0F));
-                poseStack.mulPose(Axis.XP.rotationDegrees(20.0F * carryItemProgress * (flag ? 1F : -1F)));
-                poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
-                poseStack.mulPose(Axis.YP.rotationDegrees(carryItemProgress * 90F));
+                poseStack.rotate(Axis.XP.rotationDegrees(-160.0F));
+                poseStack.rotate(Axis.XP.rotationDegrees(20.0F * carryItemProgress * (flag ? 1F : -1F)));
+                poseStack.rotate(Axis.YP.rotationDegrees(180.0F));
+                poseStack.rotate(Axis.YP.rotationDegrees(carryItemProgress * 90F));
                 poseStack.translate(0, 0, -0.1F * carryItemProgress);
                 this.witchItemInHandRenderer.renderItem(livingEntity, itemStack, displayContext, flag, poseStack, multiBufferSource, packedLight);
                 poseStack.popPose();

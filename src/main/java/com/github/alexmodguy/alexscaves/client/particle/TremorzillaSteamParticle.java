@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.client.particle;
 
+import com.github.alexmodguy.alexscaves.lib.client.particle.TextureSheetParticle;
+import net.minecraft.util.RandomSource;
 import com.github.alexmodguy.alexscaves.client.render.entity.TremorzillaRenderer;
 import com.github.alexmodguy.alexscaves.server.entity.living.TremorzillaEntity;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -52,8 +54,8 @@ public class TremorzillaSteamParticle  extends TextureSheetParticle {
         return Vec3.ZERO;
     }
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    protected SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
 
@@ -64,9 +66,9 @@ public class TremorzillaSteamParticle  extends TextureSheetParticle {
             this.spriteSet = spriteSet;
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             TremorzillaSteamParticle particle = new TremorzillaSteamParticle(worldIn, x, y, z, (int) xSpeed, spriteSet);
-            float color = 0.2F * worldIn.random.nextFloat() + 0.6F;
+            float color = 0.2F * worldIn.getRandom().nextFloat() + 0.6F;
             particle.setColor(color, color, color);
             return particle;
         }

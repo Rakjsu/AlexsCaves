@@ -21,7 +21,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -47,7 +47,7 @@ public class GeothermalVentBlock extends BaseEntityBlock {
     }
 
     public GeothermalVentBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(2F, 5.0F).sound(SoundType.TUFF));
+        super(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(2F, 5.0F).sound(BlockSoundSets.TUFF));
         this.registerDefaultState(this.stateDefinition.any().setValue(SMOKE_TYPE, Integer.valueOf(0)).setValue(SPAWNING_PARTICLES, true));
     }
 
@@ -107,7 +107,7 @@ public class GeothermalVentBlock extends BaseEntityBlock {
 
     @javax.annotation.Nullable
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> entityType) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return state.getValue(SMOKE_TYPE) > 0 && state.getValue(SPAWNING_PARTICLES) ? createTickerHelper(entityType, ACBlockEntityRegistry.GEOTHERMAL_VENT.get(), GeothermalVentBlockEntity::particleTick) : null;
         } else {
             return null;

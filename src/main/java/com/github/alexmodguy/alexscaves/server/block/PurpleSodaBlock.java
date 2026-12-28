@@ -51,11 +51,11 @@ public class PurpleSodaBlock extends LiquidBlock {
             double fall = Math.max(Math.abs(vec3.y), entity.yo - entity.getY());
             float f1 = Math.min(1.0F, (float) Math.sqrt(vec3.x * vec3.x + fall * fall + vec3.z * vec3.z));
             if (f1 > 0.1F) {
-                entity.playSound(ACSoundRegistry.PURPLE_SODA_SWIM.get(), f1, 1.0F + (level.random.nextFloat() - level.random.nextFloat()) * 0.4F);
+                entity.playSound(ACSoundRegistry.PURPLE_SODA_SWIM.get(), f1, 1.0F + (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.4F);
             }
         } else if (entity instanceof ItemEntity && pos.equals(entity.blockPosition())
                 && level.getFluidState(BlockPos.containing(entity.xo, entity.yo, entity.zo)).getFluidType() != blockState.getFluidState().getFluidType()) {
-            entity.playSound(ACSoundRegistry.PURPLE_SODA_SWIM.get(), 0.5F, 1.0F + (level.random.nextFloat() - level.random.nextFloat()) * 0.4F);
+            entity.playSound(ACSoundRegistry.PURPLE_SODA_SWIM.get(), 0.5F, 1.0F + (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.4F);
         }
     }
 

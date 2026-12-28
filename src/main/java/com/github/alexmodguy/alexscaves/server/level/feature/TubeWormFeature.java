@@ -11,9 +11,9 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.Feature;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.FeaturePlaceContext;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.NoneFeatureConfiguration;
 
 public class TubeWormFeature extends Feature<NoneFeatureConfiguration> {
 
@@ -27,7 +27,7 @@ public class TubeWormFeature extends Feature<NoneFeatureConfiguration> {
         WorldGenLevel level = context.level();
         BlockPos.MutableBlockPos ventBottom = new BlockPos.MutableBlockPos();
         ventBottom.set(context.origin());
-        while (!level.getBlockState(ventBottom).getFluidState().isEmpty() && ventBottom.getY() > level.getMinBuildHeight()) {
+        while (!level.getBlockState(ventBottom).getFluidState().isEmpty() && ventBottom.getY() > level.getMinY()) {
             ventBottom.move(0, -1, 0);
         }
         if (ventBottom.getY() < level.getSeaLevel() - 30 && level.getBlockState(ventBottom.below()).equals(Blocks.TUFF.defaultBlockState())) {
@@ -42,10 +42,10 @@ public class TubeWormFeature extends Feature<NoneFeatureConfiguration> {
                     wormAttachDirection = randomDirection;
                     wormAttachedToPos = randomPos;
                 } else {
-                    while (level.getBlockState(wormAt).isFaceSturdy(level, wormAt.above(), Direction.DOWN) && wormAt.getY() < level.getMaxBuildHeight()) {
+                    while (level.getBlockState(wormAt).isFaceSturdy(level, wormAt.above(), Direction.DOWN) && wormAt.getY() < (level.getMaxY() + 1)) {
                         wormAt = wormAt.above();
                     }
-                    while (!level.getBlockState(wormAt).getFluidState().isEmpty() && wormAt.getY() > level.getMinBuildHeight()) {
+                    while (!level.getBlockState(wormAt).getFluidState().isEmpty() && wormAt.getY() > level.getMinY()) {
                         wormAt = wormAt.below();
                     }
                     wormAttachedToPos = wormAt.below();

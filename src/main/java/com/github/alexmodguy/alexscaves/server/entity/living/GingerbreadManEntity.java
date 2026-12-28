@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import com.github.alexmodguy.alexscaves.lib.server.entity.LibSerializers;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ai.*;
 import com.github.alexmodguy.alexscaves.server.entity.util.PossessedByLicowitch;
@@ -57,7 +60,7 @@ public class GingerbreadManEntity extends Monster implements IAnimatedEntity, ID
     private static final EntityDataAccessor<Boolean> SITTING = SynchedEntityData.defineId(GingerbreadManEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(GingerbreadManEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> CARRYING_ITEM = SynchedEntityData.defineId(GingerbreadManEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Optional<UUID>> FLEEING_FROM_UUID = SynchedEntityData.defineId(GingerbreadManEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Optional<UUID>> FLEEING_FROM_UUID = SynchedEntityData.defineId(GingerbreadManEntity.class, LibSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Integer> POSSESSOR_LICOWITCH_ID = SynchedEntityData.defineId(GingerbreadManEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Optional<BlockPos>> BARREL_POS = SynchedEntityData.defineId(GingerbreadManEntity.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
     private static final EntityDataAccessor<Integer> TEAM_COLOR = SynchedEntityData.defineId(GingerbreadManEntity.class, EntityDataSerializers.INT);
@@ -154,7 +157,7 @@ public class GingerbreadManEntity extends Monster implements IAnimatedEntity, ID
         return Monster.createMonsterAttributes().add(Attributes.MOVEMENT_SPEED, 0.45D).add(Attributes.MAX_HEALTH, 10.0D).add(Attributes.ATTACK_DAMAGE, 2).add(Attributes.FOLLOW_RANGE, 48.0D);
     }
 
-    public static boolean checkGingerbreadManSpawnRules(EntityType<? extends Monster> entityType, ServerLevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, RandomSource randomSource) {
+    public static boolean checkGingerbreadManSpawnRules(EntityType<? extends Monster> entityType, ServerLevelAccessor levelAccessor, EntitySpawnReason mobSpawnType, BlockPos blockPos, RandomSource randomSource) {
         return checkAnyLightMonsterSpawnRules(entityType, levelAccessor, mobSpawnType, blockPos, randomSource);
     }
 
@@ -185,7 +188,7 @@ public class GingerbreadManEntity extends Monster implements IAnimatedEntity, ID
         if (!isCarryingItem() && carryItemProgress > 0F) {
             carryItemProgress--;
         }
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             if (isStillEnough() && !isCarryingItem() && random.nextInt(150) == 0 && this.getAnimation() == NO_ANIMATION && !this.isDancing()) {
                 if (random.nextInt(3) == 0 && sitFor == 0) {
                     sitFor = 100 + random.nextInt(80);
@@ -433,12 +436,12 @@ public class GingerbreadManEntity extends Monster implements IAnimatedEntity, ID
 
 
     @javax.annotation.Nullable
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficultyIn, MobSpawnType reason, @javax.annotation.Nullable SpawnGroupData spawnDataIn) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficultyIn, EntitySpawnReason reason, @javax.annotation.Nullable SpawnGroupData spawnDataIn) {
         this.setVariant(random.nextInt(MAX_VARIANTS + 1));
         return super.finalizeSpawn(level, difficultyIn, reason, spawnDataIn);
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putInt("Variant", this.getVariant());
         compound.putBoolean("CarryingItem", this.isCarryingItem());
@@ -451,17 +454,17 @@ public class GingerbreadManEntity extends Monster implements IAnimatedEntity, ID
         compound.putBoolean("LostRightArm", this.hasLostLimb(false, true));
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setVariant(compound.getInt("Variant"));
-        this.setCarryingItem(compound.getBoolean("CarryingItem"));
-        this.setOvenSpawned(compound.getBoolean("OvenSpawned"));
-        this.setGingerbreadTeamColor(compound.getInt("GingerbreadTeamColor"));
-        this.despawnFromOvenCooldown = compound.getInt("OvenDespawnCooldown");
-        this.setLostLimb(true, false, compound.getBoolean("LostLeftLeg"));
-        this.setLostLimb(false, false, compound.getBoolean("LostRightLeg"));
-        this.setLostLimb(true, true, compound.getBoolean("LostLeftArm"));
-        this.setLostLimb(false, true, compound.getBoolean("LostRightArm"));
+        this.setVariant(compound.getIntOr("Variant", 0));
+        this.setCarryingItem(compound.getBooleanOr("CarryingItem", false));
+        this.setOvenSpawned(compound.getBooleanOr("OvenSpawned", false));
+        this.setGingerbreadTeamColor(compound.getIntOr("GingerbreadTeamColor", 0));
+        this.despawnFromOvenCooldown = compound.getIntOr("OvenDespawnCooldown", 0);
+        this.setLostLimb(true, false, compound.getBooleanOr("LostLeftLeg", false));
+        this.setLostLimb(false, false, compound.getBooleanOr("LostRightLeg", false));
+        this.setLostLimb(true, true, compound.getBooleanOr("LostLeftArm", false));
+        this.setLostLimb(false, true, compound.getBooleanOr("LostRightArm", false));
     }
 
     @Override
@@ -578,7 +581,7 @@ public class GingerbreadManEntity extends Monster implements IAnimatedEntity, ID
         for(int i = 0; i < 5; i++){
             this.level().addParticle(itemParticleOption, vec31.x, vec31.y, vec31.z, ((double) this.random.nextFloat() - 0.5D) * 0.2D, ((double) this.random.nextFloat() - 0.5D) * 0.2D, ((double) this.random.nextFloat() - 0.5D) * 0.2D);
         }
-        if(!level().isClientSide){
+        if(!level().isClientSide()){
             if(!isOvenSpawned() && shouldDropLoot() && random.nextInt(2) == 0 && this.isAlive()){
                 this.spawnAtLocation(new ItemStack(ACItemRegistry.GINGERBREAD_CRUMBS.get()));
             }
@@ -606,7 +609,7 @@ public class GingerbreadManEntity extends Monster implements IAnimatedEntity, ID
         }
 
         public boolean canUse() {
-            if (GingerbreadManEntity.this.isInWaterOrBubble()) {
+            if (GingerbreadManEntity.this.isInWater()) {
                 return false;
             } else {
                 return GingerbreadManEntity.this.isMovementBlocked();

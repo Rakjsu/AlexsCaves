@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.block.blockentity;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.living.GumWormEntity;
@@ -10,7 +12,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -44,7 +46,7 @@ public class GobthumperBlockEntity extends BlockEntity {
     }
 
     private void thumpTick(Level level) {
-        if(level.isClientSide){
+        if(level.isClientSide()){
             level.addAlwaysVisibleParticle(ACParticleRegistry.GOBTHUMPER.get(), true, this.getBlockPos().getX() + 0.5F, this.getBlockPos().getY() + 0.15F, this.getBlockPos().getZ() + 0.5F, particleColor, 0, 0);
             particleColor = (particleColor + 1) % 3;
         }else{
@@ -66,8 +68,8 @@ public class GobthumperBlockEntity extends BlockEntity {
                     BlockPos summonPos = null;
                     for(int i = 0; i < 15; i++){
                         summonPos = this.getBlockPos().offset(level.getRandom().nextInt(200) - 100, -30, level.getRandom().nextInt(200) - 100);
-                        if(summonPos.getY() < level.getMinBuildHeight() + 2){
-                            summonPos = summonPos.atY(level.getMinBuildHeight() + 2);
+                        if(summonPos.getY() < level.getMinY() + 2){
+                            summonPos = summonPos.atY(level.getMinY() + 2);
                         }
                         if(level.isLoaded(summonPos) && level.getBlockState(summonPos).isSolid() && !level.getBlockState(summonPos).is(ACTagRegistry.GUM_WORM_BLOCKS_DIGGING)){
                             flag = true;
@@ -78,7 +80,7 @@ public class GobthumperBlockEntity extends BlockEntity {
                         GumWormEntity summonedWorm = ACEntityRegistry.GUM_WORM.get().create(level);
                         summonedWorm.setPos(Vec3.atCenterOf(summonPos));
                         summonedWorm.setTempSummon(true);
-                        summonedWorm.finalizeSpawn((ServerLevel) level, level.getCurrentDifficultyAt(summonPos), MobSpawnType.MOB_SUMMONED, (SpawnGroupData) null);
+                        summonedWorm.finalizeSpawn((ServerLevel) level, level.getCurrentDifficultyAt(summonPos), EntitySpawnReason.MOB_SUMMONED, (SpawnGroupData) null);
                         level.addFreshEntity(summonedWorm);
                         summonedWorm.setGobthumperPos(this.getBlockPos());
                         this.summonedWormId = summonedWorm.getId();
@@ -92,13 +94,13 @@ public class GobthumperBlockEntity extends BlockEntity {
         return thumpTime + partialTicks;
     }
 
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        this.summonedWormId = tag.getInt("SummonedWormID");
+    protected void loadAdditional(ValueInput tag) {
+        super.loadAdditional(tag);
+        this.summonedWormId = tag.getIntOr("SummonedWormID", 0);
     }
 
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
         tag.putInt("SummonedWormID", this.summonedWormId);
     }
 

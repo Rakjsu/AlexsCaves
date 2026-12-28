@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.entity.util.MovingBlockData;
@@ -61,7 +63,7 @@ public abstract class AbstractMovingBlockEntity extends Entity {
             moveEntitiesOnTop();
         }
         this.move(MoverType.SELF, this.getDeltaMovement());
-        if (!level().isClientSide && canBePlaced()) {
+        if (!level().isClientSide() && canBePlaced()) {
             if (placementCooldown > 0) {
                 placementCooldown--;
             } else {
@@ -204,14 +206,14 @@ public abstract class AbstractMovingBlockEntity extends Entity {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compound) {
+    protected void readAdditionalSaveData(ValueInput compound) {
         if (compound.contains("BlockDataContainer", 10)) {
-            this.setAllBlockData(compound.getCompound("BlockDataContainer"));
+            this.setAllBlockData(compound.getCompoundOrEmpty("BlockDataContainer"));
         }
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compound) {
+    protected void addAdditionalSaveData(ValueOutput compound) {
         if (this.getAllBlockData() != null) {
             compound.put("BlockDataContainer", this.getAllBlockData());
         }
@@ -223,7 +225,7 @@ public abstract class AbstractMovingBlockEntity extends Entity {
         if (data.contains("BlockData")) {
             ListTag listTag = data.getList("BlockData", 10);
             for (int i = 0; i < listTag.size(); ++i) {
-                CompoundTag innerTag = listTag.getCompound(i);
+                CompoundTag innerTag = listTag.getCompoundOrEmpty(i);
                 list.add(new MovingBlockData(level(), innerTag));
             }
         }

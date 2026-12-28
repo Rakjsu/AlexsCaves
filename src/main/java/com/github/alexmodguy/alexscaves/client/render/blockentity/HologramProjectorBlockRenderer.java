@@ -14,12 +14,12 @@ import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-import net.minecraft.client.renderer.entity.EntityRenderer;
-import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.EntityRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.LivingEntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.world.entity.player.PlayerSkin;
@@ -53,7 +53,7 @@ public class HologramProjectorBlockRenderer<T extends HologramProjectorBlockEnti
             List<BlockPos> sortedPoses = new ArrayList<BlockPos>(allOnScreen.keySet());
             Collections.sort(sortedPoses, (blockPos1, blockPos2) -> sortBlockPos(camera, blockPos1, blockPos2));
             poseStack.pushPose();
-            Vec3 cameraPos = camera.getPosition();
+            Vec3 cameraPos = camera.position();
             poseStack.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);
             for (BlockPos pos : sortedPoses) {
                 MultiBufferSource.BufferSource multibuffersource$buffersource = Minecraft.getInstance().renderBuffers().bufferSource();
@@ -70,8 +70,8 @@ public class HologramProjectorBlockRenderer<T extends HologramProjectorBlockEnti
     }
 
     private static int sortBlockPos(Camera camera, BlockPos blockPos1, BlockPos blockPos2) {
-        double d1 = camera.getPosition().distanceTo(Vec3.atCenterOf(blockPos1));
-        double d2 = camera.getPosition().distanceTo(Vec3.atCenterOf(blockPos2));
+        double d1 = camera.position().distanceTo(Vec3.atCenterOf(blockPos1));
+        double d2 = camera.position().distanceTo(Vec3.atCenterOf(blockPos2));
         return Double.compare(d2, d1);
     }
 
@@ -102,7 +102,7 @@ public class HologramProjectorBlockRenderer<T extends HologramProjectorBlockEnti
         float padEnd = 1.0F - padStart;
         poseStack.pushPose();
         poseStack.translate(-0.5F, -0.235F, -0.5F);
-        float cameraY = Minecraft.getInstance().getEntityRenderDispatcher().camera.getYRot();
+        float cameraY = Minecraft.getInstance().getEntityRenderDispatcher().camera.yRot();
         PoseStack.Pose posestack$pose = poseStack.last();
         Matrix4f matrix4f1 = posestack$pose.pose();
         lightConsumer.addVertex(matrix4f1, padStart, 0.0F, padEnd).setColor(220, 220, 255, (int) (amount * 150));
@@ -112,7 +112,7 @@ public class HologramProjectorBlockRenderer<T extends HologramProjectorBlockEnti
         poseStack.popPose();
         poseStack.pushPose();
         poseStack.translate(0F, -0.2F, 0F);
-        poseStack.mulPose(Axis.YP.rotationDegrees(180 - cameraY));
+        poseStack.rotate(Axis.YP.rotationDegrees(180 - cameraY));
         PoseStack.Pose posestack$pose1 = poseStack.last();
         Matrix4f matrix4f2 = posestack$pose1.pose();
         shineOriginVertex(lightConsumer, matrix4f2, 0, 0);
@@ -123,14 +123,14 @@ public class HologramProjectorBlockRenderer<T extends HologramProjectorBlockEnti
             poseStack.pushPose();
             poseStack.scale(1, amount, 1);
             poseStack.translate(0, length + 1.5F, 0);
-            poseStack.mulPose(Axis.YN.rotationDegrees(180 - cameraY + projectorBlockEntity.getRotation(partialTicks)));
+            poseStack.rotate(Axis.YN.rotationDegrees(180 - cameraY + projectorBlockEntity.getRotation(partialTicks)));
             renderPlayerHologram(projectorBlockEntity.getLastPlayerUUID(), partialTicks, poseStack, bufferIn, 240);
             poseStack.popPose();
         } else if (holoEntity != null) {
             poseStack.pushPose();
             poseStack.scale(1, amount, 1);
             poseStack.translate(0, length + 1.5F, 0);
-            poseStack.mulPose(Axis.YN.rotationDegrees(180 - cameraY + projectorBlockEntity.getRotation(partialTicks)));
+            poseStack.rotate(Axis.YN.rotationDegrees(180 - cameraY + projectorBlockEntity.getRotation(partialTicks)));
             renderEntityInHologram(holoEntity, 0, 0, 0, 0, partialTicks, poseStack, bufferIn, 240);
             poseStack.popPose();
         }

@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.client.particle;
 
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.particle.TextureSheetParticle;
+import net.minecraft.util.RandomSource;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -52,13 +55,13 @@ public class GalenaDebrisParticle extends TextureSheetParticle {
         }
     }
 
-    public void render(VertexConsumer consumer, Camera camera, float partialTick) {
-        super.render(consumer, camera, partialTick);
+    public void render(MultiBufferSource source, Camera camera, float partialTick) {
+        super.render(source, camera, partialTick);
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    protected SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
 
@@ -69,8 +72,8 @@ public class GalenaDebrisParticle extends TextureSheetParticle {
             this.spriteSet = spriteSet;
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            boolean riseOrFall = worldIn.random.nextBoolean();
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
+            boolean riseOrFall = worldIn.getRandom().nextBoolean();
             Vec3 startPos = MagneticCavesAmbientParticle.getStartPosition(worldIn, riseOrFall, x, y, z);
             GalenaDebrisParticle particle = new GalenaDebrisParticle(worldIn, x, startPos.y, z, riseOrFall, spriteSet);
             return particle;

@@ -109,7 +109,7 @@ public abstract class EntityMixin implements MagneticEntityAccessor {
         magneticDataDirty = false;
         Entity thisEntity = (Entity) (Object) this;
         // Only sync from server side
-        if (!thisEntity.level().isClientSide) {
+        if (!thisEntity.level().isClientSide()) {
             MagneticEntityData data = thisEntity.getData(ACAttachmentRegistry.MAGNETIC_DATA);
             // Send sync packet to all tracking players
             com.github.alexmodguy.alexscaves.server.message.UpdateMagneticDataMessage msg = 
@@ -192,7 +192,7 @@ public abstract class EntityMixin implements MagneticEntityAccessor {
         //AC CODE START
         List<VoxelShape> list;
         //fix infinity voxel collection crash for ItemEntity
-        if (this.getY() > this.level().getMinBuildHeight() - 200) {
+        if (this.getY() > this.level().getMinY() - 200) {
             List<VoxelShape> list2 = MagnetUtil.getMovingBlockCollisions(thisEntity, aabb);
             if (list2.isEmpty()) {
                 return; // nothing of ours to collide with, leave it to vanilla and to the mods that optimize it

@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.client.particle;
 
+import com.github.alexmodguy.alexscaves.lib.client.particle.TextureSheetParticle;
+import net.minecraft.util.RandomSource;
 import com.github.alexmodguy.alexscaves.client.render.entity.ForsakenRenderer;
 import com.github.alexmodguy.alexscaves.server.entity.living.ForsakenEntity;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -38,7 +40,7 @@ public class ForsakenSpitParticle extends TextureSheetParticle {
     }
 
     public float getQuadSize(float f) {
-        return this.quadSize * Mth.clamp(((float) this.age + f) / (float) this.lifetime * 32.0F, 0.0F, 1.0F);
+        return this.quadSize * Math.clamp(((float) this.age + f) / (float) this.lifetime * 32.0F, 0.0F, 1.0F);
     }
 
     public void tick() {
@@ -77,8 +79,8 @@ public class ForsakenSpitParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    protected SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
 
@@ -89,7 +91,7 @@ public class ForsakenSpitParticle extends TextureSheetParticle {
             this.spriteSet = spriteSet;
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             ForsakenSpitParticle particle = new ForsakenSpitParticle(worldIn, x, y, z, (int) xSpeed, spriteSet);
             return particle;
         }

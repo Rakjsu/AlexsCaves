@@ -208,6 +208,6 @@ public class MushroomCloudModel extends AdvancedEntityModel {
     }
 
     public float offset(float life, float forwards, float min, float max) {
-        return Mth.clamp(life + forwards, min, max);
+        return Math.clamp(life + forwards, min, max);
     }
 }

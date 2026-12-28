@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client.event;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.ClientProxy;
@@ -48,7 +49,7 @@ import com.github.alexmodguy.alexscaves.mixin.client.AdvancementWidgetAccessor;
 import com.github.alexmodguy.alexscaves.mixin.client.AdvancementsScreenAccessor;
 import net.minecraft.client.renderer.fog.FogRenderer;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -122,7 +123,7 @@ public class ClientEvents {
     public static PoseStack lastVanillaMapPoseStack;
     public static MultiBufferSource lastVanillaMapRenderBuffer;
     public static int lastVanillaMapRenderPackedLight;
-    private static final RenderType UNDERGROUND_CABIN_MAP_ICONS = RenderType.text(
+    private static final RenderType UNDERGROUND_CABIN_MAP_ICONS = RenderTypes.text(
             Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/misc/underground_cabin_map_icons.png"));
 
     @SubscribeEvent
@@ -134,7 +135,7 @@ public class ClientEvents {
             float prevProg = 1F - progress;
             float bodyRot = 180.0F - event.getBodyYRot();
             if (magnetic.getMagneticAttachmentFace().getAxis() != Direction.Axis.Y) {
-                event.getPoseStack().mulPose(Axis.YN.rotationDegrees(bodyRot));
+                event.getPoseStack().rotate(Axis.YN.rotationDegrees(bodyRot));
             }
             rotateForAngle(event.getEntity(), event.getPoseStack(), magnetic.getPrevMagneticAttachmentFace(), prevProg,
                     width, height);
@@ -198,7 +199,7 @@ public class ClientEvents {
             Vec3 bottomAngleVec = new Vec3(0, -trailHeight, 0);
             Vec3 drawFrom = trailOffset;
             VertexConsumer vertexconsumer = event.getMultiBufferSource()
-                    .getBuffer(RenderType.entityTranslucent(TRAIL_TEXTURE));
+                    .getBuffer(RenderTypes.entityTranslucent(TRAIL_TEXTURE));
             float trailA = DarknessIncarnateEffect.getIntensity(entity, partialTick, 20F);
             int packedLightIn = event.getPackedLight();
             while (samples < sampleSize) {
@@ -370,7 +371,7 @@ public class ClientEvents {
         if (!(event.getEntity() instanceof LivingEntity entity)) {
             return;
         }
-        if (!entity.level().isClientSide) {
+        if (!entity.level().isClientSide()) {
             return;
         }
         if (entity.hasEffect(ACEffectRegistry.DARKNESS_INCARNATE) && entity.isAlive()) {
@@ -1004,38 +1005,38 @@ public class ClientEvents {
                 break;
             case UP:
                 matrixStackIn.translate(0.0D, height * f, 0.0D);
-                matrixStackIn.mulPose(Axis.XP.rotationDegrees(-180.0F * f));
-                matrixStackIn.mulPose(Axis.YP.rotationDegrees(-180.0F * f));
+                matrixStackIn.rotate(Axis.XP.rotationDegrees(-180.0F * f));
+                matrixStackIn.rotate(Axis.YP.rotationDegrees(-180.0F * f));
                 break;
             case NORTH:
-                matrixStackIn.mulPose(Axis.XP.rotationDegrees(90.0F * f));
+                matrixStackIn.rotate(Axis.XP.rotationDegrees(90.0F * f));
                 matrixStackIn.translate(0.0D, -0.25f * f, 0.0D);
                 if (down) {
-                    matrixStackIn.mulPose(Axis.YP.rotationDegrees(180.0F * f));
+                    matrixStackIn.rotate(Axis.YP.rotationDegrees(180.0F * f));
                 }
                 break;
             case SOUTH:
-                matrixStackIn.mulPose(Axis.YP.rotationDegrees(180 * f));
-                matrixStackIn.mulPose(Axis.XP.rotationDegrees(90.0F * f));
+                matrixStackIn.rotate(Axis.YP.rotationDegrees(180 * f));
+                matrixStackIn.rotate(Axis.XP.rotationDegrees(90.0F * f));
                 matrixStackIn.translate(0.0D, -0.25f * f, 0.0D);
                 if (down) {
-                    matrixStackIn.mulPose(Axis.YP.rotationDegrees(180.0F * f));
+                    matrixStackIn.rotate(Axis.YP.rotationDegrees(180.0F * f));
                 }
                 break;
             case WEST:
-                matrixStackIn.mulPose(Axis.YP.rotationDegrees(90 * f));
-                matrixStackIn.mulPose(Axis.XP.rotationDegrees(90.0F * f));
+                matrixStackIn.rotate(Axis.YP.rotationDegrees(90 * f));
+                matrixStackIn.rotate(Axis.XP.rotationDegrees(90.0F * f));
                 matrixStackIn.translate(0.0D, -0.25f * f, 0.0D);
                 if (down) {
-                    matrixStackIn.mulPose(Axis.YP.rotationDegrees(180.0F * f));
+                    matrixStackIn.rotate(Axis.YP.rotationDegrees(180.0F * f));
                 }
                 break;
             case EAST:
-                matrixStackIn.mulPose(Axis.YP.rotationDegrees(-90 * f));
-                matrixStackIn.mulPose(Axis.XP.rotationDegrees(90.0F * f));
+                matrixStackIn.rotate(Axis.YP.rotationDegrees(-90 * f));
+                matrixStackIn.rotate(Axis.XP.rotationDegrees(90.0F * f));
                 matrixStackIn.translate(0.0D, -0.25f * f, 0.0D);
                 if (down) {
-                    matrixStackIn.mulPose(Axis.YP.rotationDegrees(180.0F * f));
+                    matrixStackIn.rotate(Axis.YP.rotationDegrees(180.0F * f));
                 }
                 break;
         }
@@ -1274,16 +1275,16 @@ public class ClientEvents {
             BlockPos.MutableBlockPos trySpawnParticleBlockPos = new BlockPos.MutableBlockPos();
             int dist = 16;
             for (int particles = 0; particles < 100; ++particles) {
-                int i = cameraBlockPos.getX() + level.random.nextInt(dist) - level.random.nextInt(dist);
-                int j = cameraBlockPos.getY() + level.random.nextInt(dist) - level.random.nextInt(dist);
-                int k = cameraBlockPos.getZ() + level.random.nextInt(dist) - level.random.nextInt(dist);
+                int i = cameraBlockPos.getX() + level.getRandom().nextInt(dist) - level.getRandom().nextInt(dist);
+                int j = cameraBlockPos.getY() + level.getRandom().nextInt(dist) - level.getRandom().nextInt(dist);
+                int k = cameraBlockPos.getZ() + level.getRandom().nextInt(dist) - level.getRandom().nextInt(dist);
                 trySpawnParticleBlockPos.set(i, j, k);
                 BlockState blockstate = level.getBlockState(trySpawnParticleBlockPos);
                 if (!blockstate.isCollisionShapeFullBlock(level, trySpawnParticleBlockPos)) {
                     level.addParticle(ParticleTypes.ASH,
-                            (double) trySpawnParticleBlockPos.getX() + level.random.nextDouble(),
-                            (double) trySpawnParticleBlockPos.getY() + level.random.nextDouble(),
-                            (double) trySpawnParticleBlockPos.getZ() + level.random.nextDouble(), 0.0D, 0.0D, 0.0D);
+                            (double) trySpawnParticleBlockPos.getX() + level.getRandom().nextDouble(),
+                            (double) trySpawnParticleBlockPos.getY() + level.getRandom().nextDouble(),
+                            (double) trySpawnParticleBlockPos.getZ() + level.getRandom().nextDouble(), 0.0D, 0.0D, 0.0D);
                 }
             }
         }
@@ -1371,7 +1372,7 @@ public class ClientEvents {
             poseStack.pushPose();
             poseStack.translate(0.0F + (float) mapdecoration.x() / 2.0F + 64.0F,
                     0.0F + (float) mapdecoration.y() / 2.0F + 64.0F, -0.02F);
-            poseStack.mulPose(Axis.ZP.rotationDegrees((float) (mapdecoration.rot() * 360) / 16.0F));
+            poseStack.rotate(Axis.ZP.rotationDegrees((float) (mapdecoration.rot() * 360) / 16.0F));
             poseStack.scale(4.0F, 4.0F, 3.0F);
             poseStack.translate(-0.125F, 0.125F, 0.0F);
             byte b0 = ACVanillaMapUtil.getMapIconRenderOrdinal(mapdecoration.type());
@@ -1395,7 +1396,7 @@ public class ClientEvents {
             mapdecoration.name().ifPresent(component -> {
                 Font font = Minecraft.getInstance().font;
                 float f6 = (float) font.width(component);
-                float f7 = Mth.clamp(25.0F / f6, 0.0F, 6.0F / 9.0F);
+                float f7 = Math.clamp(25.0F / f6, 0.0F, 6.0F / 9.0F);
                 poseStack.pushPose();
                 poseStack.translate(0.0F + (float) mapdecoration.x() / 2.0F + 64.0F - f6 * f7 / 2.0F,
                         0.0F + (float) mapdecoration.y() / 2.0F + 64.0F + 4.0F, -0.025F);

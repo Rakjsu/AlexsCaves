@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import com.github.alexmodguy.alexscaves.server.item.PrimordialArmorItem;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
 import net.minecraft.core.BlockPos;
@@ -21,7 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.*;
@@ -39,7 +40,7 @@ public class DinosaurChopBlock extends Block implements SimpleWaterloggedBlock {
 
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final IntegerProperty BITES = IntegerProperty.create("bites", 0, 3);
-    public static final DirectionProperty FACING = BlockStateProperties.FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
     public final Map<BlockState, VoxelShape> shapeMap = new HashMap<>();
 
     private static final int MAX_FIRE_GAP = 5;
@@ -48,7 +49,7 @@ public class DinosaurChopBlock extends Block implements SimpleWaterloggedBlock {
     private final float saturationAmount;
 
     public DinosaurChopBlock(int foodAmount, float saturationAmount) {
-        super(Properties.of().mapColor(MapColor.COLOR_RED).strength(1F, 1.0F).sound(SoundType.CANDLE).noOcclusion().dynamicShape().randomTicks());
+        super(Properties.of().mapColor(MapColor.COLOR_RED).strength(1F, 1.0F).sound(BlockSoundSets.CANDLE).noOcclusion().dynamicShape().randomTicks());
         this.registerDefaultState(this.defaultBlockState().setValue(FACING, Direction.UP).setValue(BITES, Integer.valueOf(0)).setValue(WATERLOGGED, false));
         this.foodAmount = foodAmount;
         this.saturationAmount = saturationAmount;
@@ -144,7 +145,7 @@ public class DinosaurChopBlock extends Block implements SimpleWaterloggedBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             if (eat(level, blockPos, blockState, player).consumesAction()) {
                 return InteractionResult.SUCCESS;
             }
@@ -182,7 +183,7 @@ public class DinosaurChopBlock extends Block implements SimpleWaterloggedBlock {
 
     private boolean isFireBelow(Level level, BlockPos pos) {
         int gap = 0;
-        while (level.getBlockState(pos).isAir() && gap++ < MAX_FIRE_GAP && pos.getY() > level.getMinBuildHeight()) {
+        while (level.getBlockState(pos).isAir() && gap++ < MAX_FIRE_GAP && pos.getY() > level.getMinY()) {
             pos = pos.below();
         }
         BlockState fireState = level.getBlockState(pos);

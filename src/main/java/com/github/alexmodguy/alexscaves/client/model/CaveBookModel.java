@@ -105,11 +105,11 @@ public class CaveBookModel extends AdvancedEntityModel {
         float turnWobble = (float) ((Math.sin(ageInTicks * 0.2F) + 1F) * 0.5F) * (1F - pageFlipAmount);
         if (pageFlipAmount == 0) {
             if (mouseLeanX < -CaveBookScreen.MOUSE_LEAN_THRESHOLD  && canGoLeft) {
-                float clamped = Mth.clamp((mouseLeanX + CaveBookScreen.MOUSE_LEAN_THRESHOLD) * 8, -1.0F, 0);
+                float clamped = Math.clamp((mouseLeanX + CaveBookScreen.MOUSE_LEAN_THRESHOLD) * 8, -1.0F, 0);
                 this.page_flip.rotateAngleZ = lcover.rotateAngleZ + clamped * (float) Math.toRadians(turnWobble * 15F);
             }
             if (mouseLeanX > CaveBookScreen.MOUSE_LEAN_THRESHOLD && canGoRight) {
-                float clamped = Mth.clamp((mouseLeanX - CaveBookScreen.MOUSE_LEAN_THRESHOLD) * 8, 0.0F, 1.0F);
+                float clamped = Math.clamp((mouseLeanX - CaveBookScreen.MOUSE_LEAN_THRESHOLD) * 8, 0.0F, 1.0F);
                 this.page_flip.rotateAngleZ = lcover.rotateAngleZ + (float) Math.PI + clamped * (float) Math.toRadians(turnWobble * 15F);
             }
         }

@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.client.particle;
 
+import com.github.alexmodguy.alexscaves.lib.client.particle.TextureSheetParticle;
+import net.minecraft.util.RandomSource;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.ClientProxy;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
@@ -26,9 +28,9 @@ public class SundropParticle extends TextureSheetParticle {
         this.zd = zSpeed;
         this.blockPos = BlockPos.containing(x, y, z);
         this.setSize(2.5F, 2.5F);
-        this.initialSize = 1.1F + world.random.nextFloat() * 0.4F;
+        this.initialSize = 1.1F + world.getRandom().nextFloat() * 0.4F;
         this.quadSize = this.initialSize;
-        this.lifetime = 80 + world.random.nextInt(40);
+        this.lifetime = 80 + world.getRandom().nextInt(40);
         this.friction = 0.99F;
         this.setAlpha(0.0F);
     }
@@ -62,11 +64,11 @@ public class SundropParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    protected SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
-    public int getLightColor(float partialTicks) {
+    public int getLightCoords(float partialTicks) {
         return 240;
     }
 
@@ -78,7 +80,7 @@ public class SundropParticle extends TextureSheetParticle {
             this.spriteSet = spriteSet;
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             SundropParticle particle = new SundropParticle(worldIn, x, y, z, xSpeed, ySpeed, zSpeed, spriteSet);
             return particle;
         }

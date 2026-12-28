@@ -3,7 +3,7 @@ package com.github.alexmodguy.alexscaves.client.gui.book.widget;
 import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 
 public abstract class BookWidget {
 

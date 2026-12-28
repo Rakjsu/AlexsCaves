@@ -165,7 +165,7 @@ public abstract class SauropodBaseEntity extends DinosaurEntity implements Shake
         }
         tickMultipart();
         tickWalking();
-        if (level().isClientSide) {
+        if (level().isClientSide()) {
             if (this.lSteps > 0) {
                 double d5 = this.getX() + (this.lx - this.getX()) / (double) this.lSteps;
                 double d6 = this.getY() + (this.ly - this.getY()) / (double) this.lSteps;
@@ -235,7 +235,7 @@ public abstract class SauropodBaseEntity extends DinosaurEntity implements Shake
         if (this.getAnimation() == ANIMATION_SPEAK && this.getAnimationTick() == 2) {
             actuallyPlayAmbientSound();
         }
-        this.legBackAmount = Mth.clamp(Mth.approach(this.legBackAmount, stompDist, speed), -1, 1);
+        this.legBackAmount = Math.clamp(Mth.approach(this.legBackAmount, stompDist, speed), -1, 1);
     }
 
     protected abstract void onStep();
@@ -390,7 +390,7 @@ public abstract class SauropodBaseEntity extends DinosaurEntity implements Shake
     }
 
     public void playAmbientSound() {
-        if (this.getAnimation() == NO_ANIMATION && !level().isClientSide) {
+        if (this.getAnimation() == NO_ANIMATION && !level().isClientSide()) {
             this.setAnimation(ANIMATION_SPEAK);
         }
     }

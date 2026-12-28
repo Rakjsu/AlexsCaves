@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import com.github.alexmodguy.alexscaves.lib.server.entity.LibSerializers;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.entity.ai.MobTarget3DGoal;
 import com.github.alexmodguy.alexscaves.server.misc.ACMath;
@@ -30,7 +33,7 @@ import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
@@ -45,7 +48,7 @@ import java.util.UUID;
 
 public class BoundroidEntity extends Monster {
 
-    private static final EntityDataAccessor<Optional<UUID>> WINCH_UUID = SynchedEntityData.defineId(BoundroidEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Optional<UUID>> WINCH_UUID = SynchedEntityData.defineId(BoundroidEntity.class, LibSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Integer> WINCH_ID = SynchedEntityData.defineId(BoundroidEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> SLAMMING = SynchedEntityData.defineId(BoundroidEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> SCARED = SynchedEntityData.defineId(BoundroidEntity.class, EntityDataSerializers.BOOLEAN);
@@ -68,7 +71,7 @@ public class BoundroidEntity extends Monster {
         return Monster.createMonsterAttributes().add(Attributes.ATTACK_DAMAGE, 5.0D).add(Attributes.ARMOR, 20.0D).add(Attributes.MOVEMENT_SPEED, 0.2D).add(Attributes.FOLLOW_RANGE, 32.0D).add(Attributes.MAX_HEALTH, 20.0D);
     }
 
-    public static boolean checkMagneticCaveSpawnRules(EntityType<? extends Monster> entityType, ServerLevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, RandomSource randomSource) {
+    public static boolean checkMagneticCaveSpawnRules(EntityType<? extends Monster> entityType, ServerLevelAccessor levelAccessor, EntitySpawnReason mobSpawnType, BlockPos blockPos, RandomSource randomSource) {
         return checkAnyLightMonsterSpawnRules(entityType, levelAccessor, mobSpawnType, blockPos, randomSource);
     }
 
@@ -100,7 +103,7 @@ public class BoundroidEntity extends Monster {
     }
 
     public Entity getWinch() {
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             UUID id = getWinchUUID();
             return id == null ? null : ((ServerLevel) level()).getEntity(id);
         } else {
@@ -119,7 +122,7 @@ public class BoundroidEntity extends Monster {
         if (!this.onGround() && groundProgress > 0F) {
             groundProgress--;
         }
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             Entity winch = getWinch();
             if (winch == null) {
                 LivingEntity created = createWinch();
@@ -194,7 +197,7 @@ public class BoundroidEntity extends Monster {
                 BlockPos ground = BlockPos.containing(ACMath.getGroundBelowPosition(level(), new Vec3(Mth.floor(center.x + extraX), Mth.floor(center.y + extraY) - 1, Mth.floor(center.z + extraZ))));
                 BlockState state = this.level().getBlockState(ground);
                 if (state.isSolid()) {
-                    if (level().isClientSide) {
+                    if (level().isClientSide()) {
                         level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, state), true, center.x + extraX, ground.getY() + extraY, center.z + extraZ, motionX, motionY, motionZ);
                     }
                 }
@@ -241,14 +244,14 @@ public class BoundroidEntity extends Monster {
         return super.canBeAffected(effectInstance) && effectInstance.getEffect() != ACEffectRegistry.MAGNETIZING;
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
         if (compound.hasUUID("WinchUUID")) {
             this.setWinchUUID(compound.getUUID("WinchUUID"));
         }
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         if (this.getWinchUUID() != null) {
             compound.putUUID("WinchUUID", this.getWinchUUID());

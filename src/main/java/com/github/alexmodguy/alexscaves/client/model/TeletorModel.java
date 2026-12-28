@@ -142,7 +142,7 @@ public class TeletorModel extends AdvancedEntityModel<TeletorEntity> {
         if (look != null) {
             Vec3 vector3d = look.getEyePosition(partialTick);
             Vec3 vector3d1 = entity.getEyePosition(partialTick);
-            double d0 = Mth.clamp((vector3d.y - vector3d1.y) * 0.5F, -1F, 1F) * Math.PI / 2F;
+            double d0 = Math.clamp((vector3d.y - vector3d1.y) * 0.5F, -1F, 1F) * Math.PI / 2F;
             Vec3 vector3d2 = entity.getViewVector(0.0F);
             vector3d2 = new Vec3(vector3d2.x, 0.0D, vector3d2.z);
             Vec3 vector3d3 = (new Vec3(vector3d.x - vector3d1.x, 0.0D, vector3d.z - vector3d1.z)).normalize().yRot(((float) Math.PI / 2F));
@@ -159,15 +159,15 @@ public class TeletorModel extends AdvancedEntityModel<TeletorEntity> {
 
     public Vec3 translateToHead(Vec3 in, float yawIn) {
         PoseStack modelTranslateStack = new PoseStack();
-        modelTranslateStack.mulPose(Axis.YP.rotationDegrees(180.0F - yawIn));
+        modelTranslateStack.rotate(Axis.YP.rotationDegrees(180.0F - yawIn));
         modelTranslateStack.translate((double) (body.rotationPointX / 16.0F), (double) (body.rotationPointY / 16.0F), (double) (body.rotationPointZ / 16.0F));
-        modelTranslateStack.mulPose(Axis.ZN.rotation(body.rotateAngleZ));
-        modelTranslateStack.mulPose(Axis.YN.rotation(body.rotateAngleY));
-        modelTranslateStack.mulPose(Axis.XN.rotation(body.rotateAngleX));
+        modelTranslateStack.rotate(Axis.ZN.rotation(body.rotateAngleZ));
+        modelTranslateStack.rotate(Axis.YN.rotation(body.rotateAngleY));
+        modelTranslateStack.rotate(Axis.XN.rotation(body.rotateAngleX));
         modelTranslateStack.translate((double) (head.rotationPointX / 16.0F), (double) (head.rotationPointY / 16.0F), (double) (head.rotationPointZ / 16.0F));
-        modelTranslateStack.mulPose(Axis.ZN.rotation(head.rotateAngleZ));
-        modelTranslateStack.mulPose(Axis.YN.rotation(head.rotateAngleY));
-        modelTranslateStack.mulPose(Axis.XN.rotation(head.rotateAngleX));
+        modelTranslateStack.rotate(Axis.ZN.rotation(head.rotateAngleZ));
+        modelTranslateStack.rotate(Axis.YN.rotation(head.rotateAngleY));
+        modelTranslateStack.rotate(Axis.XN.rotation(head.rotateAngleX));
 
         Vector4f bodyOffsetVec = new Vector4f((float) in.x, (float) in.y, (float) in.z, 1.0F);
         bodyOffsetVec.mul(modelTranslateStack.last().pose());

@@ -122,7 +122,7 @@ public abstract class AbstractMinecartMixin extends VehicleEntity implements Min
 
                 this.checkBelowWorld();
                 this.handlePortal();
-                if (this.level().isClientSide) {
+                if (this.level().isClientSide()) {
                     if (this.lerpSteps > 0) {
                         double d5 = this.getX() + (this.lerpX - this.getX()) / (double) this.lerpSteps;
                         double d6 = this.getY() + (this.lerpY - this.getY()) / (double) this.lerpSteps;
@@ -194,7 +194,7 @@ public abstract class AbstractMinecartMixin extends VehicleEntity implements Min
                 }
             }
 
-            if (level().isClientSide && random.nextFloat() < 0.4F) {
+            if (level().isClientSide() && random.nextFloat() < 0.4F) {
                 Vec3 randomLightningFrom = magLevBelow.getCenter().add(random.nextFloat() - 0.5F, -0.4F, random.nextFloat() - 0.5F);
                 Vec3 vec3 = this.position().add(getDeltaMovement()).add(new Vec3(random.nextFloat() - 0.5F, 0.2F, random.nextFloat() - 0.5F));
                 this.level().addParticle(ACParticleRegistry.AZURE_SHIELD_LIGHTNING.get(), randomLightningFrom.x, randomLightningFrom.y, randomLightningFrom.z, vec3.x, vec3.y, vec3.z);
@@ -409,7 +409,7 @@ public abstract class AbstractMinecartMixin extends VehicleEntity implements Min
             }
         }
         Vec3 vec3d1 = this.getDeltaMovement();
-        this.move(MoverType.SELF, new Vec3(Mth.clamp(d24 * vec3d1.x, -d25, d25), vec3d1.y, Mth.clamp(d24 * vec3d1.z, -d25, d25)));
+        this.move(MoverType.SELF, new Vec3(Math.clamp(d24 * vec3d1.x, -d25, d25), vec3d1.y, Math.clamp(d24 * vec3d1.z, -d25, d25)));
     }
 
     @Override

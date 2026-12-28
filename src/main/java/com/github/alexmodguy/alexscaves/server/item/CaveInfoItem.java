@@ -17,7 +17,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -78,7 +78,7 @@ public class CaveInfoItem extends Item {
         }
     }
 
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack itemstack = player.getItemInHand(hand);
         ResourceKey<Biome> biomeResourceKey = getCaveBiome(itemstack);
         if(itemstack.is(ACItemRegistry.CAVE_CODEX.get()) && biomeResourceKey != null){
@@ -86,30 +86,30 @@ public class CaveInfoItem extends Item {
             CaveBookProgress progress = CaveBookProgress.getCaveBookProgress(player);
             if(progress.unlockNextFor(biomeStr)){
                 player.swing(hand);
-                if(!level.isClientSide){
+                if(!level.isClientSide()){
                     CaveBookProgress.saveCaveBookProgress(progress, player);
                     CaveBookProgress.Subcategory subcategory = progress.getLastUnlockedCategory(biomeStr);
                     Component biomeTitle = Component.translatable("biome." + biomeResourceKey.location().toString().replace(":", "."));
                     if(AlexsCaves.COMMON_CONFIG.onlyOneResearchNeeded.get()){
-                        player.displayClientMessage(Component.translatable("item.alexscaves.cave_codex.add_all", biomeTitle), true);
+                        player.sendOverlayMessage(Component.translatable("item.alexscaves.cave_codex.add_all", biomeTitle));
                     }else{
                         MutableComponent unlocked = Component.translatable("item.alexscaves.cave_codex.add", biomeTitle, Component.translatable("item.alexscaves.cave_book." + subcategory.toString().toLowerCase()));
                         if(subcategory == CaveBookProgress.Subcategory.SECRETS){
                             unlocked = unlocked.withStyle(ChatFormatting.LIGHT_PURPLE);
                         }
-                        player.displayClientMessage(unlocked, true);
+                        player.sendOverlayMessage(unlocked);
                     }
                 }
                 if(!player.isCreative()){
                     itemstack.shrink(1);
                 }
                 player.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP);
-                return InteractionResultHolder.consume(itemstack);
+                return InteractionResult.CONSUME;
             }else{
-                player.displayClientMessage(Component.translatable("item.alexscaves.cave_codex.end").withStyle(ChatFormatting.RED), true);
+                player.sendOverlayMessage(Component.translatable("item.alexscaves.cave_codex.end").withStyle(ChatFormatting.RED));
             }
         }
-        return InteractionResultHolder.pass(itemstack);
+        return InteractionResult.PASS;
     }
 
     public static ItemStack create(Item item, ResourceKey<Biome> biomeResourceKey) {
@@ -140,7 +140,7 @@ public class CaveInfoItem extends Item {
         CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
         if (customData != null) {
             CompoundTag tag = customData.copyTag();
-            String s = tag.getString("CaveBiome");
+            String s = tag.getStringOr("CaveBiome", "");
             return s == null || s.isEmpty() ? null : ResourceKey.create(Registries.BIOME, Identifier.parse(s));
         }
         return null;

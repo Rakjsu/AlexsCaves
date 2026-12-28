@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
@@ -44,7 +46,7 @@ public class NuclearBombEntity extends Entity {
     public NuclearBombEntity(Level level, double x, double y, double z) {
         this(ACEntityRegistry.NUCLEAR_BOMB.get(), level);
         this.setPos(x, y, z);
-        double d0 = level.random.nextDouble() * (double)((float)Math.PI * 2F);
+        double d0 = level.getRandom().nextDouble() * (double)((float)Math.PI * 2F);
         this.setDeltaMovement(-Math.sin(d0) * 0.02D, (double)0.2F, -Math.cos(d0) * 0.02D);
         this.xo = x;
         this.yo = y;
@@ -69,14 +71,14 @@ public class NuclearBombEntity extends Entity {
         int i = this.getTime() + 1;
         if (i > MAX_TIME) {
             this.discard();
-            if (!this.level().isClientSide && !spawnedExplosion) {
+            if (!this.level().isClientSide() && !spawnedExplosion) {
                 this.explode();
                 spawnedExplosion = true;
             }
         } else {
             this.setTime(i);
             this.updateInWaterStateAndDoFluidPushing();
-            if (this.level().isClientSide && MAX_TIME - i > 10 && random.nextFloat() < 0.3F && this.onGround()) {
+            if (this.level().isClientSide() && MAX_TIME - i > 10 && random.nextFloat() < 0.3F && this.onGround()) {
                 Vec3 center = this.getEyePosition();
                 level().addParticle(ACParticleRegistry.PROTON.get(), center.x, center.y, center.z, center.x, center.y, center.z);
             }
@@ -100,7 +102,7 @@ public class NuclearBombEntity extends Entity {
     protected void checkFallDamage(double y, boolean onGround, net.minecraft.world.level.block.state.BlockState state, BlockPos pos) {
         if (onGround && this.fallDistance > 20.0F) {
             this.discard();
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 this.explode();
             }
         }
@@ -127,12 +129,12 @@ public class NuclearBombEntity extends Entity {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compoundTag) {
+    protected void readAdditionalSaveData(ValueInput compoundTag) {
 
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compoundTag) {
+    protected void addAdditionalSaveData(ValueOutput compoundTag) {
 
     }
 
@@ -167,7 +169,7 @@ public class NuclearBombEntity extends Entity {
             return InteractionResult.SUCCESS;
         } else if (player.isSecondaryUseActive()) {
             return InteractionResult.PASS;
-        } else if (!this.level().isClientSide) {
+        } else if (!this.level().isClientSide()) {
             return player.startRiding(this) ? InteractionResult.CONSUME : InteractionResult.PASS;
         } else {
             return InteractionResult.SUCCESS;

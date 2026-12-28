@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client.gui.book;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.CaveBookModel;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
@@ -9,9 +10,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.neoforged.neoforge.client.NeoForgeRenderTypes;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -209,12 +210,12 @@ public class CaveBookScreen extends Screen {
         }
     }
 
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void renderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         guiGraphics.fillGradient(0, 0, this.width, this.height, -1000, -1072689136, -804253680);
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float fakePartialTickThatsZeroForSomeReason) {
+    public void render(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float fakePartialTickThatsZeroForSomeReason) {
         float partialTick = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
         PoseStack poseStack = guiGraphics.pose();
         MultiBufferSource.BufferSource bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
@@ -235,9 +236,9 @@ public class CaveBookScreen extends Screen {
         this.hoveringPageRight = mouseLeanX > MOUSE_LEAN_THRESHOLD && canGoRight();
         poseStack.pushPose();
         poseStack.translate(i + invOpenGuiAmount * i * 0.5F, j + 6 + 15 * pageFlipBump, 100.0F);
-        poseStack.mulPose(Axis.XP.rotationDegrees(90F));
-        poseStack.mulPose(Axis.ZN.rotationDegrees(180));
-        poseStack.mulPose(Axis.YN.rotationDegrees(50 * invOpenGuiAmount));
+        poseStack.rotate(Axis.XP.rotationDegrees(90F));
+        poseStack.rotate(Axis.ZN.rotationDegrees(180));
+        poseStack.rotate(Axis.YN.rotationDegrees(50 * invOpenGuiAmount));
         poseStack.scale(bookScale, bookScale, bookScale);
         poseStack.pushPose();
         BOOK_MODEL.setupAnim(null, openBookAmount, pageAngle, pageUp, -20 * (openBookAmount) - 10 * pageFlipBump, 0);
@@ -308,10 +309,10 @@ public class CaveBookScreen extends Screen {
         }
         poseStack.translate(0.75F, 0, 0.4F);
         poseStack.scale(0.005F, 0.005F, 0.005F);
-        poseStack.mulPose(Axis.XP.rotationDegrees(90F));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(180F));
+        poseStack.rotate(Axis.XP.rotationDegrees(90F));
+        poseStack.rotate(Axis.ZP.rotationDegrees(180F));
         if (kind == 3) {
-            poseStack.mulPose(Axis.YP.rotationDegrees(180F));
+            poseStack.rotate(Axis.YP.rotationDegrees(180F));
         }
         poseStack.scale(1F, 1F, 0.01F);
         contents.renderPage(this, poseStack, mouseX, mouseY, partialTick, kind >= 2);

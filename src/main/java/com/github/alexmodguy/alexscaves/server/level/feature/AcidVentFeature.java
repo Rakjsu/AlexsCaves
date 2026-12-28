@@ -9,9 +9,9 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.Feature;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.FeaturePlaceContext;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.NoneFeatureConfiguration;
 
 public class AcidVentFeature extends Feature<NoneFeatureConfiguration> {
 
@@ -36,7 +36,7 @@ public class AcidVentFeature extends Feature<NoneFeatureConfiguration> {
     private static void drawVent(WorldGenLevel level, BlockPos ventBottom, RandomSource randomsource) {
         int height = randomsource.nextInt(4) + 2;
         int acidCount = 0;
-        while ((!level.getFluidState(ventBottom).isEmpty() || !level.getBlockState(ventBottom).isAir()) && ventBottom.getY() < level.getMaxBuildHeight() - height) {
+        while ((!level.getFluidState(ventBottom).isEmpty() || !level.getBlockState(ventBottom).isAir()) && ventBottom.getY() < (level.getMaxY() + 1) - height) {
             ventBottom = ventBottom.above();
             acidCount++;
             if (acidCount >= 3) {

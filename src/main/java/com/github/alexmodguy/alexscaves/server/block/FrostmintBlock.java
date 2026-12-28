@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import com.github.alexmodguy.alexscaves.server.block.fluid.ACFluidRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.item.FallingFrostmintEntity;
 import com.github.alexmodguy.alexscaves.server.entity.item.FallingGuanoEntity;
@@ -28,7 +29,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 public class FrostmintBlock extends SlabBlock implements Fallable {
     public FrostmintBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(1.0F, 1.5F).sound(SoundType.STONE).instrument(NoteBlockInstrument.BASS));
+        super(BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(1.0F, 1.5F).sound(BlockSoundSets.STONE).instrument(NoteBlockInstrument.BASS));
     }
 
     @Override
@@ -40,7 +41,7 @@ public class FrostmintBlock extends SlabBlock implements Fallable {
     @Override
     public void onProjectileHit(Level level, BlockState blockState, BlockHitResult blockHitResult, Projectile projectile) {
         BlockPos blockPos = blockHitResult.getBlockPos();
-        while(level.getBlockState(blockPos.below()).is(this) && blockPos.getY() > level.getMinBuildHeight()){
+        while(level.getBlockState(blockPos.below()).is(this) && blockPos.getY() > level.getMinY()){
             blockPos = blockPos.below();
         }
         level.scheduleTick(blockPos, this, this.getDelayAfterPlace());
@@ -49,7 +50,7 @@ public class FrostmintBlock extends SlabBlock implements Fallable {
 
     @Override
     public void tick(BlockState state, ServerLevel level, BlockPos blockPos, RandomSource randomSource) {
-        if ((isFree(level.getBlockState(blockPos.below())) || state.getValue(TYPE) == SlabType.TOP) && blockPos.getY() >= level.getMinBuildHeight()) {
+        if ((isFree(level.getBlockState(blockPos.below())) || state.getValue(TYPE) == SlabType.TOP) && blockPos.getY() >= level.getMinY()) {
             FallingFrostmintEntity.fall(level, blockPos, state);
         }
     }
@@ -69,7 +70,7 @@ public class FrostmintBlock extends SlabBlock implements Fallable {
     }
 
     public void onLand(Level level, BlockPos blockPos, BlockState blockState, BlockState blockState1, FallingBlockEntity fallingBlockEntity) {
-        if(blockState1.getFluidState().getFluidType() == ACFluidRegistry.PURPLE_SODA_FLUID_TYPE.get() && !level.isClientSide){
+        if(blockState1.getFluidState().getFluidType() == ACFluidRegistry.PURPLE_SODA_FLUID_TYPE.get() && !level.isClientSide()){
             FrostmintExplosion explosion = new FrostmintExplosion(level, fallingBlockEntity, blockPos.getX() + 0.5F, blockPos.getY() + 0.5F, blockPos.getZ() + 0.5F, 4.0F, Explosion.BlockInteraction.DESTROY_WITH_DECAY, false);
             explosion.explode();
             explosion.finalizeExplosion(true);

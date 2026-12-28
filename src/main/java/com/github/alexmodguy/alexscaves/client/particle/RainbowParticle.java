@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.client.particle;
 
+import com.github.alexmodguy.alexscaves.lib.client.particle.CustomParticle;
+import net.minecraft.util.RandomSource;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -11,7 +13,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.particle.ParticleGroup;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -28,7 +30,7 @@ import java.util.Optional;
 
 import static net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
 
-public class RainbowParticle extends Particle {
+public class RainbowParticle extends CustomParticle {
     public static final ParticleGroup PARTICLE_GROUP = new ParticleGroup(100);
     private static final RenderType RAINBOW_RENDER_TYPE = ACRenderTypes.getRainbow(Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/particle/rainbow.png"));
     public int rainbowVecCount = 64;
@@ -77,17 +79,16 @@ public class RainbowParticle extends Particle {
         return AABB.INFINITE;
     }
 
-    public void render(VertexConsumer consumer, Camera camera, float partialTick) {
-        MultiBufferSource.BufferSource multibuffersource$buffersource = Minecraft.getInstance().renderBuffers().bufferSource();
-        VertexConsumer vertexconsumer = multibuffersource$buffersource.getBuffer(RAINBOW_RENDER_TYPE);
-        Vec3 cameraPos = camera.getPosition();
+    public void render(MultiBufferSource source, Camera camera, float partialTick) {
+        VertexConsumer vertexconsumer = source.getBuffer(RAINBOW_RENDER_TYPE);
+        Vec3 cameraPos = camera.position();
         PoseStack posestack = new PoseStack();
         posestack.pushPose();
         posestack.translate(origin.x - cameraPos.x, origin.y - cameraPos.y, origin.z - cameraPos.z);
         float f = processAngle((float) angle, partialTick, posestack);
-        posestack.mulPose(Axis.YP.rotation(f  - Mth.HALF_PI));
+        posestack.rotate(Axis.YP.rotation(f  - Mth.HALF_PI));
         scaleRainbow(partialTick, posestack);
-        int j = getLightColor(partialTick);
+        int j = getLightCoords(partialTick);
         int vertIndex = 0;
         float width = getRainbowWidth();
         float alphaLerped = prevAlpha + (alpha - prevAlpha) * partialTick;
@@ -111,7 +112,6 @@ public class RainbowParticle extends Particle {
             vertIndex++;
             posestack.popPose();
         }
-        multibuffersource$buffersource.endBatch();
         posestack.popPose();
 
     }
@@ -128,13 +128,9 @@ public class RainbowParticle extends Particle {
     }
 
     private float calcAlphaForVertex(int vertIndex, float alphaIn) {
-        return Mth.clamp(alphaIn - vertIndex, 0, 1F);
+        return Math.clamp(alphaIn - vertIndex, 0, 1F);
     }
 
-    @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.CUSTOM;
-    }
 
     public void tick() {
         super.tick();
@@ -144,7 +140,7 @@ public class RainbowParticle extends Particle {
         if (left <= fadeSpeed) {
             this.alpha = left / (float) fadeSpeed;
         } else {
-            float ageClamp = Mth.clamp(age / ((float) lifetime - fillSpeed), 0, 1F);
+            float ageClamp = Math.clamp(age / ((float) lifetime - fillSpeed), 0, 1F);
             this.alphaProgression = ageClamp * rainbowVecCount;
         }
 
@@ -161,7 +157,7 @@ public class RainbowParticle extends Particle {
         public Factory() {
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             return new RainbowParticle(worldIn, x, y, z, xSpeed, ySpeed, zSpeed);
         }
     }

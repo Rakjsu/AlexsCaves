@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.AbyssalAltarBlockEntity;
 import com.github.alexmodguy.alexscaves.server.entity.ai.SemiAquaticPathNavigator;
@@ -118,11 +120,11 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
         }
     }
 
-    public static boolean checkDeepOneSpawnRules(EntityType entityType, ServerLevelAccessor level, MobSpawnType mobSpawnType, BlockPos blockPos, RandomSource randomSource) {
+    public static boolean checkDeepOneSpawnRules(EntityType entityType, ServerLevelAccessor level, EntitySpawnReason mobSpawnType, BlockPos blockPos, RandomSource randomSource) {
         if (!level.getFluidState(blockPos.below()).is(FluidTags.WATER)) {
             return false;
         } else {
-            boolean flag = level.getDifficulty() != Difficulty.PEACEFUL && Monster.isDarkEnoughToSpawn(level, blockPos, randomSource) && (mobSpawnType == MobSpawnType.SPAWNER || level.getFluidState(blockPos).is(FluidTags.WATER));
+            boolean flag = level.getDifficulty() != Difficulty.PEACEFUL && Monster.isDarkEnoughToSpawn(level, blockPos, randomSource) && (mobSpawnType == EntitySpawnReason.SPAWNER || level.getFluidState(blockPos).is(FluidTags.WATER));
             return randomSource.nextInt(110) == 0 && blockPos.getY() < level.getSeaLevel() - 80 && flag;
         }
     }
@@ -139,7 +141,7 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
         super.tick();
         prevFishPitch = fishPitch;
         prevSummonedProgress = summonedProgress;
-        boolean water = this.isInWaterOrBubble();
+        boolean water = this.isInWater();
         if (water && this.isLandNavigator) {
             switchNavigator(false);
         }
@@ -149,7 +151,7 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
         float pitchTarget;
         if (isDeepOneSwimming()) {
             pitchTarget = (float) this.getDeltaMovement().y * getPitchScale();
-            if (!level().isClientSide && this.getNavigation().isDone() && this.onGround()) {
+            if (!level().isClientSide() && this.getNavigation().isDone() && this.onGround()) {
                 this.setDeepOneSwimming(false);
             }
         } else {
@@ -159,7 +161,7 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
             if (this.getSummonTime() > 0) {
                 if (summonedProgress < 20.0F) {
                     if (summonedProgress == 0) {
-                        if (!level().isClientSide) {
+                        if (!level().isClientSide()) {
                             this.level().broadcastEntityEvent(this, (byte) 61);
                         }
                         this.playSound(ACSoundRegistry.MAGIC_CONCH_SUMMON.get());
@@ -172,17 +174,17 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
                 }
             }
             if (getSummonTime() > 0) {
-                if (!level().isClientSide) {
+                if (!level().isClientSide()) {
                     setSummonTime(getSummonTime() - 1);
                 }
                 if (getSummonTime() == 0) {
-                    if (!level().isClientSide) {
+                    if (!level().isClientSide()) {
                         this.level().broadcastEntityEvent(this, (byte) 61);
                     }
                     this.playSound(ACSoundRegistry.MAGIC_CONCH_SUMMON.get());
                 }
             } else {
-                if (!level().isClientSide && this.summonedProgress <= 0) {
+                if (!level().isClientSide() && this.summonedProgress <= 0) {
                     this.remove(RemovalReason.DISCARDED);
                 }
             }
@@ -204,7 +206,7 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
         if (tradingLockedTime > 0) {
             tradingLockedTime--;
         }
-        if (!level().isClientSide && this.getAnimation() == getTradingAnimation() && this.getMainHandItem().is(ACTagRegistry.DEEP_ONE_BARTERS)) {
+        if (!level().isClientSide() && this.getAnimation() == getTradingAnimation() && this.getMainHandItem().is(ACTagRegistry.DEEP_ONE_BARTERS)) {
             BlockPos altarPos = getLastAltarPos();
             if (altarPos != null) {
                 Vec3 center = Vec3.atCenterOf(altarPos);
@@ -237,7 +239,7 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
         if (spawnedLootItem && this.getAnimation() != getTradingAnimation()) {
             spawnedLootItem = false;
         }
-        fishPitch = Mth.approachDegrees(fishPitch, Mth.clamp((float) pitchTarget, -1.4F, 1.4F) * -(float) (180F / (float) Math.PI), 5);
+        fishPitch = Mth.approachDegrees(fishPitch, Math.clamp((float) pitchTarget, -1.4F, 1.4F) * -(float) (180F / (float) Math.PI), 5);
         AnimationHandler.INSTANCE.updateAnimations(this);
     }
 
@@ -352,7 +354,7 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
         this.entityData.set(ALTAR_POS, Optional.ofNullable(lastAltarPos));
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         BlockPos lastAltarPos = getLastAltarPos();
         if (lastAltarPos != null) {
@@ -370,18 +372,18 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
         }
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
         if (compound.contains("AltarX") && compound.contains("AltarY") && compound.contains("AltarZ")) {
-            this.setLastAltarPos(new BlockPos(compound.getInt("AltarX"), compound.getInt("AltarY"), compound.getInt("AltarZ")));
+            this.setLastAltarPos(new BlockPos(compound.getIntOr("AltarX", 0), compound.getIntOr("AltarY", 0), compound.getIntOr("AltarZ", 0)));
         }
         if (compound.contains("SwappedItem")) {
-            swappedItem = ItemStack.parseOptional(this.registryAccess(), compound.getCompound("SwappedItem"));
+            swappedItem = ItemStack.parseOptional(this.registryAccess(), compound.getCompoundOrEmpty("SwappedItem"));
         }
-        this.setSummoned(compound.getBoolean("ConchSummoned"));
+        this.setSummoned(compound.getBooleanOr("ConchSummoned", false));
         if (compound.contains("ConchUUID")) {
             this.summonerUUID = compound.getUUID("ConchUUID");
-            this.setSummonTime(compound.getInt("ConchTime"));
+            this.setSummonTime(compound.getIntOr("ConchTime", 0));
         }
     }
 
@@ -416,7 +418,7 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
     }
 
     public void travel(Vec3 travelVector) {
-        if (this.isEffectiveAi() && this.isInWaterOrBubble()) {
+        if (this.isEffectiveAi() && this.isInWater()) {
             this.moveRelative(this.getSpeed(), travelVector);
             Vec3 delta = this.getDeltaMovement();
             if (Double.isNaN(delta.y)) {
@@ -460,7 +462,7 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
     }
 
     public int getReputationOf(UUID playerUUID) {
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             ACWorldData worldData = ACWorldData.get(level());
             return worldData == null ? 0 : worldData.getDeepOneReputation(playerUUID);
         }
@@ -468,7 +470,7 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
     }
 
     public void setReputationOf(UUID playerUUID, int amount) {
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             ACWorldData worldData = ACWorldData.get(level());
             if (worldData != null) {
                 worldData.setDeepOneReputation(playerUUID, amount);
@@ -489,7 +491,7 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
                 if (newReaction == DeepOneReaction.HELPFUL) {
                     ACAdvancementTriggerRegistry.DEEP_ONE_HELPFUL.get().triggerForEntity(player);
                 }
-                player.displayClientMessage(Component.translatable("entity.alexscaves.deep_one.reaction_" + newReaction.toString().toLowerCase(Locale.ROOT)), true);
+                player.sendOverlayMessage(Component.translatable("entity.alexscaves.deep_one.reaction_" + newReaction.toString().toLowerCase(Locale.ROOT)));
             }
         }
     }
@@ -536,7 +538,7 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
     @Override
     public boolean hurt(DamageSource damageSource, float damageValue) {
         boolean sup = super.hurt(damageSource, damageValue);
-        if (sup && damageSource.getEntity() instanceof Player player && !level().isClientSide && !damageSource.is(ACTagRegistry.DEEP_ONE_IGNORES)) {
+        if (sup && damageSource.getEntity() instanceof Player player && !level().isClientSide() && !damageSource.is(ACTagRegistry.DEEP_ONE_IGNORES)) {
             int decrease = -5;
             if (!this.isAlive()) {
                 decrease = -15;
@@ -721,7 +723,7 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
 
         @Override
         protected double getGroundY(Vec3 vec3) {
-            if (isDeepOneSwimming() || !DeepOneBaseEntity.this.isInWaterOrBubble()) {
+            if (isDeepOneSwimming() || !DeepOneBaseEntity.this.isInWater()) {
                 return super.getGroundY(vec3);
             } else {
                 BlockPos blockpos = BlockPos.containing(vec3);

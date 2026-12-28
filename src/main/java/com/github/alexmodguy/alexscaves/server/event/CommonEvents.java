@@ -134,9 +134,9 @@ public class CommonEvents {
                 event.getEntity().spawnAtLocation(new ItemStack(ACBlockRegistry.CARMINE_FROGLIGHT.get()));
             }
         }
-        if (!event.getEntity().level().isClientSide && event.getEntity() instanceof Mob mob && event.getSource() != null && event.getSource().getDirectEntity() instanceof LivingEntity directSource && directSource.getItemInHand(InteractionHand.MAIN_HAND).is(ACItemRegistry.PRIMITIVE_CLUB.get())) {
+        if (!event.getEntity().level().isClientSide() && event.getEntity() instanceof Mob mob && event.getSource() != null && event.getSource().getDirectEntity() instanceof LivingEntity directSource && directSource.getItemInHand(InteractionHand.MAIN_HAND).is(ACItemRegistry.PRIMITIVE_CLUB.get())) {
             // In 1.21, use helper method for enchantment check with data-driven enchantments
-            if (hasEnchantment(directSource.getItemInHand(InteractionHand.MAIN_HAND), event.getEntity().level(), ACEnchantmentRegistry.BONKING) && event.getEntity().level().random.nextFloat() < 0.33F) {
+            if (hasEnchantment(directSource.getItemInHand(InteractionHand.MAIN_HAND), event.getEntity().level(), ACEnchantmentRegistry.BONKING) && event.getEntity().level().getRandom().nextFloat() < 0.33F) {
                 Creeper fakeCreeperForSkullDrop = EntityType.CREEPER.create(mob.level());
                 if (fakeCreeperForSkullDrop != null) {
                     if (event.getEntity().level() instanceof ServerLevel serverLevel) {
@@ -300,7 +300,7 @@ public class CommonEvents {
         if (livingEntity.getItemBySlot(EquipmentSlot.HEAD).is(ACItemRegistry.DIVING_HELMET.get()) && (!livingEntity.isEyeInFluid(FluidTags.WATER) || livingEntity.getVehicle() instanceof SubmarineEntity)) {
             livingEntity.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 810, 0, false, false, true));
         }
-        if (!livingEntity.level().isClientSide && livingEntity instanceof Mob mob && mob.getTarget() instanceof VallumraptorEntity vallumraptor && vallumraptor.getHideFor() > 0) {
+        if (!livingEntity.level().isClientSide() && livingEntity instanceof Mob mob && mob.getTarget() instanceof VallumraptorEntity vallumraptor && vallumraptor.getHideFor() > 0) {
             mob.setTarget(null);
         }
     }
@@ -353,7 +353,7 @@ public class CommonEvents {
         }
         // other players only know about these effects through our own message
         int visualType = event.getEffect().is(ACEffectRegistry.IRRADIATED) ? 0 : event.getEffect().is(ACEffectRegistry.BUBBLED) ? 1 : event.getEffect().is(ACEffectRegistry.MAGNETIZING) ? 2 : event.getEffect().is(ACEffectRegistry.STUNNED) ? 3 : -1;
-        if (visualType != -1 && !event.getEntity().level().isClientSide) {
+        if (visualType != -1 && !event.getEntity().level().isClientSide()) {
             AlexsCaves.sendMSGToAll(new UpdateEffectVisualityEntityMessage(event.getEntity().getId(), event.getEntity().getId(), visualType, 0, true));
         }
     }
@@ -368,7 +368,7 @@ public class CommonEvents {
             event.getEntity().level().playSound(null, event.getEntity().getX(), event.getEntity().getY(), event.getEntity().getZ(), ACSoundRegistry.SUGAR_RUSH_ENTER.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
         }
         // the glow of effects from explosions, clouds and mobs was only sent by a few items
-        if (event.getEffectInstance().is(ACEffectRegistry.IRRADIATED) && !event.getEntity().level().isClientSide) {
+        if (event.getEffectInstance().is(ACEffectRegistry.IRRADIATED) && !event.getEntity().level().isClientSide()) {
             MobEffectInstance added = event.getEffectInstance();
             MobEffectInstance old = event.getOldEffectInstance();
             // things that renew it every tick only need to be sent now and then
@@ -485,7 +485,7 @@ public class CommonEvents {
 
     @SubscribeEvent
     public void playerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
-        if (AlexsCaves.COMMON_CONFIG.warnGenerationIncompatibility.get() && !AlexsCaves.MOD_GENERATION_CONFLICTS.isEmpty() && event.getEntity().level().isClientSide) {
+        if (AlexsCaves.COMMON_CONFIG.warnGenerationIncompatibility.get() && !AlexsCaves.MOD_GENERATION_CONFLICTS.isEmpty() && event.getEntity().level().isClientSide()) {
             for (String modid : AlexsCaves.MOD_GENERATION_CONFLICTS) {
                 if (ModList.get().isLoaded(modid)) {
                     event.getEntity().sendSystemMessage(Component.translatable("alexscaves.startup_warning.generation_incompatible", modid).withStyle(ChatFormatting.RED));
@@ -506,8 +506,8 @@ public class CommonEvents {
                     // In 1.21, broadcastBreakEvent is replaced with onEquippedItemBroken
                     player.onEquippedItemBroken(itemInHand.getItem(), slot);
                     player.playSound(ACSoundRegistry.DISAPPOINTMENT.get());
-                    if (!player.level().isClientSide) {
-                        player.displayClientMessage(Component.translatable("item.alexscaves.natures_compass_warning"), true);
+                    if (!player.level().isClientSide()) {
+                        player.sendOverlayMessage(Component.translatable("item.alexscaves.natures_compass_warning"));
                     }
                 }
             }
@@ -601,7 +601,7 @@ public class CommonEvents {
 
     private static boolean itemTagContainsAC(CompoundTag tag, String tagID, boolean allowUndergroundCabin) {
         if (tag.contains(tagID)) {
-            String resourceLocation = tag.getString(tagID);
+            String resourceLocation = tag.getStringOr(tagID, "");
             return resourceLocation.contains("alexscaves:") && (!allowUndergroundCabin || !resourceLocation.contains("underground_cabin"));
         }
         return false;

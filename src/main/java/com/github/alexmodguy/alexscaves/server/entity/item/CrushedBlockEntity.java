@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.util.MovingBlockData;
 import net.minecraft.core.BlockPos;
@@ -29,12 +31,12 @@ public class CrushedBlockEntity  extends AbstractMovingBlockEntity {
         builder.define(DROP_CHANCE, 1.0F);
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.crushProgress = compound.getFloat("CrushProgress");
+        this.crushProgress = compound.getFloatOr("CrushProgress", 0.0F);
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putFloat("CrushProgress", this.crushProgress);
     }
@@ -44,12 +46,12 @@ public class CrushedBlockEntity  extends AbstractMovingBlockEntity {
         prevCrushProgress = this.crushProgress;
         if (this.crushProgress >= 1.0F) {
             BlockPos pos = BlockPos.containing(this.getX(), this.getBoundingBox().maxY, this.getZ());
-            if (!level().isClientSide && !droppedItems) {
+            if (!level().isClientSide() && !droppedItems) {
                 for (MovingBlockData dataBlock : this.getData()) {
                     BlockPos offset = dataBlock.getOffset();
-                    if (level().random.nextFloat() < this.getDropChance()) {
+                    if (level().getRandom().nextFloat() < this.getDropChance()) {
                         BlockPos dropAtPos = pos.offset(offset);
-                        while (level().getBlockState(dropAtPos).isAir() && dropAtPos.getY() > level().getMinBuildHeight()) {
+                        while (level().getBlockState(dropAtPos).isAir() && dropAtPos.getY() > level().getMinY()) {
                             dropAtPos = dropAtPos.below();
                         }
                         createBlockDropAt(dropAtPos.above(), dataBlock.getState(), dataBlock.blockData);

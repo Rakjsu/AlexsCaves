@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
@@ -84,7 +86,7 @@ public class FerrouslimeEntity extends Monster {
         return Monster.createMonsterAttributes().add(Attributes.ATTACK_DAMAGE, 2.0D).add(Attributes.MOVEMENT_SPEED, 0.35D).add(Attributes.MAX_HEALTH, 10.0D);
     }
 
-    public static boolean checkMagneticCaveSpawnRules(EntityType<? extends Monster> entityType, ServerLevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, RandomSource randomSource) {
+    public static boolean checkMagneticCaveSpawnRules(EntityType<? extends Monster> entityType, ServerLevelAccessor levelAccessor, EntitySpawnReason mobSpawnType, BlockPos blockPos, RandomSource randomSource) {
         return checkAnyLightMonsterSpawnRules(entityType, levelAccessor, mobSpawnType, blockPos, randomSource);
     }
 
@@ -115,8 +117,8 @@ public class FerrouslimeEntity extends Monster {
             if (this.mergeProgress < 5.0F) {
                 this.mergeProgress++;
             } else {
-                this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(Mth.clamp(getHeadCount() * 10, 10, 100));
-                this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(Mth.clamp(getHeadCount() * 2, 2, 10));
+                this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(Math.clamp(getHeadCount() * 10, 10, 100));
+                this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(Math.clamp(getHeadCount() * 2, 2, 10));
                 double d = this.getAttribute(Attributes.MAX_HEALTH).getValue();
                 if(this.getHealth() < d && getHeadCount() > 0){
                     this.heal((float) Math.ceil(d - this.getHealth()));
@@ -138,7 +140,7 @@ public class FerrouslimeEntity extends Monster {
                 attackProgress--;
             }
         }
-        if (level().isClientSide && isAlive()) {
+        if (level().isClientSide() && isAlive()) {
             float slimeSize = getSlimeSize(1);
             for (int i = 0; i < Math.ceil(slimeSize); i++) {
                 double particleX = this.getX() + (random.nextDouble() - 0.5F) * (slimeSize + 1.5F);
@@ -243,16 +245,16 @@ public class FerrouslimeEntity extends Monster {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putInt("HeadCount", this.getHeadCount());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
         if (compound.contains("HeadCount")) {
-            this.setHeadCount(Math.max(1, compound.getInt("HeadCount")));
+            this.setHeadCount(Math.max(1, compound.getIntOr("HeadCount", 0)));
         }
     }
 
@@ -284,7 +286,7 @@ public class FerrouslimeEntity extends Monster {
     }
 
     @javax.annotation.Nullable
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficultyIn, MobSpawnType reason, @javax.annotation.Nullable SpawnGroupData spawnDataIn) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficultyIn, EntitySpawnReason reason, @javax.annotation.Nullable SpawnGroupData spawnDataIn) {
         this.setHeadCount(1 + random.nextInt(2));
         return super.finalizeSpawn(level, difficultyIn, reason, spawnDataIn);
     }

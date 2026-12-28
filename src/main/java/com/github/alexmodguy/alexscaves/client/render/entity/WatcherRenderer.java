@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client.render.entity;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.WatcherModel;
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
@@ -7,12 +8,12 @@ import com.github.alexmodguy.alexscaves.server.entity.living.WatcherEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.LivingEntityRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MobRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.RenderLayer;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -138,9 +139,9 @@ public class WatcherRenderer extends MobRenderer<WatcherEntity, WatcherModel> {
     protected RenderType getRenderType(WatcherEntity entity, boolean visible, boolean invisible, boolean glowing) {
         Identifier resourcelocation = this.getTextureLocation(entity);
         if (visible || invisible) {
-            return RenderType.entityTranslucent(resourcelocation);
+            return RenderTypes.entityTranslucent(resourcelocation);
         }
-        return glowing ? RenderType.outline(resourcelocation) : null;
+        return glowing ? RenderTypes.outline(resourcelocation) : null;
     }
 
     public Identifier getTextureLocation(WatcherEntity entity) {
@@ -157,7 +158,7 @@ public class WatcherRenderer extends MobRenderer<WatcherEntity, WatcherModel> {
             if (entitylivingbaseIn.isInvisible()) {
                 return;
             }
-            VertexConsumer ivertexbuilder1 = bufferIn.getBuffer(RenderType.entityCutoutNoCull(TEXTURE_MOTH));
+            VertexConsumer ivertexbuilder1 = bufferIn.getBuffer(RenderTypes.entityCutout(TEXTURE_MOTH));
             this.getParentModel().renderToBuffer(poseStack, ivertexbuilder1, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), -1);
             VertexConsumer ivertexbuilder2 = bufferIn.getBuffer(ACRenderTypes.getEyesAlphaEnabled(TEXTURE_EYESPOTS));
             this.getParentModel().renderToBuffer(poseStack, ivertexbuilder2, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), ColorUtil.packColor(1.0F, 1.0F, 1.0F, 0.66F));

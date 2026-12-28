@@ -9,9 +9,9 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.Feature;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.FeaturePlaceContext;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.NoneFeatureConfiguration;
 
 public class SundropPatchFeature extends Feature<NoneFeatureConfiguration> {
 
@@ -31,7 +31,7 @@ public class SundropPatchFeature extends Feature<NoneFeatureConfiguration> {
         pillar.set(below);
         for (int i = 0; i < 3 + randomsource.nextInt(4); i++) {
             BlockPos offset = below.offset(randomsource.nextInt(12) - 6, 1, randomsource.nextInt(12) - 6);
-            while (level.isEmptyBlock(offset) && offset.getY() > level.getMinBuildHeight()) {
+            while (level.isEmptyBlock(offset) && offset.getY() > level.getMinY()) {
                 offset = offset.below();
             }
             if (level.getBlockState(offset).isFaceSturdy(level, offset, Direction.UP) && level.getBlockState(offset).is(ACBlockRegistry.BLOCK_OF_FROSTED_CHOCOLATE.get()) && level.isEmptyBlock(offset.above())) {

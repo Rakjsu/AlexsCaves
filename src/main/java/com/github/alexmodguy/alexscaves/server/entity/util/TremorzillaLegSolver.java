@@ -74,7 +74,7 @@ public class TremorzillaLegSolver {
             double posY = entity.getY();
             samplePos = new Vec3(entity.getX() + sideX * (double)this.side + forwardX * (double)this.forward, posY, entity.getZ() + sideZ * (double)this.side + forwardZ * (double)this.forward);
             float settledHeight = this.settle(entity, entity.getX() + sideX * (double)this.side + forwardX * (double)this.forward, posY - 1, entity.getZ() + sideZ * (double)this.side + forwardZ * (double)this.forward, this.height);
-            this.height = Mth.clamp(settledHeight, -this.range * scale, this.range * scale);
+            this.height = Math.clamp(settledHeight, -this.range * scale, this.range * scale);
         }
 
         protected float settle(LivingEntity entity, double x, double y, double z, float height) {
@@ -99,7 +99,7 @@ public class TremorzillaLegSolver {
         protected float getDistance(Level world, BlockPos pos, Vec3 position) {
             BlockState state = world.getBlockState(pos);
             VoxelShape shape = state.getCollisionShape(world, pos);
-            if(pos.getY() < world.getMinBuildHeight()){
+            if(pos.getY() < world.getMinY()){
                 return 0.0F;
             }else if (shape.isEmpty()) {
                 return 1.0F;

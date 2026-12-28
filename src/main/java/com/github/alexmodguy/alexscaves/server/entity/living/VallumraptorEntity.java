@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.block.MultipleDinosaurEggsBlock;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
@@ -237,7 +239,7 @@ public class VallumraptorEntity extends DinosaurEntity implements IAnimatedEntit
         if (this.tickCount % (this.getHideFor() > 0 ? 15 : 100) == 0 && this.getHealth() < this.getMaxHealth()) {
             this.heal(2);
         }
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             puzzledTick(headPuzzleRot);
             if (isStillEnough() && random.nextInt(100) == 0 && this.getAnimation() == NO_ANIMATION && this.getRelaxedFor() <= 0 && !this.isDancing()) {
                 Animation idle;
@@ -261,7 +263,7 @@ public class VallumraptorEntity extends DinosaurEntity implements IAnimatedEntit
         if (this.getAnimation() == ANIMATION_CALL_1 && this.getAnimationTick() == 5 || this.getAnimation() == ANIMATION_CALL_2 && this.getAnimationTick() == 4) {
             actuallyPlayAmbientSound();
         }
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             if (eatHeldItemIn > 0) {
                 eatHeldItemIn--;
             } else if (canTargetItem(this.getMainHandItem())) {
@@ -271,7 +273,7 @@ public class VallumraptorEntity extends DinosaurEntity implements IAnimatedEntit
                 if (stack.is(ACItemRegistry.DINOSAUR_NUGGET.get()) && justLootedChest) {
                     this.setRelaxedForTime(200 + random.nextInt(200));
                 }
-                if (!this.level().isClientSide) {
+                if (!this.level().isClientSide()) {
                     stack.shrink(1);
                 }
                 justLootedChest = false;
@@ -441,14 +443,14 @@ public class VallumraptorEntity extends DinosaurEntity implements IAnimatedEntit
         return new Animation[]{ANIMATION_CALL_1, ANIMATION_CALL_2, ANIMATION_SCRATCH_1, ANIMATION_SCRATCH_2, ANIMATION_SHAKE, ANIMATION_STARTLEAP, ANIMATION_MELEE_BITE, ANIMATION_MELEE_SLASH_1, ANIMATION_MELEE_SLASH_2, ANIMATION_GRAB};
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setElder(compound.getBoolean("Elder"));
-        this.setRelaxedForTime(compound.getInt("RelaxedTime"));
-        this.justLootedChest = compound.getBoolean("JustLootedChest");
+        this.setElder(compound.getBooleanOr("Elder", false));
+        this.setRelaxedForTime(compound.getIntOr("RelaxedTime", 0));
+        this.justLootedChest = compound.getBooleanOr("JustLootedChest", false);
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("Elder", this.isElder());
         compound.putInt("RelaxedTime", this.getRelaxedFor());
@@ -456,7 +458,7 @@ public class VallumraptorEntity extends DinosaurEntity implements IAnimatedEntit
     }
 
     @javax.annotation.Nullable
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficultyIn, MobSpawnType reason, @javax.annotation.Nullable SpawnGroupData spawnDataIn) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficultyIn, EntitySpawnReason reason, @javax.annotation.Nullable SpawnGroupData spawnDataIn) {
         if (spawnDataIn instanceof AgeableMob.AgeableMobGroupData) {
             AgeableMob.AgeableMobGroupData data = (AgeableMob.AgeableMobGroupData) spawnDataIn;
             if (data.getGroupSize() == 0) {
@@ -477,7 +479,7 @@ public class VallumraptorEntity extends DinosaurEntity implements IAnimatedEntit
     public void playAmbientSound() {
         if (this.getRelaxedFor() > 0) {
             super.playAmbientSound();
-        } else if (this.getAnimation() == NO_ANIMATION && !level().isClientSide) {
+        } else if (this.getAnimation() == NO_ANIMATION && !level().isClientSide()) {
             this.setAnimation(random.nextBoolean() && !this.isInSittingPose() ? ANIMATION_CALL_2 : ANIMATION_CALL_1);
         }
     }
@@ -583,7 +585,7 @@ public class VallumraptorEntity extends DinosaurEntity implements IAnimatedEntit
             this.setAnimation(ANIMATION_GRAB);
         }
         if (this.getAnimation() == ANIMATION_GRAB && this.getAnimationTick() > 15) {
-            if (!this.getItemInHand(InteractionHand.MAIN_HAND).isEmpty() && !this.level().isClientSide) {
+            if (!this.getItemInHand(InteractionHand.MAIN_HAND).isEmpty() && !this.level().isClientSide()) {
                 this.spawnAtLocation(this.getItemInHand(InteractionHand.MAIN_HAND), 0.0F);
             }
             this.take(e, 1);

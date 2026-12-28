@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.client.particle;
 
+import com.github.alexmodguy.alexscaves.lib.client.particle.TextureSheetParticle;
+import net.minecraft.util.RandomSource;
 import com.github.alexmodguy.alexscaves.client.render.entity.LuxtructosaurusRenderer;
 import com.github.alexmodguy.alexscaves.server.entity.living.LuxtructosaurusEntity;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -37,7 +39,7 @@ public class LuxtructosaurusSpitParticle extends TextureSheetParticle {
     }
 
     public float getQuadSize(float f) {
-        return this.quadSize * Mth.clamp(((float) this.age + f) / (float) this.lifetime * 32.0F, 0.0F, 1.0F);
+        return this.quadSize * Math.clamp(((float) this.age + f) / (float) this.lifetime * 32.0F, 0.0F, 1.0F);
     }
 
     public void tick() {
@@ -65,7 +67,7 @@ public class LuxtructosaurusSpitParticle extends TextureSheetParticle {
         return this.age < this.lifetime * 0.25F;
     }
 
-    public int getLightColor(float partialTicks) {
+    public int getLightCoords(float partialTicks) {
         return 240;
     }
     public void setInMouthPos(float partialTick) {
@@ -79,8 +81,8 @@ public class LuxtructosaurusSpitParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_LIT;
+    protected SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.OPAQUE;
     }
 
 
@@ -91,7 +93,7 @@ public class LuxtructosaurusSpitParticle extends TextureSheetParticle {
             this.spriteSet = spriteSet;
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             LuxtructosaurusSpitParticle particle = new LuxtructosaurusSpitParticle(worldIn, x, y, z, (int) xSpeed, spriteSet);
             return particle;
         }

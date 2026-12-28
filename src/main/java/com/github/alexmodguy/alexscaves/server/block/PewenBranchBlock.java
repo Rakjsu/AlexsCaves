@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import com.google.common.collect.Maps;
 import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
@@ -55,7 +56,7 @@ public class PewenBranchBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     public SoundType getSoundType(BlockState state, LevelReader level, BlockPos pos, @Nullable Entity entity) {
-        return state.getValue(PINES) ? SoundType.GRASS : super.getSoundType(state, level, pos, entity);
+        return state.getValue(PINES) ? BlockSoundSets.GRASS : super.getSoundType(state, level, pos, entity);
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter getter, BlockPos pos, CollisionContext context) {

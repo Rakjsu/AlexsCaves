@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.server.entity.ai.AnimalRandomlySwimGoal;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.component.CustomData;
@@ -126,7 +128,7 @@ public class GossamerWormEntity extends WaterAnimal implements Bucketable {
         this.yBodyRot = Mth.approachDegrees(this.yBodyRotO, yBodyRot, getHeadRotSpeed());
         fakeYRot = Mth.approachDegrees(fakeYRot, this.yBodyRot, 10);
         this.tickMultipart();
-        float targetPitch = isInWaterOrBubble() ? Mth.clamp((float) this.getDeltaMovement().y * 25, -1.4F, 1.4F) * -(float) (180F / (float) Math.PI) : 0;
+        float targetPitch = isInWater() ? Math.clamp((float) this.getDeltaMovement().y * 25, -1.4F, 1.4F) * -(float) (180F / (float) Math.PI) : 0;
         fishPitch = Mth.approachDegrees(fishPitch, targetPitch, 1);
         if (fleeFor > 0) {
             fleeFor--;
@@ -134,7 +136,7 @@ public class GossamerWormEntity extends WaterAnimal implements Bucketable {
                 hurtPos = null;
             }
         }
-        boolean grounded = !isInWaterOrBubble();
+        boolean grounded = !isInWater();
         if (grounded && squishProgress < 5F) {
             squishProgress++;
         }
@@ -216,7 +218,7 @@ public class GossamerWormEntity extends WaterAnimal implements Bucketable {
     }
 
     public void travel(Vec3 travelVector) {
-        if (this.isEffectiveAi() && this.isInWaterOrBubble()) {
+        if (this.isEffectiveAi() && this.isInWater()) {
             this.moveRelative(this.getSpeed(), travelVector);
             Vec3 delta = this.getDeltaMovement();
             this.move(MoverType.SELF, delta);
@@ -236,13 +238,13 @@ public class GossamerWormEntity extends WaterAnimal implements Bucketable {
         return sup;
     }
 
-    public static boolean checkGossamerWormSpawnRules(EntityType<? extends LivingEntity> type, ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource randomSource) {
+    public static boolean checkGossamerWormSpawnRules(EntityType<? extends LivingEntity> type, ServerLevelAccessor level, EntitySpawnReason spawnType, BlockPos pos, RandomSource randomSource) {
         return level.getFluidState(pos).is(FluidTags.WATER) && pos.getY() < level.getSeaLevel() - 25 && randomSource.nextInt(3) == 0;
     }
 
     private void doInitialPosing(LevelAccessor world) {
         BlockPos down = this.blockPosition();
-        while (!world.getFluidState(down).isEmpty() && down.getY() > world.getMinBuildHeight()) {
+        while (!world.getFluidState(down).isEmpty() && down.getY() > world.getMinY()) {
             down = down.below();
         }
         float f = this.blockPosition().getY() - down.getY();
@@ -250,8 +252,8 @@ public class GossamerWormEntity extends WaterAnimal implements Bucketable {
     }
 
     @javax.annotation.Nullable
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor worldIn, DifficultyInstance difficultyIn, MobSpawnType reason, @javax.annotation.Nullable SpawnGroupData spawnDataIn) {
-        if (reason == MobSpawnType.NATURAL) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor worldIn, DifficultyInstance difficultyIn, EntitySpawnReason reason, @javax.annotation.Nullable SpawnGroupData spawnDataIn) {
+        if (reason == EntitySpawnReason.NATURAL) {
             doInitialPosing(worldIn);
         }
         return super.finalizeSpawn(worldIn, difficultyIn, reason, spawnDataIn);
@@ -272,14 +274,14 @@ public class GossamerWormEntity extends WaterAnimal implements Bucketable {
         return allParts;
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("FromBucket", this.fromBucket());
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setFromBucket(compound.getBoolean("FromBucket"));
+        this.setFromBucket(compound.getBooleanOr("FromBucket", false));
     }
 
     @Override
@@ -317,7 +319,7 @@ public class GossamerWormEntity extends WaterAnimal implements Bucketable {
     @Override
     public void loadFromBucketTag(@Nonnull CompoundTag compound) {
         if (compound.contains("FishBucketTag")) {
-            this.readAdditionalSaveData(compound.getCompound("FishBucketTag"));
+            this.readAdditionalSaveData(compound.getCompoundOrEmpty("FishBucketTag"));
         }
         this.setAirSupply(2000);
     }

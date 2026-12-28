@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.message.MultipartEntityMessage;
 import net.minecraft.nbt.CompoundTag;
@@ -48,7 +50,7 @@ public class HullbreakerPartEntity extends PartEntity<HullbreakerEntity> {
             return InteractionResult.PASS;
         } else {
             this.playSound(SoundEvents.ITEM_BREAK);
-            if (player.level().isClientSide) {
+            if (player.level().isClientSide()) {
                 AlexsCaves.sendMSGToServer(new MultipartEntityMessage(parent.getId(), player.getId(), 0));
             }
             return parent.interact(player, hand);
@@ -81,7 +83,7 @@ public class HullbreakerPartEntity extends PartEntity<HullbreakerEntity> {
         }
         if (!this.isInvulnerableTo(source) && parent != null) {
             Entity player = source.getEntity();
-            if (player != null && player.level().isClientSide) {
+            if (player != null && player.level().isClientSide()) {
                 AlexsCaves.sendMSGToServer(new MultipartEntityMessage(parent.getId(), player.getId(), 1));
             }
         }
@@ -99,12 +101,12 @@ public class HullbreakerPartEntity extends PartEntity<HullbreakerEntity> {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compound) {
+    protected void readAdditionalSaveData(ValueInput compound) {
 
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compound) {
+    protected void addAdditionalSaveData(ValueOutput compound) {
 
     }
 

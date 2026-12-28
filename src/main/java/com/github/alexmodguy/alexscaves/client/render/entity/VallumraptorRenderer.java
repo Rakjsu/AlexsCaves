@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client.render.entity;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.VallumraptorModel;
 import com.github.alexmodguy.alexscaves.server.entity.living.VallumraptorEntity;
@@ -7,11 +8,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ItemInHandRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MobRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.RenderLayer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -60,7 +61,7 @@ public class VallumraptorRenderer extends MobRenderer<VallumraptorEntity, Vallum
     protected RenderType getRenderType(VallumraptorEntity entity, boolean defColor, boolean invis, boolean v) {
         if (entity.getHideProgress(1.0F) > 0.0F) {
             Identifier resourcelocation = this.getTextureLocation(entity);
-            return RenderType.entityTranslucent(resourcelocation);
+            return RenderTypes.entityTranslucent(resourcelocation);
         } else {
             return super.getRenderType(entity, defColor, invis, v);
         }
@@ -87,8 +88,8 @@ public class VallumraptorRenderer extends MobRenderer<VallumraptorEntity, Vallum
                     matrixStackIn.translate(0.0D, 0.1F, -0.6D);
                 }
                 matrixStackIn.translate(left ? -0.2F : 0.2F, 0.2F, -0.3F);
-                matrixStackIn.mulPose(Axis.XP.rotationDegrees(180));
-                matrixStackIn.mulPose(Axis.ZP.rotationDegrees(-10));
+                matrixStackIn.rotate(Axis.XP.rotationDegrees(180));
+                matrixStackIn.rotate(Axis.ZP.rotationDegrees(-10));
                 ItemInHandRenderer renderer = Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer();
                 renderer.renderItem(entitylivingbaseIn, itemstack, ItemDisplayContext.GROUND, false, matrixStackIn, bufferIn, packedLightIn);
                 matrixStackIn.popPose();

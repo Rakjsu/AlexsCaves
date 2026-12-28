@@ -10,10 +10,10 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-import net.minecraft.client.renderer.entity.EntityRenderer;
-import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.EntityRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.RenderLayer;
 import net.minecraft.world.entity.Entity;
 
 public class TremorzillaRiderLayer extends RenderLayer<TremorzillaEntity, TremorzillaModel> {
@@ -34,8 +34,8 @@ public class TremorzillaRiderLayer extends RenderLayer<TremorzillaEntity, Tremor
                 poseStack.pushPose();
                 getParentModel().translateToNeck(poseStack);
                 poseStack.translate(0, 0.5F - burnProgress * 0.5F - swimProgress * 0.5F, 0.35F - burnProgress * 0.5F - swimProgress * 0.5F);
-                poseStack.mulPose(Axis.XN.rotationDegrees(190F - burnProgress * 40));
-                poseStack.mulPose(Axis.YN.rotationDegrees(360 - bodyYaw));
+                poseStack.rotate(Axis.XN.rotationDegrees(190F - burnProgress * 40));
+                poseStack.rotate(Axis.YN.rotationDegrees(360 - bodyYaw));
                 AlexsCaves.PROXY.releaseRenderingEntity(passenger.getUUID());
                 renderPassenger(passenger, 0, 0, 0, 0, partialTicks, poseStack, bufferIn, packedLightIn);
                 AlexsCaves.PROXY.blockRenderingEntity(passenger.getUUID());

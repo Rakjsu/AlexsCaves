@@ -5,7 +5,7 @@ import com.github.alexmodguy.alexscaves.client.model.SweetishFishModel;
 import com.github.alexmodguy.alexscaves.server.entity.living.SweetishFishEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MobRenderer;
 import net.minecraft.resources.Identifier;
 
 public class SweetishFishRenderer extends MobRenderer<SweetishFishEntity, SweetishFishModel> {

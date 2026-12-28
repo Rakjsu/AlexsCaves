@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.living.GumbeeperEntity;
 import com.github.alexmodguy.alexscaves.server.entity.living.LicowitchEntity;
@@ -53,7 +55,7 @@ public class GumballEntity extends ThrowableProjectile {
 
         public GumballEntity(EntityType entityType, Level level) {
             super(entityType, level);
-            this.setColor(level.random.nextInt(12));
+            this.setColor(level.getRandom().nextInt(12));
         }
 
         public GumballEntity(Level level, LivingEntity shooter) {
@@ -95,7 +97,7 @@ public class GumballEntity extends ThrowableProjectile {
     public void tick() {
         super.tick();
         prevExplodeProgress = explodeProgress;
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             if (this.lSteps > 0) {
                 double d5 = this.getX() + (this.lx - this.getX()) / (double) this.lSteps;
                 double d6 = this.getY() + (this.ly - this.getY()) / (double) this.lSteps;
@@ -113,7 +115,7 @@ public class GumballEntity extends ThrowableProjectile {
         }
         if(this.isExplosive() && this.getBounces() >= this.getMaximumBounces()){
             if(explodeProgress > 20.0F){
-                if(!level().isClientSide){
+                if(!level().isClientSide()){
                     this.level().explode(this.getOwner(), this.getX(), this.getY() + 0.5F, this.getZ(), (float)2.0, false, Level.ExplosionInteraction.NONE);
                     this.discard();
                 }
@@ -146,7 +148,7 @@ public class GumballEntity extends ThrowableProjectile {
             }
             if(nearestBounceTarget != null){
                 flag = true;
-                if(!level().isClientSide){
+                if(!level().isClientSide()){
                     this.setBounces(this.getBounces() + 1);
                 }
                 if(this.getBounces() > this.getMaximumBounces()){
@@ -177,7 +179,7 @@ public class GumballEntity extends ThrowableProjectile {
                     z = -z * 0.8F;
                     break;
             }
-            if(!level().isClientSide){
+            if(!level().isClientSide()){
                 this.setBounces(this.getBounces() + 1);
             }
             if(this.getBounces() > this.getMaximumBounces()){
@@ -295,14 +297,14 @@ public class GumballEntity extends ThrowableProjectile {
         }
     }
 
-    protected void addAdditionalSaveData(CompoundTag compoundTag) {
+    protected void addAdditionalSaveData(ValueOutput compoundTag) {
         super.addAdditionalSaveData(compoundTag);
         compoundTag.putInt("Color", this.getColor());
     }
 
-    protected void readAdditionalSaveData(CompoundTag compoundTag) {
+    protected void readAdditionalSaveData(ValueInput compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.setColor(compoundTag.getInt("Color"));
+        this.setColor(compoundTag.getIntOr("Color", 0));
     }
 
     public float getExplodeProgress(float partialTicks) {

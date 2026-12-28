@@ -16,8 +16,8 @@ import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.StructureMode;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.Feature;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
@@ -36,7 +36,7 @@ public class UndergroundRuinsFeature extends Feature<UndergroundRuinsFeatureConf
     public boolean place(FeaturePlaceContext<UndergroundRuinsFeatureConfiguration> context) {
         RandomSource randomsource = context.random();
         WorldGenLevel level = context.level();
-        BlockPos chunkCenter = context.origin().atY(level.getMinBuildHeight() + 3);
+        BlockPos chunkCenter = context.origin().atY(level.getMinY() + 3);
         List<BlockPos> genPos = new ArrayList<>();
         int surface = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, chunkCenter.getX(), chunkCenter.getZ()) - 5;
         int j = 0;
@@ -64,13 +64,13 @@ public class UndergroundRuinsFeature extends Feature<UndergroundRuinsFeatureConf
         StructureTemplateManager structuretemplatemanager = level.getLevel().getServer().getStructureManager();
         StructureTemplate structuretemplate = structuretemplatemanager.getOrCreate(config.structures.get(i));
         ChunkPos chunkpos = new ChunkPos(blockpos);
-        BoundingBox boundingbox = new BoundingBox(chunkpos.getMinBlockX() - 16, level.getMinBuildHeight(), chunkpos.getMinBlockZ() - 16, chunkpos.getMaxBlockX() + 16, level.getMaxBuildHeight(), chunkpos.getMaxBlockZ() + 16);
+        BoundingBox boundingbox = new BoundingBox(chunkpos.getMinBlockX() - 16, level.getMinY(), chunkpos.getMinBlockZ() - 16, chunkpos.getMaxBlockX() + 16, (level.getMaxY() + 1), chunkpos.getMaxBlockZ() + 16);
         StructurePlaceSettings structureplacesettings = (new StructurePlaceSettings()).setRotation(rotation).setBoundingBox(boundingbox).setRandom(randomsource);
         structureplacesettings = modifyPlacementSettings(structureplacesettings);
         Vec3i vec3i = structuretemplate.getSize(rotation);
         BlockPos blockpos1 = blockpos.offset(-vec3i.getX() / 2, 0, -vec3i.getZ() / 2);
         int replaceDown = 0;
-        while (skipsOver(level.getBlockState(blockpos1), replaceDown) && blockpos1.getY() < level.getMinBuildHeight()) {
+        while (skipsOver(level.getBlockState(blockpos1), replaceDown) && blockpos1.getY() < level.getMinY()) {
             blockpos1 = blockpos1.below();
             replaceDown++;
         }

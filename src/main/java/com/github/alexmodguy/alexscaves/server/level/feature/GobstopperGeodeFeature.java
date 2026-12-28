@@ -13,9 +13,9 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.Feature;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.FeaturePlaceContext;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.NoneFeatureConfiguration;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -57,7 +57,7 @@ public class GobstopperGeodeFeature extends Feature<NoneFeatureConfiguration> {
                             continue;
                         }else if(exteriorShellBy < width){
                             int gradientBy = (int)((exteriorShellBy / (float)width) * GRADIENT_BLOCKS.length);
-                            BlockState gradientState = GRADIENT_BLOCKS[Mth.clamp(gradientBy, 0, GRADIENT_BLOCKS.length - 1)].defaultBlockState();
+                            BlockState gradientState = GRADIENT_BLOCKS[Math.clamp(gradientBy, 0, GRADIENT_BLOCKS.length - 1)].defaultBlockState();
                             level.setBlock(pos1, gradientState, 3);
                         }else if(randomSource.nextFloat() < 0.95F && sprinkleNoise < 0.9 && taxicab < width * 3 - 1 && !(Math.abs(x) == Math.abs(y) && Math.abs(x) == width || Math.abs(x) == Math.abs(z) && Math.abs(x) == width || Math.abs(y) == Math.abs(z) && Math.abs(y) == width)){
                             BlockState exteriorState = ACBlockRegistry.WHITE_ROCK_CANDY.get().defaultBlockState();

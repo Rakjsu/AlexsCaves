@@ -5,8 +5,8 @@ import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.FeaturePlaceContext;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.NoneFeatureConfiguration;
 
 public class LicorootTreeWithSproutsFeature extends LicorootTreeFeature {
 
@@ -25,7 +25,7 @@ public class LicorootTreeWithSproutsFeature extends LicorootTreeFeature {
             for (int i = 0; i < 3 + randomSource.nextInt(4); i++) {
                 branchPos.set(pos);
                 branchPos.move(randomSource.nextInt(12) - 6, randomSource.nextInt(12), randomSource.nextInt(12) - 6);
-                while (level.isEmptyBlock(branchPos) && branchPos.getY() > level.getMinBuildHeight()) {
+                while (level.isEmptyBlock(branchPos) && branchPos.getY() > level.getMinY()) {
                     branchPos.move(0, -1, 0);
                 }
                 if (level.getBlockState(branchPos).isCollisionShapeFullBlock(level, branchPos)) {

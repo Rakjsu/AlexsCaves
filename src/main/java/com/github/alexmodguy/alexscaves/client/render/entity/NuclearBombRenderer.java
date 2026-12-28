@@ -6,9 +6,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -35,7 +35,7 @@ public class NuclearBombRenderer extends EntityRenderer<NuclearBombEntity> {
         float progress = (entity.getTime() + partialTicks) / NuclearBombEntity.MAX_TIME;
         float expandScale = 1F + (float) Math.sin(progress * progress * Math.PI) * 0.5F;
         poseStack.pushPose();
-        poseStack.mulPose(Axis.YP.rotationDegrees((float) (Math.cos((double) entity.tickCount * 3.25D) * 1.2F * progress * Math.PI)));
+        poseStack.rotate(Axis.YP.rotationDegrees((float) (Math.cos((double) entity.tickCount * 3.25D) * 1.2F * progress * Math.PI)));
         poseStack.scale(1F + progress * 0.03F, 1, 1F + progress * 0.03F);
         poseStack.pushPose();
         poseStack.scale(expandScale, expandScale - progress * 0.3F, expandScale);
@@ -70,9 +70,9 @@ public class NuclearBombRenderer extends EntityRenderer<NuclearBombEntity> {
             float f;
             float f1;
             float f2;
-            f = Mth.clamp(p_111061_, 0.0F, 1.0F);
-            f1 = Mth.clamp(p_111062_, 0.0F, 1.0F);
-            f2 = Mth.clamp(p_111063_, 0.0F, 1.0F);
+            f = Math.clamp(p_111061_, 0.0F, 1.0F);
+            f1 = Math.clamp(p_111062_, 0.0F, 1.0F);
+            f2 = Math.clamp(p_111063_, 0.0F, 1.0F);
             p_111060_.putBulkData(p_111059_, bakedquad, f, f1, f2, 1.0F, p_111065_, p_111066_);
         }
 

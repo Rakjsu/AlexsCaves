@@ -10,8 +10,8 @@ import com.github.alexmodguy.alexscaves.server.entity.item.DinosaurSpiritEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
@@ -43,13 +43,13 @@ public class DinosaurSpiritRenderer  extends EntityRenderer<DinosaurSpiritEntity
                 double d1 = playerPos.z - dinoPos.z;
                 double d2 = playerPos.x - dinoPos.x;
                 float f = (-((float) Mth.atan2(d2, d1)) * (180F / (float) Math.PI));
-                poseStack.mulPose(Axis.YP.rotationDegrees(-f));
+                poseStack.rotate(Axis.YP.rotationDegrees(-f));
             }
         }else{
-            poseStack.mulPose(Axis.YP.rotationDegrees(180 - entityIn.getViewYRot(partialTicks)));
+            poseStack.rotate(Axis.YP.rotationDegrees(180 - entityIn.getViewYRot(partialTicks)));
         }
         poseStack.scale(-1.0F, -1.0F, 1.0F);
-        poseStack.mulPose(Axis.XN.rotationDegrees(entityIn.getViewXRot(partialTicks)));
+        poseStack.rotate(Axis.XN.rotationDegrees(entityIn.getViewXRot(partialTicks)));
         VertexConsumer ivertexbuilder;
         float ghostAlpha = entityIn.getFadeIn(partialTicks);
         boolean prevBaby;

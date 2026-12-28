@@ -12,10 +12,10 @@ import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-import net.minecraft.client.renderer.entity.EntityRenderer;
-import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.EntityRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.RenderLayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 
@@ -33,9 +33,9 @@ public class GummyBearHeldMobLayer extends RenderLayer<GummyBearEntity, GummyBea
             matrixStackIn.pushPose();
             getParentModel().translateToHand(HumanoidArm.RIGHT, matrixStackIn);
             matrixStackIn.translate(0.1F * bear.getScale(), 0.7F * bear.getScale(), -0.3F * bear.getScale());
-            matrixStackIn.mulPose(Axis.XN.rotationDegrees(180F));
-            matrixStackIn.mulPose(Axis.YN.rotationDegrees(-90F));
-            matrixStackIn.mulPose(Axis.XN.rotationDegrees(-10F));
+            matrixStackIn.rotate(Axis.XN.rotationDegrees(180F));
+            matrixStackIn.rotate(Axis.YN.rotationDegrees(-90F));
+            matrixStackIn.rotate(Axis.XN.rotationDegrees(-10F));
             if (!AlexsCaves.PROXY.isFirstPersonPlayer(heldMob)) {
                 renderEntity(heldMob, 0, 0, 0, 0, partialTicks, matrixStackIn, bufferIn, packedLightIn);
             }

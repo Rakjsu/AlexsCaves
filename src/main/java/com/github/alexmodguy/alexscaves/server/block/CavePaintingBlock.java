@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import com.mojang.serialization.MapCodec;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import net.minecraft.util.Util;
@@ -18,7 +19,7 @@ public class CavePaintingBlock extends DirectionalBlock {
     private static String id = Util.makeDescriptionId("block", Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "cave_painting"));
 
     public CavePaintingBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_YELLOW).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(1.2F, 4.5F).sound(SoundType.DRIPSTONE_BLOCK));
+        super(BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_YELLOW).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(1.2F, 4.5F).sound(BlockSoundSets.DRIPSTONE_BLOCK));
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.SOUTH));
     }
 

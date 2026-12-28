@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.entity.ai.*;
 import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
@@ -90,7 +92,7 @@ public class DeepOneKnightEntity extends DeepOneBaseEntity {
     public void tick() {
         super.tick();
         LivingEntity target = getTarget();
-        if ((target == null || !target.isAlive()) && !level().isClientSide && lastThrownTrident != null) {
+        if ((target == null || !target.isAlive()) && !level().isClientSide() && lastThrownTrident != null) {
             pickUpTrident();
         }
     }
@@ -120,7 +122,7 @@ public class DeepOneKnightEntity extends DeepOneBaseEntity {
     }
 
     protected boolean pickUpTrident() {
-        if (lastThrownTrident != null && !level().isClientSide) {
+        if (lastThrownTrident != null && !level().isClientSide()) {
             if (((ServerLevel) level()).getEntity(lastThrownTrident) instanceof ThrownTrident trident) {
                 if (this.distanceTo(trident) < 2.0D) {
                     if (this.getAnimation() == NO_ANIMATION) {
@@ -205,21 +207,21 @@ public class DeepOneKnightEntity extends DeepOneBaseEntity {
         melee = random.nextBoolean();
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         if (this.lastThrownTrident != null) {
             compound.putUUID("LastTridentUUID", this.lastThrownTrident);
         }
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
         if (compound.hasUUID("LastTridentUUID")) {
             this.lastThrownTrident = compound.getUUID("LastTridentUUID");
         }
     }
 
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance difficultyInstance, MobSpawnType mobSpawnType, @Nullable SpawnGroupData spawnGroupData) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance difficultyInstance, EntitySpawnReason mobSpawnType, @Nullable SpawnGroupData spawnGroupData) {
         spawnGroupData = super.finalizeSpawn(serverLevelAccessor, difficultyInstance, mobSpawnType, spawnGroupData);
         this.setItemSlot(EquipmentSlot.MAINHAND, random.nextFloat() > 0.7 ? new ItemStack(ACItemRegistry.ORTHOLANCE.get()) : new ItemStack(Items.TRIDENT));
         return spawnGroupData;

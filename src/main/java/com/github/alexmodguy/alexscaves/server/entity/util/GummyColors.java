@@ -19,7 +19,7 @@ public enum GummyColors {
     );
 
     public static GummyColors fromOrdinal(int gummyColor) {
-        return GummyColors.values()[Mth.clamp(gummyColor, 0, GummyColors.values().length - 1)];
+        return GummyColors.values()[Math.clamp(gummyColor, 0, GummyColors.values().length - 1)];
     }
 
     public static GummyColors getRandom(RandomSource randomSource, boolean init){

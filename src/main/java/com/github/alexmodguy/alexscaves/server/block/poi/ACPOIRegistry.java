@@ -13,7 +13,6 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.Set;
-import net.neoforged.neoforge.registries.DeferredHolder;
 
 public class ACPOIRegistry {
 

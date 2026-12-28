@@ -4,10 +4,10 @@ import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.NucleeperModel;
 import com.github.alexmodguy.alexscaves.server.entity.living.NucleeperEntity;
 import net.minecraft.client.model.monster.creeper.CreeperModel;
-import net.minecraft.client.model.EntityModel;
+import com.github.alexmodguy.alexscaves.lib.client.model.basic.BasicEntityModel;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.entity.RenderLayerParent;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.EnergySwirlLayer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.monster.Creeper;
@@ -28,7 +28,7 @@ public class NucleeperEnergySwirlLayer  extends EnergySwirlLayer<NucleeperEntity
         return POWER_LOCATION;
     }
 
-    protected EntityModel<NucleeperEntity> model() {
+    protected BasicEntityModel<NucleeperEntity> model() {
         return this.model;
     }
 }

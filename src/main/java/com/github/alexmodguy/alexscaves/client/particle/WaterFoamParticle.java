@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.client.particle;
 
+import com.github.alexmodguy.alexscaves.lib.client.particle.TextureSheetParticle;
+import net.minecraft.util.RandomSource;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.client.renderer.BiomeColors;
@@ -22,7 +24,7 @@ public class WaterFoamParticle extends TextureSheetParticle {
         this.zd = zSpeed;
         this.setSize(0.35F, 0.35F);
         this.setColor(1F, 1F, 1F);
-        this.quadSize = 0.3F + world.random.nextFloat() * 0.3F;
+        this.quadSize = 0.3F + world.getRandom().nextFloat() * 0.3F;
         this.lifetime = (int) (Math.random() * 5.0D) + 4;
         this.setFadeColor(BiomeColors.getAverageWaterColor(level, BlockPos.containing(x, y, z)));
         this.friction = 0.9F;
@@ -58,12 +60,12 @@ public class WaterFoamParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    protected SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
     public float getQuadSize(float scaleFactor) {
-        return this.quadSize * Mth.clamp(((float) this.age + scaleFactor) / (float) this.lifetime * 4.0F, 0.0F, 1.0F);
+        return this.quadSize * Math.clamp(((float) this.age + scaleFactor) / (float) this.lifetime * 4.0F, 0.0F, 1.0F);
     }
 
     @OnlyIn(Dist.CLIENT)
@@ -74,7 +76,7 @@ public class WaterFoamParticle extends TextureSheetParticle {
             this.spriteSet = spriteSet;
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             WaterFoamParticle particle = new WaterFoamParticle(worldIn, x, y, z, xSpeed, ySpeed, zSpeed);
             particle.pickSprite(spriteSet);
             return particle;

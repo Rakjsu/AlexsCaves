@@ -9,7 +9,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
@@ -55,21 +55,21 @@ public class ShotGumItem extends Item implements UpdatesStackTags, AlwaysCombina
 
     public static float getLerpedShootTime(ItemStack stack, float f) {
         CompoundTag compoundtag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        float prev = (float) compoundtag.getInt("PrevShootTime");
-        float current = (float) compoundtag.getInt("ShootTime");
+        float prev = (float) compoundtag.getIntOr("PrevShootTime", 0);
+        float current = (float) compoundtag.getIntOr("ShootTime", 0);
         return prev + f * (current - prev);
     }
 
     public static float getLerpedCrankAngle(ItemStack stack, float f) {
         CompoundTag compoundtag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        float prev = compoundtag.getFloat("PrevCrankAngle");
-        float current = compoundtag.getFloat("CrankAngle");
+        float prev = compoundtag.getFloatOr("PrevCrankAngle", 0.0F);
+        float current = compoundtag.getFloatOr("CrankAngle", 0.0F);
         return prev + f * (current - prev);
     }
 
     public static int getShootTime(ItemStack stack) {
         CompoundTag compoundtag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        return compoundtag.getInt("ShootTime");
+        return compoundtag.getIntOr("ShootTime", 0);
     }
 
     public static void setShootTime(ItemStack stack, int i) {
@@ -80,7 +80,7 @@ public class ShotGumItem extends Item implements UpdatesStackTags, AlwaysCombina
 
     public static float getCrankAngle(ItemStack stack) {
         CompoundTag compoundtag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        return compoundtag.getFloat("CrankAngle");
+        return compoundtag.getFloatOr("CrankAngle", 0.0F);
     }
 
     public static void setCrankAngle(ItemStack stack, float angle) {
@@ -91,7 +91,7 @@ public class ShotGumItem extends Item implements UpdatesStackTags, AlwaysCombina
 
     public static int getGumballsLeft(ItemStack stack) {
         CompoundTag compoundtag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        return compoundtag.contains("Gumballs") ? compoundtag.getInt("Gumballs") : MAX_AMMO;
+        return compoundtag.contains("Gumballs") ? compoundtag.getIntOr("Gumballs", 0) : MAX_AMMO;
     }
 
     public static void setGumballsLeft(ItemStack stack, int i) {
@@ -102,7 +102,7 @@ public class ShotGumItem extends Item implements UpdatesStackTags, AlwaysCombina
 
     public static boolean isShooting(ItemStack stack) {
         CompoundTag compoundtag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        return compoundtag.getBoolean("Shooting");
+        return compoundtag.getBooleanOr("Shooting", false);
     }
 
     public static void setShooting(ItemStack stack, boolean shooting) {
@@ -115,13 +115,13 @@ public class ShotGumItem extends Item implements UpdatesStackTags, AlwaysCombina
         return getGumballsLeft(stack) > 0;
     }
 
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand interactionHand) {
+    public InteractionResult use(Level level, Player player, InteractionHand interactionHand) {
         ItemStack itemstack = player.getItemInHand(interactionHand);
         if (hasAmmo(itemstack)) {
             if(getShootTime(itemstack) == 0 && !isShooting(itemstack)){
                 setShooting(itemstack, true);
             }
-            return InteractionResultHolder.pass(itemstack);
+            return InteractionResult.PASS;
         } else {
             ItemStack ammo = findAmmo(player);
             boolean flag = player.isCreative();
@@ -135,7 +135,7 @@ public class ShotGumItem extends Item implements UpdatesStackTags, AlwaysCombina
             } else {
                 player.level().playSound((Player) null, player.getX(), player.getY(), player.getZ(), ACSoundRegistry.SHOTGUM_EMPTY.get(), player.getSoundSource(), 1.0F, 1.0F);
             }
-            return InteractionResultHolder.consume(itemstack);
+            return InteractionResult.CONSUME;
         }
     }
 
@@ -150,11 +150,11 @@ public class ShotGumItem extends Item implements UpdatesStackTags, AlwaysCombina
         int shootTime = getShootTime(stack);
         CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         boolean tagModified = false;
-        if (tag.getInt("PrevShootTime") != tag.getInt("ShootTime")) {
+        if (tag.getIntOr("PrevShootTime", 0) != tag.getIntOr("ShootTime", 0)) {
             tag.putInt("PrevShootTime", getShootTime(stack));
             tagModified = true;
         }
-        if (tag.getFloat("PrevCrankAngle") != tag.getFloat("CrankAngle")) {
+        if (tag.getFloatOr("PrevCrankAngle", 0.0F) != tag.getFloatOr("CrankAngle", 0.0F)) {
             tag.putFloat("PrevCrankAngle", getCrankAngle(stack));
             tagModified = true;
         }
@@ -185,7 +185,7 @@ public class ShotGumItem extends Item implements UpdatesStackTags, AlwaysCombina
                     gumballEntity.shootFromRotation(entity, entity.getXRot(), entity.getYRot(), 0.0F, explosiveEnchant ? 0.5F : 1.5F, 5.0F);
                     gumballEntity.setMaximumBounces(maximumBounces);
                     gumballEntity.setDamage(4.0F);
-                    if(!level.isClientSide){
+                    if(!level.isClientSide()){
                         level.addFreshEntity(gumballEntity);
                     }
                 }

@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.block.blockentity;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
@@ -52,7 +54,7 @@ public class NuclearSirenBlockEntity extends BlockEntity {
         }
         if (powered && !entity.isRemoved()) {
             int j = entity.age % 18;
-            if (level.isClientSide && j >= 9 && j % 3 == 0) {
+            if (level.isClientSide() && j >= 9 && j % 3 == 0) {
                 level.gameEvent(GameEvent.SHRIEK, blockPos, GameEvent.Context.of(state));
                 Vec3 particlesFrom = blockPos.getCenter().add(0, 0.2, 0);
                 for (Direction direction : ACMath.HORIZONTAL_DIRECTIONS) {
@@ -62,7 +64,7 @@ public class NuclearSirenBlockEntity extends BlockEntity {
                 }
             }
         }
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             if (entity.nearestMeltdownFurnace == null || !entity.isTrackedFurnaceCritical()) {
                 entity.nearestMeltdownFurnace = null;
             }
@@ -123,18 +125,18 @@ public class NuclearSirenBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        this.bombId = tag.getInt("BombID");
+    public void loadAdditional(ValueInput tag) {
+        super.loadAdditional(tag);
+        this.bombId = tag.getIntOr("BombID", 0);
         if (tag.contains("NearestFurnaceX")) {
-            this.nearestMeltdownFurnace = new BlockPos(tag.getInt("NearestFurnaceX"), tag.getInt("NearestFurnaceY"), tag.getInt("NearestFurnaceZ"));
+            this.nearestMeltdownFurnace = new BlockPos(tag.getIntOr("NearestFurnaceX", 0), tag.getIntOr("NearestFurnaceY", 0), tag.getIntOr("NearestFurnaceZ", 0));
 
         }
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
         tag.putInt("BombID", this.bombId);
         if (nearestMeltdownFurnace != null) {
             tag.putInt("NearestFurnaceX", nearestMeltdownFurnace.getX());

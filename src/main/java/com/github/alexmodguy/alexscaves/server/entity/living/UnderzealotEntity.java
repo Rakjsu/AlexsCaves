@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
@@ -155,7 +157,7 @@ public class UnderzealotEntity extends Monster implements PackAnimal, IAnimatedE
         if (!isPraying() && prayingProgress > 0.0F) {
             prayingProgress--;
         }
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             if (this.isCarrying() && this.isPackFollower()) {
                 for (Entity passenger : this.getPassengers()) {
                     passenger.stopRiding();
@@ -233,10 +235,10 @@ public class UnderzealotEntity extends Monster implements PackAnimal, IAnimatedE
     public BlockPos findReemergePos(BlockPos origin, int range) {
         for (int i = 0; i < 15; i++) {
             BlockPos blockPos = origin.offset(this.getRandom().nextInt(range) - range / 2, this.getRandom().nextInt(range) - range / 2, this.getRandom().nextInt(range) - range / 2);
-            while (!level().isEmptyBlock(blockPos) && blockPos.getY() < level().getMaxBuildHeight()) {
+            while (!level().isEmptyBlock(blockPos) && blockPos.getY() < (level().getMaxY() + 1)) {
                 blockPos = blockPos.above();
             }
-            while (level().isEmptyBlock(blockPos.below()) && blockPos.getY() > level().getMinBuildHeight()) {
+            while (level().isEmptyBlock(blockPos.below()) && blockPos.getY() > level().getMinY()) {
                 blockPos = blockPos.below();
             }
             if (!level().isEmptyBlock(blockPos.below()) && blockPos.distSqr(origin) < range * range + 10) {
@@ -417,13 +419,13 @@ public class UnderzealotEntity extends Monster implements PackAnimal, IAnimatedE
         return new Animation[]{ANIMATION_ATTACK_0, ANIMATION_ATTACK_1, ANIMATION_BREAKTORCH};
     }
 
-    public static boolean checkUnderzealotSpawnRules(EntityType<? extends Monster> entityType, ServerLevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, RandomSource randomSource) {
+    public static boolean checkUnderzealotSpawnRules(EntityType<? extends Monster> entityType, ServerLevelAccessor levelAccessor, EntitySpawnReason mobSpawnType, BlockPos blockPos, RandomSource randomSource) {
         return checkMonsterSpawnRules(entityType, levelAccessor, mobSpawnType, blockPos, randomSource);
     }
 
     @javax.annotation.Nullable
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor worldIn, DifficultyInstance difficultyIn, MobSpawnType reason, @javax.annotation.Nullable SpawnGroupData spawnDataIn) {
-        if (reason == MobSpawnType.NATURAL) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor worldIn, DifficultyInstance difficultyIn, EntitySpawnReason reason, @javax.annotation.Nullable SpawnGroupData spawnDataIn) {
+        if (reason == EntitySpawnReason.NATURAL) {
             spawnReinforcements(worldIn);
         }
         return super.finalizeSpawn(worldIn, difficultyIn, reason, spawnDataIn);
@@ -449,7 +451,7 @@ public class UnderzealotEntity extends Monster implements PackAnimal, IAnimatedE
         return prayers >= 3;
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putInt("SacrificeCooldown", this.sacrificeCooldown);
         compound.putBoolean("Buried", this.isBuried());
@@ -466,15 +468,15 @@ public class UnderzealotEntity extends Monster implements PackAnimal, IAnimatedE
         }
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.sacrificeCooldown = compound.getInt("SacrificeCooldown");
-        this.setBuried(compound.getBoolean("Buried"));
+        this.sacrificeCooldown = compound.getIntOr("SacrificeCooldown", 0);
+        this.setBuried(compound.getBooleanOr("Buried", false));
         if (compound.contains("RX") && compound.contains("RY") && compound.contains("RZ")) {
-            this.remergePos = new BlockPos(compound.getInt("RX"), compound.getInt("RY"), compound.getInt("RZ"));
+            this.remergePos = new BlockPos(compound.getIntOr("RX", 0), compound.getIntOr("RY", 0), compound.getIntOr("RZ", 0));
         }
         if (compound.contains("SX") && compound.contains("SY") && compound.contains("SZ")) {
-            this.setLastSacrificePos(new BlockPos(compound.getInt("SX"), compound.getInt("SY"), compound.getInt("SZ")));
+            this.setLastSacrificePos(new BlockPos(compound.getIntOr("SX", 0), compound.getIntOr("SY", 0), compound.getIntOr("SZ", 0)));
         }
     }
 

@@ -70,7 +70,7 @@ public class HullbreakerEntity extends WaterAnimal implements IAnimatedEntity, K
     private static final EntityDataAccessor<Integer> INTEREST_LEVEL = SynchedEntityData.defineId(HullbreakerEntity.class, EntityDataSerializers.INT);
 
     public static final Predicate<LivingEntity> GLOWING_TARGET = (mob) -> {
-        return mob.isInWaterOrBubble() && (mob.hasEffect(MobEffects.GLOWING) || mob.getType().is(ACTagRegistry.GLOWING_ENTITIES) || mob.isPassenger() && mob.getVehicle() instanceof SubmarineEntity sub && sub.areLightsOn());
+        return mob.isInWater() && (mob.hasEffect(MobEffects.GLOWING) || mob.getType().is(ACTagRegistry.GLOWING_ENTITIES) || mob.isPassenger() && mob.getVehicle() instanceof SubmarineEntity sub && sub.areLightsOn());
     };
     public final HullbreakerPartEntity headPart;
     public final HullbreakerPartEntity tail1Part;
@@ -112,7 +112,7 @@ public class HullbreakerEntity extends WaterAnimal implements IAnimatedEntity, K
         builder.define(INTEREST_LEVEL, 0);
     }
 
-    public static boolean checkHullbreakerSpawnRules(EntityType<? extends LivingEntity> type, ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource randomSource) {
+    public static boolean checkHullbreakerSpawnRules(EntityType<? extends LivingEntity> type, ServerLevelAccessor level, EntitySpawnReason spawnType, BlockPos pos, RandomSource randomSource) {
         return level.getFluidState(pos).is(FluidTags.WATER) && pos.getY() < level.getSeaLevel() - 25;
     }
 
@@ -138,7 +138,7 @@ public class HullbreakerEntity extends WaterAnimal implements IAnimatedEntity, K
     }
 
     public void travel(Vec3 travelVector) {
-        if (this.isEffectiveAi() && this.isInWaterOrBubble()) {
+        if (this.isEffectiveAi() && this.isInWater()) {
             this.moveRelative(this.getSpeed(), travelVector);
             Vec3 delta = this.getDeltaMovement();
             this.move(MoverType.SELF, delta);
@@ -161,7 +161,7 @@ public class HullbreakerEntity extends WaterAnimal implements IAnimatedEntity, K
                 Vec3 yOnlyViewVector = new Vec3(this.getViewVector(1.0F).x, 0, this.getViewVector(1.0F).z);
                 Vec3 mouth = this.headPart.position().add(yOnlyViewVector.scale(-0.5F)).add(0, 0.5F, 0);
                 itementity.setPos(mouth);
-                itementity.setDeltaMovement(yOnlyViewVector.add(random.nextFloat() * 0.2F - 0.1F, random.nextFloat() * 0.2F - 0.1F, random.nextFloat() * 0.2F - 0.1F).normalize().scale(0.8F + level().random.nextFloat() * 0.3F));
+                itementity.setDeltaMovement(yOnlyViewVector.add(random.nextFloat() * 0.2F - 0.1F, random.nextFloat() * 0.2F - 0.1F, random.nextFloat() * 0.2F - 0.1F).normalize().scale(0.8F + level().getRandom().nextFloat() * 0.3F));
             }
             itementity.setGlowingTag(true);
             itementity.setDefaultPickUpDelay();
@@ -179,7 +179,7 @@ public class HullbreakerEntity extends WaterAnimal implements IAnimatedEntity, K
         }
         this.setXRot(0.0F);
         this.setYHeadRot(this.getYRot());
-        if(!level().isClientSide){
+        if(!level().isClientSide()){
             if(!collectedLoot){
                 populateDeathLootForHullbreaker();
             }
@@ -249,12 +249,12 @@ public class HullbreakerEntity extends WaterAnimal implements IAnimatedEntity, K
         prevLandProgress = landProgress;
         prevFishPitch = fishPitch;
         prevPulseAmount = pulseAmount;
-        float targetFishPitch = Mth.clamp((float) this.getDeltaMovement().y * 2F, -1.4F, 1.4F) * -(float) (180F / (float) Math.PI);
+        float targetFishPitch = Math.clamp((float) this.getDeltaMovement().y * 2F, -1.4F, 1.4F) * -(float) (180F / (float) Math.PI);
         if(!isAlive()){
             targetFishPitch = 0.0F;
         }
         fishPitch = Mth.approachDegrees(fishPitch, targetFishPitch, 2.5F);
-        boolean grounded = this.onGround() && !isInWaterOrBubble();
+        boolean grounded = this.onGround() && !isInWater();
         if (grounded && landProgress < 5F) {
             landProgress++;
         }
@@ -263,7 +263,7 @@ public class HullbreakerEntity extends WaterAnimal implements IAnimatedEntity, K
         }
         float pulseBy = getInterestLevel() * 0.45F;
         pulseAmount += pulseBy;
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             double waterHeight = getFluidTypeHeight(NeoForgeMod.WATER_TYPE.value());
             if (waterHeight > 0 && waterHeight < this.getBbHeight() - 1.0F) {
                 this.setDeltaMovement(this.getDeltaMovement().add(0, -0.05, 0));
@@ -308,7 +308,7 @@ public class HullbreakerEntity extends WaterAnimal implements IAnimatedEntity, K
         }
         boolean flag = false;
         AABB damageBox = this.headPart.getBoundingBox().inflate(1.2F).move(this.calculateViewVector(this.getXRot(), this.getYRot()));
-        if (!level().isClientSide && net.neoforged.neoforge.event.EventHooks.canEntityGrief(level(), this) && this.getTarget() instanceof Player) {
+        if (!level().isClientSide() && net.neoforged.neoforge.event.EventHooks.canEntityGrief(level(), this) && this.getTarget() instanceof Player) {
             for (int a = (int) Math.round(damageBox.minX); a <= (int) Math.round(damageBox.maxX); a++) {
                 for (int b = (int) Math.round(damageBox.minY) - 1; (b <= (int) Math.round(damageBox.maxY) + 1) && (b <= 127); b++) {
                     for (int c = (int) Math.round(damageBox.minZ); c <= (int) Math.round(damageBox.maxZ); c++) {
@@ -433,15 +433,15 @@ public class HullbreakerEntity extends WaterAnimal implements IAnimatedEntity, K
     }
 
     protected SoundEvent getAmbientSound() {
-        return isInWaterOrBubble() ? ACSoundRegistry.HULLBREAKER_IDLE.get() : ACSoundRegistry.HULLBREAKER_LAND_IDLE.get();
+        return isInWater() ? ACSoundRegistry.HULLBREAKER_IDLE.get() : ACSoundRegistry.HULLBREAKER_LAND_IDLE.get();
     }
 
     protected SoundEvent getHurtSound(DamageSource damageSource) {
-        return isInWaterOrBubble() ? ACSoundRegistry.HULLBREAKER_HURT.get() : ACSoundRegistry.HULLBREAKER_LAND_HURT.get();
+        return isInWater() ? ACSoundRegistry.HULLBREAKER_HURT.get() : ACSoundRegistry.HULLBREAKER_LAND_HURT.get();
     }
 
     protected SoundEvent getDeathSound() {
-        return isInWaterOrBubble() ? ACSoundRegistry.HULLBREAKER_DEATH.get() : ACSoundRegistry.HULLBREAKER_LAND_DEATH.get();
+        return isInWater() ? ACSoundRegistry.HULLBREAKER_DEATH.get() : ACSoundRegistry.HULLBREAKER_LAND_DEATH.get();
     }
 
     protected float getSoundVolume() {

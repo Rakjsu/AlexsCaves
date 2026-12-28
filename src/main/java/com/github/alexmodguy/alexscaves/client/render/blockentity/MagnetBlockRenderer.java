@@ -1,13 +1,14 @@
 package com.github.alexmodguy.alexscaves.client.render.blockentity;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.github.alexmodguy.alexscaves.server.block.MagnetBlock;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.MagnetBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.entity.player.Player;
@@ -55,11 +56,11 @@ public class MagnetBlockRenderer<T extends MagnetBlockEntity> implements BlockEn
                     aabb2 = magnet.getRangeBB(magnet.getEffectiveRange() - advance, false).inflate(-0.002F);
                 }
                 if (aabb2 != null && (magnet.canAddRange() || magnet.canRemoveRange())) {
-                    LevelRenderer.renderLineBox(stack, bufferIn.getBuffer(RenderType.lines()), aabb2, r, g, b, 0.3F * magnet.getRangeVisuality(partialTicks));
+                    LevelRenderer.renderLineBox(stack, bufferIn.getBuffer(RenderTypes.lines()), aabb2, r, g, b, 0.3F * magnet.getRangeVisuality(partialTicks));
 
                 }
             }
-            LevelRenderer.renderLineBox(stack, bufferIn.getBuffer(RenderType.lines()), aabb, r, g, b, 0.6F * magnet.getRangeVisuality(partialTicks));
+            LevelRenderer.renderLineBox(stack, bufferIn.getBuffer(RenderTypes.lines()), aabb, r, g, b, 0.6F * magnet.getRangeVisuality(partialTicks));
             stack.popPose();
         }
     }

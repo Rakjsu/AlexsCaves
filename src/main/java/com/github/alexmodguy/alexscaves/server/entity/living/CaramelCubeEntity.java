@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.item.MeltedCaramelEntity;
@@ -64,7 +66,7 @@ public class CaramelCubeEntity extends Monster implements PossessedByLicowitch {
         return Monster.createMonsterAttributes().add(Attributes.MOVEMENT_SPEED, 0.25D).add(Attributes.MAX_HEALTH, 4.0D).add(Attributes.ATTACK_DAMAGE, 2.0D);
     }
 
-    public static boolean checkCaramelCubeSpawnRules(EntityType<? extends Monster> entityType, ServerLevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, RandomSource randomSource) {
+    public static boolean checkCaramelCubeSpawnRules(EntityType<? extends Monster> entityType, ServerLevelAccessor levelAccessor, EntitySpawnReason mobSpawnType, BlockPos blockPos, RandomSource randomSource) {
         return checkAnyLightMonsterSpawnRules(entityType, levelAccessor, mobSpawnType, blockPos, randomSource);
     }
 
@@ -100,7 +102,7 @@ public class CaramelCubeEntity extends Monster implements PossessedByLicowitch {
     public void jumpFromGround() {
         Vec3 vec3 = this.getDeltaMovement();
         this.setDeltaMovement(vec3.x, this.getJumpPower(), vec3.z);
-        this.hasImpulse = true;
+        this.needsSync = true;
     }
 
     protected float getJumpPower() {
@@ -112,20 +114,20 @@ public class CaramelCubeEntity extends Monster implements PossessedByLicowitch {
         return 0;
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setSlimeSize(compound.getInt("SlimeSize"), false);
+        this.setSlimeSize(compound.getIntOr("SlimeSize", 0), false);
 
     }
 
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putInt("SlimeSize", this.getSlimeSize());
     }
 
     public void setSlimeSize(int i, boolean heal) {
-        int size = Mth.clamp(i, 0, 2);
+        int size = Math.clamp(i, 0, 2);
         this.entityData.set(SIZE, size);
         this.reapplyPosition();
         this.refreshDimensions();
@@ -220,7 +222,7 @@ public class CaramelCubeEntity extends Monster implements PossessedByLicowitch {
             }
             jiggleTime--;
         }
-        if(level().isClientSide){
+        if(level().isClientSide()){
             spawnPossessedParticles(getRandomX(0.5D), getRandomY(), getRandomZ(0.5D), this.level());
         }
     }
@@ -266,7 +268,7 @@ public class CaramelCubeEntity extends Monster implements PossessedByLicowitch {
     }
 
     @javax.annotation.Nullable
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficultyIn, MobSpawnType reason, @javax.annotation.Nullable SpawnGroupData spawnDataIn) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficultyIn, EntitySpawnReason reason, @javax.annotation.Nullable SpawnGroupData spawnDataIn) {
         this.setSlimeSize(random.nextInt(3), true);
         return super.finalizeSpawn(level, difficultyIn, reason, spawnDataIn);
     }
@@ -300,7 +302,7 @@ public class CaramelCubeEntity extends Monster implements PossessedByLicowitch {
 
     public void remove(Entity.RemovalReason reason) {
         int ourSize = this.getSlimeSize();
-        if (!this.level().isClientSide && ourSize > 0 && this.isDeadOrDying()) {
+        if (!this.level().isClientSide() && ourSize > 0 && this.isDeadOrDying()) {
             Component component = this.getCustomName();
             boolean flag = this.isNoAi();
             float f = (float) ourSize / 4.0F;

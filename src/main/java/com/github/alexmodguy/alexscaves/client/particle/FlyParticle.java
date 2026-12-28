@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.client.particle;
 
+import com.github.alexmodguy.alexscaves.lib.client.particle.TextureSheetParticle;
+import net.minecraft.util.RandomSource;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -20,7 +22,7 @@ public class FlyParticle extends TextureSheetParticle {
 
     protected FlyParticle(ClientLevel world, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, SpriteSet spriteSet) {
         super(world, x, y, z, xSpeed, ySpeed, zSpeed);
-        this.quadSize *= 1F + world.random.nextFloat() * 0.3F;
+        this.quadSize *= 1F + world.getRandom().nextFloat() * 0.3F;
         this.hasPhysics = true;
         this.orbitX = xSpeed;
         this.orbitY = ySpeed;
@@ -34,7 +36,7 @@ public class FlyParticle extends TextureSheetParticle {
     }
 
     public float getQuadSize(float scaleFactor) {
-        return this.quadSize * Mth.clamp(((float) this.age + scaleFactor) / (float) this.lifetime * 16.0F, 0.0F, 1.0F);
+        return this.quadSize * Math.clamp(((float) this.age + scaleFactor) / (float) this.lifetime * 16.0F, 0.0F, 1.0F);
     }
 
     public void tick() {
@@ -70,8 +72,8 @@ public class FlyParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+    protected SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.OPAQUE;
     }
 
     @OnlyIn(Dist.CLIENT)
@@ -82,7 +84,7 @@ public class FlyParticle extends TextureSheetParticle {
             this.spriteSet = spriteSet;
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             FlyParticle heartparticle = new FlyParticle(worldIn, x, y, z, xSpeed, ySpeed, zSpeed, this.spriteSet);
             heartparticle.setSprite(spriteSet.get(0, 1));
             return heartparticle;

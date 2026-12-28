@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.block.blockentity;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
@@ -58,7 +60,7 @@ public class MagnetBlockEntity extends BlockEntity {
     public static void tick(Level level, BlockPos blockPos, BlockState state, MagnetBlockEntity entity) {
         entity.prevRangeVisuality = entity.rangeVisuality;
         entity.age++;
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             if (entity.showRangeBox(AlexsCaves.PROXY.getClientSidePlayer())) {
                 if (entity.rangeVisuality < 1.0F) {
                     entity.rangeVisuality += 0.2F;
@@ -120,17 +122,17 @@ public class MagnetBlockEntity extends BlockEntity {
                     entity.pushEntity(entity1);
                 }
             }
-            if (level.isClientSide && level.random.nextFloat() < 0.1F) {
+            if (level.isClientSide() && level.getRandom().nextFloat() < 0.1F) {
                 Direction dir = state.getValue(MagnetBlock.FACING);
                 Vec3 blockVec = Vec3.atCenterOf(entity.getBlockPos());
                 Vec3 edgeVec = blockVec.relative(dir, entity.getEffectiveRange() - 1.5F);
                 if (entity.isAzure()) {
-                    Vec3 directionVec = edgeVec.add(level.random.nextFloat() - 0.5F, level.random.nextFloat() - 0.5F, level.random.nextFloat() - 0.5F);
+                    Vec3 directionVec = edgeVec.add(level.getRandom().nextFloat() - 0.5F, level.getRandom().nextFloat() - 0.5F, level.getRandom().nextFloat() - 0.5F);
                     level.addParticle(ACParticleRegistry.AZURE_MAGNETIC_FLOW.get(), blockVec.x, blockVec.y, blockVec.z, directionVec.x, directionVec.y, directionVec.z);
                 } else {
                     blockVec = blockVec.relative(dir, 2);
                     edgeVec = edgeVec.relative(dir, 2);
-                    Vec3 directionVec = edgeVec.add(level.random.nextFloat() - 0.5F, level.random.nextFloat() - 0.5F, level.random.nextFloat() - 0.5F);
+                    Vec3 directionVec = edgeVec.add(level.getRandom().nextFloat() - 0.5F, level.getRandom().nextFloat() - 0.5F, level.getRandom().nextFloat() - 0.5F);
                     level.addParticle(ACParticleRegistry.SCARLET_MAGNETIC_FLOW.get(), directionVec.x, directionVec.y, directionVec.z, blockVec.x, blockVec.y, blockVec.z);
                 }
             }
@@ -255,7 +257,7 @@ public class MagnetBlockEntity extends BlockEntity {
 
     public int getEffectiveRange() {
         int rangeModifier = extenderIngots - retracterIngots;
-        int total = Mth.clamp(5 + rangeModifier, 1, 64);
+        int total = Math.clamp(5 + rangeModifier, 1, 64);
         return this.isAzure() ? total : total + 1;
     }
 
@@ -299,15 +301,15 @@ public class MagnetBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        this.extenderIngots = tag.getInt("ExtenderIngots");
-        this.retracterIngots = tag.getInt("RetractorIngots");
+    protected void loadAdditional(ValueInput tag) {
+        super.loadAdditional(tag);
+        this.extenderIngots = tag.getIntOr("ExtenderIngots", 0);
+        this.retracterIngots = tag.getIntOr("RetractorIngots", 0);
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
         tag.putInt("ExtenderIngots", this.extenderIngots);
         tag.putInt("RetractorIngots", this.retracterIngots);
     }

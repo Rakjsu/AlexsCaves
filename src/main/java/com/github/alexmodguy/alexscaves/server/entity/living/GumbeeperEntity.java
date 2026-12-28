@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.server.entity.ai.GroundPathNavigatorNoSpin;
 import com.github.alexmodguy.alexscaves.server.entity.item.GumballEntity;
 import com.github.alexmodguy.alexscaves.server.entity.item.SubmarineEntity;
@@ -95,7 +97,7 @@ public class GumbeeperEntity extends Monster implements PowerableMob, PossessedB
         return Monster.createMonsterAttributes().add(Attributes.MOVEMENT_SPEED, 0.2D).add(Attributes.MAX_HEALTH, 14.0D).add(Attributes.ARMOR, 4.0D).add(Attributes.ATTACK_DAMAGE, 4.0D).add(Attributes.FOLLOW_RANGE, 32.0D);
     }
 
-    public static boolean checkGumbeeperSpawnRules(EntityType<? extends Monster> entityType, ServerLevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, RandomSource randomSource) {
+    public static boolean checkGumbeeperSpawnRules(EntityType<? extends Monster> entityType, ServerLevelAccessor levelAccessor, EntitySpawnReason mobSpawnType, BlockPos blockPos, RandomSource randomSource) {
         return checkAnyLightMonsterSpawnRules(entityType, levelAccessor, mobSpawnType, blockPos, randomSource) && randomSource.nextInt(10) == 0;
     }
 
@@ -144,13 +146,13 @@ public class GumbeeperEntity extends Monster implements PowerableMob, PossessedB
             this.setShooting(false);
         }
         if(this.isExploding()){
-            if(level().isClientSide && explodeProgress >= 18.0F){
+            if(level().isClientSide() && explodeProgress >= 18.0F){
                 for(int i = 0; i < 3 + random.nextInt(2); i++){
                     level().addParticle(ParticleTypes.EXPLOSION, this.getRandomX(0.3F), this.getRandomY(), this.getRandomZ(0.3F), 0, 0, 0);
                 }
             }
             if(explodeProgress >= 20.0F){
-                if(!level().isClientSide && !hasExploded){
+                if(!level().isClientSide() && !hasExploded){
                     int gumballs = this.isCharged() ? 30 : 15;
                     for(int i = 0; i < gumballs + random.nextInt(5); i++){
                         GumballEntity gumball = new GumballEntity(this.level(), this);
@@ -174,7 +176,7 @@ public class GumbeeperEntity extends Monster implements PowerableMob, PossessedB
         if(this.isCharged() && this.isAlive() && this.tickCount % 150 == 0){
             this.heal(1);
         }
-        if(level().isClientSide){
+        if(level().isClientSide()){
             spawnPossessedParticles(getRandomX(0.5D), getRandomY(), getRandomZ(0.5D), this.level());
         }
     }
@@ -192,12 +194,12 @@ public class GumbeeperEntity extends Monster implements PowerableMob, PossessedB
         if (itemstack.is(ItemTags.CREEPER_IGNITERS)) {
             SoundEvent soundevent = itemstack.is(Items.FIRE_CHARGE) ? SoundEvents.FIRECHARGE_USE : SoundEvents.FLINTANDSTEEL_USE;
             this.level().playSound(player, this.getX(), this.getY(), this.getZ(), soundevent, this.getSoundSource(), 1.0F, this.random.nextFloat() * 0.4F + 0.8F);
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 this.setExploding(true);
                 itemstack.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
             }
 
-            return InteractionResult.sidedSuccess(this.level().isClientSide);
+            return InteractionResult.SUCCESS;
         } else {
             return super.mobInteract(player, hand);
         }
@@ -333,16 +335,16 @@ public class GumbeeperEntity extends Monster implements PowerableMob, PossessedB
         }
     }
 
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
+    public void addAdditionalSaveData(ValueOutput compoundTag) {
         super.addAdditionalSaveData(compoundTag);
         compoundTag.putBoolean("Charged", this.isCharged());
         compoundTag.putInt("Gumballs", this.getGumballsLeft());
     }
 
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
+    public void readAdditionalSaveData(ValueInput compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.setCharged(compoundTag.getBoolean("Charged"));
-        this.setGumballsLeft(compoundTag.getInt("Gumballs"));
+        this.setCharged(compoundTag.getBooleanOr("Charged", false));
+        this.setGumballsLeft(compoundTag.getIntOr("Gumballs", 0));
     }
 
     @Override

@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.server.entity.ai.VerticalSwimmingMoveControl;
 import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
@@ -102,7 +104,7 @@ public class TripodfishEntity extends WaterAnimal implements Bucketable {
     }
 
     public void travel(Vec3 travelVector) {
-        if (this.isEffectiveAi() && this.isInWaterOrBubble()) {
+        if (this.isEffectiveAi() && this.isInWater()) {
             this.moveRelative(this.getSpeed(), travelVector);
             Vec3 delta = this.getDeltaMovement();
             if (this.getTarget() == null && !this.isStanding()) {
@@ -181,15 +183,15 @@ public class TripodfishEntity extends WaterAnimal implements Bucketable {
                 navigateTypeLength = 400 + random.nextInt(400);
             }
         }
-        fishPitch = Mth.approachDegrees(fishPitch, Mth.clamp(pitchTarget, -1.4F, 1.4F) * -(float) (180F / (float) Math.PI), 5);
-        boolean grounded = !isInWaterOrBubble();
+        fishPitch = Mth.approachDegrees(fishPitch, Math.clamp(pitchTarget, -1.4F, 1.4F) * -(float) (180F / (float) Math.PI), 5);
+        boolean grounded = !isInWater();
         if (grounded && landProgress < 5F) {
             landProgress++;
         }
         if (!grounded && landProgress > 0F) {
             landProgress--;
         }
-        if (!isInWaterOrBubble() && this.isAlive()) {
+        if (!isInWater() && this.isAlive()) {
             if (this.onGround()) {
                 this.setDeltaMovement(this.getDeltaMovement().add((this.random.nextFloat() * 2.0F - 1.0F) * 0.2F, 0.5D, (this.random.nextFloat() * 2.0F - 1.0F) * 0.2F));
                 this.setYRot(this.random.nextFloat() * 360.0F);
@@ -214,7 +216,7 @@ public class TripodfishEntity extends WaterAnimal implements Bucketable {
         this.walkAnimation.update(f2, 0.4F);
     }
 
-    public static boolean checkTripodfishSpawnRules(EntityType<? extends LivingEntity> type, ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource randomSource) {
+    public static boolean checkTripodfishSpawnRules(EntityType<? extends LivingEntity> type, ServerLevelAccessor level, EntitySpawnReason spawnType, BlockPos pos, RandomSource randomSource) {
         return level.getFluidState(pos).is(FluidTags.WATER) && pos.getY() < level.getSeaLevel() - 30 && randomSource.nextBoolean();
     }
 
@@ -238,28 +240,28 @@ public class TripodfishEntity extends WaterAnimal implements Bucketable {
 
     private void doInitialPosing(LevelAccessor world) {
         BlockPos down = this.blockPosition();
-        while (!world.getFluidState(down).isEmpty() && down.getY() > world.getMinBuildHeight()) {
+        while (!world.getFluidState(down).isEmpty() && down.getY() > world.getMinY()) {
             down = down.below();
         }
         this.setPos(down.getX() + 0.5F, down.getY() + 1, down.getZ() + 0.5F);
     }
 
     @javax.annotation.Nullable
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor worldIn, DifficultyInstance difficultyIn, MobSpawnType reason, @javax.annotation.Nullable SpawnGroupData spawnDataIn) {
-        if (reason == MobSpawnType.NATURAL) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor worldIn, DifficultyInstance difficultyIn, EntitySpawnReason reason, @javax.annotation.Nullable SpawnGroupData spawnDataIn) {
+        if (reason == EntitySpawnReason.NATURAL) {
             doInitialPosing(worldIn);
         }
         return super.finalizeSpawn(worldIn, difficultyIn, reason, spawnDataIn);
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("FromBucket", this.fromBucket());
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setFromBucket(compound.getBoolean("FromBucket"));
+        this.setFromBucket(compound.getBooleanOr("FromBucket", false));
     }
 
     @Override
@@ -397,7 +399,7 @@ public class TripodfishEntity extends WaterAnimal implements Bucketable {
         public void stop() {
             BlockPos ground = TripodfishEntity.this.blockPosition();
             int down = 0;
-            while (TripodfishEntity.this.level().getFluidState(ground).is(FluidTags.WATER) && down < 3 && ground.getY() > level().getMinBuildHeight()) {
+            while (TripodfishEntity.this.level().getFluidState(ground).is(FluidTags.WATER) && down < 3 && ground.getY() > level().getMinY()) {
                 ground = ground.below();
                 down++;
             }
@@ -414,7 +416,7 @@ public class TripodfishEntity extends WaterAnimal implements Bucketable {
             int range = 20;
             for (int i = 0; i < 15; i++) {
                 BlockPos blockPos = TripodfishEntity.this.blockPosition().offset(random.nextInt(range) - range / 2, random.nextInt(range) - range / 2, random.nextInt(range) - range / 2);
-                if (TripodfishEntity.this.level().getFluidState(blockPos).is(FluidTags.WATER) && blockPos.getY() > level().getMinBuildHeight()) {
+                if (TripodfishEntity.this.level().getFluidState(blockPos).is(FluidTags.WATER) && blockPos.getY() > level().getMinY()) {
                     result = blockPos;
                 }
             }
@@ -430,11 +432,11 @@ public class TripodfishEntity extends WaterAnimal implements Bucketable {
         @Nullable
         protected Vec3 getPosition() {
             BlockPos water = findWaterBlock();
-            if (TripodfishEntity.this.isInWaterOrBubble()) {
+            if (TripodfishEntity.this.isInWater()) {
                 if (water == null) {
                     return null;
                 }
-                while (TripodfishEntity.this.level().getFluidState(water.below()).is(FluidTags.WATER) && water.getY() > level().getMinBuildHeight() + 1) {
+                while (TripodfishEntity.this.level().getFluidState(water.below()).is(FluidTags.WATER) && water.getY() > level().getMinY() + 1) {
                     water = water.below();
                 }
                 BlockState seafloorState = level().getBlockState(water.below());

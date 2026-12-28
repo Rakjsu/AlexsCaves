@@ -14,9 +14,9 @@ import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.StairsShape;
-import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.Feature;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.FeaturePlaceContext;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.NoneFeatureConfiguration;
 
 public class CeilingIceCreamConeFeature extends Feature<NoneFeatureConfiguration> {
 
@@ -30,12 +30,12 @@ public class CeilingIceCreamConeFeature extends Feature<NoneFeatureConfiguration
         RandomSource randomsource = context.random();
         int iceCreamType = randomsource.nextInt(3);
         Block iceCreamBlock = iceCreamType == 1 ? ACBlockRegistry.CHOCOLATE_ICE_CREAM.get() : iceCreamType == 2 ? ACBlockRegistry.SWEETBERRY_ICE_CREAM.get() : ACBlockRegistry.VANILLA_ICE_CREAM.get();
-        for (blockpos = context.origin(); blockpos.getY() >= worldgenlevel.getMaxBuildHeight() - 3; blockpos = blockpos.above()) {
+        for (blockpos = context.origin(); blockpos.getY() >= (worldgenlevel.getMaxY() + 1) - 3; blockpos = blockpos.above()) {
             if (!worldgenlevel.isEmptyBlock(blockpos.above())) {
                 break;
             }
         }
-        if (blockpos.getY() >= worldgenlevel.getMaxBuildHeight() - 3) {
+        if (blockpos.getY() >= (worldgenlevel.getMaxY() + 1) - 3) {
             return false;
         } else {
             BlockState stateAbove = worldgenlevel.getBlockState(blockpos.above());

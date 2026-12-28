@@ -19,7 +19,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -72,12 +71,12 @@ public class RemoteDetonatorItem extends Item {
         return null;
     }
 
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack itemstack = player.getItemInHand(hand);
         if (isActive(itemstack)) {
             CompoundTag tag = itemstack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
             GlobalPos globalPos = getBombPosition(tag);
-            if(globalPos != null && globalPos.dimension() != null && !level.isClientSide && level instanceof ServerLevel serverLevel){
+            if(globalPos != null && globalPos.dimension() != null && !level.isClientSide() && level instanceof ServerLevel serverLevel){
                 ServerLevel dimensionLevel = serverLevel.getServer().getLevel(globalPos.dimension());
                 if(dimensionLevel != null){
                     TransientChunkTickets.loadForRemoteUse(dimensionLevel, globalPos.pos());
@@ -94,17 +93,17 @@ public class RemoteDetonatorItem extends Item {
                     }
                 }
             }
-            return InteractionResultHolder.success(itemstack);
+            return InteractionResult.SUCCESS;
         }
-        return InteractionResultHolder.pass(itemstack);
+        return InteractionResult.PASS;
     }
 
 
     public void inventoryTick(ItemStack itemStack, Level level, Entity entity, int i, boolean b) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             if (isActive(itemStack)) {
                 CompoundTag compoundtag = itemStack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-                if (compoundtag.contains("BombTracked") && !compoundtag.getBoolean("BombTracked")) {
+                if (compoundtag.contains("BombTracked") && !compoundtag.getBooleanOr("BombTracked", false)) {
                     return;
                 }
                 Optional<ResourceKey<Level>> optional = getBombDimension(compoundtag);
@@ -153,7 +152,7 @@ public class RemoteDetonatorItem extends Item {
                 }
             }
 
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return InteractionResult.SUCCESS;
         }
     }
 

@@ -49,14 +49,14 @@ public class MagnetUtil {
     public static void tickMagnetism(Entity entity) {
         // Server side only: calculate magnetic delta from nearby magnets (POI detection requires ServerLevel)
         // MagneticEntityData is now synced to clients via AttachmentType.syncToAll()
-        if (!entity.level().isClientSide && entity.level() instanceof ServerLevel serverLevel) {
+        if (!entity.level().isClientSide() && entity.level() instanceof ServerLevel serverLevel) {
             int range = 5;
             List<BlockPos> attracts = new ArrayList<>();
             List<BlockPos> repels = new ArrayList<>();
             getNearbyMagnets(entity.blockPosition(), serverLevel, range, attracts, repels);
             attracts.forEach((magnet) -> {
                 Vec3 center = Vec3.atCenterOf(magnet);
-                double distance = Mth.clamp(Math.sqrt(entity.distanceToSqr(center)) / range, 0, 1);
+                double distance = Math.clamp(Math.sqrt(entity.distanceToSqr(center)) / range, 0, 1);
                 Vec3 pull = Vec3.atCenterOf(magnet).subtract(entity.position());
                 Vec3 pullNorm = pull.length() < 1.0F ? pull : pull.normalize();
                 Vec3 pullScale = pullNorm.scale((1 - distance) * 0.25F);
@@ -64,7 +64,7 @@ public class MagnetUtil {
             });
             repels.forEach((magnet) -> {
                 Vec3 center = Vec3.atCenterOf(magnet);
-                double distance = Mth.clamp(Math.sqrt(entity.distanceToSqr(center)) / range, 0, 1);
+                double distance = Math.clamp(Math.sqrt(entity.distanceToSqr(center)) / range, 0, 1);
                 Vec3 pull = entity.position().subtract(Vec3.atCenterOf(magnet));
                 Vec3 pullNorm = pull.length() < 1.0F ? pull : pull.normalize();
                 Vec3 pullScale = pullNorm.scale((1 - distance) * 0.25F);
@@ -84,7 +84,7 @@ public class MagnetUtil {
             if (entity instanceof LivingEntity living) {
                 boolean isJumping = isEntityJumping(living);
                 if (isJumping && standingOnDirection == dir) {
-                    if (entity.level().isClientSide) {
+                    if (entity.level().isClientSide()) {
                         AlexsCaves.sendMSGToServer(new PlayerJumpFromMagnetMessage(living.getId(), isJumping));
                     }
                     magneticAccessor.postMagnetJump();
@@ -348,10 +348,10 @@ public class MagnetUtil {
             entity.setXRot(entity.getXRot() + f);
         }
         entity.setYRot(entity.getYRot() + f1);
-        entity.setXRot(Mth.clamp(entity.getXRot(), -90.0F + magnetOffset, 90.0F + magnetOffset));
+        entity.setXRot(Math.clamp(entity.getXRot(), -90.0F + magnetOffset, 90.0F + magnetOffset));
         entity.xRotO += f;
         entity.yRotO += f1;
-        entity.xRotO = Mth.clamp(entity.xRotO, -90.0F + magnetOffset, 90.0F + magnetOffset);
+        entity.xRotO = Math.clamp(entity.xRotO, -90.0F + magnetOffset, 90.0F + magnetOffset);
     }
 
     public static AABB rotateBoundingBox(EntityDimensions dimensions, Direction dir, Vec3 position) {

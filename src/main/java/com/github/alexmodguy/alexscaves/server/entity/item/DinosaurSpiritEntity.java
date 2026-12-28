@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import com.github.alexmodguy.alexscaves.lib.server.entity.LibSerializers;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACDamageTypes;
@@ -23,7 +26,7 @@ import java.util.UUID;
 
 public class DinosaurSpiritEntity extends Entity {
 
-    private static final EntityDataAccessor<Optional<UUID>> PLAYER_ID = SynchedEntityData.defineId(DinosaurSpiritEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Optional<UUID>> PLAYER_ID = SynchedEntityData.defineId(DinosaurSpiritEntity.class, LibSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Integer> DINOSAUR_TYPE = SynchedEntityData.defineId(DinosaurSpiritEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> ATTACKING_ENTITY_ID = SynchedEntityData.defineId(DinosaurSpiritEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DELAY_SPAWN = SynchedEntityData.defineId(DinosaurSpiritEntity.class, EntityDataSerializers.INT);
@@ -90,7 +93,7 @@ public class DinosaurSpiritEntity extends Entity {
         if (this.isFading() && fadeIn <= 0) {
             this.discard();
         }
-        if (level().isClientSide) {
+        if (level().isClientSide()) {
             this.level().addParticle(ParticleTypes.FLAME, this.getRandomX(1.0F), this.getRandomY(), this.getRandomZ(1.0F), 0, 0, 0);
         }
         this.move(MoverType.SELF, this.getDeltaMovement());
@@ -110,7 +113,7 @@ public class DinosaurSpiritEntity extends Entity {
                     break;
             }
         }
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             if (this.lSteps > 0) {
                 double d5 = this.getX() + (this.lx - this.getX()) / (double) this.lSteps;
                 double d6 = this.getY() + (this.ly - this.getY()) / (double) this.lSteps;
@@ -161,7 +164,7 @@ public class DinosaurSpiritEntity extends Entity {
         this.setXRot(10);
         this.setDeltaMovement(orbitTarget.scale(0.25F));
         this.noPhysics = true;
-        if(!level().isClientSide && !player.getUseItem().is(ACItemRegistry.EXTINCTION_SPEAR.get())){
+        if(!level().isClientSide() && !player.getUseItem().is(ACItemRegistry.EXTINCTION_SPEAR.get())){
             this.setFading(true);
         }
     }
@@ -193,15 +196,15 @@ public class DinosaurSpiritEntity extends Entity {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
+    protected void readAdditionalSaveData(ValueInput tag) {
         if (tag.contains("UsingPlayerUUID")) {
             this.setPlayerUUID(tag.getUUID("UsingPlayerUUID"));
         }
-        this.setDinosaurTypeInt(tag.getInt("DinosaurType"));
+        this.setDinosaurTypeInt(tag.getIntOr("DinosaurType", 0));
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
+    protected void addAdditionalSaveData(ValueOutput tag) {
         UUID uuid1 = getPlayerUUID();
         if (uuid1 != null) {
             tag.putUUID("UsingPlayerUUID", uuid1);
@@ -222,7 +225,7 @@ public class DinosaurSpiritEntity extends Entity {
         if (id == null) {
             return null;
         } else {
-            if (level().isClientSide) {
+            if (level().isClientSide()) {
                 return level().getPlayerByUUID(id);
             } else {
                 return level().getServer().getPlayerList().getPlayer(id);
@@ -275,7 +278,7 @@ public class DinosaurSpiritEntity extends Entity {
         this.entityData.set(ROTATE_OFFSET, rotateOffset);
     }
     public DinosaurType getDinosaurType() {
-        return DinosaurType.values()[Mth.clamp(getDinosaurTypeInt(), 0, DinosaurType.values().length)];
+        return DinosaurType.values()[Math.clamp(getDinosaurTypeInt(), 0, DinosaurType.values().length)];
     }
 
     public void setDinosaurType(DinosaurType type) {

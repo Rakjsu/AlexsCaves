@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import com.google.common.collect.Maps;
 import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
@@ -41,7 +42,7 @@ public class GiantSweetberryBlock extends Block implements SimpleWaterloggedBloc
     public static final IntegerProperty ROTATION = IntegerProperty.create("rotation", 0, 7);
 
     public GiantSweetberryBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(DyeColor.RED).strength(1.0F).sound(SoundType.GRASS).randomTicks());
+        super(BlockBehaviour.Properties.of().mapColor(DyeColor.RED).strength(1.0F).sound(BlockSoundSets.GRASS).randomTicks());
         this.registerDefaultState(this.stateDefinition.any().setValue(WATERLOGGED, Boolean.valueOf(false)).setValue(ROTATION, Integer.valueOf(0)));
     }
 

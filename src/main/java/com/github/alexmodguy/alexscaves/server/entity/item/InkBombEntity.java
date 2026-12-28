@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -43,13 +45,13 @@ public class InkBombEntity extends ThrowableItemProjectile {
         builder.define(GLOWING_BOMB, false);
     }
 
-    public void readAdditionalSaveData(CompoundTag tag) {
+    public void readAdditionalSaveData(ValueInput tag) {
         super.readAdditionalSaveData(tag);
-        this.setGlowingBomb(tag.getBoolean("GlowingBomb"));
+        this.setGlowingBomb(tag.getBooleanOr("GlowingBomb", false));
 
     }
 
-    public void addAdditionalSaveData(CompoundTag tag) {
+    public void addAdditionalSaveData(ValueOutput tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("GlowingBomb", this.isGlowingBomb());
     }
@@ -67,7 +69,7 @@ public class InkBombEntity extends ThrowableItemProjectile {
         super.onHitEntity(hitResult);
         hitResult.getEntity().hurt(damageSources().thrown(this, this.getOwner()), 0F);
         // a hit that only the client predicted would leave effects the server never removes
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             return;
         }
         if (hitResult.getEntity() instanceof SubmarineEntity submarine) {
@@ -94,7 +96,7 @@ public class InkBombEntity extends ThrowableItemProjectile {
 
     protected void onHit(HitResult hitResult) {
         super.onHit(hitResult);
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.level().broadcastEntityEvent(this, (byte) 3);
             this.discard();
             AreaEffectCloud areaeffectcloud = new AreaEffectCloud(this.level(), this.getX(), this.getY() + 0.2F, this.getZ());

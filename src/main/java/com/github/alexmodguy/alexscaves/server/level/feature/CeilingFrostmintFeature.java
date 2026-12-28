@@ -15,9 +15,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.block.state.properties.StairsShape;
-import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.Feature;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.FeaturePlaceContext;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.NoneFeatureConfiguration;
 
 public class CeilingFrostmintFeature extends Feature<NoneFeatureConfiguration> {
 
@@ -34,7 +34,7 @@ public class CeilingFrostmintFeature extends Feature<NoneFeatureConfiguration> {
         BlockState ceiling = worldgenlevel.getBlockState(context.origin());
         if (ceiling.is(ACBlockRegistry.CAKE_LAYER.get()) || ceiling.is(ACBlockRegistry.BLOCK_OF_CHOCOLATE.get())) {
             scanPos.set(context.origin()).move(0, -1, 0);
-            while (scanPos.getY() > worldgenlevel.getMinBuildHeight() && (worldgenlevel.isEmptyBlock(scanPos) || worldgenlevel.getBlockState(scanPos).is(ACBlockRegistry.FROSTMINT.get()))) {
+            while (scanPos.getY() > worldgenlevel.getMinY() && (worldgenlevel.isEmptyBlock(scanPos) || worldgenlevel.getBlockState(scanPos).is(ACBlockRegistry.FROSTMINT.get()))) {
                 scanPos.move(0, -1, 0);
             }
             aboveSoda = worldgenlevel.getBlockState(scanPos).is(ACBlockRegistry.PURPLE_SODA.get());

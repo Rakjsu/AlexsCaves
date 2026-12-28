@@ -11,7 +11,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -20,7 +19,7 @@ import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -46,7 +45,7 @@ public class ConversionCrucibleBlock extends BaseEntityBlock {
     private static final VoxelShape SUCK = Shapes.or(INSIDE, ABOVE);
 
     public ConversionCrucibleBlock() {
-        super(Properties.of().mapColor(MapColor.GOLD).requiresCorrectToolForDrops().strength(5F, 12.0F).sound(SoundType.METAL));
+        super(Properties.of().mapColor(MapColor.GOLD).requiresCorrectToolForDrops().strength(5F, 12.0F).sound(BlockSoundSets.METAL));
     }
 
     @Override
@@ -79,14 +78,14 @@ public class ConversionCrucibleBlock extends BaseEntityBlock {
 
 
     @Override
-    public ItemInteractionResult useItemOn(ItemStack playerItem, BlockState state, Level worldIn, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
+    public InteractionResult useItemOn(ItemStack playerItem, BlockState state, Level worldIn, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
         if (worldIn.getBlockEntity(pos) instanceof ConversionCrucibleBlockEntity crucible && !player.isShiftKeyDown()) {
             if(crucible.getConvertingToBiome() != null){
                 if(crucible.getWantItem().isEmpty()){
                     crucible.rerollWantedItem();
                     crucible.markUpdated();
                 }else if(!crucible.getWantItem().isEmpty() && crucible.getWantItem().is(playerItem.getItem())){
-                    if(!worldIn.isClientSide){
+                    if(!worldIn.isClientSide()){
                         ItemStack copy = playerItem.copy();
                         copy.setCount(1);
                         crucible.consumeItem(copy);
@@ -95,11 +94,11 @@ public class ConversionCrucibleBlock extends BaseEntityBlock {
                         }
                         crucible.markUpdated();
                     }
-                    return ItemInteractionResult.SUCCESS;
+                    return InteractionResult.SUCCESS;
                 }
-                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                return InteractionResult.TRY_WITH_EMPTY_HAND;
             }else if(playerItem.is(ACItemRegistry.BIOME_TREAT.get()) && BiomeTreatItem.getCaveBiome(playerItem) != null){
-                if(!worldIn.isClientSide){
+                if(!worldIn.isClientSide()){
                     crucible.setConvertingToBiome(BiomeTreatItem.getCaveBiome(playerItem));
                     crucible.setFilledLevel(1);
                     crucible.rerollWantedItem();
@@ -108,7 +107,7 @@ public class ConversionCrucibleBlock extends BaseEntityBlock {
                         playerItem.shrink(1);
                     }
                 }
-                return ItemInteractionResult.SUCCESS;
+                return InteractionResult.SUCCESS;
             }
         }
         return super.useItemOn(playerItem, state, worldIn, pos, player, handIn, hit);

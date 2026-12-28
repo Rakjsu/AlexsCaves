@@ -9,9 +9,9 @@ import com.github.alexmodguy.alexscaves.lib.client.shader.PostEffectRegistry;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
@@ -37,7 +37,7 @@ public class SugarStaffHexRenderer extends EntityRenderer<SugarStaffHexEntity> {
         float alpha2 = alpha * alpha;
         float scale = 4.0F * entity.getHexScale();
         poseStack.translate(0, randomYOffset, 0);
-        poseStack.mulPose(Axis.YP.rotationDegrees(randomRotation + 3.0F * tickCount));
+        poseStack.rotate(Axis.YP.rotationDegrees(randomRotation + 3.0F * tickCount));
         poseStack.scale(scale, scale, scale);
         renderHex(poseStack, multiBufferSource, ACRenderTypes.getPurpleWitch(TEXTURE), 1F, 1F, 1F - alpha2, 1F);
         for(int i = 0; i < 5; i++){

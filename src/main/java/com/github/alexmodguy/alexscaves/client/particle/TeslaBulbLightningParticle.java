@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.client.particle;
 
+import com.github.alexmodguy.alexscaves.lib.client.particle.CustomParticle;
+import net.minecraft.util.RandomSource;
 import com.github.alexmodguy.alexscaves.lib.client.render.LightningBoltData;
 import com.github.alexmodguy.alexscaves.lib.client.render.LightningRender;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -10,7 +12,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ClipContext;
@@ -22,7 +24,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Vector4f;
 
-public class TeslaBulbLightningParticle extends Particle {
+public class TeslaBulbLightningParticle extends CustomParticle {
 
     private LightningRender lightningRender = new LightningRender();
     private static final Vector4f LIGHTNING_COLOR = new Vector4f(0.71F, 0.76F, 0.95F, 0.3F);
@@ -72,9 +74,8 @@ public class TeslaBulbLightningParticle extends Particle {
     }
 
 
-    public void render(VertexConsumer consumer, Camera camera, float partialTick) {
-        MultiBufferSource.BufferSource multibuffersource$buffersource = Minecraft.getInstance().renderBuffers().bufferSource();
-        Vec3 cameraPos = camera.getPosition();
+    public void render(MultiBufferSource source, Camera camera, float partialTick) {
+        Vec3 cameraPos = camera.position();
         float x = (float) (Mth.lerp((double) partialTick, this.xo, this.x));
         float y = (float) (Mth.lerp((double) partialTick, this.yo, this.y));
         float z = (float) (Mth.lerp((double) partialTick, this.zo, this.z));
@@ -82,15 +83,10 @@ public class TeslaBulbLightningParticle extends Particle {
         posestack.pushPose();
         posestack.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);
         posestack.translate(x, y, z);
-        lightningRender.render(partialTick, posestack, multibuffersource$buffersource);
-        multibuffersource$buffersource.endBatch();
+        lightningRender.render(partialTick, posestack, source);
         posestack.popPose();
     }
 
-    @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.CUSTOM;
-    }
 
     @OnlyIn(Dist.CLIENT)
     public static class Factory implements ParticleProvider<SimpleParticleType> {
@@ -98,7 +94,7 @@ public class TeslaBulbLightningParticle extends Particle {
         public Factory() {
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             return new TeslaBulbLightningParticle(worldIn, x, y, z, xSpeed, ySpeed, zSpeed);
         }
     }

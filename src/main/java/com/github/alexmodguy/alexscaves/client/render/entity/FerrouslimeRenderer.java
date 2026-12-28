@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client.render.entity;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.FerrouslimeModel;
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
@@ -9,11 +10,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.LivingEntityRenderer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -48,7 +49,7 @@ public class FerrouslimeRenderer extends EntityRenderer<FerrouslimeEntity> imple
             }
             poseStack.pushPose();
             poseStack.translate(vec3.x + orbitDist * Math.sin(i + ageInTicks * 0.05F), vec3.y + orbitDist * Math.sin(2 + i + ageInTicks * 0.1F), vec3.z + orbitDist * Math.cos(i + ageInTicks * 0.035F));
-            poseStack.mulPose(Axis.YP.rotationDegrees(180 - bodyYaw));
+            poseStack.rotate(Axis.YP.rotationDegrees(180 - bodyYaw));
             renderHead(entity, partialTicks, poseStack, source, light);
             poseStack.popPose();
         }
@@ -56,7 +57,7 @@ public class FerrouslimeRenderer extends EntityRenderer<FerrouslimeEntity> imple
         poseStack.pushPose();
         if(entity.isInvisible()){
             if(Minecraft.getInstance().shouldEntityAppearGlowing(entity)){
-                renderGel(entity, partialTicks, poseStack, source.getBuffer(RenderType.outline(TEXTURE_GEL)), gelSize, light);
+                renderGel(entity, partialTicks, poseStack, source.getBuffer(RenderTypes.outline(TEXTURE_GEL)), gelSize, light);
             }
         }else if(sepia || entity.isFakeEntity()){
             renderGel(entity, partialTicks, poseStack, source.getBuffer(ACRenderTypes.getBookWidget(TEXTURE_GEL, sepia)), gelSize, light);
@@ -74,13 +75,13 @@ public class FerrouslimeRenderer extends EntityRenderer<FerrouslimeEntity> imple
         float headYaw = Mth.rotLerp(partialTicks, entity.yHeadRotO, entity.yHeadRot) - bodyYaw;
         float headPitch = Mth.rotLerp(partialTicks, entity.xRotO, entity.getXRot());
         poseStack.pushPose();
-        poseStack.mulPose(Axis.ZP.rotationDegrees(180));
+        poseStack.rotate(Axis.ZP.rotationDegrees(180));
         FERROUSLIME_MODEL.setupAnim(entity, 0, 0, entity.tickCount + partialTicks, headYaw, headPitch);
         RenderType renderType = getHeadRenderType(entity);
         if (renderType != null) {
             FERROUSLIME_MODEL.renderToBuffer(poseStack, source.getBuffer(renderType), packedLight, LivingEntityRenderer.getOverlayCoords(entity, 0.0F), entity.isInvisible() ? 0x26FFFFFF : -1);
         }
-        VertexConsumer eyesConsumer = source.getBuffer(sepia ? ACRenderTypes.getBookWidget(TEXTURE_EYES, true) : RenderType.eyes(TEXTURE_EYES));
+        VertexConsumer eyesConsumer = source.getBuffer(sepia ? ACRenderTypes.getBookWidget(TEXTURE_EYES, true) : RenderTypes.eyes(TEXTURE_EYES));
         FERROUSLIME_MODEL.renderToBuffer(poseStack, eyesConsumer, packedLight, LivingEntityRenderer.getOverlayCoords(entity, 0.0F), -1);
         poseStack.popPose();
     }
@@ -91,11 +92,11 @@ public class FerrouslimeRenderer extends EntityRenderer<FerrouslimeEntity> imple
     private RenderType getHeadRenderType(FerrouslimeEntity entity) {
         Minecraft minecraft = Minecraft.getInstance();
         if (!entity.isInvisible()) {
-            return sepia ? ACRenderTypes.getBookWidget(TEXTURE, true) : RenderType.entityCutoutNoCull(TEXTURE);
+            return sepia ? ACRenderTypes.getBookWidget(TEXTURE, true) : RenderTypes.entityCutout(TEXTURE);
         } else if (!entity.isInvisibleTo(minecraft.player)) {
-            return RenderType.itemEntityTranslucentCull(TEXTURE);
+            return RenderTypes.entityTranslucentCull(TEXTURE);
         } else {
-            return minecraft.shouldEntityAppearGlowing(entity) ? RenderType.outline(TEXTURE) : null;
+            return minecraft.shouldEntityAppearGlowing(entity) ? RenderTypes.outline(TEXTURE) : null;
         }
     }
 
@@ -104,9 +105,9 @@ public class FerrouslimeRenderer extends EntityRenderer<FerrouslimeEntity> imple
         if (length > 0) {
             for (int i = 0; i < 8; i++) {
                 poseStack.pushPose();
-                poseStack.mulPose(Axis.YP.rotationDegrees(i * 45));
-                poseStack.mulPose(Axis.XP.rotationDegrees(20 * (float) Math.sin(i * 2.3F + (entity.tickCount + partialTicks) * 0.4F)));
-                poseStack.mulPose(Axis.ZP.rotationDegrees(20 * (float) Math.sin(i * 2.3F + (entity.tickCount + partialTicks) * 0.4F)));
+                poseStack.rotate(Axis.YP.rotationDegrees(i * 45));
+                poseStack.rotate(Axis.XP.rotationDegrees(20 * (float) Math.sin(i * 2.3F + (entity.tickCount + partialTicks) * 0.4F)));
+                poseStack.rotate(Axis.ZP.rotationDegrees(20 * (float) Math.sin(i * 2.3F + (entity.tickCount + partialTicks) * 0.4F)));
                 Matrix4f cubeAt = poseStack.last().pose();
                 Matrix3f matrix3f = poseStack.last().normal();
                 this.spikeCubeFace(entity, cubeAt, matrix3f, consumer, size * 0.25F, length, size * 0.25F, packedLight);

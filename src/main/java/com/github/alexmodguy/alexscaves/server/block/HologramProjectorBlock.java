@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import com.mojang.serialization.MapCodec;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.ACBlockEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.HologramProjectorBlockEntity;
@@ -48,7 +49,7 @@ public class HologramProjectorBlock extends BaseEntityBlock implements SimpleWat
     }
 
     public HologramProjectorBlock() {
-        super(Properties.of().mapColor(DyeColor.WHITE).strength(1.0F, 5.0F).sound(SoundType.METAL).lightLevel((i) -> 10));
+        super(Properties.of().mapColor(DyeColor.WHITE).strength(1.0F, 5.0F).sound(BlockSoundSets.METAL).lightLevel((i) -> 10));
         this.registerDefaultState(this.defaultBlockState().setValue(WATERLOGGED, Boolean.valueOf(false)));
     }
 
@@ -75,7 +76,7 @@ public class HologramProjectorBlock extends BaseEntityBlock implements SimpleWat
             if (customData != null && !customData.isEmpty()) {
                 CompoundTag tag = customData.copyTag();
                 if (tag.contains("BoundEntityTag")) {
-                    CompoundTag entity = tag.getCompound("BoundEntityTag");
+                    CompoundTag entity = tag.getCompoundOrEmpty("BoundEntityTag");
                     Optional<EntityType<?>> optional = EntityType.by(entity);
                     if (optional.isPresent()) {
                         entityType = optional.get();

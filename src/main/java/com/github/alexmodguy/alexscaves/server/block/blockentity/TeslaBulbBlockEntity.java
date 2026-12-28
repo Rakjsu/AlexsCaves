@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.block.blockentity;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -42,13 +44,13 @@ public class TeslaBulbBlockEntity extends BlockEntity {
         if (entity.exploding) {
             if (entity.explodeProgress == 10.0F) {
                 level.setBlockAndUpdate(blockPos, Blocks.AIR.defaultBlockState());
-                if (!level.isClientSide) {
+                if (!level.isClientSide()) {
                     level.explode(null, blockPos.getX() + 0.5D, blockPos.getY() + 0.5D, blockPos.getZ() + 0.5D, 7, false, Level.ExplosionInteraction.BLOCK);
                 }
                 return;
-            } else if (level.isClientSide) {
+            } else if (level.isClientSide()) {
                 Vec3 from = Vec3.atCenterOf(blockPos);
-                for (int i = 0; i < 3 + level.random.nextInt(3); i++) {
+                for (int i = 0; i < 3 + level.getRandom().nextInt(3); i++) {
                     Vec3 vec3 = entity.findStrikePos();
                     Vec3 to = vec3.subtract(from);
                     level.addParticle(ACParticleRegistry.TESLA_BULB_LIGHTNING.get(), from.x, from.y, from.z, to.x, to.y, to.z);
@@ -67,7 +69,7 @@ public class TeslaBulbBlockEntity extends BlockEntity {
                 }
             }
         }
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             if (entity.strikeTime > 0) {
                 entity.strikeTime--;
                 entity.lightningPos = null;
@@ -104,7 +106,7 @@ public class TeslaBulbBlockEntity extends BlockEntity {
 
     private Vec3 findStrikePos() {
         Vec3 center = Vec3.atCenterOf(this.getBlockPos());
-        return center.add(5 - this.level.random.nextInt(10), 5 - this.level.random.nextInt(10), 5 - this.level.random.nextInt(10));
+        return center.add(5 - this.level.getRandom().nextInt(10), 5 - this.level.getRandom().nextInt(10), 5 - this.level.getRandom().nextInt(10));
     }
 
     @OnlyIn(Dist.CLIENT)
@@ -116,14 +118,14 @@ public class TeslaBulbBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        this.exploding = tag.getBoolean("Exploding");
+    public void loadAdditional(ValueInput tag) {
+        super.loadAdditional(tag);
+        this.exploding = tag.getBooleanOr("Exploding", false);
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
         tag.putBoolean("Exploding", this.exploding);
     }
 

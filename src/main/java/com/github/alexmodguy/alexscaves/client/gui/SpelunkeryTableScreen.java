@@ -10,7 +10,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.GameRenderer;
@@ -100,7 +100,7 @@ public class SpelunkeryTableScreen extends AbstractContainerScreen<SpelunkeryTab
         }
     }
 
-    public void render(GuiGraphics guiGraphics, int x, int y, float partialTick) {
+    public void render(GuiGraphicsExtractor guiGraphics, int x, int y, float partialTick) {
         super.render(guiGraphics, x, y, partialTick);
         this.renderMagnify(guiGraphics, partialTick);
         this.renderTooltip(guiGraphics, x, y);
@@ -108,7 +108,7 @@ public class SpelunkeryTableScreen extends AbstractContainerScreen<SpelunkeryTab
         this.renderTabletText(guiGraphics);
     }
 
-    private void renderDescText(GuiGraphics guiGraphics) {
+    private void renderDescText(GuiGraphicsExtractor guiGraphics) {
         int i = this.leftPos - 58;
         int j = this.topPos;
         if (invalidTablet) {
@@ -138,7 +138,7 @@ public class SpelunkeryTableScreen extends AbstractContainerScreen<SpelunkeryTab
         }
     }
 
-    private void renderTabletText(GuiGraphics guiGraphics) {
+    private void renderTabletText(GuiGraphicsExtractor guiGraphics) {
         float partialTick = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
         float x = getMagnifyPosX(partialTick);
         float y = getMagnifyPosY(partialTick);
@@ -155,7 +155,7 @@ public class SpelunkeryTableScreen extends AbstractContainerScreen<SpelunkeryTab
     }
 
     @Override
-    protected void renderTooltip(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    protected void renderTooltip(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
         if (isFirstTimeUsing() && tutorialStep < 6) {
             int i = this.leftPos;
             int j = this.topPos;
@@ -246,7 +246,7 @@ public class SpelunkeryTableScreen extends AbstractContainerScreen<SpelunkeryTab
         return prevMagnifyPosY + (magnifyPosY - prevMagnifyPosY) * f;
     }
 
-    private void renderMagnify(GuiGraphics guiGraphics, float partialTick) {
+    private void renderMagnify(GuiGraphicsExtractor guiGraphics, float partialTick) {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, WIDGETS_TEXTURE);
         BufferBuilder bufferbuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,
@@ -274,7 +274,7 @@ public class SpelunkeryTableScreen extends AbstractContainerScreen<SpelunkeryTab
         BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());
     }
 
-    protected void renderBg(GuiGraphics guiGraphics, float f, int x, int y) {
+    protected void renderBg(GuiGraphicsExtractor guiGraphics, float f, int x, int y) {
         int i = this.leftPos;
         int j = this.topPos;
         guiGraphics.blit(TEXTURE, i, j, 0, 0, this.imageWidth, this.imageHeight);
@@ -425,7 +425,7 @@ public class SpelunkeryTableScreen extends AbstractContainerScreen<SpelunkeryTab
         return super.mouseReleased(mouseX, mouseY, button);
     }
 
-    protected void renderLabels(GuiGraphics guiGraphics, int x, int y) {
+    protected void renderLabels(GuiGraphicsExtractor guiGraphics, int x, int y) {
         guiGraphics.drawString(font, this.title, this.titleLabelX - (font.width(title) / 2), this.titleLabelY, 4210752,
                 false);
     }

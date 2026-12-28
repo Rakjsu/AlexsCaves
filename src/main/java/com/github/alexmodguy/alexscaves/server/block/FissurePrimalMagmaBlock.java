@@ -131,14 +131,14 @@ public class FissurePrimalMagmaBlock extends Block {
                 }
                 serverLevel.setBlockAndUpdate(regenPos, regenState);
             }
-            if(serverLevel.random.nextInt(2) == 0){
+            if(serverLevel.getRandom().nextInt(2) == 0){
                 serverLevel.playSound((Player)null, blockPos, ACSoundRegistry.PRIMAL_MAGMA_FISSURE_CLOSE.get(), SoundSource.BLOCKS);
             }
         }
     }
 
     private BlockState findNonMagmaBlockBeneath(Level level, BlockPos blockPos) {
-        while (blockPos.getY() > level.getMinBuildHeight() && level.getBlockState(blockPos).is(this)){
+        while (blockPos.getY() > level.getMinY() && level.getBlockState(blockPos).is(this)){
             blockPos = blockPos.below();
         }
         return level.getBlockState(blockPos);
@@ -154,7 +154,7 @@ public class FissurePrimalMagmaBlock extends Block {
     public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
         super.onPlace(state, level, pos, oldState, movedByPiston);
         // Schedule a tick to check for regeneration when the block is placed
-        level.scheduleTick(pos, this, 20 + level.random.nextInt(20));
+        level.scheduleTick(pos, this, 20 + level.getRandom().nextInt(20));
     }
 
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource randomSource) {

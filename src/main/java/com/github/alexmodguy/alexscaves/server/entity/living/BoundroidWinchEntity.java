@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import com.github.alexmodguy.alexscaves.lib.server.entity.LibSerializers;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import com.github.alexmodguy.alexscaves.server.potion.ACEffectRegistry;
@@ -42,7 +45,7 @@ import java.util.UUID;
 
 public class BoundroidWinchEntity extends Monster {
 
-    private static final EntityDataAccessor<Optional<UUID>> HEAD_UUID = SynchedEntityData.defineId(BoundroidWinchEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Optional<UUID>> HEAD_UUID = SynchedEntityData.defineId(BoundroidWinchEntity.class, LibSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Integer> HEAD_ID = SynchedEntityData.defineId(BoundroidWinchEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> LATCHED = SynchedEntityData.defineId(BoundroidWinchEntity.class, EntityDataSerializers.BOOLEAN);
     private static final float MAX_DIST_TO_CEILING = 2.9F;
@@ -115,7 +118,7 @@ public class BoundroidWinchEntity extends Monster {
     }
 
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
         if (compound.hasUUID("HeadUUID")) {
             this.setHeadUUID(compound.getUUID("HeadUUID"));
@@ -123,7 +126,7 @@ public class BoundroidWinchEntity extends Monster {
     }
 
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         if (this.getHeadUUID() != null) {
             compound.putUUID("HeadUUID", this.getHeadUUID());
@@ -180,7 +183,7 @@ public class BoundroidWinchEntity extends Monster {
                 this.playSound(state.getSoundType().getStepSound(), 1F, 0.5F);
             }
         }
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             if (this.isLatched() && !this.isUpsideDownNavigator) {
                 switchNavigator(true);
             }
@@ -190,7 +193,7 @@ public class BoundroidWinchEntity extends Monster {
         }
         Entity head = getHead();
         if (head instanceof BoundroidEntity boundroid) {
-            if (!level().isClientSide) {
+            if (!level().isClientSide()) {
                 this.entityData.set(HEAD_ID, head.getId());
                 double distance = this.distanceTo(boundroid);
                 double distanceGoal = isLatched() ? 1.25F + Math.sin(tickCount * 0.1F) * 0.25F : 3.5F;
@@ -255,7 +258,7 @@ public class BoundroidWinchEntity extends Monster {
                 this.hurtTime = boundroid.hurtTime;
                 this.deathTime = boundroid.deathTime;
             }
-        } else if (!level().isClientSide) {
+        } else if (!level().isClientSide()) {
             this.remove(RemovalReason.KILLED);
         }
     }
@@ -263,7 +266,7 @@ public class BoundroidWinchEntity extends Monster {
     private boolean hasBlockAbove() {
         if(!this.level().canSeeSky(this.blockPosition())){
             BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(this.getX(), this.getEyeY(), this.getZ());
-            while (mutableBlockPos.getY() < this.level().getMaxBuildHeight()){
+            while (mutableBlockPos.getY() < (this.level().getMaxY() + 1)){
                 if(this.level().getBlockState(mutableBlockPos).isSolid()){
                     return true;
                 }
@@ -314,7 +317,7 @@ public class BoundroidWinchEntity extends Monster {
     }
 
     public Entity getHead() {
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             UUID id = getHeadUUID();
             return id == null ? null : ((ServerLevel) level()).getEntity(id);
         } else {
@@ -339,7 +342,7 @@ public class BoundroidWinchEntity extends Monster {
     }
 
     public BlockPos getCeilingOf(BlockPos usPos) {
-        while (!level().getBlockState(usPos).isFaceSturdy(level(), usPos, Direction.DOWN) && usPos.getY() < level().getMaxBuildHeight()) {
+        while (!level().getBlockState(usPos).isFaceSturdy(level(), usPos, Direction.DOWN) && usPos.getY() < (level().getMaxY() + 1)) {
             usPos = usPos.above();
         }
         return usPos;

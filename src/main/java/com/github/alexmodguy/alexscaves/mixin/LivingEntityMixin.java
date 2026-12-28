@@ -84,7 +84,7 @@ public abstract class LivingEntityMixin extends Entity implements HeadRotationEn
             at = @At(value = "TAIL")
     )
     public void ac_livingTick(CallbackInfo ci) {
-        if (level().isClientSide) {
+        if (level().isClientSide()) {
             // sent by our own message, so no one else tells the client that they are over
             ac_removeExpiredVisual(ACEffectRegistry.IRRADIATED);
             ac_removeExpiredVisual(ACEffectRegistry.STUNNED);
@@ -96,7 +96,7 @@ public abstract class LivingEntityMixin extends Entity implements HeadRotationEn
         }
         if(frostmintFreezingFlag){
             if(this.getTicksFrozen() > 0 && this.canFreeze()){
-                if(!level().isClientSide && this.getTicksFrozen() > this.getTicksRequiredToFreeze() && level() instanceof ServerLevel serverLevel){
+                if(!level().isClientSide() && this.getTicksFrozen() > this.getTicksRequiredToFreeze() && level() instanceof ServerLevel serverLevel){
                     serverLevel.sendParticles(ParticleTypes.SNOWFLAKE, this.getRandomX(1.0F), this.getRandomY(), this.getRandomZ(1.0F), 0, 0, 0, 0, 1D);
                 }
             }else{

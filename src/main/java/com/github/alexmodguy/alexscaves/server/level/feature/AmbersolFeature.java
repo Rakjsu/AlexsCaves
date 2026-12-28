@@ -7,9 +7,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.Feature;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.FeaturePlaceContext;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.NoneFeatureConfiguration;
 
 public class AmbersolFeature extends Feature<NoneFeatureConfiguration> {
 
@@ -22,13 +22,13 @@ public class AmbersolFeature extends Feature<NoneFeatureConfiguration> {
         WorldGenLevel worldgenlevel = context.level();
         RandomSource randomsource = context.random();
 
-        for (blockpos = context.origin(); blockpos.getY() >= worldgenlevel.getMaxBuildHeight() - 3; blockpos = blockpos.above()) {
+        for (blockpos = context.origin(); blockpos.getY() >= (worldgenlevel.getMaxY() + 1) - 3; blockpos = blockpos.above()) {
             if (!worldgenlevel.isEmptyBlock(blockpos.above())) {
                 break;
             }
         }
         BlockPos copy = blockpos;
-        if (blockpos.getY() >= worldgenlevel.getMaxBuildHeight() - 3) {
+        if (blockpos.getY() >= (worldgenlevel.getMaxY() + 1) - 3) {
             return false;
         } else {
             for (int i = 0; i < 3; i++) {

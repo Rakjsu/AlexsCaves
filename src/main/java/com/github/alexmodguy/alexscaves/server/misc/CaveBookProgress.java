@@ -26,17 +26,17 @@ public class CaveBookProgress {
 
     private CaveBookProgress(CompoundTag tag) {
         if (tag.contains("Pages")) {
-            ListTag listTag = tag.getList("Pages", 10);
+            ListTag listTag = tag.getListOrEmpty("Pages");
             for (int i = 0; i < listTag.size(); ++i) {
-                CompoundTag compoundtag = listTag.getCompound(i);
-                unlockedPages.put(compoundtag.getString("Category"), Subcategory.getByOrdinal(compoundtag.getInt("SubCategory")));
+                CompoundTag compoundtag = listTag.getCompoundOrEmpty(i);
+                unlockedPages.put(compoundtag.getStringOr("Category", ""), Subcategory.getByOrdinal(compoundtag.getIntOr("SubCategory", 0)));
             }
         }
     }
 
     public static CaveBookProgress getCaveBookProgress(Player player) {
         CompoundTag tag = LibEntityData.getOrCreateLibTag(player);
-        CompoundTag tag1 = tag.contains(PLAYER_CAVE_BOOK_PROGRESS_TAG) ? tag.getCompound(PLAYER_CAVE_BOOK_PROGRESS_TAG) : new CompoundTag();
+        CompoundTag tag1 = tag.contains(PLAYER_CAVE_BOOK_PROGRESS_TAG) ? tag.getCompoundOrEmpty(PLAYER_CAVE_BOOK_PROGRESS_TAG) : new CompoundTag();
         return new CaveBookProgress(tag1);
     }
 
@@ -45,7 +45,7 @@ public class CaveBookProgress {
         CompoundTag tag = LibEntityData.getOrCreateLibTag(player);
         tag.put(PLAYER_CAVE_BOOK_PROGRESS_TAG, savedTag);
         LibEntityData.setLibTag(player, tag);
-        if (!player.level().isClientSide) {
+        if (!player.level().isClientSide()) {
             PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new PropertiesMessage("LibTagUpdate", tag, player.getId()));
         } else {
             PacketDistributor.sendToServer(new PropertiesMessage("LibTagUpdate", tag, player.getId()));
@@ -129,7 +129,7 @@ public class CaveBookProgress {
         }
 
         public static Subcategory getByOrdinal(int subCategory) {
-            return Subcategory.values()[Mth.clamp(subCategory, 0, Subcategory.values().length - 1)];
+            return Subcategory.values()[Math.clamp(subCategory, 0, Subcategory.values().length - 1)];
         }
 
         public static boolean canUnlockNext(String category, int currentLevel){

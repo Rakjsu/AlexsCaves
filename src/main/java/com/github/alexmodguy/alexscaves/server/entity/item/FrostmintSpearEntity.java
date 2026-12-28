@@ -64,14 +64,14 @@ public class FrostmintSpearEntity extends AbstractArrow {
     public void tick(){
         super.tick();
         Entity owner = this.getOwner();
-        if(!level().isClientSide && owner != null){
+        if(!level().isClientSide() && owner != null){
             this.entityData.set(OWNER_ID, owner.getId());
         }
     }
 
     @Nullable
     public Entity getOwner() {
-        if(level().isClientSide && this.entityData.get(OWNER_ID) != -1){
+        if(level().isClientSide() && this.entityData.get(OWNER_ID) != -1){
             return this.level().getEntity(this.entityData.get(OWNER_ID));
         }else{
             return super.getOwner();
@@ -121,7 +121,7 @@ public class FrostmintSpearEntity extends AbstractArrow {
 
     protected void doPostHurtEffects(LivingEntity living) {
         // freezing only thaws on the server
-        if (level().isClientSide) {
+        if (level().isClientSide()) {
             return;
         }
         living.setTicksFrozen(living.getTicksRequiredToFreeze() + 200);

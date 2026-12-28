@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.client.particle;
 
+import com.github.alexmodguy.alexscaves.lib.client.particle.CustomParticle;
+import net.minecraft.util.RandomSource;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.ClientProxy;
 import com.github.alexmodguy.alexscaves.client.model.TubeWormModel;
@@ -13,7 +16,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
@@ -27,7 +30,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-public class TubeWormParticle extends Particle {
+public class TubeWormParticle extends CustomParticle {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/particle/tube_worm.png");
     private static final TubeWormModel MODEL = new TubeWormModel();
     private BlockPos blockPos;
@@ -89,8 +92,8 @@ public class TubeWormParticle extends Particle {
         ((ClientProxy) AlexsCaves.PROXY).removeParticleAt(this.blockPos);
     }
 
-    public void render(VertexConsumer vertexConsumer, Camera camera, float partialTick) {
-        Vec3 vec3 = camera.getPosition();
+    public void render(MultiBufferSource source, Camera camera, float partialTick) {
+        Vec3 vec3 = camera.position();
         float scale = 1;
         float f = (float) (Mth.lerp((double) partialTick, this.xo, this.x) - vec3.x());
         float f1 = (float) (Mth.lerp((double) partialTick, this.yo, this.y) - vec3.y());
@@ -100,22 +103,16 @@ public class TubeWormParticle extends Particle {
         posestack.pushPose();
         posestack.translate(f, f1 + 1, f2);
         posestack.scale(-scale, -scale, scale);
-        MultiBufferSource.BufferSource multibuffersource$buffersource = Minecraft.getInstance().renderBuffers().bufferSource();
         MODEL.animateParticle(age, lerpedTuck, this.animationOffset, this.yRot, partialTick);
-        VertexConsumer baseConsumer = multibuffersource$buffersource.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
-        MODEL.renderToBuffer(posestack, baseConsumer, getLightColor(partialTick), OverlayTexture.NO_OVERLAY, -1);
-        multibuffersource$buffersource.endBatch();
+        VertexConsumer baseConsumer = source.getBuffer(RenderTypes.entityCutout(TEXTURE));
+        MODEL.renderToBuffer(posestack, baseConsumer, getLightCoords(partialTick), OverlayTexture.NO_OVERLAY, -1);
         posestack.popPose();
     }
 
-    @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.CUSTOM;
-    }
 
     public static class Factory implements ParticleProvider<SimpleParticleType> {
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             return new TubeWormParticle(worldIn, x, y, z);
         }
     }

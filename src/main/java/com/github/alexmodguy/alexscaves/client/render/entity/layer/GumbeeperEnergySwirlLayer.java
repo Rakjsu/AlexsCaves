@@ -5,9 +5,9 @@ import com.github.alexmodguy.alexscaves.client.model.GumbeeperModel;
 import com.github.alexmodguy.alexscaves.server.entity.living.GumbeeperEntity;
 import com.github.alexmodguy.alexscaves.server.entity.living.TremorsaurusEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.RenderLayerParent;
+import com.github.alexmodguy.alexscaves.lib.client.model.basic.BasicEntityModel;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.EnergySwirlLayer;
 import net.minecraft.resources.Identifier;
 
@@ -27,7 +27,7 @@ public class GumbeeperEnergySwirlLayer extends EnergySwirlLayer<GumbeeperEntity,
         return POWER_LOCATION;
     }
 
-    protected EntityModel<GumbeeperEntity> model() {
+    protected BasicEntityModel<GumbeeperEntity> model() {
         return this.model;
     }
 }

@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,7 +21,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.FluidState;
@@ -38,7 +39,7 @@ public class MusselBlock extends Block implements SimpleWaterloggedBlock {
 
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final IntegerProperty MUSSELS = IntegerProperty.create("mussels", 1, 5);
-    public static final DirectionProperty FACING = BlockStateProperties.FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
     private static final VoxelShape SHAPE_UP = Block.box(1.0D, 0.0D, 1.0D, 15.0D, 4.0D, 15.0D);
     private static final VoxelShape SHAPE_DOWN = Block.box(1.0D, 12.0D, 1.0D, 15.0D, 16.0D, 15.0D);
     private static final VoxelShape SHAPE_WEST = Block.box(12.0D, 1.0D, 1.0D, 16.0D, 15.0D, 15.0D);
@@ -48,7 +49,7 @@ public class MusselBlock extends Block implements SimpleWaterloggedBlock {
 
 
     public MusselBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).strength(1F, 1.0F).sound(SoundType.BASALT).noOcclusion().noCollission().dynamicShape().randomTicks());
+        super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).strength(1F, 1.0F).sound(BlockSoundSets.BASALT).noOcclusion().noCollision().dynamicShape().randomTicks());
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.UP).setValue(MUSSELS, Integer.valueOf(1)).setValue(WATERLOGGED, Boolean.valueOf(true)));
     }
 
@@ -110,7 +111,7 @@ public class MusselBlock extends Block implements SimpleWaterloggedBlock {
                         }
                     }
                     if (chosen != null) {
-                        int taxicab = Mth.clamp(6 - (int) (Math.ceil(randomOffsetPos.distToLowCornerSqr(blockPos.getX(), blockPos.getY(), blockPos.getZ()))), 1, 5);
+                        int taxicab = Math.clamp(6 - (int) (Math.ceil(randomOffsetPos.distToLowCornerSqr(blockPos.getX(), blockPos.getY(), blockPos.getZ()))), 1, 5);
                         int currentMussels = randomOffsetState.is(this) ? randomOffsetState.getValue(MUSSELS) : 0;
                         int setMussels = Math.max(currentMussels, taxicab);
                         int musselCountOf = randomOffsetState.is(this) ? Math.min(randomOffsetState.getValue(MUSSELS) + 1, setMussels) : 1;

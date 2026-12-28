@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.block.blockentity;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.item.BeholderEyeEntity;
 import com.github.alexmodguy.alexscaves.server.misc.ACAdvancementTriggerRegistry;
@@ -48,11 +50,11 @@ public class BeholderBlockEntity extends BlockEntity  {
             entity.eyeYRot = Mth.approach(entity.eyeYRot, currentlyUsing.getYRot(), 10F);
         }
         if(entity.soundCooldown-- <= 0){
-            entity.soundCooldown = level.random.nextInt(100) + 100;
+            entity.soundCooldown = level.getRandom().nextInt(100) + 100;
             Vec3 vec3 = entity.getBlockPos().getCenter();
             level.playSound((Player)null, vec3.x, vec3.y, vec3.z, entity.currentlyUsingEntityId == -1 ? ACSoundRegistry.BEHOLDER_IDLE.get() : ACSoundRegistry.BEHOLDER_VIEW_IDLE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
         }
-        if(!level.isClientSide){
+        if(!level.isClientSide()){
             if(entity.prevUsingEntityId != entity.currentlyUsingEntityId){
                 level.sendBlockUpdated(entity.getBlockPos(), entity.getBlockState(), entity.getBlockState(), 2);
                 entity.prevUsingEntityId = entity.currentlyUsingEntityId;
@@ -86,18 +88,18 @@ public class BeholderBlockEntity extends BlockEntity  {
         beholderEyeEntity.setYRot(player.getYRot());
         level.addFreshEntity(beholderEyeEntity);
         this.currentlyUsingEntityId = beholderEyeEntity.getId();
-        player.displayClientMessage(Component.translatable("item.alexscaves.occult_gem.start_observing"), true);
+        player.sendOverlayMessage(Component.translatable("item.alexscaves.occult_gem.start_observing"));
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        this.currentlyUsingEntityId = tag.getInt("UsingEntityID");
+    protected void loadAdditional(ValueInput tag) {
+        super.loadAdditional(tag);
+        this.currentlyUsingEntityId = tag.getIntOr("UsingEntityID", 0);
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
         tag.putInt("UsingEntityID", this.currentlyUsingEntityId);
     }
 
@@ -113,7 +115,7 @@ public class BeholderBlockEntity extends BlockEntity  {
 
     @Override
     public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
-        this.currentlyUsingEntityId = tag.getInt("UsingEntityID");
+        this.currentlyUsingEntityId = tag.getIntOr("UsingEntityID", 0);
     }
 
     public boolean isFirstPersonView(Entity cameraEntity) {

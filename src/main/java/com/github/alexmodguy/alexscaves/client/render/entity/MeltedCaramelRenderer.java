@@ -1,13 +1,14 @@
 package com.github.alexmodguy.alexscaves.client.render.entity;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.entity.item.MeltedCaramelEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
@@ -32,8 +33,8 @@ public class MeltedCaramelRenderer extends EntityRenderer<MeltedCaramelEntity> {
         Matrix3f matrix3f = posestack$pose.normal();
         float alpha = despawnAlpha;
         poseStack.translate(0, randomYOffset, 0);
-        poseStack.mulPose(Axis.YP.rotationDegrees(randomRotation));
-        VertexConsumer vertexconsumer = multiBufferSource.getBuffer(RenderType.entityTranslucent(getTextureLocation(entity)));
+        poseStack.rotate(Axis.YP.rotationDegrees(randomRotation));
+        VertexConsumer vertexconsumer = multiBufferSource.getBuffer(RenderTypes.entityTranslucent(getTextureLocation(entity)));
         vertex(vertexconsumer, matrix4f, matrix3f, packedLight, 0.0F, 0, 0, 1, alpha);
         vertex(vertexconsumer, matrix4f, matrix3f, packedLight, 1.0F, 0, 1, 1, alpha);
         vertex(vertexconsumer, matrix4f, matrix3f, packedLight, 1.0F, 1, 1, 0, alpha);

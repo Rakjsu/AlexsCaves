@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.block.fluid.ACFluidRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
@@ -53,10 +55,10 @@ public class ThrownWasteDrumEntity extends Entity {
                 this.setDeltaMovement(this.getDeltaMovement().multiply(0.2D, 1, 0.2D));
             }
         }
-        if (this.getOnGroundFor() >= MAX_TIME && !level().isClientSide) {
+        if (this.getOnGroundFor() >= MAX_TIME && !level().isClientSide()) {
             if (this.getOnGroundFor() == MAX_TIME) {
                 BlockPos landed = this.blockPosition();
-                while (landed.getY() < level().getMaxBuildHeight() && (!level().getBlockState(landed).isAir() || !level().getBlockState(landed).getFluidState().isEmpty() && level().getBlockState(landed).getFluidState().getFluidType() != ACFluidRegistry.ACID_FLUID_TYPE.get())) {
+                while (landed.getY() < (level().getMaxY() + 1) && (!level().getBlockState(landed).isAir() || !level().getBlockState(landed).getFluidState().isEmpty() && level().getBlockState(landed).getFluidState().getFluidType() != ACFluidRegistry.ACID_FLUID_TYPE.get())) {
                     landed = landed.above();
                 }
                 removeWasteAt = landed;
@@ -88,12 +90,12 @@ public class ThrownWasteDrumEntity extends Entity {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compoundTag) {
+    protected void readAdditionalSaveData(ValueInput compoundTag) {
 
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compoundTag) {
+    protected void addAdditionalSaveData(ValueOutput compoundTag) {
 
     }
 }

@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.server.block.fluid.ACFluidRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityDataRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ai.NotLavaSwimNodeEvaluator;
@@ -116,8 +118,8 @@ public class SweetishFishEntity extends WaterAnimal implements Bucketable, HasGu
         return !this.fromBucket() && !this.hasCustomName();
     }
 
-    public static boolean checkSweetishFishSpawnRules(EntityType<? extends LivingEntity> type, ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource randomSource) {
-        return spawnType == MobSpawnType.SPAWNER || !level.getFluidState(pos).isEmpty() && level.getFluidState(pos).getFluidType() == ACFluidRegistry.PURPLE_SODA_FLUID_TYPE.get();
+    public static boolean checkSweetishFishSpawnRules(EntityType<? extends LivingEntity> type, ServerLevelAccessor level, EntitySpawnReason spawnType, BlockPos pos, RandomSource randomSource) {
+        return spawnType == EntitySpawnReason.SPAWNER || !level.getFluidState(pos).isEmpty() && level.getFluidState(pos).getFluidType() == ACFluidRegistry.PURPLE_SODA_FLUID_TYPE.get();
     }
 
     @Override
@@ -130,20 +132,20 @@ public class SweetishFishEntity extends WaterAnimal implements Bucketable, HasGu
         this.entityData.set(FROM_BUCKET, sit);
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("FromBucket", this.fromBucket());
         compound.putInt("GummyColor", this.getGummyColor().ordinal());
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setFromBucket(compound.getBoolean("FromBucket"));
-        this.setGummyColor(GummyColors.fromOrdinal(compound.getInt("GummyColor")));
+        this.setFromBucket(compound.getBooleanOr("FromBucket", false));
+        this.setGummyColor(GummyColors.fromOrdinal(compound.getIntOr("GummyColor", 0)));
     }
 
     private boolean isInLiquidInternal() {
-        return this.isInWaterOrBubble() || this.isInSoda();
+        return this.isInWater() || this.isInSoda();
     }
 
     private boolean isInSoda() {
@@ -177,7 +179,7 @@ public class SweetishFishEntity extends WaterAnimal implements Bucketable, HasGu
     @Override
     public void loadFromBucketTag(@Nonnull CompoundTag compound) {
         if (compound.contains("FishBucketTag")) {
-            this.readAdditionalSaveData(compound.getCompound("FishBucketTag"));
+            this.readAdditionalSaveData(compound.getCompoundOrEmpty("FishBucketTag"));
         }
         this.setAirSupply(400);
     }
@@ -224,11 +226,11 @@ public class SweetishFishEntity extends WaterAnimal implements Bucketable, HasGu
                 this.saveToBucketTag(itemstack1);
                 ItemStack itemstack2 = ItemUtils.createFilledResult(itemstack, player, itemstack1, false);
                 player.setItemInHand(hand, itemstack2);
-                if (!level().isClientSide) {
+                if (!level().isClientSide()) {
                     CriteriaTriggers.FILLED_BUCKET.trigger((ServerPlayer) player, itemstack1);
                 }
                 this.discard();
-                return InteractionResult.sidedSuccess(this.level().isClientSide);
+                return InteractionResult.SUCCESS;
             }
         }
         return type;
@@ -256,7 +258,7 @@ public class SweetishFishEntity extends WaterAnimal implements Bucketable, HasGu
         if(grounded){
             pitchTarget = 0;
         }
-        fishPitch = Mth.approachDegrees(fishPitch, Mth.clamp(pitchTarget, -1.4F, 1.4F) * -(float) (180F / (float) Math.PI), 5);
+        fishPitch = Mth.approachDegrees(fishPitch, Math.clamp(pitchTarget, -1.4F, 1.4F) * -(float) (180F / (float) Math.PI), 5);
     }
 
     public float getLandProgress(float partialTicks) {
@@ -302,7 +304,7 @@ public class SweetishFishEntity extends WaterAnimal implements Bucketable, HasGu
     }
 
     @javax.annotation.Nullable
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficultyIn, MobSpawnType reason, @javax.annotation.Nullable SpawnGroupData spawnDataIn) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficultyIn, EntitySpawnReason reason, @javax.annotation.Nullable SpawnGroupData spawnDataIn) {
         this.setGummyColor(GummyColors.getRandom(random, true));
         return super.finalizeSpawn(level, difficultyIn, reason, spawnDataIn);
     }
@@ -337,7 +339,7 @@ public class SweetishFishEntity extends WaterAnimal implements Bucketable, HasGu
             BlockPos fishPos = SweetishFishEntity.this.blockPosition();
             for (int i = 0; i < 15; i++) {
                 BlockPos offset = fishPos.offset(SweetishFishEntity.this.random.nextInt(10) - 5, 0, SweetishFishEntity.this.random.nextInt(10) - 5);
-                while (isLiquidAt(offset) && offset.getY() < level().getMaxBuildHeight()) {
+                while (isLiquidAt(offset) && offset.getY() < (level().getMaxY() + 1)) {
                     offset = offset.above();
                 }
                 if (!isLiquidAt(offset) && isLiquidAt(offset.below())) {

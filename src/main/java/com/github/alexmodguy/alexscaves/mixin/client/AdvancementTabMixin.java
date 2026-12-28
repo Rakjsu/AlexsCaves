@@ -4,7 +4,7 @@ package com.github.alexmodguy.alexscaves.mixin.client;
 import com.github.alexmodguy.alexscaves.client.gui.ACAdvancementTabs;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.DisplayInfo;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.advancements.AdvancementTab;
 import net.minecraft.client.gui.screens.advancements.AdvancementWidget;
 import net.minecraft.util.Mth;
@@ -56,12 +56,12 @@ public class AdvancementTabMixin {
 
 
     @Inject(
-            method = {"Lnet/minecraft/client/gui/screens/advancements/AdvancementTab;drawContents(Lnet/minecraft/client/gui/GuiGraphics;II)V"},
+            method = {"Lnet/minecraft/client/gui/screens/advancements/AdvancementTab;drawContents(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V"},
             remap = true,
             cancellable = true,
             at = @At(value = "HEAD")
     )
-    private void ac_drawContents(GuiGraphics guiGraphics, int topX, int topY, CallbackInfo ci) {
+    private void ac_drawContents(GuiGraphicsExtractor guiGraphics, int topX, int topY, CallbackInfo ci) {
         if (ACAdvancementTabs.isAlexsCavesWidget(((AdvancementWidgetAccessor)root).getAdvancementNode().holder())) {
             ci.cancel();
             guiGraphics.enableScissor(topX, topY, topX + 234, topY + 113);
@@ -87,11 +87,11 @@ public class AdvancementTabMixin {
     }
 
     @Inject(
-            method = {"Lnet/minecraft/client/gui/screens/advancements/AdvancementTab;drawTooltips(Lnet/minecraft/client/gui/GuiGraphics;IIII)V"},
+            method = {"Lnet/minecraft/client/gui/screens/advancements/AdvancementTab;drawTooltips(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIII)V"},
             remap = true,
             at = @At(value = "HEAD")
     )
-    private void ac_drawTooltips(GuiGraphics guiGraphics, int mouseX, int mouseY, int topX, int topY, CallbackInfo ci) {
+    private void ac_drawTooltips(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, int topX, int topY, CallbackInfo ci) {
         if (ACAdvancementTabs.isAlexsCavesWidget(((AdvancementWidgetAccessor)root).getAdvancementNode().holder())) {
             int i = Mth.floor(this.scrollX);
             int j = Mth.floor(this.scrollY);

@@ -65,7 +65,7 @@ public class PrimitiveClubItem extends Item {
 
     public boolean hurtEnemy(ItemStack stack, LivingEntity hurtEntity, LivingEntity player) {
         stack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
-        if (!hurtEntity.level().isClientSide) {
+        if (!hurtEntity.level().isClientSide()) {
             SoundEvent soundEvent = ACSoundRegistry.PRIMITIVE_CLUB_MISS.get();
             if (hurtEntity.getRandom().nextFloat() < 0.8F) {
                 int stunDuration = 150 + hurtEntity.getRandom().nextInt(150);
@@ -122,7 +122,7 @@ public class PrimitiveClubItem extends Item {
     public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack) {
         int swift = ACEnchantmentHelper.getEnchantmentLevelFromStack(ACEnchantmentRegistry.SWIFTWOOD, stack);
         if (swift > 0) {
-            return createAttributesForSwiftwoodLevel(Mth.clamp(swift, 0, 3));
+            return createAttributesForSwiftwoodLevel(Math.clamp(swift, 0, 3));
         }
         return createDefaultAttributes();
     }

@@ -13,7 +13,7 @@ import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
@@ -62,12 +62,12 @@ public class NuclearFurnaceRecipeCategory implements IRecipeCategory<AbstractCoo
     }
 
     @Override
-    public void draw(AbstractCookingRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics guiGraphics, double mouseX, double mouseY) {
+    public void draw(AbstractCookingRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
         drawExperience(recipe, guiGraphics, 0);
         drawCookTime(recipe, guiGraphics, 50);
     }
 
-    protected void drawExperience(AbstractCookingRecipe recipe, GuiGraphics guiGraphics, int y) {
+    protected void drawExperience(AbstractCookingRecipe recipe, GuiGraphicsExtractor guiGraphics, int y) {
         float experience = recipe.getExperience();
         if (experience > 0) {
             Component experienceString = Component.translatable("gui.jei.category.smelting.experience", experience);
@@ -78,7 +78,7 @@ public class NuclearFurnaceRecipeCategory implements IRecipeCategory<AbstractCoo
         }
     }
 
-    protected void drawCookTime(AbstractCookingRecipe recipe, GuiGraphics guiGraphics, int y) {
+    protected void drawCookTime(AbstractCookingRecipe recipe, GuiGraphicsExtractor guiGraphics, int y) {
         int cookTime = (int) Math.ceil(recipe.getCookingTime() * NuclearFurnaceBlockEntity.getSpeedReduction());
         if (cookTime > 0) {
             int cookTimeSeconds = cookTime / 20;

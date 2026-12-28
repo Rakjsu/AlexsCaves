@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.client.particle;
 
+import com.github.alexmodguy.alexscaves.lib.client.particle.TextureSheetParticle;
+import net.minecraft.util.RandomSource;
 import com.github.alexmodguy.alexscaves.client.model.LuxtructosaurusModel;
 import com.github.alexmodguy.alexscaves.client.render.entity.LuxtructosaurusRenderer;
 import com.github.alexmodguy.alexscaves.server.entity.living.LuxtructosaurusEntity;
@@ -85,7 +87,7 @@ public class LuxtructosaurusAshParticle extends TextureSheetParticle {
     }
 
     public float getQuadSize(float partialTicks) {
-        return this.quadSize * Mth.clamp(1F - ((float) this.age + partialTicks) / (float) this.lifetime, 0.0F, 1.0F);
+        return this.quadSize * Math.clamp(1F - ((float) this.age + partialTicks) / (float) this.lifetime, 0.0F, 1.0F);
     }
 
     public void setInitialPos() {
@@ -137,8 +139,8 @@ public class LuxtructosaurusAshParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    protected SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
 
@@ -149,9 +151,9 @@ public class LuxtructosaurusAshParticle extends TextureSheetParticle {
             this.spriteSet = spriteSet;
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             LuxtructosaurusAshParticle particle = new LuxtructosaurusAshParticle(worldIn, x, y, z, (int) xSpeed, spriteSet);
-            float hue = worldIn.random.nextFloat() * 0.1F;
+            float hue = worldIn.getRandom().nextFloat() * 0.1F;
             particle.setColor(0.9F + hue, 0.4F + hue, hue);
             return particle;
         }

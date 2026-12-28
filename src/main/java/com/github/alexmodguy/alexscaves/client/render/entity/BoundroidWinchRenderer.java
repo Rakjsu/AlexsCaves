@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client.render.entity;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.BoundroidWinchModel;
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
@@ -8,13 +9,13 @@ import com.github.alexmodguy.alexscaves.server.entity.living.BoundroidWinchEntit
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.LivingEntityRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MobRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.RenderLayer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -56,7 +57,7 @@ public class BoundroidWinchRenderer extends MobRenderer<BoundroidWinchEntity, Bo
     protected void setupRotations(BoundroidWinchEntity entity, PoseStack poseStack, float ptich, float yaw, float partialTicks, float scale) {
         if (isEntityUpsideDown(entity)) {
             poseStack.translate(0.0F, entity.getBbHeight() + 0.1F, 0.0F);
-            poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
+            poseStack.rotate(Axis.ZP.rotationDegrees(180.0F));
         }
     }
 
@@ -67,7 +68,7 @@ public class BoundroidWinchRenderer extends MobRenderer<BoundroidWinchEntity, Bo
         Vec3 chainTo = entity.getChainTo(partialTicks).subtract(translateFrom);
         Vec3 chainFrom = entity.getChainFrom(partialTicks).add(modelOffset).subtract(translateFrom).subtract(chainTo);
 
-        VertexConsumer chainBuffer = source.getBuffer(RenderType.entityCutoutNoCull(TEXTURE_CHAIN));
+        VertexConsumer chainBuffer = source.getBuffer(RenderTypes.entityCutout(TEXTURE_CHAIN));
         int overlayHurtEffect = getOverlayCoords(entity, this.getWhiteOverlayProgress(entity, partialTicks));
         poseStack.pushPose();
         poseStack.translate(chainTo.x, chainTo.y, chainTo.z);
@@ -78,7 +79,7 @@ public class BoundroidWinchRenderer extends MobRenderer<BoundroidWinchEntity, Bo
 
     private double modifyVecAngle(double dimension) {
         float abs = (float) Math.abs(dimension);
-        return Math.signum(dimension) * Mth.clamp(Math.pow(abs, 0.1), 0.01 * abs, abs);
+        return Math.signum(dimension) * Math.clamp(Math.pow(abs, 0.1), 0.01 * abs, abs);
     }
 
     public Identifier getTextureLocation(BoundroidWinchEntity entity) {
@@ -93,8 +94,8 @@ public class BoundroidWinchRenderer extends MobRenderer<BoundroidWinchEntity, Bo
         float chainOffset = chainWidth * -0.5F;
         float chainLength = (float) to.length();
         poseStack.pushPose();
-        poseStack.mulPose(Axis.YP.rotationDegrees(rotY));
-        poseStack.mulPose(Axis.XP.rotationDegrees(rotX));
+        poseStack.rotate(Axis.YP.rotationDegrees(rotY));
+        poseStack.rotate(Axis.XP.rotationDegrees(rotX));
         poseStack.translate(0, -chainLength, 0);
         PoseStack.Pose posestack$pose = poseStack.last();
         Matrix4f matrix4f = posestack$pose.pose();

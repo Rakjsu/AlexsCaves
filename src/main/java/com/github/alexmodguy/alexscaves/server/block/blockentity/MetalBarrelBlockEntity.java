@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.block.blockentity;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -53,8 +55,8 @@ public class MetalBarrelBlockEntity extends RandomizableContainerBlockEntity {
         super(ACBlockEntityRegistry.METAL_BARREL.get(), p_155052_, p_155053_);
     }
 
-    protected void saveAdditional(CompoundTag p_187459_, HolderLookup.Provider registries) {
-        super.saveAdditional(p_187459_, registries);
+    protected void saveAdditional(ValueOutput p_187459_) {
+        super.saveAdditional(p_187459_);
         if (this.customName != null) {
             p_187459_.putString("CustomName", Component.Serializer.toJson(this.customName, registries));
         }
@@ -64,8 +66,8 @@ public class MetalBarrelBlockEntity extends RandomizableContainerBlockEntity {
 
     }
 
-    protected void loadAdditional(CompoundTag p_155055_, HolderLookup.Provider registries) {
-        super.loadAdditional(p_155055_, registries);
+    protected void loadAdditional(ValueInput p_155055_) {
+        super.loadAdditional(p_155055_);
         if (p_155055_.contains("CustomName", 8)) {
             this.customName = Component.Serializer.fromJson(p_155055_.getString("CustomName"), registries);
         }
@@ -140,6 +142,6 @@ public class MetalBarrelBlockEntity extends RandomizableContainerBlockEntity {
         double d0 = (double) this.worldPosition.getX() + 0.5D + (double) vec3i.getX() / 2.0D;
         double d1 = (double) this.worldPosition.getY() + 0.5D + (double) vec3i.getY() / 2.0D;
         double d2 = (double) this.worldPosition.getZ() + 0.5D + (double) vec3i.getZ() / 2.0D;
-        this.level.playSound((Player) null, d0, d1, d2, p_58602_, SoundSource.BLOCKS, 0.5F, this.level.random.nextFloat() * 0.1F + 0.9F);
+        this.level.playSound((Player) null, d0, d1, d2, p_58602_, SoundSource.BLOCKS, 0.5F, this.level.getRandom().nextFloat() * 0.1F + 0.9F);
     }
 }

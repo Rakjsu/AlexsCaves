@@ -28,7 +28,6 @@ import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Climate;
 import net.neoforged.neoforge.common.WorldWorkerManager;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 import javax.annotation.Nullable;
@@ -80,7 +79,7 @@ public class CaveBiomeMapWorldWorker implements WorldWorkerManager.IWorker {
     public boolean doWork() {
         if (hasWork()) {
             samples++;
-            int y = Mth.clamp(player.getBlockY(), serverLevel.getMinBuildHeight() + 1, serverLevel.getMaxBuildHeight());
+            int y = Math.clamp(player.getBlockY(), serverLevel.getMinY() + 1, (serverLevel.getMaxY() + 1));
             ServerChunkCache cache = serverLevel.getChunkSource();
             BiomeSource source = cache.getGenerator().getBiomeSource();
             Climate.Sampler sampler = cache.randomState().sampler();
@@ -90,7 +89,7 @@ public class CaveBiomeMapWorldWorker implements WorldWorkerManager.IWorker {
                 nextPos.move(sampleDirection, SAMPLE_INCREMENT);
             }
 
-            int[] searchedHeights = Mth.outFromOrigin(y, serverLevel.getMinBuildHeight() + 1, serverLevel.getMaxBuildHeight(), height).toArray();
+            int[] searchedHeights = Mth.outFromOrigin(y, serverLevel.getMinY() + 1, (serverLevel.getMaxY() + 1), height).toArray();
 
             int nextBlockX = nextPos.getX();
             int nextBlockZ = nextPos.getZ();
@@ -221,7 +220,7 @@ public class CaveBiomeMapWorldWorker implements WorldWorkerManager.IWorker {
             while (biomeDown < 64 && getNoiseBiomeAtPos(source, biomeCorner.below(biomeDown), sampler).is(biomeResourceKey)) {
                 biomeDown += 8;
             }
-            int y = Mth.clamp(biomeCorner.getY() + (biomeUp - biomeDown) / 2, serverLevel.getMinBuildHeight() + 8, serverLevel.getMaxBuildHeight());
+            int y = Math.clamp(biomeCorner.getY() + (biomeUp - biomeDown) / 2, serverLevel.getMinY() + 8, (serverLevel.getMaxY() + 1));
             yCentered = biomeCorner.atY(y);
             if (!getNoiseBiomeAtPos(source, yCentered, sampler).is(biomeResourceKey)) {
                 yCentered = biomeCorner;
@@ -271,7 +270,7 @@ public class CaveBiomeMapWorldWorker implements WorldWorkerManager.IWorker {
                         mutableBlockPos.setY(first.getY() - 5);
                         holder1 = source.getNoiseBiome(mutableBlockPos.getX() >> 2, mutableBlockPos.getY() >> 2, mutableBlockPos.getZ() >> 2, sampler);
                     } else {
-                        for (int yUpFromBottom = serverLevel.getMinBuildHeight() + 1; yUpFromBottom < serverLevel.getSeaLevel(); yUpFromBottom += 32) {
+                        for (int yUpFromBottom = serverLevel.getMinY() + 1; yUpFromBottom < serverLevel.getSeaLevel(); yUpFromBottom += 32) {
                             mutableBlockPos.setY(yUpFromBottom);
                             holder1 = source.getNoiseBiome(mutableBlockPos.getX() >> 2, mutableBlockPos.getY() >> 2, mutableBlockPos.getZ() >> 2, sampler);
                             if (holder1.is(biomeResourceKey)) {

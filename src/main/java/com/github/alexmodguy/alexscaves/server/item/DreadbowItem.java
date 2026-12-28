@@ -14,7 +14,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -58,7 +58,7 @@ public class DreadbowItem extends ProjectileWeaponItem implements UpdatesStackTa
     public static EntityType getTypeOfArrow(ItemStack itemStackIn) {
         CompoundTag tag = getCustomData(itemStackIn);
         if(tag.contains("LastUsedArrowType")) {
-            String str = tag.getString("LastUsedArrowType");
+            String str = tag.getStringOr("LastUsedArrowType", "");
             return BuiltInRegistries.ENTITY_TYPE.get(Identifier.parse(str));
         }
         return null;
@@ -74,7 +74,7 @@ public class DreadbowItem extends ProjectileWeaponItem implements UpdatesStackTa
         projectile.shootFromRotation(shooter, shooter.getXRot(), shooter.getYRot() + angle, 0.0F, velocity, inaccuracy);
     }
 
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand interactionHand) {
+    public InteractionResult use(Level level, Player player, InteractionHand interactionHand) {
         ItemStack itemstack = player.getItemInHand(interactionHand);
         ItemStack ammo = player.getProjectile(itemstack);
         boolean flag = player.isCreative();
@@ -85,9 +85,9 @@ public class DreadbowItem extends ProjectileWeaponItem implements UpdatesStackTa
             tag.putString("LastUsedArrowType", BuiltInRegistries.ENTITY_TYPE.getKey(lastArrowType).toString());
             setCustomData(itemstack, tag);
             player.startUsingItem(interactionHand);
-            return InteractionResultHolder.consume(itemstack);
+            return InteractionResult.CONSUME;
         }else{
-            return InteractionResultHolder.fail(itemstack);
+            return InteractionResult.FAIL;
         }
     }
 
@@ -100,9 +100,9 @@ public class DreadbowItem extends ProjectileWeaponItem implements UpdatesStackTa
         super.inventoryTick(stack, level, entity, i, held);
         boolean using = entity instanceof LivingEntity living && living.getUseItem().equals(stack);
         int useTime = getUseTime(stack);
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             CompoundTag tag = getCustomData(stack);
-            if (tag.getInt("PrevUseTime") != tag.getInt("UseTime")) {
+            if (tag.getIntOr("PrevUseTime", 0) != tag.getIntOr("UseTime", 0)) {
                 tag.putInt("PrevUseTime", getUseTime(stack));
                 setCustomData(stack, tag);
             }
@@ -137,7 +137,7 @@ public class DreadbowItem extends ProjectileWeaponItem implements UpdatesStackTa
                 setPerfectShotTicks(stack, 0);
             }
             if(using){
-                Vec3 particlePos = entity.position().add((level.random.nextFloat() - 0.5F) * 2.5F, 0F, (level.random.nextFloat() - 0.5F) * 2.5F);
+                Vec3 particlePos = entity.position().add((level.getRandom().nextFloat() - 0.5F) * 2.5F, 0F, (level.getRandom().nextFloat() - 0.5F) * 2.5F);
                 level.addParticle(ACParticleRegistry.UNDERZEALOT_MAGIC.get(), particlePos.x, particlePos.y, particlePos.z, entity.getX(), entity.getY(0.5F), entity.getZ());
             }
         }
@@ -160,7 +160,7 @@ public class DreadbowItem extends ProjectileWeaponItem implements UpdatesStackTa
 
     public static int getUseTime(ItemStack stack) {
         CompoundTag compoundtag = getCustomData(stack);
-        return compoundtag.getInt("UseTime");
+        return compoundtag.getIntOr("UseTime", 0);
     }
 
     public static void setUseTime(ItemStack stack, int useTime) {
@@ -171,7 +171,7 @@ public class DreadbowItem extends ProjectileWeaponItem implements UpdatesStackTa
     }
     public static int getPerfectShotTicks(ItemStack stack) {
         CompoundTag compoundtag = getCustomData(stack);
-        return compoundtag.getInt("PerfectShotTicks");
+        return compoundtag.getIntOr("PerfectShotTicks", 0);
     }
 
     public static void setPerfectShotTicks(ItemStack stack, int ticks) {
@@ -182,8 +182,8 @@ public class DreadbowItem extends ProjectileWeaponItem implements UpdatesStackTa
 
     public static float getLerpedUseTime(ItemStack stack, float f) {
         CompoundTag compoundtag = getCustomData(stack);
-        float prev = (float) compoundtag.getInt("PrevUseTime");
-        float current = (float) compoundtag.getInt("UseTime");
+        float prev = (float) compoundtag.getIntOr("PrevUseTime", 0);
+        float current = (float) compoundtag.getIntOr("UseTime", 0);
         return prev + f * (current - prev);
     }
 
@@ -192,8 +192,8 @@ public class DreadbowItem extends ProjectileWeaponItem implements UpdatesStackTa
     }
 
 
-    public UseAnim getUseAnimation(ItemStack stack) {
-        return UseAnim.BOW;
+    public ItemUseAnimation getUseAnimation(ItemStack stack) {
+        return ItemUseAnimation.BOW;
     }
 
     public static float getPowerForTime(Level level, int i, ItemStack itemStack) {
@@ -239,7 +239,7 @@ public class DreadbowItem extends ProjectileWeaponItem implements UpdatesStackTa
                     BlockPos mutableSkyPos = new BlockPos.MutableBlockPos(realHitResult.getLocation().x, realHitResult.getLocation().y + 1.5, realHitResult.getLocation().z);
                     int maxFallHeight = 15;
                     int k = 0;
-                    while(mutableSkyPos.getY() < level.getMaxBuildHeight() && level.isEmptyBlock(mutableSkyPos) && k < maxFallHeight){
+                    while(mutableSkyPos.getY() < (level.getMaxY() + 1) && level.isEmptyBlock(mutableSkyPos) && k < maxFallHeight){
                         mutableSkyPos = mutableSkyPos.above();
                         k++;
                     }
@@ -255,22 +255,22 @@ public class DreadbowItem extends ProjectileWeaponItem implements UpdatesStackTa
                         }else if(perfectShot){
                             abstractArrow.setBaseDamage(abstractArrow.getBaseDamage() * 2.0F);
                         }
-                        Vec3 vec3 = mutableSkyPos.getCenter().add(level.random.nextFloat() * 16 - 8, level.random.nextFloat() * 4 - 2, level.random.nextFloat() * 16 - 8);
+                        Vec3 vec3 = mutableSkyPos.getCenter().add(level.getRandom().nextFloat() * 16 - 8, level.getRandom().nextFloat() * 4 - 2, level.getRandom().nextFloat() * 16 - 8);
                         int clearTries = 0;
                         while (clearTries < 6 && !level.isEmptyBlock(BlockPos.containing(vec3)) && level.getFluidState(BlockPos.containing(vec3)).isEmpty()){
                             clearTries++;
-                            vec3 = mutableSkyPos.getCenter().add(level.random.nextFloat() * 16 - 8, level.random.nextFloat() * 4 - 2, level.random.nextFloat() * 16 - 8);
+                            vec3 = mutableSkyPos.getCenter().add(level.getRandom().nextFloat() * 16 - 8, level.getRandom().nextFloat() * 4 - 2, level.getRandom().nextFloat() * 16 - 8);
                         }
                         if(!level.isEmptyBlock(BlockPos.containing(vec3)) && level.getFluidState(BlockPos.containing(vec3)).isEmpty()){
                             vec3 = mutableSkyPos.getCenter();
                         }
                         abstractArrow.setPos(vec3);
                         Vec3 vec31 = realHitResult.getLocation().subtract(vec3);
-                        float randomness = precise ? 0.0F : (darkArrows ? 20F : 5F) + level.random.nextFloat() * 10F;
-                        if(!precise && level.random.nextFloat() < 0.25F){
-                            randomness = level.random.nextFloat();
+                        float randomness = precise ? 0.0F : (darkArrows ? 20F : 5F) + level.getRandom().nextFloat() * 10F;
+                        if(!precise && level.getRandom().nextFloat() < 0.25F){
+                            randomness = level.getRandom().nextFloat();
                         }
-                        abstractArrow.shoot(vec31.x, vec31.y, vec31.z, 0.5F + 1.5F * level.random.nextFloat(),  randomness);
+                        abstractArrow.shoot(vec31.x, vec31.y, vec31.z, 0.5F + 1.5F * level.getRandom().nextFloat(),  randomness);
                         level.addFreshEntity(abstractArrow);
                         abstractArrow = createArrow(player, itemStack, ammoStack);
                         abstractArrow.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
@@ -317,9 +317,9 @@ public class DreadbowItem extends ProjectileWeaponItem implements UpdatesStackTa
                     darkArrowEntity.setShadowArrowDamage(2.0F);
                     abstractArrow = darkArrowEntity;
                 }
-                abstractArrow.setPos(abstractArrow.position().add(level.random.nextFloat() - 0.5F, level.random.nextFloat() - 0.5F, level.random.nextFloat() - 0.5F));
+                abstractArrow.setPos(abstractArrow.position().add(level.getRandom().nextFloat() - 0.5F, level.getRandom().nextFloat() - 0.5F, level.getRandom().nextFloat() - 0.5F));
                 Vec3 vec3 = player.getViewVector(1.0F);
-                abstractArrow.shoot(vec3.x, vec3.y, vec3.z, 4F + 3F * level.random.nextFloat(),  randomness);
+                abstractArrow.shoot(vec3.x, vec3.y, vec3.z, 4F + 3F * level.getRandom().nextFloat(),  randomness);
                 randomness += 2.0F;
                 level.addFreshEntity(abstractArrow);
                 abstractArrow = createArrow(player, itemStack, ammoStack);

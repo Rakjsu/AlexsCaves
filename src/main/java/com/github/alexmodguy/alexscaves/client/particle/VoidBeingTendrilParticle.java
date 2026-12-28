@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.client.particle;
 
+import com.github.alexmodguy.alexscaves.lib.client.particle.CustomParticle;
+import net.minecraft.util.RandomSource;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -10,7 +13,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -25,7 +28,7 @@ import org.joml.Vector3f;
 
 import static net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
 
-public class VoidBeingTendrilParticle extends Particle {
+public class VoidBeingTendrilParticle extends CustomParticle {
 
     private static final Identifier TENDRIL_TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/particle/void_being_cloud_tendril.png");
 
@@ -102,8 +105,8 @@ public class VoidBeingTendrilParticle extends Particle {
     }
 
 
-    public void render(VertexConsumer vertexConsumer, Camera camera, float partialTick) {
-        Vec3 cameraPos = camera.getPosition();
+    public void render(MultiBufferSource source, Camera camera, float partialTick) {
+        Vec3 cameraPos = camera.position();
         double x = (float) (Mth.lerp((double) partialTick, this.xo, this.x));
         double y = (float) (Mth.lerp((double) partialTick, this.yo, this.y));
         double z = (float) (Mth.lerp((double) partialTick, this.zo, this.z));
@@ -111,8 +114,7 @@ public class VoidBeingTendrilParticle extends Particle {
         Quaternionf quaternion = new Quaternionf(camera.rotation());
         cameraOffset.rotate(quaternion);
         float width = targetId == -1 ? 1.5F : 1.5F + (age / (float) lifetime);
-        MultiBufferSource.BufferSource multibuffersource$buffersource = Minecraft.getInstance().renderBuffers().bufferSource();
-        VertexConsumer vertexconsumer = multibuffersource$buffersource.getBuffer(ACRenderTypes.itemEntityTranslucentCull(TENDRIL_TEXTURE));
+        VertexConsumer vertexconsumer = source.getBuffer(RenderTypes.entityTranslucentCull(TENDRIL_TEXTURE));
         PoseStack posestack = new PoseStack();
         posestack.pushPose();
         posestack.translate(-cameraPos.x + x + cameraOffset.x, -cameraPos.y + y + cameraOffset.y + 0.2F * (float) Math.sin((age + partialTick + animationOffset) * 0.1F), -cameraPos.z + z + cameraOffset.z);
@@ -120,7 +122,7 @@ public class VoidBeingTendrilParticle extends Particle {
         Vec3 drawFrom = new Vec3(0, 0, 0);
         Vec3 topAngleVec = new Vec3(0, width, 0);
         Vec3 bottomAngleVec = new Vec3(0, -width, 0);
-        int j = getLightColor(partialTick);
+        int j = getLightCoords(partialTick);
         float sampleCount = 20;
         while (samples <= sampleCount) {
             float samplesScale = samples / sampleCount;
@@ -141,7 +143,6 @@ public class VoidBeingTendrilParticle extends Particle {
             samples++;
             drawFrom = drawTo;
         }
-        multibuffersource$buffersource.endBatch();
         posestack.popPose();
     }
 
@@ -158,18 +159,14 @@ public class VoidBeingTendrilParticle extends Particle {
 
     private Quaternionf calcCameraAngle(Camera camera, float sampleScale) {
         float followCameraAmount = sampleScale * sampleScale;
-        return new Quaternionf(camera.rotation()).rotateX(followCameraAmount * -0.017453292F * camera.getXRot()).rotateY(followCameraAmount * 0.017453292F * camera.getYRot());
+        return new Quaternionf(camera.rotation()).rotateX(followCameraAmount * -0.017453292F * camera.xRot()).rotateY(followCameraAmount * 0.017453292F * camera.yRot());
     }
 
-    @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.CUSTOM;
-    }
 
 
     @OnlyIn(Dist.CLIENT)
     public static class Factory implements ParticleProvider<SimpleParticleType> {
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             return new VoidBeingTendrilParticle(worldIn, x, y, z, xSpeed, ySpeed);
         }
     }

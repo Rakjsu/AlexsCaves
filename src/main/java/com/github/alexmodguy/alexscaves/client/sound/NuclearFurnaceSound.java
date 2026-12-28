@@ -43,7 +43,7 @@ public class NuclearFurnaceSound extends BlockEntityTickableSound<NuclearFurnace
         } else {
             fade++;
         }
-        this.volume = Mth.clamp(1F - fade / 40F, 0F, 1F);
+        this.volume = Math.clamp(1F - fade / 40F, 0F, 1F);
         if(fade > 40){
             this.stop();
         }

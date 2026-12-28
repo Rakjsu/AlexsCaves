@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import org.lwjgl.glfw.GLFW;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
@@ -782,7 +783,7 @@ public class ClientProxy extends CommonProxy {
 
     @Override
     public void playWorldSound(@Nullable Object soundEmitter, byte type) {
-        if (soundEmitter instanceof Entity entity && !entity.level().isClientSide) {
+        if (soundEmitter instanceof Entity entity && !entity.level().isClientSide()) {
             return;
         }
         switch (type) {
@@ -1121,37 +1122,37 @@ public class ClientProxy extends CommonProxy {
         if (messageId == 0 && AcidBlock.doesBlockCorrode(level.getBlockState(pos))) {
             level.playLocalSound((double) pos.getX() + 0.5D, (double) pos.getY() + 0.5D, (double) pos.getZ() + 0.5D,
                     ACSoundRegistry.ACID_CORROSION.get(), SoundSource.BLOCKS, 0.5F,
-                    level.random.nextFloat() * 0.4F + 0.8F, false);
+                    level.getRandom().nextFloat() * 0.4F + 0.8F, false);
         }
         if (messageId == 1 && level.getBlockState(pos).getBlock() instanceof ActivatedByAltar) {
             level.playLocalSound((double) pos.getX() + 0.5D, (double) pos.getY() + 0.5D, (double) pos.getZ() + 0.5D,
                     ACSoundRegistry.ABYSSMARINE_GLOW_ON.get(), SoundSource.BLOCKS, 1.5F,
-                    level.random.nextFloat() * 0.4F + 0.8F, false);
+                    level.getRandom().nextFloat() * 0.4F + 0.8F, false);
         }
         if (messageId == 2 && level.getBlockState(pos).getBlock() instanceof ActivatedByAltar) {
             level.playLocalSound((double) pos.getX() + 0.5D, (double) pos.getY() + 0.5D, (double) pos.getZ() + 0.5D,
                     ACSoundRegistry.ABYSSMARINE_GLOW_OFF.get(), SoundSource.BLOCKS, 1.5F,
-                    level.random.nextFloat() * 0.4F + 0.8F, false);
+                    level.getRandom().nextFloat() * 0.4F + 0.8F, false);
         }
         if (messageId == 3 && level.getBlockState(pos).is(ACBlockRegistry.DRAIN.get())) {
             level.playLocalSound((double) pos.getX() + 0.5D, (double) pos.getY() + 0.5D, (double) pos.getZ() + 0.5D,
-                    ACSoundRegistry.DRAIN_START.get(), SoundSource.BLOCKS, 1.5F, level.random.nextFloat() * 0.4F + 0.8F,
+                    ACSoundRegistry.DRAIN_START.get(), SoundSource.BLOCKS, 1.5F, level.getRandom().nextFloat() * 0.4F + 0.8F,
                     false);
         }
         if (messageId == 4 && level.getBlockState(pos).is(ACBlockRegistry.DRAIN.get())) {
             level.playLocalSound((double) pos.getX() + 0.5D, (double) pos.getY() + 0.5D, (double) pos.getZ() + 0.5D,
-                    ACSoundRegistry.DRAIN_STOP.get(), SoundSource.BLOCKS, 1.5F, level.random.nextFloat() * 0.4F + 0.8F,
+                    ACSoundRegistry.DRAIN_STOP.get(), SoundSource.BLOCKS, 1.5F, level.getRandom().nextFloat() * 0.4F + 0.8F,
                     false);
         }
         if (messageId == 5 && level.getBlockState(pos).is(ACBlockRegistry.SPELUNKERY_TABLE.get())) {
             level.playLocalSound((double) pos.getX() + 0.5D, (double) pos.getY() + 0.5D, (double) pos.getZ() + 0.5D,
                     ACSoundRegistry.SPELUNKERY_TABLE_FAIL.get(), SoundSource.BLOCKS, 1.5F,
-                    level.random.nextFloat() * 0.4F + 0.8F, false);
+                    level.getRandom().nextFloat() * 0.4F + 0.8F, false);
             BlockParticleOption blockparticleoption = new BlockParticleOption(ParticleTypes.BLOCK,
                     Blocks.STONE.defaultBlockState());
             for (int i = 0; i < 8; i++) {
-                level.addParticle(blockparticleoption, pos.getX() + level.random.nextFloat(), pos.getY() + 1.0F,
-                        pos.getZ() + level.random.nextFloat(), 0, 0, 0);
+                level.addParticle(blockparticleoption, pos.getX() + level.getRandom().nextFloat(), pos.getY() + 1.0F,
+                        pos.getZ() + level.getRandom().nextFloat(), 0, 0, 0);
             }
         }
         if (messageId == 6 && level.getBlockState(pos).is(ACBlockRegistry.ABYSSAL_ALTAR.get())
@@ -1161,8 +1162,8 @@ public class ClientProxy extends CommonProxy {
         if (messageId == 7) {
             for (int i = 0; i < 8; i++) {
                 level.addParticle(ACParticleRegistry.PURPLE_WITCH_EXPLOSION.get(),
-                        pos.getX() + level.random.nextFloat(), pos.getY() + level.random.nextFloat(),
-                        pos.getZ() + level.random.nextFloat(), 0, 0, 0);
+                        pos.getX() + level.getRandom().nextFloat(), pos.getY() + level.getRandom().nextFloat(),
+                        pos.getZ() + level.getRandom().nextFloat(), 0, 0, 0);
             }
         }
         if (messageId == 8) {
@@ -1283,7 +1284,7 @@ public class ClientProxy extends CommonProxy {
     }
 
     public void setPrimordialBossActive(Level level, int id, boolean active) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             primordialBossActive = active;
             if (!active && id != -1) {
                 Minecraft.getInstance().getMusicManager().stopPlaying(ACMusics.LUXTRUCTOSAURUS_BOSS_MUSIC);
@@ -1294,7 +1295,7 @@ public class ClientProxy extends CommonProxy {
     }
 
     public boolean isPrimordialBossActive(Level level) {
-        return level.isClientSide ? primordialBossActive : super.isPrimordialBossActive(level);
+        return level.isClientSide() ? primordialBossActive : super.isPrimordialBossActive(level);
     }
 
     public static Vec3 processSkyColor(Vec3 colorIn, float partialTick) {
@@ -1320,7 +1321,7 @@ public class ClientProxy extends CommonProxy {
 
     @Override
     public boolean isFarFromCamera(double x, double y, double z) {
-        return Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceToSqr(x, y, z) >= 256.0D;
+        return Minecraft.getInstance().gameRenderer.getMainCamera().position().distanceToSqr(x, y, z) >= 256.0D;
     }
 
     public void renderVanillaMapDecoration(MapDecoration mapDecoration, int index) {

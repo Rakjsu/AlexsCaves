@@ -9,11 +9,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -45,15 +45,15 @@ public class SpinningPeppermintRenderer extends EntityRenderer<SpinningPeppermin
         poseStack.scale(minAge, minAge, minAge);
         poseStack.translate(0.0D, 0.5D, 0.0D);
         if(entity.isStraight()){
-            poseStack.mulPose(Axis.YN.rotationDegrees(Mth.lerp(partialTicks, entity.yRotO, entity.getYRot()) + 90.0F));
-            poseStack.mulPose(Axis.ZN.rotationDegrees((float) (Mth.lerp(partialTicks, entity.xRotO, entity.getXRot()) + 5F * Math.sin(ageInTicks * 0.2F))));
-            poseStack.mulPose(Axis.ZP.rotationDegrees(ageInTicks * -4.0F * entity.getSpinSpeed()));
+            poseStack.rotate(Axis.YN.rotationDegrees(Mth.lerp(partialTicks, entity.yRotO, entity.getYRot()) + 90.0F));
+            poseStack.rotate(Axis.ZN.rotationDegrees((float) (Mth.lerp(partialTicks, entity.xRotO, entity.getXRot()) + 5F * Math.sin(ageInTicks * 0.2F))));
+            poseStack.rotate(Axis.ZP.rotationDegrees(ageInTicks * -4.0F * entity.getSpinSpeed()));
             poseStack.translate(0.0D, 0.0D, -0.25);
         }else{
-            poseStack.mulPose(Axis.XP.rotationDegrees(90));
-            poseStack.mulPose(Axis.ZP.rotationDegrees(ageInTicks * -4.0F * entity.getSpinSpeed()));
-            poseStack.mulPose(Axis.XP.rotationDegrees((float) Math.sin(ageInTicks * 0.8F) * 8));
-            poseStack.mulPose(Axis.XP.rotationDegrees((float) Math.cos(ageInTicks * 0.8F) * 8));
+            poseStack.rotate(Axis.XP.rotationDegrees(90));
+            poseStack.rotate(Axis.ZP.rotationDegrees(ageInTicks * -4.0F * entity.getSpinSpeed()));
+            poseStack.rotate(Axis.XP.rotationDegrees((float) Math.sin(ageInTicks * 0.8F) * 8));
+            poseStack.rotate(Axis.XP.rotationDegrees((float) Math.cos(ageInTicks * 0.8F) * 8));
         }
         poseStack.translate(-0.5D, -0.5D, -0.5D);
         BakedModel bakedmodel = Minecraft.getInstance().getItemRenderer().getModel(entity.peppermintRenderStack, entity.level(), null, 0);
@@ -84,9 +84,9 @@ public class SpinningPeppermintRenderer extends EntityRenderer<SpinningPeppermin
             float f;
             float f1;
             float f2;
-            f = Mth.clamp(p_111061_, 0.0F, 1.0F);
-            f1 = Mth.clamp(p_111062_, 0.0F, 1.0F);
-            f2 = Mth.clamp(p_111063_, 0.0F, 1.0F);
+            f = Math.clamp(p_111061_, 0.0F, 1.0F);
+            f1 = Math.clamp(p_111062_, 0.0F, 1.0F);
+            f2 = Math.clamp(p_111063_, 0.0F, 1.0F);
             p_111060_.putBulkData(p_111059_, bakedquad, new float[]{1.0F, 1.0F, 1.0F, 1.0F}, f, f1, f2, alpha, new int[]{p_111065_, p_111065_, p_111065_, p_111065_}, p_111066_, false);
         }
 

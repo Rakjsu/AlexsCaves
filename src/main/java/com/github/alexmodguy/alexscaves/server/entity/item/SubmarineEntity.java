@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.util.KeybindUsingMount;
@@ -91,21 +93,21 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
-        this.setOxidizationLevel(tag.getInt("Oxidization"));
-        this.setDamageLevel(tag.getInt("DamageLevel"));
-        this.setWaxed(tag.getBoolean("Waxed"));
-        this.setLightsOn(tag.getBoolean("LightsOn"));
+    protected void readAdditionalSaveData(ValueInput tag) {
+        this.setOxidizationLevel(tag.getIntOr("Oxidization", 0));
+        this.setDamageLevel(tag.getIntOr("DamageLevel", 0));
+        this.setWaxed(tag.getBooleanOr("Waxed", false));
+        this.setLightsOn(tag.getBooleanOr("LightsOn", false));
         if (tag.contains("OxidizeTime")) {
-            this.oxidizeTime = tag.getInt("OxidizeTime");
+            this.oxidizeTime = tag.getIntOr("OxidizeTime", 0);
         }
         if (tag.contains("DamageSustained")) {
-            this.damageSustained = tag.getInt("DamageSustained");
+            this.damageSustained = tag.getIntOr("DamageSustained", 0);
         }
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
+    protected void addAdditionalSaveData(ValueOutput tag) {
         tag.putInt("Oxidization", this.getOxidizationLevel());
         tag.putInt("DamageLevel", this.getDamageLevel());
         tag.putBoolean("Waxed", this.isWaxed());
@@ -154,7 +156,7 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
         // Handle lerp interpolation for non-local controlled entities
         this.tickLerp();
         
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             Player player = AlexsCaves.PROXY.getClientSidePlayer();
             if (player != null && player.isPassengerOfSameVehicle(this)) {
                 if (AlexsCaves.PROXY.isKeyDown(0) && controlUpTicks < 2) {
@@ -173,7 +175,7 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
                 }
                 floodlightKeyWasDown = floodlightKeyDown;
             }
-            if (this.isVehicle() && this.isInWaterOrBubble() && this.isAlive()) {
+            if (this.isVehicle() && this.isInWater() && this.isAlive()) {
                 AlexsCaves.PROXY.playWorldSound(this, (byte) 15);
             }
         }
@@ -193,10 +195,10 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
                 this.setAcceleration(Math.max(0F, acceleration - 0.01F));
             }
             if (Math.abs(acceleration) > 0) {
-                Vec3 vec3 = new Vec3(0, 0, Mth.clamp(acceleration, -0.25F, TOP_SPEED) * 0.2F).xRot(-this.getXRot() * ((float) Math.PI / 180F)).yRot(-this.getYRot() * ((float) Math.PI / 180F));
+                Vec3 vec3 = new Vec3(0, 0, Math.clamp(acceleration, -0.25F, TOP_SPEED) * 0.2F).xRot(-this.getXRot() * ((float) Math.PI / 180F)).yRot(-this.getYRot() * ((float) Math.PI / 180F));
                 this.setDeltaMovement(this.getDeltaMovement().add(vec3));
             }
-            if (this.isInWaterOrBubble()) {
+            if (this.isInWater()) {
                 this.move(MoverType.SELF, this.getDeltaMovement());
                 this.setDeltaMovement(this.getDeltaMovement().multiply(0.8F, 0.8F, 0.8F));
             } else {
@@ -209,7 +211,7 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
         }
         
         // Server-side only: oxidization and danger alert
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             if (!isWaxed() && this.getOxidizationLevel() < 3) {
                 if (oxidizeTime > 0) {
                     oxidizeTime--;
@@ -222,7 +224,7 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
                 this.setDangerAlertTicks(this.getDangerAlertTicks() - 1);
             }
         }
-        float xRotSet = Mth.clamp(-(float) this.getDeltaMovement().y * 2F, -1.0F, 1.0F) * -(float) (180F / (float) Math.PI) * (float) Math.signum(getAcceleration() + 0.01);
+        float xRotSet = Math.clamp(-(float) this.getDeltaMovement().y * 2F, -1.0F, 1.0F) * -(float) (180F / (float) Math.PI) * (float) Math.signum(getAcceleration() + 0.01);
         float rot = acceleration * 30 + Math.signum(acceleration) * 15;
 
         this.setBackPropellerRot(backPropellerRot + rot);
@@ -263,7 +265,7 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
         }
         // everyone else receives the tilt, and has no motion here to compute it from
         if (this.isControlledByLocalInstance()) {
-            this.setXRot(ACMath.approachRotation(this.getXRot(), Mth.clamp(getDamageLevel() >= 4 ? 0 : xRotSet, -50, 50), 2));
+            this.setXRot(ACMath.approachRotation(this.getXRot(), Math.clamp(getDamageLevel() >= 4 ? 0 : xRotSet, -50, 50), 2));
         }
         prevLeftPropellerRot = leftPropellerRot;
         prevRightPropellerRot = rightPropellerRot;
@@ -488,7 +490,7 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
                 this.setDamageLevel(Math.max(this.getDamageLevel() - 1, 0));
                 this.damageSustained = 0;
                 return InteractionResult.CONSUME;
-            } else if (!this.level().isClientSide && this.getDamageLevel() < 4) {
+            } else if (!this.level().isClientSide() && this.getDamageLevel() < 4) {
                 return player.startRiding(this) ? InteractionResult.CONSUME : InteractionResult.PASS;
             } else {
                 return InteractionResult.SUCCESS;
@@ -512,7 +514,7 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
     protected void clampRotation(LivingEntity livingEntity) {
         livingEntity.setYBodyRot(this.getYRot());
         float f = Mth.wrapDegrees(livingEntity.getYRot() - this.getYRot());
-        float f1 = Mth.clamp(f, -105.0F, 105.0F);
+        float f1 = Math.clamp(f, -105.0F, 105.0F);
         livingEntity.yRotO += f1 - f;
         livingEntity.yBodyRotO += f1 - f;
         livingEntity.setYRot(livingEntity.getYRot() + f1 - f);

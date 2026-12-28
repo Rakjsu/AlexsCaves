@@ -9,8 +9,8 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.PalettedContainer;
-import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.Feature;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.FeaturePlaceContext;
 import net.neoforged.fml.util.ObfuscationReflectionHelper;
 
 import java.lang.reflect.Field;
@@ -30,7 +30,7 @@ public class FillBiomeAboveFeature extends Feature<FillBiomeAboveConfiguration> 
         ChunkAccess chunkAccess = level.getChunk(pos);
         if (chunkAccess != null) {
             int lastSectionIndex = -1;
-            while (pos.getY() < level.getMaxBuildHeight()) {
+            while (pos.getY() < (level.getMaxY() + 1)) {
                 pos.move(0, 8, 0);
                 if (pos.getY() >> 4 != lastSectionIndex) {
                     lastSectionIndex = pos.getY() >> 4;

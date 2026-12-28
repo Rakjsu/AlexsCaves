@@ -8,9 +8,9 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.Feature;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.FeaturePlaceContext;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.NoneFeatureConfiguration;
 
 public class AmberMonolithFeature extends Feature<NoneFeatureConfiguration> {
 
@@ -40,7 +40,7 @@ public class AmberMonolithFeature extends Feature<NoneFeatureConfiguration> {
         BlockPos pillarTop = pillar.immutable();
         for (int i = 0; i < 4 + randomsource.nextInt(6); i++) {
             BlockPos offset = pillarTop.offset(randomsource.nextInt(6) - 3, 1, randomsource.nextInt(6) - 3);
-            while (level.isEmptyBlock(offset) && offset.getY() > level.getMinBuildHeight()) {
+            while (level.isEmptyBlock(offset) && offset.getY() > level.getMinY()) {
                 offset = offset.below();
             }
             if (level.getBlockState(offset).isFaceSturdy(level, offset, Direction.UP) && level.isEmptyBlock(offset.above())) {

@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import com.github.alexmodguy.alexscaves.lib.server.entity.LibSerializers;
 import com.github.alexmodguy.alexscaves.server.enchantment.ACEnchantmentRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityDataRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
@@ -47,7 +50,7 @@ public class CandyCaneHookEntity extends ThrowableProjectile {
     private static final EntityDataAccessor<Boolean> OFFHAND = SynchedEntityData.defineId(CandyCaneHookEntity.class, EntityDataSerializers.BOOLEAN);
     private static EntityDataAccessor<Optional<Vec3>> HOOKED_POSITION = SynchedEntityData.defineId(CandyCaneHookEntity.class, ACEntityDataRegistry.OPTIONAL_VEC_3.get());
     private static final EntityDataAccessor<Integer> HOOKED_ENTITY_ID = SynchedEntityData.defineId(CandyCaneHookEntity.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Optional<UUID>> HOOKED_ENTITY_UUID = SynchedEntityData.defineId(CandyCaneHookEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Optional<UUID>> HOOKED_ENTITY_UUID = SynchedEntityData.defineId(CandyCaneHookEntity.class, LibSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Float> DAMAGE = SynchedEntityData.defineId(CandyCaneHookEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> RESISTS_GRAVITY = SynchedEntityData.defineId(CandyCaneHookEntity.class, EntityDataSerializers.BOOLEAN);
 
@@ -87,7 +90,7 @@ public class CandyCaneHookEntity extends ThrowableProjectile {
         double d1 = player.getEyeY();
         double d2 = player.getZ() - (double) f2 * 0.7D;
         this.moveTo(d0 + armOffset.x, d1, d2 + armOffset.z, f1, f);
-        Vec3 vec3 = new Vec3(-f3, Mth.clamp(-(f5 / f4), -5.0F, 5.0F), -f2);
+        Vec3 vec3 = new Vec3(-f3, Math.clamp(-(f5 / f4), -5.0F, 5.0F), -f2);
         double d3 = vec3.length();
         double launchDist = 0.5D + ACEnchantmentRegistry.getEnchantmentLevel(level, itemstack, ACEnchantmentRegistry.FAR_FLUNG) * 0.2D;
         vec3 = vec3.multiply(launchDist / d3 + 0.5D + this.random.nextGaussian() * 0.0045D, launchDist / d3 + 0.5D + this.random.nextGaussian() * 0.0045D, launchDist / d3 + 0.5D + this.random.nextGaussian() * 0.0045D);
@@ -137,7 +140,7 @@ public class CandyCaneHookEntity extends ThrowableProjectile {
         Entity owner = this.getOwner();
         Entity hooked = this.getHookedEntity();
         Player playerOwner = this.getPlayerOwner();
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             this.entityData.set(OWNER_ID, owner == null ? -1 : owner.getId());
             this.entityData.set(HOOKED_ENTITY_ID, hooked == null ? -1 : hooked.getId());
             if (hooked != null && hooked.isAlive()) {
@@ -209,7 +212,7 @@ public class CandyCaneHookEntity extends ThrowableProjectile {
                 this.setHookedPosition(this.position());
             }
         }
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             if (this.lSteps > 0) {
                 double d5 = this.getX() + (this.lx - this.getX()) / (double) this.lSteps;
                 double d6 = this.getY() + (this.ly - this.getY()) / (double) this.lSteps;
@@ -232,7 +235,7 @@ public class CandyCaneHookEntity extends ThrowableProjectile {
                 if(!playerOwner.isPassenger()){
                     gumWorm.onMounted();
                 }
-                if(!level().isClientSide && moveVec.length() < 4.0F){
+                if(!level().isClientSide() && moveVec.length() < 4.0F){
                     playerOwner.startRiding(gumWormSegment);
                 }else {
                     if (moveVec.length() >= 1.0F){
@@ -328,7 +331,7 @@ public class CandyCaneHookEntity extends ThrowableProjectile {
     protected void onHitBlock(BlockHitResult blockHitResult) {
         BlockState blockstate = this.level().getBlockState(blockHitResult.getBlockPos());
         blockstate.onProjectileHit(this.level(), blockstate, blockHitResult, this);
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             this.setDeltaMovement(Vec3.ZERO);
             this.setHookedPosition(blockHitResult.getLocation());
         }
@@ -410,16 +413,16 @@ public class CandyCaneHookEntity extends ThrowableProjectile {
         this.entityData.set(OWNER_ID, owner == null ? -1 : owner.getId());
     }
 
-    public void readAdditionalSaveData(CompoundTag tag) {
+    public void readAdditionalSaveData(ValueInput tag) {
         super.readAdditionalSaveData(tag);
-        this.setReeling(tag.getBoolean("Reeling"));
+        this.setReeling(tag.getBooleanOr("Reeling", false));
         if(tag.contains("HookedEntityUUID")){
             this.setHookedEntityUUID(tag.getUUID("HookedEntityUUID"));
         }
-        this.setOffhand(tag.getBoolean("Offhand"));
+        this.setOffhand(tag.getBooleanOr("Offhand", false));
     }
 
-    public void addAdditionalSaveData(CompoundTag tag) {
+    public void addAdditionalSaveData(ValueOutput tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("Reeling", this.isReeling());
         if(this.getHookedEntityUUID() != null){
@@ -429,7 +432,7 @@ public class CandyCaneHookEntity extends ThrowableProjectile {
     }
 
     public Entity getHookedEntity() {
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             final UUID id = getHookedEntityUUID();
             return id == null ? null : ((ServerLevel) level()).getEntity(id);
         } else {
@@ -463,7 +466,7 @@ public class CandyCaneHookEntity extends ThrowableProjectile {
 
     @Nullable
     public Player getPlayerOwner() {
-        if (level().isClientSide && this.entityData.get(OWNER_ID) != -1) {
+        if (level().isClientSide() && this.entityData.get(OWNER_ID) != -1) {
             Entity entity = level().getEntity(this.entityData.get(OWNER_ID));
             return entity instanceof Player ? (Player) entity : null;
         } else {

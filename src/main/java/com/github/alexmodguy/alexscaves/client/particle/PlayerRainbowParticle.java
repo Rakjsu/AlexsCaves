@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client.particle;
 
+import net.minecraft.util.RandomSource;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
@@ -50,7 +51,7 @@ public class PlayerRainbowParticle extends RainbowParticle {
     public void tick() {
         super.tick();
         this.alpha = Math.min(alpha, 0.75F);
-        float ageClamp = Mth.clamp(age / ((float) lifetime - fillSpeed), 0, 1F);
+        float ageClamp = Math.clamp(age / ((float) lifetime - fillSpeed), 0, 1F);
         this.alphaProgression = ageClamp * Math.max(0, bakeRainbowIndex - 1);
         if(bakeRainbowIndex < rainbowVecCount && !stopFlag){
             this.target = calculatePlayerPos(1.0F);
@@ -87,7 +88,7 @@ public class PlayerRainbowParticle extends RainbowParticle {
         public Factory() {
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             return new PlayerRainbowParticle(worldIn, x, y, z, (int) xSpeed);
         }
     }

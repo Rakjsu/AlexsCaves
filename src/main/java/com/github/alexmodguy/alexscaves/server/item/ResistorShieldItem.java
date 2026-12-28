@@ -12,7 +12,7 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
@@ -37,14 +37,14 @@ public class ResistorShieldItem extends ShieldItem {
         consumer.accept((IClientItemExtensions) AlexsCaves.PROXY.getISTERProperties());
     }
 
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand interactionHand) {
+    public InteractionResult use(Level level, Player player, InteractionHand interactionHand) {
         ItemStack itemstack = player.getItemInHand(interactionHand);
         player.startUsingItem(interactionHand);
         if (player.isShiftKeyDown()) {
             setPolarity(itemstack, !isScarlet(itemstack));
         }
         player.playSound(ACSoundRegistry.RESITOR_SHIELD_SPIN.get());
-        return InteractionResultHolder.consume(itemstack);
+        return InteractionResult.CONSUME;
     }
 
     @Override
@@ -69,7 +69,7 @@ public class ResistorShieldItem extends ShieldItem {
         boolean firstHit = i >= 10 && i <= 12;
         int slamEnchantAmount = ACEnchantmentHelper.getEnchantmentLevel(level, ACEnchantmentRegistry.HEAVY_SLAM, stack);
         float range = 5F;
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             setUseTime(stack, i);
             if(i == 10){
                 living.playSound(ACSoundRegistry.RESITOR_SHIELD_SLAM.get());
@@ -101,7 +101,7 @@ public class ResistorShieldItem extends ShieldItem {
                 }
             }
         }
-        if (i == 10 && !level.isClientSide) {
+        if (i == 10 && !level.isClientSide()) {
             stack.hurtAndBreak(1, living, EquipmentSlot.MAINHAND);
         }
     }
@@ -131,11 +131,11 @@ public class ResistorShieldItem extends ShieldItem {
             tag.putInt("PrevUseTime", 0);
             stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         }
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             boolean scarlet = isScarlet(stack);
             int switchTime = getSwitchTime(stack);
             CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-            if (tag.getInt("PrevSwitchTime") != tag.getInt("SwitchTime")) {
+            if (tag.getIntOr("PrevSwitchTime", 0) != tag.getIntOr("SwitchTime", 0)) {
                 tag.putInt("PrevSwitchTime", getSwitchTime(stack));
                 stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
             }
@@ -171,31 +171,31 @@ public class ResistorShieldItem extends ShieldItem {
 
     public static int getUseTime(ItemStack stack) {
         CompoundTag compoundtag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        return compoundtag.getInt("UseTime");
+        return compoundtag.getIntOr("UseTime", 0);
     }
 
     public static float getLerpedUseTime(ItemStack stack, float f) {
         CompoundTag compoundtag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        float prev = (float) compoundtag.getInt("PrevUseTime");
-        float current = (float) compoundtag.getInt("UseTime");
+        float prev = (float) compoundtag.getIntOr("PrevUseTime", 0);
+        float current = (float) compoundtag.getIntOr("UseTime", 0);
         return prev + f * (current - prev);
     }
 
     public static int getSwitchTime(ItemStack stack) {
         CompoundTag compoundtag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        return compoundtag.getInt("SwitchTime");
+        return compoundtag.getIntOr("SwitchTime", 0);
     }
 
     public static float getLerpedSwitchTime(ItemStack stack, float f) {
         CompoundTag compoundtag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        float prev = (float) compoundtag.getInt("PrevSwitchTime");
-        float current = (float) compoundtag.getInt("SwitchTime");
+        float prev = (float) compoundtag.getIntOr("PrevSwitchTime", 0);
+        float current = (float) compoundtag.getIntOr("SwitchTime", 0);
         return prev + f * (current - prev);
     }
 
     public static boolean isScarlet(ItemStack stack) {
         CompoundTag compoundtag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        return compoundtag.getBoolean("Polarity");
+        return compoundtag.getBooleanOr("Polarity", false);
     }
 
     public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {

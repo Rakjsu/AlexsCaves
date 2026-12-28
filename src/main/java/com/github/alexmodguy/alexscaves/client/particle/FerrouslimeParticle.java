@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.client.particle;
 
+import com.github.alexmodguy.alexscaves.lib.client.particle.TextureSheetParticle;
+import net.minecraft.util.RandomSource;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -15,20 +17,20 @@ public class FerrouslimeParticle extends TextureSheetParticle {
 
     protected FerrouslimeParticle(ClientLevel world, double x, double y, double z, double followEntityId, SpriteSet spriteSet) {
         super(world, x, y, z, 0, 0, 0);
-        this.quadSize *= 1.2F + world.random.nextFloat() * 0.5F;
+        this.quadSize *= 1.2F + world.getRandom().nextFloat() * 0.5F;
         this.hasPhysics = true;
         this.followEntityId = (int) followEntityId;
         this.pickSprite(spriteSet);
         this.lifetime = (int) (Math.random() * 30.0D) + 40;
-        this.rCol = 0.22F - (world.random.nextFloat() * 0.05F);
-        this.gCol = 0.23F - (world.random.nextFloat() * 0.05F);
-        this.bCol = 0.32F - (world.random.nextFloat() * 0.05F);
+        this.rCol = 0.22F - (world.getRandom().nextFloat() * 0.05F);
+        this.gCol = 0.23F - (world.getRandom().nextFloat() * 0.05F);
+        this.bCol = 0.32F - (world.getRandom().nextFloat() * 0.05F);
         this.friction = 0.8F;
-        this.alpha = 0.5F + world.random.nextFloat() * 0.3F;
+        this.alpha = 0.5F + world.getRandom().nextFloat() * 0.3F;
     }
 
     public float getQuadSize(float scaleFactor) {
-        return this.quadSize * Mth.clamp(((float) this.age + scaleFactor) / (float) this.lifetime * 16.0F, 0.0F, 1.0F);
+        return this.quadSize * Math.clamp(((float) this.age + scaleFactor) / (float) this.lifetime * 16.0F, 0.0F, 1.0F);
     }
 
     public void tick() {
@@ -56,8 +58,8 @@ public class FerrouslimeParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    protected SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
     @OnlyIn(Dist.CLIENT)
@@ -68,7 +70,7 @@ public class FerrouslimeParticle extends TextureSheetParticle {
             this.spriteSet = spriteSet;
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             FerrouslimeParticle particle = new FerrouslimeParticle(worldIn, x, y, z, xSpeed, this.spriteSet);
             return particle;
         }

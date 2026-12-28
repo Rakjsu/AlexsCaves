@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.block.MultipleDinosaurEggsBlock;
@@ -105,7 +107,7 @@ public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, F
         prevTailYaw = this.yBodyRot;
     }
 
-    public static boolean checkSubterranodonSpawnRules(EntityType<? extends Animal> type, LevelAccessor levelAccessor, MobSpawnType mobType, BlockPos pos, RandomSource randomSource) {
+    public static boolean checkSubterranodonSpawnRules(EntityType<? extends Animal> type, LevelAccessor levelAccessor, EntitySpawnReason mobType, BlockPos pos, RandomSource randomSource) {
         BlockState below = levelAccessor.getBlockState(pos.below());
         return (below.is(ACTagRegistry.DINOSAURS_SPAWNABLE_ON) || below.is(ACBlockRegistry.PEWEN_BRANCH.get()) || below.is(BlockTags.LEAVES)) && levelAccessor.getFluidState(pos).isEmpty() && levelAccessor.getFluidState(pos.below()).isEmpty();
     }
@@ -126,14 +128,14 @@ public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, F
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setFlying(compound.getBoolean("Flying"));
-        this.timeFlying = compound.getInt("TimeFlying");
+        this.setFlying(compound.getBooleanOr("Flying", false));
+        this.timeFlying = compound.getIntOr("TimeFlying", 0);
     }
 
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("Flying", this.isFlying());
         compound.putInt("TimeFlying", this.timeFlying);
@@ -218,7 +220,7 @@ public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, F
                 this.setHovering(false);
                 this.setFlying(false);
             }
-            if (!level().isClientSide && this.onGround()) {
+            if (!level().isClientSide() && this.onGround()) {
                 LivingEntity target = this.getTarget();
                 if (target != null && target.isAlive()) {
                     this.setHovering(false);
@@ -241,7 +243,7 @@ public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, F
                 }
             }
         }
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             if (isFlying() && isSittingOverWater()) {
                 this.setFlying(false);
             }
@@ -311,7 +313,7 @@ public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, F
                 attackProgress--;
             }
         }
-        tickRotation(Mth.clamp(yMov, -1.0F, 1.0F) * -(float) (180F / (float) Math.PI));
+        tickRotation(Math.clamp(yMov, -1.0F, 1.0F) * -(float) (180F / (float) Math.PI));
         lastStepX = this.xo;
         lastStepZ = this.zo;
     }
@@ -383,7 +385,7 @@ public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, F
             return false;
         }
         BlockPos pos = this.blockPosition();
-        while (pos.getY() > level().getMinBuildHeight() && level().isEmptyBlock(pos)) {
+        while (pos.getY() > level().getMinY() && level().isEmptyBlock(pos)) {
             pos = pos.below();
         }
         return level().getFluidState(pos).is(FluidTags.WATER);
@@ -417,7 +419,7 @@ public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, F
                 flightRoll = Math.min(flightRoll + 5, 0);
             }
         }
-        flightRoll = Mth.clamp(flightRoll, -60, 60);
+        flightRoll = Math.clamp(flightRoll, -60, 60);
         tailYaw = Mth.approachDegrees(this.tailYaw, yBodyRot, 8);
     }
 
@@ -536,7 +538,7 @@ public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, F
             ItemStack itemStack = player.getItemInHand(hand);
             if (!this.isTame() && (itemStack.is(ACItemRegistry.TRILOCARIS_TAIL.get()) || itemStack.is(ACItemRegistry.COOKED_TRILOCARIS_TAIL.get()))) {
                 this.usePlayerItem(player, hand, itemStack);
-                if (!level().isClientSide) {
+                if (!level().isClientSide()) {
                     if (getRandom().nextInt(3) == 0) {
                         this.tame(player);
                         this.clearRestriction();

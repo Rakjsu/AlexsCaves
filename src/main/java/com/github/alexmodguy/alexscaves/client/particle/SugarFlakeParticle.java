@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.client.particle;
 
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.particle.TextureSheetParticle;
+import net.minecraft.util.RandomSource;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -27,8 +30,8 @@ public class SugarFlakeParticle extends TextureSheetParticle {
         this.setSprite(sprites.get(this.lifetime, this.lifetime));
     }
 
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    protected SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
 
@@ -63,8 +66,8 @@ public class SugarFlakeParticle extends TextureSheetParticle {
         }
     }
 
-    public void render(VertexConsumer consumer, Camera camera, float partialTick) {
-        super.render(consumer, camera, partialTick);
+    public void render(MultiBufferSource source, Camera camera, float partialTick) {
+        super.render(source, camera, partialTick);
     }
 
 
@@ -75,8 +78,8 @@ public class SugarFlakeParticle extends TextureSheetParticle {
             this.spriteSet = spriteSet;
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            Vec3 startPos = MagneticCavesAmbientParticle.getStartPosition(worldIn, false, x, y, z).add(0, 0.15F + 0.5F * worldIn.random.nextFloat(), 0);
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
+            Vec3 startPos = MagneticCavesAmbientParticle.getStartPosition(worldIn, false, x, y, z).add(0, 0.15F + 0.5F * worldIn.getRandom().nextFloat(), 0);
             SugarFlakeParticle particle = new SugarFlakeParticle(worldIn, x, startPos.y, z, spriteSet);
             return particle;
         }

@@ -11,10 +11,10 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-import net.minecraft.client.renderer.entity.EntityRenderer;
-import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.EntityRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.RenderLayer;
 import net.minecraft.world.entity.Entity;
 
 public class RelicheirusHeldTrilocarisLayer extends RenderLayer<RelicheirusEntity, RelicheirusModel> {
@@ -31,9 +31,9 @@ public class RelicheirusHeldTrilocarisLayer extends RenderLayer<RelicheirusEntit
             matrixStackIn.pushPose();
             getParentModel().translateToMouth(matrixStackIn);
             matrixStackIn.translate(0, -1.34F, -1F);
-            matrixStackIn.mulPose(Axis.ZP.rotationDegrees(180F));
-            matrixStackIn.mulPose(Axis.YP.rotationDegrees(riderRot + 180F));
-            matrixStackIn.mulPose(Axis.YP.rotationDegrees(90F));
+            matrixStackIn.rotate(Axis.ZP.rotationDegrees(180F));
+            matrixStackIn.rotate(Axis.YP.rotationDegrees(riderRot + 180F));
+            matrixStackIn.rotate(Axis.YP.rotationDegrees(90F));
             matrixStackIn.translate(0, -heldMob.getBbHeight() * 0.5F, 0);
             renderEntity(heldMob, 0, 0, 0, 0, partialTicks, matrixStackIn, bufferIn, packedLightIn);
             matrixStackIn.popPose();

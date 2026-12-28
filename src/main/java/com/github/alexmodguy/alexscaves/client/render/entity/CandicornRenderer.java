@@ -6,9 +6,9 @@ import com.github.alexmodguy.alexscaves.client.render.entity.layer.CandicornRide
 import com.github.alexmodguy.alexscaves.client.render.entity.layer.LicowitchPossessionLayer;
 import com.github.alexmodguy.alexscaves.server.entity.living.CandicornEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MobRenderer;
 import net.minecraft.resources.Identifier;
 
 public class CandicornRenderer extends MobRenderer<CandicornEntity, CandicornModel> {

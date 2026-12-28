@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.block.QuarryBlock;
@@ -107,7 +109,7 @@ public class QuarrySmasherEntity extends Entity {
         if (damageSustained > 0 && tickCount % 500 == 0) {
             damageSustained--;
         }
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             if (this.lSteps > 0) {
                 double d5 = this.getX() + (this.lx - this.getX()) / (double) this.lSteps;
                 double d6 = this.getY() + (this.ly - this.getY()) / (double) this.lSteps;
@@ -149,7 +151,7 @@ public class QuarrySmasherEntity extends Entity {
                 }
             }
             BlockPos targetPos = getTargetPos();
-            if (!level().isClientSide) {
+            if (!level().isClientSide()) {
                 // whatever is there now may not be what was aimed at
                 if (targetPos != null && !QuarryBlockEntity.isMinable(level(), targetPos)) {
                     this.setSlamming(false);
@@ -182,7 +184,7 @@ public class QuarrySmasherEntity extends Entity {
             BlockPos quarry = getQuarryPos();
             boolean flag = false;
             for (ItemEntity itemEntity : level().getEntitiesOfClass(ItemEntity.class, this.headPart.getBoundingBox().inflate(2, 4, 2))) {
-                itemEntity.hasImpulse = true;
+                itemEntity.needsSync = true;
                 if (!pulledItems.contains(itemEntity)) {
                     pulledItems.add(itemEntity);
                 }
@@ -204,7 +206,7 @@ public class QuarrySmasherEntity extends Entity {
             if (flag && quarry != null) {
                 if (level().getBlockEntity(quarry) instanceof QuarryBlockEntity quarryBlockEntity) {
                     quarryBlockEntity.spinFor = 13;
-                    level().playSound((Player) null, quarry, ACSoundRegistry.QUARRY_CRUSH.get(), SoundSource.BLOCKS, 1.0F, 0.9F + level().random.nextFloat() * 0.2F);
+                    level().playSound((Player) null, quarry, ACSoundRegistry.QUARRY_CRUSH.get(), SoundSource.BLOCKS, 1.0F, 0.9F + level().getRandom().nextFloat() * 0.2F);
                 }
             }
             if (i == 0) {
@@ -383,12 +385,12 @@ public class QuarrySmasherEntity extends Entity {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
+    protected void readAdditionalSaveData(ValueInput tag) {
 
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
+    protected void addAdditionalSaveData(ValueOutput tag) {
 
     }
 

@@ -9,7 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -21,7 +21,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.List;
-import net.neoforged.neoforge.registries.DeferredHolder;
 
 public class SmoothLimestoneBlock extends Block {
 
@@ -52,14 +51,14 @@ public class SmoothLimestoneBlock extends Block {
         super(properties);
     }
 
-    public ItemInteractionResult useItemOn(ItemStack itemstack, BlockState state, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
+    public InteractionResult useItemOn(ItemStack itemstack, BlockState state, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
         if (itemstack.is(Items.CHARCOAL) && level.getBlockState(blockPos).is(ACTagRegistry.TURNS_INTO_CAVE_PAINTINGS)) {
             if (!player.isCreative()) {
                 itemstack.shrink(1);
             }
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 boolean isMystery = false;
-                if(level.random.nextFloat() < 0.3F && attemptPlaceMysteryCavePainting(level, blockPos, blockHitResult.getDirection(), true)){
+                if(level.getRandom().nextFloat() < 0.3F && attemptPlaceMysteryCavePainting(level, blockPos, blockHitResult.getDirection(), true)){
                     isMystery = attemptPlaceMysteryCavePainting(level, blockPos, blockHitResult.getDirection(), false);
                 }
                 if(!isMystery){
@@ -76,7 +75,7 @@ public class SmoothLimestoneBlock extends Block {
                 }
                 level.gameEvent(player, GameEvent.BLOCK_CHANGE, blockPos);
             }
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
 
         }
 

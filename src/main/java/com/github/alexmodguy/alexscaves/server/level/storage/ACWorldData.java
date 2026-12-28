@@ -53,14 +53,14 @@ public class ACWorldData extends SavedData {
     public static ACWorldData load(CompoundTag nbt, HolderLookup.Provider provider) {
         ACWorldData data = new ACWorldData();
         if (nbt.contains("DeepOneReputations")) {
-            ListTag listtag = nbt.getList("DeepOneReputations", 10);
+            ListTag listtag = nbt.getListOrEmpty("DeepOneReputations");
             for (int i = 0; i < listtag.size(); ++i) {
-                CompoundTag innerTag = listtag.getCompound(i);
-                data.deepOneReputations.put(innerTag.getUUID("UUID"), innerTag.getInt("Reputation"));
+                CompoundTag innerTag = listtag.getCompoundOrEmpty(i);
+                data.deepOneReputations.put(innerTag.getUUID("UUID"), innerTag.getIntOr("Reputation", 0));
             }
         }
-        data.primordialBossDefeatedOnce = nbt.getBoolean("PrimordialBossDefeatedOnce");
-        data.firstPrimordialBossDefeatTimestamp = nbt.getLong("FirstPrimordialBossDefeatTimestamp");
+        data.primordialBossDefeatedOnce = nbt.getBooleanOr("PrimordialBossDefeatedOnce", false);
+        data.firstPrimordialBossDefeatTimestamp = nbt.getLongOr("FirstPrimordialBossDefeatTimestamp", 0L);
         // Note: trackedLuxtructosaurusIds is not persisted since entity IDs are runtime values
         return data;
     }
@@ -88,7 +88,7 @@ public class ACWorldData extends SavedData {
     }
 
     public void setDeepOneReputation(UUID uuid, int reputation) {
-        deepOneReputations.put(uuid, Mth.clamp(reputation, -100, 100));
+        deepOneReputations.put(uuid, Math.clamp(reputation, -100, 100));
     }
 
     public boolean isPrimordialBossActive(Level level){

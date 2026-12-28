@@ -20,7 +20,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ThrownPotion;
@@ -170,7 +170,7 @@ public class LicowitchAttackGoal extends Goal {
             if (summonSpot != null) {
                 Mob summoned = licowitch.createRandomPossessedMob();
                 if (licowitch.level() instanceof ServerLevel serverLevel) {
-                    summoned.finalizeSpawn(serverLevel, licowitch.level().getCurrentDifficultyAt(BlockPos.containing(summonSpot)), MobSpawnType.MOB_SUMMONED, null);
+                    summoned.finalizeSpawn(serverLevel, licowitch.level().getCurrentDifficultyAt(BlockPos.containing(summonSpot)), EntitySpawnReason.MOB_SUMMONED, null);
                 }
                 if (summoned instanceof PossessedByLicowitch possessed) {
                     possessed.setPossessedByLicowitch(licowitch);
@@ -180,7 +180,7 @@ public class LicowitchAttackGoal extends Goal {
                 licowitch.addPossessedUUID(summoned.getUUID());
                 AlexsCaves.sendMSGToAll(new WorldEventMessage(7, (int) summonSpot.x, (int) summonSpot.y, (int) summonSpot.z));
                 flag = true;
-                licowitch.level().playSound((Player) null, licowitch.blockPosition(), ACSoundRegistry.LICOWITCH_CAST_SUMMON.get(), SoundSource.HOSTILE, 0.3F, 0.9F + licowitch.level().random.nextFloat() * 0.2F);
+                licowitch.level().playSound((Player) null, licowitch.blockPosition(), ACSoundRegistry.LICOWITCH_CAST_SUMMON.get(), SoundSource.HOSTILE, 0.3F, 0.9F + licowitch.level().getRandom().nextFloat() * 0.2F);
             }
         }
         if (!flag) {
@@ -192,7 +192,7 @@ public class LicowitchAttackGoal extends Goal {
             Vec3 delta = groundThere.subtract(ground);
             sugarStaffHexEntity.setDeltaMovement(delta.multiply(0.25F, 0.0F, 0.25F));
             licowitch.level().addFreshEntity(sugarStaffHexEntity);
-            licowitch.level().playSound((Player) null, licowitch.blockPosition(), ACSoundRegistry.LICOWITCH_CAST_HEX.get(), SoundSource.HOSTILE, 0.3F, 0.9F + licowitch.level().random.nextFloat() * 0.2F);
+            licowitch.level().playSound((Player) null, licowitch.blockPosition(), ACSoundRegistry.LICOWITCH_CAST_HEX.get(), SoundSource.HOSTILE, 0.3F, 0.9F + licowitch.level().getRandom().nextFloat() * 0.2F);
         }
     }
 
@@ -224,6 +224,6 @@ public class LicowitchAttackGoal extends Goal {
             spinningPeppermintEntity.setStartAngle(i * 360 / (float) spawnIn);
             licowitch.level().addFreshEntity(spinningPeppermintEntity);
         }
-        licowitch.level().playSound((Player) null, licowitch.blockPosition(), ACSoundRegistry.LICOWITCH_CAST_PEPPERMINT.get(), SoundSource.HOSTILE, 0.3F, 0.9F + licowitch.level().random.nextFloat() * 0.2F);
+        licowitch.level().playSound((Player) null, licowitch.blockPosition(), ACSoundRegistry.LICOWITCH_CAST_PEPPERMINT.get(), SoundSource.HOSTILE, 0.3F, 0.9F + licowitch.level().getRandom().nextFloat() * 0.2F);
     }
 }

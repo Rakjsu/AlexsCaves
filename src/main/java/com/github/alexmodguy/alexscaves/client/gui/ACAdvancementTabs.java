@@ -7,10 +7,10 @@ import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.advancements.AdvancementWidget;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 
 import java.util.Locale;
@@ -33,12 +33,12 @@ public class ACAdvancementTabs {
         return holder.id().getNamespace().equals(AlexsCaves.MODID);
     }
 
-    public static void renderTabBackground(GuiGraphics guiGraphics, int topX, int topY, DisplayInfo displayInfo,
+    public static void renderTabBackground(GuiGraphicsExtractor guiGraphics, int topX, int topY, DisplayInfo displayInfo,
             double scrollX, double scrollY) {
         float partialTick = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
         float hoverProgress = getHoverChangeAmount(partialTick);
         float priorHoverProgress = 1F - hoverProgress;
-        int fastColor = FastColor.ARGB32.lerp(hoverProgress, previousHoverType.backgroundColor,
+        int fastColor = ARGB.lerp(hoverProgress, previousHoverType.backgroundColor,
                 hoverType.backgroundColor);
         guiGraphics.fill(0, 0, windowWidth + 100, windowHeight, fastColor | -16777216);
         renderTabBackgroundForType(guiGraphics, topX, topY, partialTick, scrollX, scrollY, previousHoverType,
@@ -46,7 +46,7 @@ public class ACAdvancementTabs {
         renderTabBackgroundForType(guiGraphics, topX, topY, partialTick, scrollX, scrollY, hoverType, hoverProgress);
     }
 
-    private static void renderTabBackgroundForType(GuiGraphics guiGraphics, int topX, int topY, float partialTick,
+    private static void renderTabBackgroundForType(GuiGraphicsExtractor guiGraphics, int topX, int topY, float partialTick,
             double scrollX, double scrollY, Type type, float alpha) {
         guiGraphics.pose().pushPose();
         if (type != Type.DEFAULT) {

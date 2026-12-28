@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ai.AnimalFollowOwnerGoal;
@@ -73,7 +75,7 @@ public class RaycatEntity extends TamableAnimal implements IComandableMob {
         this.goalSelector.addGoal(10, new RandomLookAroundGoal(this));
     }
 
-    public static boolean checkRaycatSpawnRules(EntityType<? extends Animal> type, LevelAccessor levelAccessor, MobSpawnType mobType, BlockPos pos, RandomSource randomSource) {
+    public static boolean checkRaycatSpawnRules(EntityType<? extends Animal> type, LevelAccessor levelAccessor, EntitySpawnReason mobType, BlockPos pos, RandomSource randomSource) {
         return levelAccessor.getBlockState(pos.below()).is(ACBlockRegistry.RADROCK.get()) && levelAccessor.getFluidState(pos).isEmpty() && levelAccessor.getFluidState(pos.below()).isEmpty();
     }
 
@@ -132,7 +134,7 @@ public class RaycatEntity extends TamableAnimal implements IComandableMob {
         } else {
             LivingEntity owner = getOwner();
             if (absorbTarget == null) {
-                if (!level().isClientSide) {
+                if (!level().isClientSide()) {
                     Entity closestIrradiated = null;
                     if (owner != null && owner.distanceTo(this) < 20 && owner.hasEffect(ACEffectRegistry.IRRADIATED)) {
                         closestIrradiated = owner;
@@ -171,7 +173,7 @@ public class RaycatEntity extends TamableAnimal implements IComandableMob {
                             }
                         }
                         setAbsorbTargetId(-1);
-                        if (!level().isClientSide) {
+                        if (!level().isClientSide()) {
                             resetAbsorbCooldown();
                         }
                     }
@@ -229,16 +231,16 @@ public class RaycatEntity extends TamableAnimal implements IComandableMob {
         this.entityData.set(LAY_TIME, layTime);
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putInt("Command", this.getCommand());
         compound.putInt("LayTime", this.getLayTime());
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setCommand(compound.getInt("Command"));
-        this.setLayTime(compound.getInt("LayTime"));
+        this.setCommand(compound.getIntOr("Command", 0));
+        this.setLayTime(compound.getIntOr("LayTime", 0));
     }
 
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
@@ -246,7 +248,7 @@ public class RaycatEntity extends TamableAnimal implements IComandableMob {
         if (itemstack.is(ACItemRegistry.RADGILL.get())) {
             if (!isTame()) {
                 this.usePlayerItem(player, hand, itemstack);
-                if (!level().isClientSide) {
+                if (!level().isClientSide()) {
                     if (getRandom().nextInt(3) == 0) {
                         this.tame(player);
                         this.level().broadcastEntityEvent(this, (byte) 7);
@@ -264,7 +266,7 @@ public class RaycatEntity extends TamableAnimal implements IComandableMob {
             if (this.getCommand() == 3) {
                 this.setCommand(0);
             }
-            player.displayClientMessage(Component.translatable("entity.alexscaves.all.command_" + this.getCommand(), this.getName()), true);
+            player.sendOverlayMessage(Component.translatable("entity.alexscaves.all.command_" + this.getCommand(), this.getName()));
             boolean sit = this.getCommand() == 1;
             if (sit) {
                 this.setOrderedToSit(true);

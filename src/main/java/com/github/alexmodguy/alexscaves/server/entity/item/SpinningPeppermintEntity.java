@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityDataRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
@@ -92,13 +94,13 @@ public class SpinningPeppermintEntity extends Entity {
         prevDespawnsIn = despawnsIn;
         if (despawnsIn > 0) {
             despawnsIn--;
-        } else if (!level().isClientSide) {
+        } else if (!level().isClientSide()) {
             this.discard();
         }
         this.setSpinRadius(3F);
         this.setSpinSpeed(7F);
         Vec3 encirclePos = this.getSpinAroundPosition();
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             if (this.lSteps > 0) {
                 double d5 = this.getX() + (this.lx - this.getX()) / (double) this.lSteps;
                 double d6 = this.getY() + (this.ly - this.getY()) / (double) this.lSteps;
@@ -139,7 +141,7 @@ public class SpinningPeppermintEntity extends Entity {
             }
         }
         if (this.isStraight()) {
-            if (!level().isClientSide) {
+            if (!level().isClientSide()) {
                 Vec3 vec3 = new Vec3(0, 0, -0.01F * this.getSpinSpeed()).yRot((float) -Math.toRadians(this.getYRot()));
                 this.setDeltaMovement(this.getDeltaMovement().add(vec3));
                 if (!this.isNoGravity()) {
@@ -153,7 +155,7 @@ public class SpinningPeppermintEntity extends Entity {
         } else {
             if (encirclePos == null) {
                 this.setSpinAroundPosition(this.position());
-            } else if (!level().isClientSide) {
+            } else if (!level().isClientSide()) {
                 this.move(MoverType.SELF, getDeltaMovement());
                 float f = Math.min(1.0F, tickCount / 30F);
                 Vec3 angle = new Vec3(0, 0, f * this.getSpinRadius()).yRot((float) -Math.toRadians(this.getStartAngle() + spinAngle));
@@ -233,26 +235,26 @@ public class SpinningPeppermintEntity extends Entity {
 
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compoundTag) {
-        this.setStraight(compoundTag.getBoolean("Straight"));
+    protected void readAdditionalSaveData(ValueInput compoundTag) {
+        this.setStraight(compoundTag.getBooleanOr("Straight", false));
         if (compoundTag.contains("DespawnsIn")) {
-            this.despawnsIn = compoundTag.getInt("DespawnsIn");
+            this.despawnsIn = compoundTag.getIntOr("DespawnsIn", 0);
         }
-        this.setLifespan(compoundTag.getInt("Lifespan"));
+        this.setLifespan(compoundTag.getIntOr("Lifespan", 0));
         if (compoundTag.hasUUID("Owner")) {
             this.ownerUUID = compoundTag.getUUID("Owner");
         }
         if (compoundTag.contains("AroundX") && compoundTag.contains("AroundY") && compoundTag.contains("AroundZ")) {
-            this.setSpinAroundPosition(new Vec3(compoundTag.getDouble("AroundX"), compoundTag.getDouble("AroundZ"), compoundTag.getDouble("AroundZ")));
+            this.setSpinAroundPosition(new Vec3(compoundTag.getDoubleOr("AroundX", 0.0D), compoundTag.getDoubleOr("AroundZ", 0.0D), compoundTag.getDoubleOr("AroundZ", 0.0D)));
         }
-        this.setSpinSpeed(compoundTag.getFloat("SpinSpeed"));
-        this.setSpinRadius(compoundTag.getFloat("SpinRadius"));
-        this.setStartAngle(compoundTag.getFloat("StartAngle"));
-        this.spinAngle = compoundTag.getFloat("SpinAngle");
+        this.setSpinSpeed(compoundTag.getFloatOr("SpinSpeed", 0.0F));
+        this.setSpinRadius(compoundTag.getFloatOr("SpinRadius", 0.0F));
+        this.setStartAngle(compoundTag.getFloatOr("StartAngle", 0.0F));
+        this.spinAngle = compoundTag.getFloatOr("SpinAngle", 0.0F);
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compoundTag) {
+    protected void addAdditionalSaveData(ValueOutput compoundTag) {
         compoundTag.putInt("DespawnsIn", this.despawnsIn);
         compoundTag.putBoolean("Straight", this.isStraight());
         if (this.ownerUUID != null) {

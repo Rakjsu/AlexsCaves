@@ -12,7 +12,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.client.renderer.RenderBuffers;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -86,7 +86,7 @@ public abstract class GameRendererMixin {
             PoseStack poseStack = new PoseStack();
             // Apply camera rotation (conjugate to get the view matrix rotation)
             Quaternionf cameraRotation = mainCamera.rotation().conjugate(new Quaternionf());
-            poseStack.mulPose(cameraRotation);
+            poseStack.rotate(cameraRotation);
             poseStack.pushPose();
             poseStack.translate(offset.x, offset.y, offset.z);
             SubmarineRenderer.renderSubFirstPerson(submarine, partialTicks, poseStack, renderBuffers.bufferSource());

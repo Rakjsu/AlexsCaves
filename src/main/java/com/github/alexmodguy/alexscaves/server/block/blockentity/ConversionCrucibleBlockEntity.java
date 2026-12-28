@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.block.blockentity;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
@@ -122,7 +124,7 @@ public class ConversionCrucibleBlockEntity extends BlockEntity {
             entity.displayStack = ItemStack.EMPTY;
             entity.wantStack = ItemStack.EMPTY;
             if (entity.conversionTime < MAX_CONVERSION_TIME) {
-                if (entity.conversionTime % (MAX_CONVERSION_TIME / 10) == 0 && entity.conversionTime >= 20 && !level.isClientSide) {
+                if (entity.conversionTime % (MAX_CONVERSION_TIME / 10) == 0 && entity.conversionTime >= 20 && !level.isClientSide()) {
                     entity.updateTopAndBottomBlocks();
                     entity.recursivelySpreadBiomeBlocks(new ArrayList<>(), entity.getBlockPos().below(), 10, 10);
                 }
@@ -149,14 +151,14 @@ public class ConversionCrucibleBlockEntity extends BlockEntity {
             entity.witchFillTextIndex = entity.filledLevel;
         }
         entity.tickCount++;
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             entity.spawnConversionParticles(entity.conversionTime > MAX_CONVERSION_TIME - 2 || entity.getFilledLevel() == 0);
-            if (entity.getFilledLevel() > 0 && level.random.nextFloat() < 0.33F) {
+            if (entity.getFilledLevel() > 0 && level.getRandom().nextFloat() < 0.33F) {
                 int intcolor = entity.getConvertingToColor();
                 float r = (float) ((intcolor & 16711680) >> 16) / 255.0F;
                 float g = (float) ((intcolor & '\uff00') >> 8) / 255.0F;
                 float b = (float) ((intcolor & 255) >> 0) / 255.0F;
-                level.addAlwaysVisibleParticle(ACParticleRegistry.SMALL_COLORED_DUST.get(), true, entity.getBlockPos().getX() + 0.25F + level.random.nextFloat() * 0.5F, entity.getBlockPos().getY() + 0.2F + entity.getFilledLevel() * 0.1F, entity.getBlockPos().getZ() + 0.25F + level.random.nextFloat() * 0.5F, r, g, b);
+                level.addAlwaysVisibleParticle(ACParticleRegistry.SMALL_COLORED_DUST.get(), true, entity.getBlockPos().getX() + 0.25F + level.getRandom().nextFloat() * 0.5F, entity.getBlockPos().getY() + 0.2F + entity.getFilledLevel() * 0.1F, entity.getBlockPos().getZ() + 0.25F + level.getRandom().nextFloat() * 0.5F, r, g, b);
             }
         } else {
             if (entity.tickCount % 5 == 0) {
@@ -223,10 +225,10 @@ public class ConversionCrucibleBlockEntity extends BlockEntity {
             float g = (float) ((intcolor & '\uff00') >> 8) / 255.0F;
             float b = (float) ((intcolor & 255) >> 0) / 255.0F;
             for (int i = 0; i < (explosion ? 35 : 3); i++) {
-                float x = (level.random.nextFloat() - 0.5F) * diameter;
-                float z = (level.random.nextFloat() - 0.5F) * diameter;
+                float x = (level.getRandom().nextFloat() - 0.5F) * diameter;
+                float z = (level.getRandom().nextFloat() - 0.5F) * diameter;
                 if (Math.sqrt(x * x + z * z) < diameter * 0.5F) {
-                    level.addAlwaysVisibleParticle(explosion ? ACParticleRegistry.CONVERSION_CRUCIBLE_EXPLOSION.get() : ACParticleRegistry.COLORED_DUST.get(), true, this.getBlockPos().getX() + 0.5F + x, this.getBlockPos().getY() + level.random.nextFloat() * 0.5F, this.getBlockPos().getZ() + 0.5F + z, r, g, b);
+                    level.addAlwaysVisibleParticle(explosion ? ACParticleRegistry.CONVERSION_CRUCIBLE_EXPLOSION.get() : ACParticleRegistry.COLORED_DUST.get(), true, this.getBlockPos().getX() + 0.5F + x, this.getBlockPos().getY() + level.getRandom().nextFloat() * 0.5F, this.getBlockPos().getZ() + 0.5F + z, r, g, b);
                 }
             }
         }
@@ -309,12 +311,12 @@ public class ConversionCrucibleBlockEntity extends BlockEntity {
             for (Direction direction : Direction.values()) {
                 BlockPos offset = to.relative(direction);
                 BlockState state = level.getBlockState(offset);
-                if (!state.canBeReplaced() && !crossed.contains(offset) && !state.is(ACTagRegistry.UNMOVEABLE) && level.getBlockEntity(offset) == null && (direction != Direction.DOWN || level.random.nextInt(3) == 0)) {
+                if (!state.canBeReplaced() && !crossed.contains(offset) && !state.is(ACTagRegistry.UNMOVEABLE) && level.getBlockEntity(offset) == null && (direction != Direction.DOWN || level.getRandom().nextInt(3) == 0)) {
                     possibles.add(offset);
                 }
             }
             if (possibles.size() > 0) {
-                recursivelySpreadBiomeBlocks(crossed, Util.getRandom(possibles, level.random), maxDistance, distanceIn);
+                recursivelySpreadBiomeBlocks(crossed, Util.getRandom(possibles, level.getRandom()), maxDistance, distanceIn);
             }
         }
     }
@@ -423,27 +425,27 @@ public class ConversionCrucibleBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void loadAdditional(CompoundTag compound, HolderLookup.Provider registries) {
-        super.loadAdditional(compound, registries);
+    public void loadAdditional(ValueInput compound) {
+        super.loadAdditional(compound);
         if (compound.contains("WantStack")) {
-            this.wantStack = ItemStack.parseOptional(registries, compound.getCompound("WantStack"));
+            this.wantStack = ItemStack.parseOptional(registries, compound.getCompoundOrEmpty("WantStack"));
         }
         if (compound.contains("DisplayStack")) {
-            this.displayStack = ItemStack.parseOptional(registries, compound.getCompound("DisplayStack"));
+            this.displayStack = ItemStack.parseOptional(registries, compound.getCompoundOrEmpty("DisplayStack"));
         }
         if (compound.contains("ConvertingToBiome")) {
-            convertingToBiome = ResourceKey.create(Registries.BIOME, Identifier.parse(compound.getString("ConvertingToBiome")));
+            convertingToBiome = ResourceKey.create(Registries.BIOME, Identifier.parse(compound.getStringOr("ConvertingToBiome", "")));
         }
-        filledLevel = compound.getInt("FilledLevel");
-        biomeColor = compound.getInt("BiomeColor");
-        splashTimer = compound.getInt("SplashTimer");
-        conversionTime = compound.getInt("ConversionTime");
-        witchModeDuration = compound.getInt("WitchModeDuration");
+        filledLevel = compound.getIntOr("FilledLevel", 0);
+        biomeColor = compound.getIntOr("BiomeColor", 0);
+        splashTimer = compound.getIntOr("SplashTimer", 0);
+        conversionTime = compound.getIntOr("ConversionTime", 0);
+        witchModeDuration = compound.getIntOr("WitchModeDuration", 0);
     }
 
     @Override
-    public void saveAdditional(CompoundTag compound, HolderLookup.Provider registries) {
-        super.saveAdditional(compound, registries);
+    public void saveAdditional(ValueOutput compound) {
+        super.saveAdditional(compound);
         if (this.wantStack != null && !this.wantStack.isEmpty()) {
             compound.put("WantStack", this.wantStack.saveOptional(registries));
         }
@@ -565,7 +567,7 @@ public class ConversionCrucibleBlockEntity extends BlockEntity {
             Optional<Holder.Reference<Biome>> biomeHolder = registry.getHolder(this.convertingToBiome);
             this.wantStack = biomeHolder.isPresent() ? getFinalSacrificeForBiome(biomeHolder.get()) : new ItemStack(Items.DIAMOND);
         } else {
-            int choice = level.random.nextInt(3);
+            int choice = level.getRandom().nextInt(3);
             switch (choice) {
                 case 0:
                     this.wantStack = new ItemStack(topBlockForBiome.getBlock().asItem());
@@ -623,7 +625,7 @@ public class ConversionCrucibleBlockEntity extends BlockEntity {
                 float[] hsb = Color.RGBtoHSB(fogColor >> 16 & 0xFF, fogColor >> 8 & 0xFF, fogColor & 0xFF, null);
                 float saturationModifier = 1.0F;
                 float brightnessModifier = 3.0F;
-                color = Color.HSBtoRGB(hsb[0], Mth.clamp(hsb[1] * saturationModifier, 0, 1), Mth.clamp(hsb[2] * brightnessModifier, 0, 1));
+                color = Color.HSBtoRGB(hsb[0], Math.clamp(hsb[1] * saturationModifier, 0, 1), Math.clamp(hsb[2] * brightnessModifier, 0, 1));
             }
             BIOME_COLORS.put(holder, color);
             return color;

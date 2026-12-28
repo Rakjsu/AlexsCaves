@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import com.github.alexmodguy.alexscaves.lib.server.entity.LibSerializers;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ai.GroundPathNavigatorNoSpin;
@@ -50,7 +51,7 @@ public class WatcherEntity extends Monster implements IAnimatedEntity, Possesses
 
     private static final EntityDataAccessor<Boolean> RUNNING = SynchedEntityData.defineId(WatcherEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> SHADE_MODE = SynchedEntityData.defineId(WatcherEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Optional<UUID>> POSSESSED_ENTITY_UUID = SynchedEntityData.defineId(WatcherEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Optional<UUID>> POSSESSED_ENTITY_UUID = SynchedEntityData.defineId(WatcherEntity.class, LibSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Integer> POSSESSED_ENTITY_ID = SynchedEntityData.defineId(WatcherEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> POSSESSION_STRENGTH = SynchedEntityData.defineId(WatcherEntity.class, EntityDataSerializers.FLOAT);
     public static final Animation ANIMATION_ATTACK_0 = Animation.create(15);
@@ -177,7 +178,7 @@ public class WatcherEntity extends Monster implements IAnimatedEntity, Possesses
     }
 
     public Entity getPossessedEntity() {
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             UUID id = getPossessedEntityUUID();
             return id == null ? null : ((ServerLevel) level()).getEntity(id);
         } else {
@@ -233,7 +234,7 @@ public class WatcherEntity extends Monster implements IAnimatedEntity, Possesses
         if (possessedEntity instanceof Player) {
             this.yHeadRot = Mth.approachDegrees(this.yHeadRotO, yHeadRot, 3);
         }
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             if (possessedEntity != null && possessedEntity.isAlive()) {
                 double dist = possessedEntity.distanceTo(this);
                 if (this.entityData.get(POSSESSED_ENTITY_ID) != possessedEntity.getId()) {
@@ -426,7 +427,7 @@ public class WatcherEntity extends Monster implements IAnimatedEntity, Possesses
         return new Animation[]{ANIMATION_ATTACK_0, ANIMATION_ATTACK_1};
     }
 
-    public static boolean checkWatcherSpawnRules(EntityType<? extends Monster> entityType, ServerLevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, RandomSource randomSource) {
+    public static boolean checkWatcherSpawnRules(EntityType<? extends Monster> entityType, ServerLevelAccessor levelAccessor, EntitySpawnReason mobSpawnType, BlockPos blockPos, RandomSource randomSource) {
         return checkMonsterSpawnRules(entityType, levelAccessor, mobSpawnType, blockPos, randomSource) && randomSource.nextInt(20) == 0;
     }
 

@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.util.MovingBlockData;
 import net.minecraft.core.BlockPos;
@@ -31,13 +33,13 @@ public class FallingTreeBlockEntity extends AbstractMovingBlockEntity {
         builder.define(FALL_PROGRESS, 0F);
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setFallDirection(Direction.from3DDataValue(compound.getByte("FallDirection")));
-        this.setFallProgress(compound.getFloat("FallProgress"));
+        this.setFallDirection(Direction.from3DDataValue(compound.getByteOr("FallDirection", (byte) 0)));
+        this.setFallProgress(compound.getFloatOr("FallProgress", 0.0F));
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putByte("FallDirection", (byte) this.getFallDirection().get3DDataValue());
         compound.putFloat("FallProgress", 0F);
@@ -48,13 +50,13 @@ public class FallingTreeBlockEntity extends AbstractMovingBlockEntity {
         prevFallProgress = this.getFallProgress();
         if (this.getFallProgress() >= 1.0F) {
             BlockPos pos = BlockPos.containing(this.getX(), this.getBoundingBox().maxY, this.getZ());
-            if (!level().isClientSide && !droppedItems) {
+            if (!level().isClientSide() && !droppedItems) {
                 for (MovingBlockData dataBlock : this.getData()) {
                     BlockPos offset = dataBlock.getOffset();
                     if (!offset.equals(BlockPos.ZERO)) {
                         BlockPos rotatedOffset = new BlockPos(offset.getX(), offset.getZ(), -offset.getY()).rotate(getRotationFromDirection(this.getFallDirection()));
                         BlockPos fallPos = pos.offset(rotatedOffset);
-                        while (level().getBlockState(fallPos).isAir() && fallPos.getY() > level().getMinBuildHeight()) {
+                        while (level().getBlockState(fallPos).isAir() && fallPos.getY() > level().getMinY()) {
                             fallPos = fallPos.below();
                         }
                         createBlockDropAt(fallPos.above(), dataBlock.getState(), dataBlock.blockData);

@@ -183,7 +183,7 @@ public abstract class LightTextureMixin {
                             //INSERTION BY AC
                             float biomeAmbientLight = ClientProxy.lastBiomeAmbientLightAmountPrev + (ClientProxy.lastBiomeAmbientLightAmount - ClientProxy.lastBiomeAmbientLightAmountPrev) * Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
                             if(biomeAmbientLight > 0.0F){
-                                f14 = Mth.clamp(f14 + biomeAmbientLight, 0.0F, 1.0F);
+                                f14 = Math.clamp(f14 + biomeAmbientLight, 0.0F, 1.0F);
                             }
 
                             Vector3f vector3f4 = new Vector3f(this.notGamma(vector3f1.x), this.notGamma(vector3f1.y), this.notGamma(vector3f1.z));

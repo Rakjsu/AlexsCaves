@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
@@ -69,11 +71,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements IDancesToJ
         builder.define(ALT_SKIN, 0);
     }
 
-    public static boolean checkPrehistoricSpawnRules(EntityType<? extends Animal> type, LevelAccessor levelAccessor, MobSpawnType mobType, BlockPos pos, RandomSource randomSource) {
+    public static boolean checkPrehistoricSpawnRules(EntityType<? extends Animal> type, LevelAccessor levelAccessor, EntitySpawnReason mobType, BlockPos pos, RandomSource randomSource) {
         return levelAccessor.getBlockState(pos.below()).is(ACTagRegistry.DINOSAURS_SPAWNABLE_ON) && levelAccessor.getFluidState(pos).isEmpty() && levelAccessor.getFluidState(pos.below()).isEmpty();
     }
 
-    public static boolean checkPrehistoricPostBossSpawnRules(EntityType<? extends Animal> type, LevelAccessor levelAccessor, MobSpawnType mobType, BlockPos pos, RandomSource randomSource) {
+    public static boolean checkPrehistoricPostBossSpawnRules(EntityType<? extends Animal> type, LevelAccessor levelAccessor, EntitySpawnReason mobType, BlockPos pos, RandomSource randomSource) {
         if (checkPrehistoricSpawnRules(type, levelAccessor, mobType, pos, randomSource) && levelAccessor instanceof ServerLevel serverLevel) {
             ACWorldData data = ACWorldData.get(serverLevel);
             return data != null && data.isPrimordialBossDefeatedOnce();
@@ -179,20 +181,20 @@ public abstract class DinosaurEntity extends TamableAnimal implements IDancesToJ
         super.travel(vec3d);
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putInt("Command", this.getCommand());
         compound.putBoolean("Egg", this.hasEgg());
         compound.putInt("AltSkin", this.getAltSkin());
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setCommand(compound.getInt("Command"));
-        this.setHasEgg(compound.getBoolean("Egg"));
-        int altSkin = compound.getInt("AltSkin");
+        this.setCommand(compound.getIntOr("Command", 0));
+        this.setHasEgg(compound.getBooleanOr("Egg", false));
+        int altSkin = compound.getIntOr("AltSkin", 0);
         //compatibility with pre 1.1.0 saves
-        if (compound.contains("Retro") && compound.getBoolean("Retro")) {
+        if (compound.contains("Retro") && compound.getBooleanOr("Retro", false)) {
             altSkin = 1;
         }
         this.setAltSkin(altSkin);
@@ -213,7 +215,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements IDancesToJ
     protected void clampRotation(LivingEntity livingEntity, float clampRange) {
         livingEntity.setYBodyRot(this.getYRot());
         float f = Mth.wrapDegrees(livingEntity.getYRot() - this.getYRot());
-        float f1 = Mth.clamp(f, -clampRange, clampRange);
+        float f1 = Math.clamp(f, -clampRange, clampRange);
         livingEntity.yRotO += f1 - f;
         livingEntity.yBodyRotO += f1 - f;
         livingEntity.setYRot(livingEntity.getYRot() + f1 - f);
@@ -241,7 +243,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements IDancesToJ
                 BlockPos ground = BlockPos.containing(ACMath.getGroundBelowPosition(level(), new Vec3(Mth.floor(this.getX() + extraX), Mth.floor(this.getY() + extraY), Mth.floor(this.getZ() + extraZ))));
                 BlockState groundState = this.level().getBlockState(ground.below());
                 if (groundState.isSolid()) {
-                    if (level().isClientSide) {
+                    if (level().isClientSide()) {
                         level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, groundState), true, this.getX() + extraX, ground.getY(), this.getZ() + extraZ, motionX, motionY, motionZ);
                     }
                 }
@@ -255,7 +257,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements IDancesToJ
             }else {
                 options = ACParticleRegistry.DINOSAUR_TRANSFORMATION_TECTONIC.get();
             }
-            for (int i = 0; i < 15 + level().random.nextInt(5); i++) {
+            for (int i = 0; i < 15 + level().getRandom().nextInt(5); i++) {
                 this.level().addParticle(options, this.getX(), this.getY(0.5F), this.getZ(), this.getId(), 0, 0);
             }
         } else {
@@ -297,7 +299,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements IDancesToJ
             if (altSkinFromItem > 0) {
                 this.usePlayerItem(player, hand, itemstack);
                 this.playSound(altSkinFromItem == 2 ? ACSoundRegistry.TECTONIC_SHARD_TRANSFORM.get() : ACSoundRegistry.AMBER_MONOLITH_SUMMON.get());
-                if (!level().isClientSide) {
+                if (!level().isClientSide()) {
                     if(altSkinFromItem == this.getAltSkin()){
                         this.setAltSkin(0);
                     }else{
@@ -312,7 +314,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements IDancesToJ
                     if (this.getCommand() == 3) {
                         this.setCommand(0);
                     }
-                    player.displayClientMessage(Component.translatable("entity.alexscaves.all.command_" + this.getCommand(), this.getName()), true);
+                    player.sendOverlayMessage(Component.translatable("entity.alexscaves.all.command_" + this.getCommand(), this.getName()));
                     boolean sit = this.getCommand() == 1;
                     if (sit) {
                         this.setOrderedToSit(true);
@@ -324,7 +326,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements IDancesToJ
                     if (this.getType() == ACEntityRegistry.SUBTERRANODON.get() && this.canAddPassenger(player)) {
                         this.moveTo(this.getX(), this.getY() + player.getBbHeight() + 0.5F, this.getZ());
                     }
-                    if (!level().isClientSide && player.startRiding(this)) {
+                    if (!level().isClientSide() && player.startRiding(this)) {
                         return InteractionResult.CONSUME;
                     }
                     return InteractionResult.SUCCESS;

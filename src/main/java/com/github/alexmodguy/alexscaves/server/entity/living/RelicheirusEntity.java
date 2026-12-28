@@ -118,7 +118,7 @@ public class RelicheirusEntity extends DinosaurEntity implements IAnimatedEntity
         InteractionResult prev = super.mobInteract(player, hand);
         ItemStack itemstack = player.getItemInHand(hand);
         // The item feeds on the server; here only keep the client from drinking the soup itself
-        if (!prev.consumesAction() && level().isClientSide && itemstack.is(ACItemRegistry.PRIMORDIAL_SOUP.get())) {
+        if (!prev.consumesAction() && level().isClientSide() && itemstack.is(ACItemRegistry.PRIMORDIAL_SOUP.get())) {
             return InteractionResult.SUCCESS;
         }
         return prev;
@@ -147,7 +147,7 @@ public class RelicheirusEntity extends DinosaurEntity implements IAnimatedEntity
         if (this.tickCount % 100 == 0 && this.getHealth() < this.getMaxHealth()) {
             this.heal(2);
         }
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             if (isStillEnough() && random.nextInt(200) == 0 && this.getAnimation() == NO_ANIMATION && !this.isDancing()) {
                 Animation idle;
                 float rand = random.nextFloat();
@@ -265,7 +265,7 @@ public class RelicheirusEntity extends DinosaurEntity implements IAnimatedEntity
     }
 
     public void playAmbientSound() {
-        if (this.getAnimation() == NO_ANIMATION && !level().isClientSide) {
+        if (this.getAnimation() == NO_ANIMATION && !level().isClientSide()) {
             this.setAnimation(random.nextBoolean() ? ANIMATION_SPEAK_2 : ANIMATION_SPEAK_1);
         }
     }

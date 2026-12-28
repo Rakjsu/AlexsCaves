@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client.render.entity;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.TeletorModel;
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
@@ -9,13 +10,13 @@ import com.github.alexmodguy.alexscaves.lib.client.render.LightningBoltData;
 import com.github.alexmodguy.alexscaves.lib.client.render.LightningRender;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.LivingEntityRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MobRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.RenderLayer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -95,8 +96,8 @@ public class TeletorRenderer extends MobRenderer<TeletorEntity, TeletorModel> {
             Vec3 fromVec2 = entityIn.getHelmetPosition(1).add(headModelPos);
             Vec3 toVec = weapon.getPosition(partialTicks).add(0F, weapon.getBbHeight() * 0.5F - 0.1F + Math.sin((weapon.tickCount + partialTicks) * 0.1F) * 0.1F, 0F);
 
-            int segCount = Mth.clamp((int) weapon.distanceTo(entityIn) + 2, 3, 30);
-            float spreadFactor = Mth.clamp((10 - weapon.distanceTo(entityIn)) / 10F * 0.2F, 0.01F, 0.2F);
+            int segCount = Math.clamp((int) weapon.distanceTo(entityIn) + 2, 3, 30);
+            float spreadFactor = Math.clamp((10 - weapon.distanceTo(entityIn)) / 10F * 0.2F, 0.01F, 0.2F);
 
             LightningBoltData.BoltRenderInfo blueBoltData = new LightningBoltData.BoltRenderInfo(0.0F, spreadFactor, 0.0F, 0.0F, new Vector4f(0.2F, 0.2F, 0.8F, 0.8F), 0.1F);
             LightningBoltData.BoltRenderInfo redBoltData = new LightningBoltData.BoltRenderInfo(0.0F, spreadFactor, 0.0F, 0.0F, new Vector4f(0.8F, 0.2F, 0.2F, 0.8F), 0.1F);
@@ -138,7 +139,7 @@ public class TeletorRenderer extends MobRenderer<TeletorEntity, TeletorModel> {
         Vec3 topAngleVec = new Vec3(0, trailHeight, 0).zRot(trailZRot);
         Vec3 bottomAngleVec = new Vec3(0, -trailHeight, 0).zRot(trailZRot);
         Vec3 drawFrom = entityIn.getTrailPosition(0, side, partialTicks);
-        VertexConsumer vertexconsumer = bufferIn.getBuffer(RenderType.entityTranslucent(TRAIL_TEXTURE));
+        VertexConsumer vertexconsumer = bufferIn.getBuffer(RenderTypes.entityTranslucent(TRAIL_TEXTURE));
         while (samples < sampleSize) {
             Vec3 sample = entityIn.getTrailPosition(samples + 2, side, partialTicks);
             float u1 = samples / (float) sampleSize;

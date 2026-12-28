@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import com.github.alexmodguy.alexscaves.lib.server.entity.LibSerializers;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.item.MagneticWeaponEntity;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
@@ -47,12 +50,11 @@ import javax.annotation.Nullable;
 import java.util.EnumSet;
 import java.util.Optional;
 import java.util.UUID;
-import net.minecraft.core.registries.Registries;
 
 public class TeletorEntity extends Monster {
 
     private static ImmutableList<Item> HELD_ITEM_POSSIBILITIES = null;
-    private static final EntityDataAccessor<Optional<UUID>> WEAPON_UUID = SynchedEntityData.defineId(TeletorEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Optional<UUID>> WEAPON_UUID = SynchedEntityData.defineId(TeletorEntity.class, LibSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Integer> WEAPON_ID = SynchedEntityData.defineId(TeletorEntity.class, EntityDataSerializers.INT);
 
     private float prevControlProgress = 0;
@@ -114,7 +116,7 @@ public class TeletorEntity extends Monster {
     }
 
     public Entity getWeapon() {
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             UUID id = getWeaponUUID();
             return id == null ? null : ((ServerLevel) level()).getEntity(id);
         } else {
@@ -123,7 +125,7 @@ public class TeletorEntity extends Monster {
         }
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
         if (compound.hasUUID("WeaponUUID")) {
             this.setWeaponUUID(compound.getUUID("WeaponUUID"));
@@ -131,7 +133,7 @@ public class TeletorEntity extends Monster {
     }
 
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         if (this.getWeaponUUID() != null) {
             compound.putUUID("WeaponUUID", this.getWeaponUUID());
@@ -142,7 +144,7 @@ public class TeletorEntity extends Monster {
         return Monster.createMonsterAttributes().add(Attributes.ATTACK_DAMAGE, 2.0D).add(Attributes.FLYING_SPEED, 1F).add(Attributes.MOVEMENT_SPEED, 0.2D).add(Attributes.FOLLOW_RANGE, 32.0D).add(Attributes.MAX_HEALTH, 18.0D);
     }
 
-    public static boolean checkMagneticCaveSpawnRules(EntityType<? extends Monster> entityType, ServerLevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, RandomSource randomSource) {
+    public static boolean checkMagneticCaveSpawnRules(EntityType<? extends Monster> entityType, ServerLevelAccessor levelAccessor, EntitySpawnReason mobSpawnType, BlockPos blockPos, RandomSource randomSource) {
         return checkAnyLightMonsterSpawnRules(entityType, levelAccessor, mobSpawnType, blockPos, randomSource);
     }
 
@@ -171,7 +173,7 @@ public class TeletorEntity extends Monster {
                 controlProgress--;
             }
         }
-        if (level().isClientSide) {
+        if (level().isClientSide()) {
             tickVisual();
         }
         if(floatingTicks-- <= 0){
@@ -228,7 +230,7 @@ public class TeletorEntity extends Monster {
     }
 
     @javax.annotation.Nullable
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficultyIn, MobSpawnType reason, @javax.annotation.Nullable SpawnGroupData spawnDataIn) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficultyIn, EntitySpawnReason reason, @javax.annotation.Nullable SpawnGroupData spawnDataIn) {
         MagneticWeaponEntity magneticWeapon = ACEntityRegistry.MAGNETIC_WEAPON.get().create(this.level());
         ItemStack stack = createItemStack(level.getRandom());
         float f = difficultyIn.getSpecialMultiplier();

@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import com.github.alexmodguy.alexscaves.lib.server.entity.LibSerializers;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.util.PossessesCamera;
@@ -38,7 +41,7 @@ public class BeholderEyeEntity extends Entity implements PossessesCamera {
             Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "beholder_eye"), TransientChunkTickets::clearLegacyTickets);
 
     private static final int LOAD_CHUNK_DISTANCE = 2;
-    private static final EntityDataAccessor<Optional<UUID>> USING_PLAYER_ID = SynchedEntityData.defineId(BeholderEyeEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Optional<UUID>> USING_PLAYER_ID = SynchedEntityData.defineId(BeholderEyeEntity.class, LibSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Float> Y_ROT = SynchedEntityData.defineId(BeholderEyeEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> X_ROT = SynchedEntityData.defineId(BeholderEyeEntity.class, EntityDataSerializers.FLOAT);
 
@@ -86,7 +89,7 @@ public class BeholderEyeEntity extends Entity implements PossessesCamera {
                 living.yya = 0;
                 living.xxa = 0;
             }
-            if (level().isClientSide) {
+            if (level().isClientSide()) {
                 Player clientSidePlayer = AlexsCaves.PROXY.getClientSidePlayer();
                 if (usingPlayer == clientSidePlayer) {
                     if (AlexsCaves.PROXY.isKeyDown(4)) {
@@ -178,14 +181,14 @@ public class BeholderEyeEntity extends Entity implements PossessesCamera {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
+    protected void readAdditionalSaveData(ValueInput tag) {
         if (tag.contains("UsingPlayerUUID")) {
             this.setUsingPlayerUUID(tag.getUUID("UsingPlayerUUID"));
         }
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
+    protected void addAdditionalSaveData(ValueOutput tag) {
         UUID uuid1 = getUsingPlayerUUID();
         if (uuid1 != null) {
             tag.putUUID("UsingPlayerUUID", uuid1);
@@ -205,7 +208,7 @@ public class BeholderEyeEntity extends Entity implements PossessesCamera {
         if (id == null) {
             return null;
         } else {
-            if (level().isClientSide) {
+            if (level().isClientSide()) {
                 return level().getPlayerByUUID(id);
             } else {
                 return level().getServer().getPlayerList().getPlayer(id);

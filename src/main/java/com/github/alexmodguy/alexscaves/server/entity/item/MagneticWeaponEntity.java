@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import com.github.alexmodguy.alexscaves.lib.server.entity.LibSerializers;
 import com.github.alexmodguy.alexscaves.server.enchantment.ACEnchantmentRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.living.TeletorEntity;
@@ -32,7 +35,7 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -47,7 +50,7 @@ import java.util.UUID;
 public class MagneticWeaponEntity extends Entity {
 
     private static final EntityDataAccessor<ItemStack> ITEMSTACK = SynchedEntityData.defineId(MagneticWeaponEntity.class, EntityDataSerializers.ITEM_STACK);
-    private static final EntityDataAccessor<Optional<UUID>> CONTROLLER_UUID = SynchedEntityData.defineId(MagneticWeaponEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Optional<UUID>> CONTROLLER_UUID = SynchedEntityData.defineId(MagneticWeaponEntity.class, LibSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Integer> CONTROLLER_ID = SynchedEntityData.defineId(MagneticWeaponEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> TARGET_ID = SynchedEntityData.defineId(MagneticWeaponEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> IDLING = SynchedEntityData.defineId(MagneticWeaponEntity.class, EntityDataSerializers.BOOLEAN);
@@ -85,7 +88,7 @@ public class MagneticWeaponEntity extends Entity {
         prevReturnProgress = returnProgress;
         Entity controller = getController();
         Entity target = getTarget();
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             if (this.comingBack || controller instanceof TeletorEntity && (target == null || !target.isAlive())) {
                 this.noPhysics = true;
             } else {
@@ -105,7 +108,7 @@ public class MagneticWeaponEntity extends Entity {
         if (controller instanceof TeletorEntity teletor) {
             this.entityData.set(CONTROLLER_ID, teletor.getId());
             teletor.setWeaponUUID(this.getUUID());
-            if (!level().isClientSide) {
+            if (!level().isClientSide()) {
                 Entity e = teletor.getTarget();
                 this.entityData.set(TARGET_ID, e != null && e.isAlive() ? e.getId() : -1);
             }
@@ -134,7 +137,7 @@ public class MagneticWeaponEntity extends Entity {
             }
         } else if (controller instanceof Player player) {
             // flying back to a dead owner would put the item in an inventory that respawning throws away
-            if (!level().isClientSide && (!player.isAlive() || player.isSpectator())) {
+            if (!level().isClientSide() && (!player.isAlive() || player.isSpectator())) {
                 if (lastSelectedBlock != null) {
                     this.level().destroyBlockProgress(player.getId(), lastSelectedBlock, -1);
                 }
@@ -209,7 +212,7 @@ public class MagneticWeaponEntity extends Entity {
                         float j = itemDestroySpeed / f / (float) (haste ? 8 : 10);
                         destroyBlockProgress += j;
                         this.level().destroyBlockProgress(player.getId(), lastSelectedBlock, (int) (destroyBlockProgress * 10F));
-                        if (destroyBlockProgress >= 1.0F && !level().isClientSide) {
+                        if (destroyBlockProgress >= 1.0F && !level().isClientSide()) {
                             ItemStack itemStack = getItemStack();
                             ItemStack toolBefore = itemStack.copy();
                             boolean canHarvest = !miningState.requiresCorrectToolForDrops() || itemStack.isCorrectToolForDrops(miningState);
@@ -408,14 +411,14 @@ public class MagneticWeaponEntity extends Entity {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
+    protected void readAdditionalSaveData(ValueInput tag) {
         if (tag.contains("WeaponStack")) {
-            this.setItemStack(ItemStack.parseOptional(this.registryAccess(), tag.getCompound("WeaponStack")));
+            this.setItemStack(ItemStack.parseOptional(this.registryAccess(), tag.getCompoundOrEmpty("WeaponStack")));
         }
         if (tag.hasUUID("ControllerUUID")) {
             this.setControllerUUID(tag.getUUID("ControllerUUID"));
         }
-        this.hadPlayerController = tag.getBoolean("HadPlayerController");
+        this.hadPlayerController = tag.getBooleanOr("HadPlayerController", false);
     }
 
     public double getDamageForItem(ItemStack itemStack) {
@@ -434,7 +437,7 @@ public class MagneticWeaponEntity extends Entity {
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
+    protected void addAdditionalSaveData(ValueOutput tag) {
         if (!this.getItemStack().isEmpty()) {
             tag.put("WeaponStack", this.getItemStack().save(this.registryAccess()));
         }
@@ -467,7 +470,7 @@ public class MagneticWeaponEntity extends Entity {
     }
 
     public Entity getController() {
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             final UUID id = getControllerUUID();
             return id == null ? null : ((ServerLevel) level()).getEntity(id);
         } else {

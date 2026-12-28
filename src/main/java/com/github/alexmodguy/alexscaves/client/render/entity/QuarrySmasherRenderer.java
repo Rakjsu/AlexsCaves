@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client.render.entity;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.BoundroidModel;
 import com.github.alexmodguy.alexscaves.client.model.QuarrySmasherModel;
@@ -12,10 +13,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
@@ -64,9 +65,9 @@ public class QuarrySmasherRenderer extends EntityRenderer<QuarrySmasherEntity> {
 
         poseStack.pushPose();
         poseStack.translate(0.0D, (double) 1.5F, 0.0D);
-        poseStack.mulPose(Axis.XP.rotationDegrees(180));
+        poseStack.rotate(Axis.XP.rotationDegrees(180));
         QUARRY_SMASHER_MODEL.setupAnim(entity, 0.0F, 0.0F, ageInTicks, 0.0F, 0.0F);
-        VertexConsumer textureVertexConsumer = bufferIn.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
+        VertexConsumer textureVertexConsumer = bufferIn.getBuffer(RenderTypes.entityCutout(TEXTURE));
         QUARRY_SMASHER_MODEL.renderToBuffer(poseStack, textureVertexConsumer, packedLightIn, OverlayTexture.NO_OVERLAY, -1);
         VertexConsumer activeVertexConsumer = bufferIn.getBuffer(ACRenderTypes.getEyesAlphaEnabled(TEXTURE_GLOW));
         QUARRY_SMASHER_MODEL.renderToBuffer(poseStack, activeVertexConsumer, 240, OverlayTexture.NO_OVERLAY, ColorUtil.packColor(1.0F, 1.0F, 1.0F, 1F - inactive));
@@ -87,7 +88,7 @@ public class QuarrySmasherRenderer extends EntityRenderer<QuarrySmasherEntity> {
             Vec3 corner3 = new Vec3(entity.lastMiningArea.minX + 0.5F, entity.lastMiningArea.minY + 0.5F, entity.lastMiningArea.maxZ + 0.5F);
             Vec3 corner4 = new Vec3(entity.lastMiningArea.maxX + 0.5F, entity.lastMiningArea.minY + 0.5F, entity.lastMiningArea.maxZ + 0.5F);
 
-            int segCount = Mth.clamp((int) Math.ceil(0.3F * corner1.horizontalDistance()), 3, 30);
+            int segCount = Math.clamp((int) Math.ceil(0.3F * corner1.horizontalDistance()), 3, 30);
             LightningBoltData bolt1 = new LightningBoltData(LIGHTNING_BOLT_INFO, corner1, position.add(-0.7F, armStickyOuty, -0.7F), segCount)
                     .size(0.3F)
                     .lifespan(1)
@@ -122,15 +123,15 @@ public class QuarrySmasherRenderer extends EntityRenderer<QuarrySmasherEntity> {
             poseStack.pushPose();
             poseStack.translate(boundroidTop.x, boundroidTop.y, boundroidTop.z);
             poseStack.translate(0.0D, (double) 1.5F, 0.0D);
-            poseStack.mulPose(Axis.XP.rotationDegrees(180));
+            poseStack.rotate(Axis.XP.rotationDegrees(180));
             BOUNDROID_MODEL.animateForQuarry(ageInTicks, Math.max(headStill, inactive));
-            VertexConsumer boundroidVertexConsumer = bufferIn.getBuffer(RenderType.entityCutoutNoCull(TEXTURE_BOUNDROID));
+            VertexConsumer boundroidVertexConsumer = bufferIn.getBuffer(RenderTypes.entityCutout(TEXTURE_BOUNDROID));
             BOUNDROID_MODEL.renderToBuffer(poseStack, boundroidVertexConsumer, packedLightIn, OverlayTexture.NO_OVERLAY, -1);
             poseStack.popPose();
 
             Vec3 chainOffset = new Vec3(0, -0.75F, 0);
             Vec3 chainTo = entity.getPosition(partialTicks).add(chainOffset).subtract(entity.headPart.getPosition(partialTicks).add(0, -0.25F, 0));
-            VertexConsumer chainBuffer = bufferIn.getBuffer(RenderType.entityCutoutNoCull(TEXTURE_CHAIN));
+            VertexConsumer chainBuffer = bufferIn.getBuffer(RenderTypes.entityCutout(TEXTURE_CHAIN));
             poseStack.pushPose();
             poseStack.translate(boundroidTop.x - chainOffset.x, boundroidTop.y - chainOffset.y, boundroidTop.z - chainOffset.z);
             BoundroidWinchRenderer.renderChain(chainTo, poseStack, chainBuffer, packedLightIn, OverlayTexture.NO_OVERLAY);

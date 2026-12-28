@@ -15,7 +15,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 import javax.annotation.Nullable;
-import net.neoforged.neoforge.registries.DeferredHolder;
 
 public class BlockItemWithScaffolding extends BlockItemWithSupplier {
 
@@ -47,9 +46,9 @@ public class BlockItemWithScaffolding extends BlockItemWithSupplier {
             BlockPos.MutableBlockPos blockpos$mutableblockpos = blockpos.mutable().move(direction);
 
             while (i < MetalScaffoldingBlock.STABILITY_MAX_DISTANCE) {
-                if (!level.isClientSide && !level.isInWorldBounds(blockpos$mutableblockpos)) {
+                if (!level.isClientSide() && !level.isInWorldBounds(blockpos$mutableblockpos)) {
                     Player player = context.getPlayer();
-                    int j = level.getMaxBuildHeight();
+                    int j = (level.getMaxY() + 1);
                     if (player instanceof ServerPlayer && blockpos$mutableblockpos.getY() >= j) {
                         ((ServerPlayer) player).sendSystemMessage(Component.translatable("build.tooHigh", j - 1).withStyle(ChatFormatting.RED), true);
                     }

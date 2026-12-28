@@ -95,10 +95,10 @@ public class GloomothFlightGoal extends Goal {
         } else {
             Vec3 ground = groundPosition(heightAdjusted);
             BlockPos ceiling = BlockPos.containing(ground).above(2);
-            while (ceiling.getY() < entity.level().getMaxBuildHeight() && !entity.level().getBlockState(ceiling).isSolid()) {
+            while (ceiling.getY() < (entity.level().getMaxY() + 1) && !entity.level().getBlockState(ceiling).isSolid()) {
                 ceiling = ceiling.above();
             }
-            if (ceiling.getY() >= entity.level().getMaxBuildHeight()) {
+            if (ceiling.getY() >= (entity.level().getMaxY() + 1)) {
                 // no ceiling: the point was just inside terrain, stay close to the ground
                 heightAdjusted = new Vec3(heightAdjusted.x, ground.y + 4 + entity.getRandom().nextInt(3), heightAdjusted.z);
             } else {
@@ -117,15 +117,15 @@ public class GloomothFlightGoal extends Goal {
 
     private boolean isOverWaterOrVoid() {
         BlockPos position = entity.blockPosition();
-        while (position.getY() > entity.level().getMinBuildHeight() && entity.level().isEmptyBlock(position)) {
+        while (position.getY() > entity.level().getMinY() && entity.level().isEmptyBlock(position)) {
             position = position.below();
         }
-        return !entity.level().getFluidState(position).isEmpty() || entity.level().getBlockState(position).is(Blocks.VINE) || position.getY() <= entity.level().getMinBuildHeight();
+        return !entity.level().getFluidState(position).isEmpty() || entity.level().getBlockState(position).is(Blocks.VINE) || position.getY() <= entity.level().getMinY();
     }
 
     public Vec3 groundPosition(Vec3 airPosition) {
         BlockPos ground = BlockPos.containing(airPosition);
-        while (ground.getY() > entity.level().getMinBuildHeight() && !entity.level().getBlockState(ground).isSolid()) {
+        while (ground.getY() > entity.level().getMinY() && !entity.level().getBlockState(ground).isSolid()) {
             ground = ground.below();
         }
         return Vec3.atCenterOf(ground.below());

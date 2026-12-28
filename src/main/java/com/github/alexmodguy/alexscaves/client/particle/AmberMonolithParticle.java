@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.client.particle;
 
+import com.github.alexmodguy.alexscaves.lib.client.particle.TextureSheetParticle;
+import net.minecraft.util.RandomSource;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -38,14 +40,14 @@ public class AmberMonolithParticle extends TextureSheetParticle {
 
     }
 
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    protected SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
-    public int getLightColor(float partialTicks) {
+    public int getLightCoords(float partialTicks) {
         Vec3 to = this.target.subtract(x, y, z);
         float glowBy = (float) (to.length() / this.initialDistance);
-        int i = super.getLightColor(partialTicks);
+        int i = super.getLightCoords(partialTicks);
         int j = i & 255;
         int k = i >> 16 & 255;
         j += (int) (glowBy * 15.0F * 16.0F);
@@ -81,7 +83,7 @@ public class AmberMonolithParticle extends TextureSheetParticle {
             this.sprite = p_107868_;
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             AmberMonolithParticle spellparticle = new AmberMonolithParticle(worldIn, x, y, z, xSpeed, ySpeed, zSpeed, this.sprite);
             return spellparticle;
         }

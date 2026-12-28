@@ -3,7 +3,7 @@ package com.github.alexmodguy.alexscaves.compat.jei;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import mezz.jei.api.gui.drawable.IDrawable;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 
 public class NuclearFurnaceDrawable implements IDrawable {
@@ -21,7 +21,7 @@ public class NuclearFurnaceDrawable implements IDrawable {
     }
 
     @Override
-    public void draw(GuiGraphics guiGraphics, int xOffset, int yOffset) {
+    public void draw(GuiGraphicsExtractor guiGraphics, int xOffset, int yOffset) {
         int i = xOffset;
         int j = yOffset;
         guiGraphics.blit(TEXTURE, i, j, 5, 15, getWidth(), getHeight(), 256, 256);

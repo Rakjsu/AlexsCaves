@@ -5,7 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
+import com.github.alexmodguy.alexscaves.lib.server.generation.feature.FeatureConfiguration;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 import java.util.List;

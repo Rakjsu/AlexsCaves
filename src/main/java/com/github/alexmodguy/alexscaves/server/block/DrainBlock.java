@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BucketPickup;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -45,7 +45,7 @@ public class DrainBlock extends TransparentBlock {
     private static final int DRAIN_TIME = 20;
 
     public DrainBlock() {
-        super(Properties.of().mapColor(MapColor.METAL).pushReaction(PushReaction.IGNORE).noOcclusion().requiresCorrectToolForDrops().strength(5F, 15.0F).sound(SoundType.METAL));
+        super(Properties.of().mapColor(MapColor.METAL).pushReaction(PushReaction.IGNORE).noOcclusion().requiresCorrectToolForDrops().strength(5F, 15.0F).sound(BlockSoundSets.METAL));
         this.registerDefaultState(this.defaultBlockState().setValue(OPEN, Boolean.valueOf(false)));
     }
 
@@ -58,13 +58,13 @@ public class DrainBlock extends TransparentBlock {
     }
 
     public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, BlockPos fromPos, boolean isMoving) {
-        if (!worldIn.isClientSide) {
+        if (!worldIn.isClientSide()) {
             this.updateState(state, worldIn, pos, blockIn);
         }
     }
 
     public void tick(BlockState state, ServerLevel worldIn, BlockPos pos, RandomSource rand) {
-        if (!worldIn.isClientSide) {
+        if (!worldIn.isClientSide()) {
             this.updateState(state, worldIn, pos, state.getBlock());
 
             if (state.getValue(OPEN)) {
@@ -79,7 +79,7 @@ public class DrainBlock extends TransparentBlock {
             BlockPos.MutableBlockPos highestWaterMutable = new BlockPos.MutableBlockPos();
             highestWaterMutable.set(pos);
             highestWaterMutable.move(0, 1, 0);
-            while (!worldIn.getFluidState(highestWaterMutable).isEmpty() && highestWaterMutable.getY() < worldIn.getMaxBuildHeight()) {
+            while (!worldIn.getFluidState(highestWaterMutable).isEmpty() && highestWaterMutable.getY() < (worldIn.getMaxY() + 1)) {
                 highestWaterMutable.move(0, 1, 0);
             }
             highestWaterMutable.move(0, -1, 0);
@@ -93,7 +93,7 @@ public class DrainBlock extends TransparentBlock {
                 BlockPos.MutableBlockPos lowestAir = new BlockPos.MutableBlockPos();
                 lowestAir.set(pos);
                 lowestAir.move(0, -1, 0);
-                while ((!worldIn.getFluidState(lowestAir).isEmpty() || worldIn.isEmptyBlock(lowestAir)) && lowestAir.getY() > worldIn.getMinBuildHeight()) {
+                while ((!worldIn.getFluidState(lowestAir).isEmpty() || worldIn.isEmptyBlock(lowestAir)) && lowestAir.getY() > worldIn.getMinY()) {
                     lowestAir.move(0, -1, 0);
                 }
                 lowestAir.move(0, 1, 0);

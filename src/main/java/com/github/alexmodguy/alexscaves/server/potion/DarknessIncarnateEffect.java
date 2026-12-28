@@ -84,7 +84,7 @@ public class DarknessIncarnateEffect extends MobEffect {
 
     public void toggleFlight(LivingEntity living, boolean flight) {
         // the removal event also fires for players who never had the effect
-        if (!living.level().isClientSide && living instanceof ServerPlayer player && (flight || player.hasEffect(ACEffectRegistry.DARKNESS_INCARNATE))) {
+        if (!living.level().isClientSide() && living instanceof ServerPlayer player && (flight || player.hasEffect(ACEffectRegistry.DARKNESS_INCARNATE))) {
             boolean prevFlying = player.getAbilities().flying;
             boolean trueFlight = isCreativePlayer(living) || flight;
             player.getAbilities().mayfly = trueFlight;
