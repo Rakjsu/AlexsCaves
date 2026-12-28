@@ -13,7 +13,8 @@ enumExtensions="META-INF/enumextensions.json"
 authors="${mod_authors}"
 credits="Alex's Caves was created by Alexthe668 and Noonyeyz. Thanks to everyone who contributed code and translations to it."
 description='''${mod_description}'''
-logoFile="mod_logo.png"
+bannerFile="mod_logo.png"
+iconFile="mod_icon.png"
 logoBlur=false
 
 [[mixins]]

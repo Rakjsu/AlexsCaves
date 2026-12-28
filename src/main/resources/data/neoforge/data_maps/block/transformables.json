@@ -15,9 +15,7 @@
                 "type": "minecraft:copy_properties",
                 "source": {
                   "type": "minecraft:simple",
-                  "state": {
-                    "Name": "alexscaves:stripped_pewen_log"
-                  }
+                  "state": "alexscaves:stripped_pewen_log"
                 }
               }
             }
@@ -42,9 +40,7 @@
                 "type": "minecraft:copy_properties",
                 "source": {
                   "type": "minecraft:simple",
-                  "state": {
-                    "Name": "alexscaves:stripped_pewen_wood"
-                  }
+                  "state": "alexscaves:stripped_pewen_wood"
                 }
               }
             }
@@ -69,9 +65,7 @@
                 "type": "minecraft:copy_properties",
                 "source": {
                   "type": "minecraft:simple",
-                  "state": {
-                    "Name": "alexscaves:stripped_thornwood_log"
-                  }
+                  "state": "alexscaves:stripped_thornwood_log"
                 }
               }
             }
@@ -96,9 +90,7 @@
                 "type": "minecraft:copy_properties",
                 "source": {
                   "type": "minecraft:simple",
-                  "state": {
-                    "Name": "alexscaves:stripped_thornwood_wood"
-                  }
+                  "state": "alexscaves:stripped_thornwood_wood"
                 }
               }
             }
@@ -123,9 +115,7 @@
                 "type": "minecraft:copy_properties",
                 "source": {
                   "type": "minecraft:simple",
-                  "state": {
-                    "Name": "alexscaves:stripped_candy_cane_pole"
-                  }
+                  "state": "alexscaves:stripped_candy_cane_pole"
                 }
               }
             }
@@ -150,9 +140,7 @@
                 "type": "minecraft:copy_properties",
                 "source": {
                   "type": "minecraft:simple",
-                  "state": {
-                    "Name": "alexscaves:stripped_candy_cane_block"
-                  }
+                  "state": "alexscaves:stripped_candy_cane_block"
                 }
               }
             }
@@ -177,9 +165,7 @@
                 "type": "minecraft:copy_properties",
                 "source": {
                   "type": "minecraft:simple",
-                  "state": {
-                    "Name": "alexscaves:stripped_candy_cane_block"
-                  }
+                  "state": "alexscaves:stripped_candy_cane_block"
                 }
               }
             }

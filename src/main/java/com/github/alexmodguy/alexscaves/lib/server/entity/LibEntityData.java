@@ -27,7 +27,7 @@ public class LibEntityData {
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES =
             DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, "alexscaves");
 
-    public static final DeferredHolder<AttachmentType<?>, AttachmentType<CompoundTag>> CITADEL_DATA =
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<CompoundTag>> LIB_DATA =
             ATTACHMENT_TYPES.register("lib_data", () -> AttachmentType.builder(() -> new CompoundTag())
                     .serialize(new IAttachmentSerializer<>() {
                         @Override

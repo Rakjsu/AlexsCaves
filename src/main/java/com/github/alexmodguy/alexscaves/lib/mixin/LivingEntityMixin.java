@@ -17,10 +17,10 @@ public abstract class LivingEntityMixin extends Entity implements ILibDataEntity
     }
 
     public CompoundTag getLibEntityData() {
-        return getData(LibEntityData.CITADEL_DATA);
+        return getData(LibEntityData.LIB_DATA);
     }
 
     public void setLibEntityData(CompoundTag nbt) {
-        setData(LibEntityData.CITADEL_DATA, nbt);
+        setData(LibEntityData.LIB_DATA, nbt);
     }
 }
