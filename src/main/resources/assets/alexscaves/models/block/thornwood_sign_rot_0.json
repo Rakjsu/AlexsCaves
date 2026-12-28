@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_sign_rot_0",
+  "textures": {
+    "all": "alexscaves:block/thornwood_sign",
+    "particle": "alexscaves:block/thornwood/thornwood_planks"
+  }
+}
