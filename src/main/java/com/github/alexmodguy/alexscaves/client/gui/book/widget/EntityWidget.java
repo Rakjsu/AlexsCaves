@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client.gui.book.widget;
 
+import net.minecraft.world.entity.EntitySpawnRequest;
 import com.github.alexmodguy.alexscaves.server.entity.util.ACMultipartEntity;
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
 import com.github.alexmodguy.alexscaves.client.render.entity.CustomBookEntityRenderer;
@@ -70,7 +71,7 @@ public class EntityWidget extends BookWidget {
         if (actualRenderEntity == null) {
             EntityType type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(entityId));
             if (type != null) {
-                actualRenderEntity = type.create(Minecraft.getInstance().level, EntitySpawnReason.LOAD);
+                actualRenderEntity = type.create(Minecraft.getInstance().level, new EntitySpawnRequest(EntitySpawnReason.LOAD, true));
                 ACMultipartEntity.assignClientId(actualRenderEntity);
                 if (actualRenderEntity instanceof LivingEntity living && nbt != null && !nbt.isEmpty()) {
                     try {

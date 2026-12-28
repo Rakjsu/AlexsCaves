@@ -127,6 +127,9 @@ public class DinosaurEggBlock extends Block {
         for (int j = 0; j < getDinosaursBornFrom(state); ++j) {
             level.levelEvent(2001, pos, Block.getId(state));
             Entity fromType = births.get().create(level, EntitySpawnReason.BREEDING);
+            if (fromType == null) {
+                continue;
+            }
             if (fromType instanceof Animal animal) {
                 animal.setAge(-24000);
             }

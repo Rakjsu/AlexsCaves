@@ -1,5 +1,12 @@
 package com.github.alexmodguy.alexscaves.server.level.storage;
 
+import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtAccounter;
+import java.nio.file.Path;
+import java.nio.file.Files;
+import java.io.IOException;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.entity.living.LuxtructosaurusEntity;
 import com.github.alexmodguy.alexscaves.server.level.map.CaveBiomeMapWorldWorker;
@@ -43,13 +50,30 @@ public class ACWorldData extends SavedData {
         if (world instanceof ServerLevel) {
             ServerLevel overworld = world.getServer().getLevel(Level.OVERWORLD);
             SavedDataStorage storage = overworld.getDataStorage();
-            ACWorldData data = storage.computeIfAbsent(TYPE);
+            ACWorldData data = storage.get(TYPE);
+            if (data == null) {
+                data = readFrom1211(world.getServer());
+                storage.set(TYPE, data);
+            }
             if (data != null) {
                 data.setDirty();
             }
             return data;
         }
         return null;
+    }
+
+    /** Worlds made in 1.21.1 keep this file in the folder of the world, where the game leaves it when it converts them. */
+    private static ACWorldData readFrom1211(MinecraftServer server) {
+        Path file = server.getWorldPath(LevelResource.DATA).resolve("alexscaves_world_data.dat");
+        if (Files.exists(file)) {
+            try {
+                return load(NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap()).getCompoundOrEmpty("data"));
+            } catch (IOException e) {
+                AlexsCaves.LOGGER.error("Could not read the Alex's Caves data of the 1.21.1 world", e);
+            }
+        }
+        return new ACWorldData();
     }
 
     public static ACWorldData load(CompoundTag nbt) {

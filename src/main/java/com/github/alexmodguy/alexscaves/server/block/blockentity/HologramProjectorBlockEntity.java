@@ -177,7 +177,7 @@ public class HologramProjectorBlockEntity extends BlockEntity {
             return null;
         }
         if (displayEntity == null && entityType != null) {
-            displayEntity = EntityType.loadEntityRecursive(entityTag, level, new EntitySpawnRequest(EntitySpawnReason.LOAD, false), loaded -> loaded);
+            displayEntity = EntityType.loadEntityRecursive(entityTag, level, new EntitySpawnRequest(EntitySpawnReason.LOAD, true), loaded -> loaded);
             ACMultipartEntity.assignClientId(displayEntity);
         }
         if (displayEntity == null && prevDisplayEntity != null) {

@@ -313,12 +313,13 @@ public class TotemOfPossessionItem extends Item implements UpdatesStackTags {
         return entityTag;
     }
 
-    @Override
-    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
-        if (!(entity instanceof Player)) {
+    /** Totems from 2.0 and earlier carry the whole entity, wherever they are stored. Called for every stack the game creates or reads. */
+    public static void dropOldEntityData(ItemStack stack) {
+        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        if (data == null) {
             return;
         }
-        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        CompoundTag tag = data.copyTag();
         CompoundTag oldEntityTag = tag.getCompoundOrEmpty("BoundEntityTag");
         if (oldEntityTag.size() > 1) {
             CompoundTag entityTag = new CompoundTag();

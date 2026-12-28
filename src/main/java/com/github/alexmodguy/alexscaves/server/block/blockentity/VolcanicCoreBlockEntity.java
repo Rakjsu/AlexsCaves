@@ -103,6 +103,10 @@ public class VolcanicCoreBlockEntity extends BlockEntity {
                 }
             }
             LuxtructosaurusEntity luxtructosaurus = ACEntityRegistry.LUXTRUCTOSAURUS.get().create(level, EntitySpawnReason.TRIGGERED);
+            if (luxtructosaurus == null) {
+                // the game creates no monsters in peaceful
+                return false;
+            }
             luxtructosaurus.setPos(Vec3.upFromBottomCenterOf(volcanoTop, 2.0F));
             luxtructosaurus.setInvisible(true);
             luxtructosaurus.setAnimation(SauropodBaseEntity.ANIMATION_SUMMON);

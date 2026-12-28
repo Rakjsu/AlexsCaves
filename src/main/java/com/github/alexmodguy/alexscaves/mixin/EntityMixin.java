@@ -69,6 +69,9 @@ public abstract class EntityMixin implements MagneticEntityAccessor {
     @Shadow
     public abstract double getY();
 
+    @Shadow
+    private float xRot;
+
     private float attachChangeProgress = 0F;
     private float prevAttachChangeProgress = 0F;
     private Direction prevAttachDir = Direction.DOWN;
@@ -237,6 +240,15 @@ public abstract class EntityMixin implements MagneticEntityAccessor {
         if (getMagneticAttachmentFace() != Direction.DOWN) {
             ci.cancel();
             MagnetUtil.turnEntityOnMagnet((Entity) (Object) this, xBy, yBy, getMagneticAttachmentFace());
+        }
+    }
+
+    // the game now keeps every pitch within 90 degrees, which froze the view of who walks on a ceiling or wall
+    @Inject(method = "setXRot(F)V", at = @At("HEAD"), cancellable = true)
+    private void ac_setXRot(float xRot, CallbackInfo ci) {
+        if (Float.isFinite(xRot) && getMagneticAttachmentFace() != Direction.DOWN) {
+            ci.cancel();
+            this.xRot = xRot % 360.0F;
         }
     }
 
