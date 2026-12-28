@@ -87,12 +87,12 @@ public abstract class ACMultipartEntity<T extends Entity> extends PartEntity<T> 
     private static int lastClientId = -1000000;
 
     /**
-     * Parts are never sent to the client, so the game leaves them there without an id, and fails when it compares them.
-     * Negative ones never match an entity of the server.
+     * Parts, and entities made only to be drawn, are never sent to the client: the game leaves them without an id and fails
+     * when it asks for it. Negative ones never match an entity of the server.
      */
-    public static void assignClientId(PartEntity<?> part) {
-        if (part.level().isClientSide()) {
-            part.setId(--lastClientId);
+    public static void assignClientId(@Nullable Entity entity) {
+        if (entity != null && entity.level().isClientSide()) {
+            entity.setId(--lastClientId);
         }
     }
 

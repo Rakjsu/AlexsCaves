@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block.blockentity;
 
+import com.github.alexmodguy.alexscaves.server.entity.util.ACMultipartEntity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntitySpawnRequest;
 import net.minecraft.core.HolderGetter;
@@ -177,6 +178,7 @@ public class HologramProjectorBlockEntity extends BlockEntity {
         }
         if (displayEntity == null && entityType != null) {
             displayEntity = EntityType.loadEntityRecursive(entityTag, level, new EntitySpawnRequest(EntitySpawnReason.LOAD, false), loaded -> loaded);
+            ACMultipartEntity.assignClientId(displayEntity);
         }
         if (displayEntity == null && prevDisplayEntity != null) {
             return prevDisplayEntity;

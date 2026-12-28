@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client.render.item;
 
+import com.github.alexmodguy.alexscaves.server.entity.util.ACMultipartEntity;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.gui.book.widget.ItemWidget;
@@ -436,6 +437,7 @@ public class ACItemstackRenderer implements SpecialModelRenderer<ACItemstackRend
                 if(Minecraft.getInstance().player != null && Minecraft.getInstance().player.isUsingItem() && pullAmount > 0 && type != null && Minecraft.getInstance().level != null){
                     if(renderedDreadbowArrow == null || renderedDreadbowArrow.getType() != type){
                         renderedDreadbowArrow = type.create(Minecraft.getInstance().level, EntitySpawnReason.LOAD);
+                        ACMultipartEntity.assignClientId(renderedDreadbowArrow);
                     }
                     poseStack.pushPose();
                     DREADBOW_MODEL.translateToBowString(poseStack);
