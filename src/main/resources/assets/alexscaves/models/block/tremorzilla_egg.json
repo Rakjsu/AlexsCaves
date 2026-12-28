@@ -107,7 +107,6 @@
           8
         ]
       },
-      "shade": false,
       "faces": {
         "north": {
           "uv": [
@@ -163,7 +162,8 @@
           ],
           "texture": "#bottom_glow"
         }
-      }
+      },
+      "shade_direction_override": "up"
     }
   ]
 }

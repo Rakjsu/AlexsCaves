@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client;
 
+import com.github.alexmodguy.alexscaves.lib.client.LibClient;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import org.lwjgl.sdl.SDLMouse;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -107,8 +108,6 @@ public class ClientProxy extends CommonProxy {
     private static final DeferredRegister<MapCodec<? extends ItemModel.Unbaked>> ITEM_MODELS = DeferredRegister.create(ClientRegistries.ITEM_MODEL_TYPE, AlexsCaves.MODID);
     private static final DeferredRegister<MapCodec<? extends RangeSelectItemModelProperty>> ITEM_PROPERTIES = DeferredRegister.create(ClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE, AlexsCaves.MODID);
     private static final DeferredRegister<MapCodec<? extends ItemTintSource>> ITEM_TINTS = DeferredRegister.create(ClientRegistries.ITEM_TINT_SOURCE_TYPE, AlexsCaves.MODID);
-    private static final ContextKey<Entity> RENDERED_ENTITY = new ContextKey<>(Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "rendered_entity"));
-
     private static final List<String> FULLBRIGHTS = ImmutableList.of("alexscaves:ambersol#",
             "alexscaves:radrock_uranium_ore#", "alexscaves:acidic_radrock#", "alexscaves:uranium_rod#axis=x",
             "alexscaves:uranium_rod#axis=y", "alexscaves:uranium_rod#axis=z", "alexscaves:block_of_uranium#",
@@ -202,7 +201,6 @@ public class ClientProxy extends CommonProxy {
         modEventBus.addListener(this::registerKeybinds);
         modEventBus.addListener(this::onBlockColors);
         modEventBus.addListener(this::onRegisterTooltips);
-        modEventBus.addListener(this::registerRenderStateModifiers);
         modEventBus.addListener(this::registerPictureRenderers);
         // not in clientInit: it runs while the models are baking, and may register this too late
         modEventBus.addListener(this::bakeModels);
@@ -488,14 +486,10 @@ public class ClientProxy extends CommonProxy {
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private void registerRenderStateModifiers(RegisterRenderStateModifiersEvent event) {
-        event.registerEntityModifier((Class) EntityRenderer.class, (Entity entity, EntityRenderState state) -> state.setRenderData(RENDERED_ENTITY, entity));
-    }
-
     /** The entity a render state was extracted from, for what the game does not keep in the state. */
     @Nullable
     public static Entity getRenderedEntity(EntityRenderState state) {
-        return state.getRenderData(RENDERED_ENTITY);
+        return LibClient.getRenderedEntity(state);
     }
 
     private void registerPictureRenderers(RegisterPictureInPictureRenderersEvent event) {

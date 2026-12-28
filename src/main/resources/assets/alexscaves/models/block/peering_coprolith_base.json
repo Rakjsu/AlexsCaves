@@ -510,7 +510,6 @@
         15,
         15
       ],
-      "shade": false,
       "faces": {
         "north": {
           "uv": [
@@ -567,7 +566,8 @@
           ],
           "texture": "#eyes"
         }
-      }
+      },
+      "shade_direction_override": "up"
     }
   ]
 }

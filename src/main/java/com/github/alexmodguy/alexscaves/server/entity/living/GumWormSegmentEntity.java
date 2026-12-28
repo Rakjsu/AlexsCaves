@@ -78,9 +78,6 @@ public class GumWormSegmentEntity extends Entity implements ICustomCollisions, K
 
     public GumWormSegmentEntity(EntityType entityType, Level level) {
         super(entityType, level);
-        if(ACLoadedMods.isEntityCullingLoaded()){
-            // PORTE: noCulling is gone; GumWormSegmentRenderer has to skip frustum culling
-        }
     }
 
     @Override

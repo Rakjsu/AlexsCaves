@@ -1,5 +1,10 @@
 package com.github.alexmodguy.alexscaves.lib.client;
 
+import org.jspecify.annotations.Nullable;
+import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
+import net.minecraft.util.context.ContextKey;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.EntityRenderer;
 import com.github.alexmodguy.alexscaves.lib.CaveLib;
 import com.github.alexmodguy.alexscaves.lib.LibProxy;
 import com.github.alexmodguy.alexscaves.lib.animation.IAnimatedEntity;
@@ -23,6 +28,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 public class LibClient extends LibProxy {
 
+    private static final ContextKey<Entity> RENDERED_ENTITY = new ContextKey<>(CaveLib.id("rendered_entity"));
+
     private static final DeferredRegister<BlockEntityRendererProvider<?, ?>> BLOCK_ENTITY_RENDERERS = DeferredRegister.create(ClientRegistries.BLOCK_ENTITY_RENDERER, CaveLib.MOD_ID);
 
     @Override
@@ -30,7 +37,19 @@ public class LibClient extends LibProxy {
         BLOCK_ENTITY_RENDERERS.register("lectern", () -> (BlockEntityRendererProvider) CaveLecternRenderer::new);
         BLOCK_ENTITY_RENDERERS.register(modBus);
         modBus.addListener((RegisterParticleGroupsEvent event) -> event.register(CustomParticle.GROUP, CustomParticle.Group::new));
+        modBus.addListener(this::registerRenderStateModifiers);
         NeoForge.EVENT_BUS.addListener(this::clientTick);
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private void registerRenderStateModifiers(RegisterRenderStateModifiersEvent event) {
+        event.registerEntityModifier((Class) EntityRenderer.class, (Entity entity, EntityRenderState state) -> state.setRenderData(RENDERED_ENTITY, entity));
+    }
+
+    /** The entity a render state was extracted from, for what the game does not keep in the state. */
+    @Nullable
+    public static Entity getRenderedEntity(EntityRenderState state) {
+        return state.getRenderData(RENDERED_ENTITY);
     }
 
     private void clientTick(ClientTickEvent.Pre event) {

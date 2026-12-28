@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "alexscaves:item_renderer",
+    "base": "alexscaves:item/sugar_staff"
+  }
+}

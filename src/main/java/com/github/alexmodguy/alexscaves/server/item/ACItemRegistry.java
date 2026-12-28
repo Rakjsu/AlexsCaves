@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
+import com.github.alexmodguy.alexscaves.server.misc.ACPotPatternRegistry;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.block.fluid.ACFluidRegistry;
@@ -132,8 +133,8 @@ public class ACItemRegistry {
     public static final DeferredHolder<Item, Item> TECTONIC_SHARD = DEF_REG.registerItem("tectonic_shard", p -> new Item(p.rarity(getRarityDemonic()).fireResistant()));
     public static final DeferredHolder<Item, Item> EXTINCTION_SPEAR = DEF_REG.registerItem("extinction_spear", p -> new ExtinctionSpearItem(p.durability(1300).rarity(getRarityDemonic()).fireResistant()));
     public static final DeferredHolder<Item, Item> EXTINCTION_SPEAR_SPRITE = DEF_REG.registerItem("extinction_spear_inventory", p -> new Item(p));
-    public static final DeferredHolder<Item, Item> DINOSAUR_POTTERY_SHERD = DEF_REG.registerItem("dinosaur_pottery_sherd", p -> new Item(p));
-    public static final DeferredHolder<Item, Item> FOOTPRINT_POTTERY_SHERD = DEF_REG.registerItem("footprint_pottery_sherd", p -> new Item(p));
+    public static final DeferredHolder<Item, Item> DINOSAUR_POTTERY_SHERD = DEF_REG.registerItem("dinosaur_pottery_sherd", p -> new Item(p.potPattern(ACPotPatternRegistry.DINOSAUR)));
+    public static final DeferredHolder<Item, Item> FOOTPRINT_POTTERY_SHERD = DEF_REG.registerItem("footprint_pottery_sherd", p -> new Item(p.potPattern(ACPotPatternRegistry.FOOTPRINT)));
     public static final DeferredHolder<Item, Item> DINOSAUR_TRAIN = DEF_REG.registerItem("dinosaur_train", p -> new Item(p.stacksTo(1).rarity(Rarity.UNCOMMON)));
     public static final DeferredHolder<Item, Item> ACID_BUCKET = DEF_REG.registerItem("acid_bucket", p -> new BucketItem(ACFluidRegistry.ACID_FLUID_SOURCE.get(), p.craftRemainder(Items.BUCKET).stacksTo(1)));
     public static final DeferredHolder<Item, Item> RADGILL_BUCKET = DEF_REG.registerItem("radgill_bucket", p -> new ModFishBucketItem(ACEntityRegistry.RADGILL, ACFluidRegistry.ACID_FLUID_SOURCE::get, p.craftRemainder(Items.BUCKET).stacksTo(1)));
@@ -192,8 +193,8 @@ public class ACItemRegistry {
     public static final DeferredHolder<Item, Item> ORTHOLANCE = DEF_REG.registerItem("ortholance", p -> new OrtholanceItem(p.durability(340).rarity(Rarity.UNCOMMON)));
     public static final DeferredHolder<Item, Item> ORTHOLANCE_SPRITE = DEF_REG.registerItem("ortholance_inventory", p -> new Item(p));
     public static final DeferredHolder<Item, Item> DEPTH_CHARGE = DEF_REG.registerItem("depth_charge", p -> new ThrownProjectileItem(p, player -> new DepthChargeEntity(player.level(), player), -10.0F, 0.65F, 1.5F));
-    public static final DeferredHolder<Item, Item> GUARDIAN_POTTERY_SHERD = DEF_REG.registerItem("guardian_pottery_sherd", p -> new Item(p));
-    public static final DeferredHolder<Item, Item> HERO_POTTERY_SHERD = DEF_REG.registerItem("hero_pottery_sherd", p -> new Item(p));
+    public static final DeferredHolder<Item, Item> GUARDIAN_POTTERY_SHERD = DEF_REG.registerItem("guardian_pottery_sherd", p -> new Item(p.potPattern(ACPotPatternRegistry.GUARDIAN)));
+    public static final DeferredHolder<Item, Item> HERO_POTTERY_SHERD = DEF_REG.registerItem("hero_pottery_sherd", p -> new Item(p.potPattern(ACPotPatternRegistry.HERO)));
     public static final DeferredHolder<Item, Item> BIOLUMINESCENT_TORCH = DEF_REG.registerItem("bioluminescent_torch", p -> new StandingAndWallBlockItem(ACBlockRegistry.BIOLUMINESCENT_TORCH.get(), ACBlockRegistry.BIOLUMINESCENT_WALL_TORCH.get(), Direction.DOWN, p.useBlockDescriptionPrefix()));
     public static final DeferredHolder<Item, Item> GAME_CONTROLLER = DEF_REG.registerItem("game_controller", p -> new Item(p.rarity(Rarity.RARE)));
     public static final DeferredHolder<Item, Item> STINKY_FISH = DEF_REG.registerItem("stinky_fish", p -> new Item(ACFoods.apply(p.rarity(Rarity.RARE), ACFoods.STINKY_FISH)));

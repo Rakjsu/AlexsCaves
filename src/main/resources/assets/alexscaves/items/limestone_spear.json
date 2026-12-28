@@ -1,0 +1,14 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:using_item",
+    "on_false": {
+      "type": "alexscaves:item_renderer",
+      "base": "alexscaves:item/limestone_spear"
+    },
+    "on_true": {
+      "type": "alexscaves:item_renderer",
+      "base": "alexscaves:item/limestone_spear_throwing"
+    }
+  }
+}

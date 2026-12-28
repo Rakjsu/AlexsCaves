@@ -58,7 +58,6 @@
         16,
         16
       ],
-      "shade": false,
       "faces": {
         "down": {
           "texture": "#top_glow",
@@ -84,7 +83,8 @@
           "texture": "#side_glow",
           "cullface": "east"
         }
-      }
+      },
+      "shade_direction_override": "up"
     }
   ]
 }

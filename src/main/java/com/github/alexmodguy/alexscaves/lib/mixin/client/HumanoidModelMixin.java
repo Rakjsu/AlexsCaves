@@ -1,7 +1,7 @@
 package com.github.alexmodguy.alexscaves.lib.mixin.client;
 
+import com.github.alexmodguy.alexscaves.lib.client.LibClient;
 import com.github.alexmodguy.alexscaves.lib.client.event.EventPosePlayerHand;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.world.entity.LivingEntity;
@@ -16,8 +16,7 @@ public abstract class HumanoidModelMixin {
 
     @Inject(at = @At("TAIL"), method = "setupAnim")
     private void cavelib$poseHands(HumanoidRenderState state, CallbackInfo ci) {
-        LivingEntity entity = Minecraft.getInstance().player;
-        if (entity == null) {
+        if (!(LibClient.getRenderedEntity(state) instanceof LivingEntity entity)) {
             return;
         }
         HumanoidModel<?> model = (HumanoidModel<?>) (Object) this;

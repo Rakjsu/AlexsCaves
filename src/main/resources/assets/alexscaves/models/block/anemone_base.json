@@ -83,7 +83,6 @@
         16,
         12.25
       ],
-      "shade": false,
       "rotation": {
         "angle": 0,
         "axis": "y",
@@ -148,7 +147,8 @@
           ],
           "texture": "#tentacles"
         }
-      }
+      },
+      "shade_direction_override": "up"
     },
     {
       "name": "tentacle2",
@@ -162,7 +162,6 @@
         16,
         3.75
       ],
-      "shade": false,
       "rotation": {
         "angle": 0,
         "axis": "y",
@@ -227,7 +226,8 @@
           ],
           "texture": "#tentacles"
         }
-      }
+      },
+      "shade_direction_override": "up"
     },
     {
       "name": "tentacle3",
@@ -241,7 +241,6 @@
         16,
         16
       ],
-      "shade": false,
       "rotation": {
         "angle": 0,
         "axis": "y",
@@ -308,7 +307,8 @@
           "rotation": 90,
           "texture": "#tentacles"
         }
-      }
+      },
+      "shade_direction_override": "up"
     },
     {
       "name": "tentacle4",
@@ -322,7 +322,6 @@
         16,
         16
       ],
-      "shade": false,
       "rotation": {
         "angle": 0,
         "axis": "y",
@@ -389,7 +388,8 @@
           "rotation": 90,
           "texture": "#tentacles"
         }
-      }
+      },
+      "shade_direction_override": "up"
     },
     {
       "name": "top",

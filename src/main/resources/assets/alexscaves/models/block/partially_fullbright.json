@@ -51,7 +51,6 @@
         16,
         16
       ],
-      "shade": false,
       "faces": {
         "down": {
           "texture": "#fullbright",
@@ -77,7 +76,8 @@
           "texture": "#fullbright",
           "cullface": "east"
         }
-      }
+      },
+      "shade_direction_override": "up"
     }
   ]
 }

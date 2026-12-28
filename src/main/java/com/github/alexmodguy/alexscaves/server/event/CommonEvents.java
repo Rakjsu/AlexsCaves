@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.event;
 
+import com.github.alexmodguy.alexscaves.server.recipe.ACRecipeRegistry;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
+import net.minecraft.world.item.crafting.RecipeType;
 import com.github.alexmodguy.alexscaves.server.message.UpdateEffectVisualityEntityMessage;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
@@ -109,6 +112,12 @@ import java.util.Optional;
 import java.util.Set;
 
 public class CommonEvents {
+
+    /** The cave book, the nuclear furnace and JEI read recipes on the client. */
+    @SubscribeEvent
+    public void syncRecipes(OnDatapackSyncEvent event) {
+        event.sendRecipes(RecipeType.CRAFTING, RecipeType.SMELTING, ACRecipeRegistry.NUCLEAR_FURNACE_TYPE.get());
+    }
     @SuppressWarnings("removal")
     @SubscribeEvent
     public void resizeEntity(EntityEvent.Size event) {

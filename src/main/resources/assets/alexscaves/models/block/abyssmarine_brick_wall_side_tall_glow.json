@@ -16,7 +16,6 @@
         16,
         8
       ],
-      "shade": false,
       "faces": {
         "down": {
           "texture": "#wall",
@@ -36,7 +35,8 @@
         "east": {
           "texture": "#wall"
         }
-      }
+      },
+      "shade_direction_override": "up"
     }
   ]
 }

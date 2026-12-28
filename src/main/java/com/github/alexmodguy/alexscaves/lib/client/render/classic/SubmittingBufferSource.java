@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.lib.client.render.classic;
 
+import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -65,13 +66,15 @@ public class SubmittingBufferSource implements MultiBufferSource, AutoCloseable 
             if (geometry.isEmpty()) {
                 continue;
             }
+            // the game groups what has the same order by render type, in no particular sequence
+            OrderedSubmitNodeCollector ordered = collector.order(i);
             if (!renderType.isOutline()) {
-                collector.submitCustomGeometry(identity, renderType, (pose, buffer) -> geometry.replay(buffer));
+                ordered.submitCustomGeometry(identity, renderType, (pose, buffer) -> geometry.replay(buffer));
                 if (outlineColor != 0) {
-                    renderType.outline().ifPresent(outline -> collector.submitCustomGeometry(identity, outline, (pose, buffer) -> geometry.replay(buffer, outlineColor)));
+                    renderType.outline().ifPresent(outline -> ordered.submitCustomGeometry(identity, outline, (pose, buffer) -> geometry.replay(buffer, outlineColor)));
                 }
             } else if (outlineColor != 0) {
-                collector.submitCustomGeometry(identity, renderType, (pose, buffer) -> geometry.replay(buffer, outlineColor));
+                ordered.submitCustomGeometry(identity, renderType, (pose, buffer) -> geometry.replay(buffer, outlineColor));
             }
         }
         types.clear();

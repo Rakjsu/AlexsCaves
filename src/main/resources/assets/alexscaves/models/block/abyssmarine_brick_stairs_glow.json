@@ -153,7 +153,6 @@
         8,
         16
       ],
-      "shade": false,
       "faces": {
         "down": {
           "uv": [
@@ -214,7 +213,8 @@
           "texture": "#glow",
           "cullface": "east"
         }
-      }
+      },
+      "shade_direction_override": "up"
     },
     {
       "from": [
@@ -227,7 +227,6 @@
         16,
         16
       ],
-      "shade": false,
       "faces": {
         "up": {
           "uv": [
@@ -278,7 +277,8 @@
           "texture": "#glow",
           "cullface": "east"
         }
-      }
+      },
+      "shade_direction_override": "up"
     }
   ]
 }

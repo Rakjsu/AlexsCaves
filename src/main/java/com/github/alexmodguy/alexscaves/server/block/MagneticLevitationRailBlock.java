@@ -146,7 +146,7 @@ public class MagneticLevitationRailBlock extends BaseRailBlock {
         return super.mirror(state, mirror);
     }
 
-    // PORTE: rails no longer have a speed hook, the game does not call this
+    /** The game has no hook for this: OldMinecartBehaviorMixin and AbstractMinecartMixin ask for it. */
     public float getRailMaxSpeed(BlockState state, Level level, BlockPos pos, AbstractMinecart cart) {
         return (cart.isInWater() ? 0.2F : 0.4F) + 0.3F;
     }

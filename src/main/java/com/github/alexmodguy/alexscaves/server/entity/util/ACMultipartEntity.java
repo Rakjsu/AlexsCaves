@@ -92,6 +92,11 @@ public abstract class ACMultipartEntity<T extends Entity> extends PartEntity<T> 
         return this == entityIn || this.getParent() == entityIn;
     }
 
+    @Override
+    public Entity getGraphRoot() {
+        return this.getParent() == null ? this : this.getParent().getGraphRoot();
+    }
+
     public Packet<ClientGamePacketListener> getAddEntityPacket() {
         throw new UnsupportedOperationException();
     }

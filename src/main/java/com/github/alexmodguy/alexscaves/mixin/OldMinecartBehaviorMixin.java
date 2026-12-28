@@ -1,5 +1,10 @@
 package com.github.alexmodguy.alexscaves.mixin;
 
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.github.alexmodguy.alexscaves.server.block.MagneticLevitationRailBlock;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.misc.MagLevMinecart;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
@@ -35,6 +40,13 @@ public abstract class OldMinecartBehaviorMixin extends MinecartBehavior {
     )
     public void ac_getPosOffs(double x, double y, double z, double offset, CallbackInfoReturnable<Vec3> cir) {
         cir.setReturnValue(ac_liftOverRail(cir.getReturnValue()));
+    }
+
+    @ModifyReturnValue(method = "getMaxSpeed", at = @At("RETURN"))
+    private double ac_getMaxSpeed(double original, ServerLevel level) {
+        BlockPos pos = this.minecart.getCurrentBlockPosOrRailBelow();
+        BlockState rail = level.getBlockState(pos);
+        return rail.getBlock() instanceof MagneticLevitationRailBlock magneticRail ? magneticRail.getRailMaxSpeed(rail, level, pos, this.minecart) : original;
     }
 
     @Unique

@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client.render.entity;
 
+import com.github.alexmodguy.alexscaves.client.event.ClientEvents;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.WatcherModel;
@@ -38,7 +39,11 @@ public class WatcherRenderer extends MobRenderer<WatcherEntity, WatcherModel> {
     }
 
     public void render(WatcherEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource bufferSource, int light) {
-        // PORTE: RenderLivingEvent.Pre/Post are not fired for classic renderers
+        // the mixin on LivingEntityRenderer does this for the ones that call super
+        if (ClientEvents.shouldHideLiving(entity)) {
+            ClientEvents.renderLivingEffects(entity, partialTicks, poseStack, bufferSource, light);
+            return;
+        }
         poseStack.pushPose();
         this.model.attackTime = this.getAttackAnim(entity, partialTicks);
 
@@ -122,6 +127,7 @@ public class WatcherRenderer extends MobRenderer<WatcherEntity, WatcherModel> {
             }
         }
         poseStack.popPose();
+        ClientEvents.renderLivingEffects(entity, partialTicks, poseStack, bufferSource, light);
     }
 
     private float getWatcherTransparency(WatcherEntity entity, float partialTicks) {

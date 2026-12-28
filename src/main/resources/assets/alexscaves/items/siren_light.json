@@ -1,0 +1,7 @@
+{
+  "model": {
+    "type": "alexscaves:item_renderer",
+    "base": "alexscaves:item/siren_light"
+  },
+  "oversized_in_gui": true
+}

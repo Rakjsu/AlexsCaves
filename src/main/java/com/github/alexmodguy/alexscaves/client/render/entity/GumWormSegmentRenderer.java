@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client.render.entity;
 
+import com.github.alexmodguy.alexscaves.server.misc.ACLoadedMods;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.GumWormSegmentModel;
@@ -105,6 +106,11 @@ public class GumWormSegmentRenderer extends EntityRenderer<GumWormSegmentEntity>
 
     public static int getOverlayCoords(GumWormSegmentEntity segmentEntity, float f) {
         return OverlayTexture.pack(OverlayTexture.u(f), OverlayTexture.v(segmentEntity.renderHurtFlag));
+    }
+
+    @Override
+    protected boolean affectedByCulling(GumWormSegmentEntity entity) {
+        return !ACLoadedMods.isEntityCullingLoaded();
     }
 
     @Override

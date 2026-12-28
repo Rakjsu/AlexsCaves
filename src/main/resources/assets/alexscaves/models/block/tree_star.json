@@ -26,7 +26,6 @@
           8
         ]
       },
-      "shade": false,
       "faces": {
         "up": {
           "uv": [
@@ -47,7 +46,8 @@
           ],
           "texture": "#1"
         }
-      }
+      },
+      "shade_direction_override": "up"
     },
     {
       "from": [
@@ -60,7 +60,6 @@
         3,
         7
       ],
-      "shade": false,
       "faces": {
         "north": {
           "uv": [
@@ -80,7 +79,8 @@
           ],
           "texture": "#2"
         }
-      }
+      },
+      "shade_direction_override": "up"
     }
   ]
 }

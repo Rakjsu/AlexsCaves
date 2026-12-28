@@ -16,7 +16,6 @@
         16,
         12
       ],
-      "shade": false,
       "faces": {
         "down": {
           "texture": "#wall",
@@ -39,7 +38,8 @@
           "texture": "#wall"
         }
       },
-      "__comment": "Center post"
+      "__comment": "Center post",
+      "shade_direction_override": "up"
     }
   ]
 }
