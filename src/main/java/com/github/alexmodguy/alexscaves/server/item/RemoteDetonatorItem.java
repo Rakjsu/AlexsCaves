@@ -31,7 +31,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.world.chunk.TicketController;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -40,7 +40,7 @@ import java.util.Optional;
 public class RemoteDetonatorItem extends Item {
 
     public static final TicketController TICKET_CONTROLLER = new TicketController(
-            ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "remote_detonator"), TransientChunkTickets::clearLegacyBlockTickets);
+            Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "remote_detonator"), TransientChunkTickets::clearLegacyBlockTickets);
 
     public RemoteDetonatorItem() {
         super(new Item.Properties().stacksTo(1));

@@ -6,7 +6,7 @@ import com.github.alexmodguy.alexscaves.server.misc.ACLootTableRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
@@ -31,7 +31,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class AbyssalRuinsStructurePiece extends TemplateStructurePiece {
 
-    public AbyssalRuinsStructurePiece(StructureTemplateManager manager, ResourceLocation resourceLocation, BlockPos pos, Rotation rotation) {
+    public AbyssalRuinsStructurePiece(StructureTemplateManager manager, Identifier resourceLocation, BlockPos pos, Rotation rotation) {
         super(ACStructurePieceRegistry.ABYSSAL_RUINS.get(), 0, manager, resourceLocation, resourceLocation.toString(), settingsFor(resourceLocation, rotation), pos);
     }
 
@@ -50,7 +50,7 @@ public class AbyssalRuinsStructurePiece extends TemplateStructurePiece {
     }
 
     // ruins_3 is loose rubble with no air room, the only one that can take the sea water
-    private static StructurePlaceSettings settingsFor(ResourceLocation template, Rotation rotation) {
+    private static StructurePlaceSettings settingsFor(Identifier template, Rotation rotation) {
         StructurePlaceSettings settings = makeSettings(rotation);
         return template.getPath().equals("abyssal_ruins_3") ? settings.setLiquidSettings(LiquidSettings.APPLY_WATERLOGGING) : settings;
     }

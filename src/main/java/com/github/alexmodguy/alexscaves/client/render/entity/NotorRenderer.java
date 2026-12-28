@@ -17,27 +17,27 @@ import net.minecraft.ReportedException;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.model.SkeletonModel;
-import net.minecraft.client.model.SlimeModel;
-import net.minecraft.client.model.SnowGolemModel;
+import net.minecraft.client.model.monster.skeleton.SkeletonModel;
+import net.minecraft.client.model.monster.slime.SlimeModel;
+import net.minecraft.client.model.animal.golem.SnowGolemModel;
 import net.minecraft.client.model.TropicalFishModelA;
 import net.minecraft.client.model.TropicalFishModelB;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.*;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.animal.SnowGolem;
-import net.minecraft.world.entity.animal.TropicalFish;
+import net.minecraft.world.entity.animal.golem.SnowGolem;
+import net.minecraft.world.entity.animal.fish.TropicalFish;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -49,9 +49,9 @@ import java.util.List;
 
 
 public class NotorRenderer extends MobRenderer<NotorEntity, NotorModel> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/notor.png");
-    private static final ResourceLocation TEXTURE_GLOW = ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/notor_glow.png");
-    private static final ResourceLocation TEXTURE_EYES = ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/notor_eyes.png");
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/notor.png");
+    private static final Identifier TEXTURE_GLOW = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/notor_glow.png");
+    private static final Identifier TEXTURE_EYES = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/notor_eyes.png");
     private static final List<NotorEntity> allOnScreen = new ArrayList<>();
 
     public NotorRenderer(EntityRendererProvider.Context renderManagerIn) {
@@ -155,7 +155,7 @@ public class NotorRenderer extends MobRenderer<NotorEntity, NotorModel> {
                 entityIn.yRotO = 0;
                 if (render instanceof LivingEntityRenderer renderer && renderer.getModel() != null) {
                     EntityModel model = renderer.getModel();
-                    ResourceLocation texture = render.getTextureLocation(entityIn);
+                    Identifier texture = render.getTextureLocation(entityIn);
                     int color = -1;
                     if(entityIn instanceof DeepOneMageEntity){
                         texture = DeepOneMageRenderer.TEXTURE;
@@ -260,7 +260,7 @@ public class NotorRenderer extends MobRenderer<NotorEntity, NotorModel> {
     private static void renderLayerInHologram(LivingEntity living, LivingEntityRenderer renderer, EntityModel model, PoseStack matrixStack, MultiBufferSource bufferIn) {
         if (living instanceof TropicalFish fish && renderer instanceof TropicalFishRenderer) {
             boolean small = isSmallFish(fish);
-            ResourceLocation pattern = ResourceLocation.withDefaultNamespace("textures/entity/fish/tropical_" + (small ? "a" : "b") + "_pattern_" + ((fish.getVariant().getPackedId() >> 8) + 1) + ".png");
+            Identifier pattern = Identifier.withDefaultNamespace("textures/entity/fish/tropical_" + (small ? "a" : "b") + "_pattern_" + ((fish.getVariant().getPackedId() >> 8) + 1) + ".png");
             EntityModel patternModel = small ? HologramLayers.FISH_SMALL_PATTERN : HologramLayers.FISH_LARGE_PATTERN;
             patternModel.setupAnim(fish, 0.0F, 0.0F, -0.1F, 0.0F, 0.0F);
             patternModel.renderToBuffer(matrixStack, bufferIn.getBuffer(ACRenderTypes.getHologram(pattern)), 240, OverlayTexture.NO_OVERLAY, fish.getPatternColor().getTextureDiffuseColor());
@@ -298,13 +298,13 @@ public class NotorRenderer extends MobRenderer<NotorEntity, NotorModel> {
     }
 
 
-    public ResourceLocation getTextureLocation(NotorEntity entity) {
+    public Identifier getTextureLocation(NotorEntity entity) {
         return TEXTURE;
     }
 
     /** Baked the first time one of these mobs is shown. */
     private static class HologramLayers {
-        private static final ResourceLocation STRAY_CLOTHES_TEXTURE = ResourceLocation.withDefaultNamespace("textures/entity/skeleton/stray_overlay.png");
+        private static final Identifier STRAY_CLOTHES_TEXTURE = Identifier.withDefaultNamespace("textures/entity/skeleton/stray_overlay.png");
         private static final EntityModel<TropicalFish> FISH_SMALL = new TropicalFishModelA<>(bake(ModelLayers.TROPICAL_FISH_SMALL));
         private static final EntityModel<TropicalFish> FISH_LARGE = new TropicalFishModelB<>(bake(ModelLayers.TROPICAL_FISH_LARGE));
         private static final EntityModel<TropicalFish> FISH_SMALL_PATTERN = new TropicalFishModelA<>(bake(ModelLayers.TROPICAL_FISH_SMALL_PATTERN));

@@ -4,7 +4,7 @@ import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.entity.DecoratedPotPattern;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -22,7 +22,7 @@ public class ACPotPatternRegistry {
     public static final DeferredHolder<DecoratedPotPattern, DecoratedPotPattern> HERO = register("hero_pottery_pattern");
 
     private static DeferredHolder<DecoratedPotPattern, DecoratedPotPattern> register(String name) {
-        return DEF_REG.register(name, () -> new DecoratedPotPattern(ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, name)));
+        return DEF_REG.register(name, () -> new DecoratedPotPattern(Identifier.fromNamespaceAndPath(AlexsCaves.MODID, name)));
     }
 
     @Nullable

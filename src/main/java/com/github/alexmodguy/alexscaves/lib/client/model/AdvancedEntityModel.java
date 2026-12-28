@@ -4,7 +4,7 @@ import com.github.alexmodguy.alexscaves.lib.client.model.basic.BasicEntityModel;
 import com.github.alexmodguy.alexscaves.lib.client.model.container.TextureOffset;
 import com.google.common.collect.Maps;
 import net.minecraft.util.Mth;
-import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.world.entity.Entity;
 
 import java.util.Map;
 
@@ -14,16 +14,11 @@ import java.util.Map;
  * @author gegy1000
  * @since 1.0.0
  */
-public abstract class AdvancedEntityModel<T extends EntityRenderState> extends BasicEntityModel<T> {
+public abstract class AdvancedEntityModel<T extends Entity> extends BasicEntityModel<T> {
     private float movementScale = 1.0F;
     private final Map<String, TextureOffset> modelTextureMap = Maps.newHashMap();
     public int texWidth = 32;
     public int texHeight = 32;
-    /**
-     * Baby flag carried over from the 1.20.1 model base. Populated from the render state before
-     * animation so legacy models can keep branching on {@code this.young}.
-     */
-    public boolean young;
     public AdvancedEntityModel(){
         super();
     }

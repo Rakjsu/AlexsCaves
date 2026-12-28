@@ -5,6 +5,7 @@ import com.github.alexmodguy.alexscaves.lib.server.LibEvents;
 import com.github.alexmodguy.alexscaves.lib.server.block.CaveLecternBlock;
 import com.github.alexmodguy.alexscaves.lib.server.block.CaveLecternBlockEntity;
 import com.github.alexmodguy.alexscaves.lib.server.entity.LibEntityData;
+import com.github.alexmodguy.alexscaves.lib.server.entity.LibSerializers;
 import com.github.alexmodguy.alexscaves.lib.server.message.AnimationMessage;
 import com.github.alexmodguy.alexscaves.lib.server.message.DanceJukeboxMessage;
 import com.github.alexmodguy.alexscaves.lib.server.message.PropertiesMessage;
@@ -60,6 +61,7 @@ public final class CaveLib {
         BLOCKS.register(modBus);
         BLOCK_ENTITIES.register(modBus);
         LibEntityData.ATTACHMENT_TYPES.register(modBus);
+        LibSerializers.DEF_REG.register(modBus);
         modBus.addListener(CaveLib::registerPayloads);
         PROXY.init(modBus);
         NeoForge.EVENT_BUS.register(new LibEvents());

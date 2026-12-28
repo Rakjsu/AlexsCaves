@@ -11,11 +11,11 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.model.data.ModelData;
 
 public class ThrownWasteDrumEntityRenderer extends EntityRenderer<ThrownWasteDrumEntity> {
 
@@ -56,7 +56,7 @@ public class ThrownWasteDrumEntityRenderer extends EntityRenderer<ThrownWasteDru
         poseStack.popPose();
     }
 
-    public ResourceLocation getTextureLocation(ThrownWasteDrumEntity entity) {
+    public Identifier getTextureLocation(ThrownWasteDrumEntity entity) {
         return TextureAtlas.LOCATION_BLOCKS;
     }
 }

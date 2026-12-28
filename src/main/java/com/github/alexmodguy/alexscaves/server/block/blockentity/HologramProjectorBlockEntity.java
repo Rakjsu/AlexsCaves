@@ -7,7 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -148,7 +148,7 @@ public class HologramProjectorBlockEntity extends BlockEntity {
     }
 
     private void readDisplay(CompoundTag tag) {
-        EntityType<?> newType = tag.contains("EntityType") ? BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(tag.getString("EntityType"))) : this.entityType;
+        EntityType<?> newType = tag.contains("EntityType") ? BuiltInRegistries.ENTITY_TYPE.get(Identifier.parse(tag.getString("EntityType"))) : this.entityType;
         CompoundTag newTag = tag.contains("EntityTag") ? tag.getCompound("EntityTag") : this.entityTag;
         if (newType != this.entityType || !Objects.equals(newTag, this.entityTag)) {
             this.displayEntity = null; // other players would keep seeing the previous hologram

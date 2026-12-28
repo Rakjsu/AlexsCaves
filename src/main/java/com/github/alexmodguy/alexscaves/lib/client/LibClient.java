@@ -3,6 +3,7 @@ package com.github.alexmodguy.alexscaves.lib.client;
 import com.github.alexmodguy.alexscaves.lib.CaveLib;
 import com.github.alexmodguy.alexscaves.lib.LibProxy;
 import com.github.alexmodguy.alexscaves.lib.animation.IAnimatedEntity;
+import com.github.alexmodguy.alexscaves.lib.client.particle.CustomParticle;
 import com.github.alexmodguy.alexscaves.lib.client.render.CaveLecternRenderer;
 import com.github.alexmodguy.alexscaves.lib.client.tick.ClientTickRateTracker;
 import com.github.alexmodguy.alexscaves.lib.server.entity.LibEntityData;
@@ -16,6 +17,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RegisterParticleGroupsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -27,6 +29,7 @@ public class LibClient extends LibProxy {
     public void init(IEventBus modBus) {
         BLOCK_ENTITY_RENDERERS.register("lectern", () -> (BlockEntityRendererProvider) CaveLecternRenderer::new);
         BLOCK_ENTITY_RENDERERS.register(modBus);
+        modBus.addListener((RegisterParticleGroupsEvent event) -> event.register(CustomParticle.GROUP, CustomParticle.Group::new));
         NeoForge.EVENT_BUS.addListener(this::clientTick);
     }
 

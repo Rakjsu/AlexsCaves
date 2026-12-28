@@ -34,7 +34,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.world.chunk.TicketController;
 import net.neoforged.neoforge.event.EventHooks;
@@ -46,7 +46,7 @@ import java.util.Stack;
 public class NuclearExplosionEntity extends Entity {
 
     public static final TicketController TICKET_CONTROLLER = new TicketController(
-            ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "nuclear_explosion"), TransientChunkTickets::clearLegacyTickets);
+            Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "nuclear_explosion"), TransientChunkTickets::clearLegacyTickets);
 
     private static final int TREMORZILLA_EGG_HATCH_RADIUS = 36;
     private static final int REMOVE_FLUID_QUIETLY = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;

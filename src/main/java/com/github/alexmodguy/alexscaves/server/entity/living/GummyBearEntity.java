@@ -25,7 +25,7 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
@@ -45,8 +45,8 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.PolarBear;
-import net.minecraft.world.entity.monster.Husk;
+import net.minecraft.world.entity.animal.polarbear.PolarBear;
+import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -202,7 +202,7 @@ public class GummyBearEntity extends Animal implements IDancesToJukebox, IAnimat
                 PotionContents.CODEC.parse(this.registryAccess().createSerializationContext(NbtOps.INSTANCE), compound.get("DigestingPotion")).result().ifPresent(this::digestEffect);
             } else {
                 // bears saved by older versions only kept the potion id
-                BuiltInRegistries.POTION.getHolder(ResourceLocation.parse(compound.getString("DigestingEffect"))).ifPresent(potion -> this.digestEffect(new PotionContents(potion)));
+                BuiltInRegistries.POTION.getHolder(Identifier.parse(compound.getString("DigestingEffect"))).ifPresent(potion -> this.digestEffect(new PotionContents(potion)));
             }
             this.setDigesting(digestingContents != null);
             this.jellybeansToMake = compound.getInt("JellyBeansToMake");
