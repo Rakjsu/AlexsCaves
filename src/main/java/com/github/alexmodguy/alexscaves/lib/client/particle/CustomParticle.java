@@ -85,6 +85,7 @@ public abstract class CustomParticle extends Particle {
                 for (CustomParticle particle : this.particles) {
                     particle.render(source, this.camera, this.partialTick);
                 }
+                source.keepLightOnBackFaces();
             }
         }
     }

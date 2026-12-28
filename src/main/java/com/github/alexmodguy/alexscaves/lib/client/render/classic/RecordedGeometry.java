@@ -108,6 +108,29 @@ public class RecordedGeometry implements VertexConsumer {
         return this;
     }
 
+    /**
+     * The entity shader now turns the normal around on faces seen from behind. Turning it here too leaves
+     * the light depending on the normal alone, as it was. Only for quads placed relative to the camera.
+     */
+    public void keepLightOnBackFaces() {
+        for (int quad = 0; quad + 3 < count; quad += 4) {
+            int a = quad * FLOATS;
+            int b = a + FLOATS;
+            int c = b + FLOATS;
+            float abX = floats[b] - floats[a], abY = floats[b + 1] - floats[a + 1], abZ = floats[b + 2] - floats[a + 2];
+            float acX = floats[c] - floats[a], acY = floats[c + 1] - floats[a + 1], acZ = floats[c + 2] - floats[a + 2];
+            float facing = (abY * acZ - abZ * acY) * floats[a] + (abZ * acX - abX * acZ) * floats[a + 1] + (abX * acY - abY * acX) * floats[a + 2];
+            if (facing > 0.0F) {
+                for (int vertex = quad; vertex < quad + 4; vertex++) {
+                    int f = vertex * FLOATS;
+                    floats[f + 7] = -floats[f + 7];
+                    floats[f + 8] = -floats[f + 8];
+                    floats[f + 9] = -floats[f + 9];
+                }
+            }
+        }
+    }
+
     public void replay(VertexConsumer target) {
         replay(target, 0);
     }
