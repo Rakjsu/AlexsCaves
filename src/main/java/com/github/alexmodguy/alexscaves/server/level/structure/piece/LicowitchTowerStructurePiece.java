@@ -77,6 +77,10 @@ public class LicowitchTowerStructurePiece extends UndergroundTemplateStructurePi
         BoundingBox box = new BoundingBox(this.boundingBox.minX(), this.boundingBox.minY(), this.boundingBox.minZ(), this.boundingBox.maxX(), this.boundingBox.minY() + 1, this.boundingBox.maxZ());
         Set<BlockPos> supportsNeededBelow = Sets.newHashSet();
         BlockPos.betweenClosedStream(box).forEach((pos) -> {
+            // only what is being generated now is used below, and the game complains about reads outside of it
+            if (pos.getX() < boundingBox.minX() || pos.getX() > boundingBox.maxX() || pos.getZ() < boundingBox.minZ() || pos.getZ() > boundingBox.maxZ()) {
+                return;
+            }
             if (!level.getBlockState(pos).isAir()) {
                 if (!level.getFluidState(pos.below()).isEmpty() || !level.getBlockState(pos.below()).isCollisionShapeFullBlock(level, pos.below())) {
                     supportsNeededBelow.add(pos.immutable());
