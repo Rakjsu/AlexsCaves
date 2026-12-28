@@ -8,6 +8,7 @@ import com.github.alexmodguy.alexscaves.server.entity.living.FerrouslimeEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -18,6 +19,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
+
+import javax.annotation.Nullable;
 
 public class FerrouslimeRenderer extends EntityRenderer<FerrouslimeEntity> implements CustomBookEntityRenderer {
 
@@ -51,7 +54,11 @@ public class FerrouslimeRenderer extends EntityRenderer<FerrouslimeEntity> imple
         }
         float gelSize = entity.getSlimeSize(partialTicks) - 0.2F;
         poseStack.pushPose();
-        if(sepia || entity.isFakeEntity()){
+        if(entity.isInvisible()){
+            if(Minecraft.getInstance().shouldEntityAppearGlowing(entity)){
+                renderGel(entity, partialTicks, poseStack, source.getBuffer(RenderType.outline(TEXTURE_GEL)), gelSize, light);
+            }
+        }else if(sepia || entity.isFakeEntity()){
             renderGel(entity, partialTicks, poseStack, source.getBuffer(ACRenderTypes.getBookWidget(TEXTURE_GEL, sepia)), gelSize, light);
         }else{
             renderGel(entity, partialTicks, poseStack, source.getBuffer(ACRenderTypes.getGel(TEXTURE_GEL)), gelSize, light);
@@ -69,13 +76,28 @@ public class FerrouslimeRenderer extends EntityRenderer<FerrouslimeEntity> imple
         poseStack.pushPose();
         poseStack.mulPose(Axis.ZP.rotationDegrees(180));
         FERROUSLIME_MODEL.setupAnim(entity, 0, 0, entity.tickCount + partialTicks, headYaw, headPitch);
-        VertexConsumer textureConsumer = source.getBuffer(sepia ? ACRenderTypes.getBookWidget(TEXTURE, true) : RenderType.entityCutoutNoCull(TEXTURE));
-        FERROUSLIME_MODEL.renderToBuffer(poseStack, textureConsumer, packedLight, LivingEntityRenderer.getOverlayCoords(entity, 0.0F), -1);
+        RenderType renderType = getHeadRenderType(entity);
+        if (renderType != null) {
+            FERROUSLIME_MODEL.renderToBuffer(poseStack, source.getBuffer(renderType), packedLight, LivingEntityRenderer.getOverlayCoords(entity, 0.0F), entity.isInvisible() ? 0x26FFFFFF : -1);
+        }
         VertexConsumer eyesConsumer = source.getBuffer(sepia ? ACRenderTypes.getBookWidget(TEXTURE_EYES, true) : RenderType.eyes(TEXTURE_EYES));
         FERROUSLIME_MODEL.renderToBuffer(poseStack, eyesConsumer, packedLight, LivingEntityRenderer.getOverlayCoords(entity, 0.0F), -1);
         poseStack.popPose();
     }
 
+
+    /** The same rules as LivingEntityRenderer.getRenderType, which this renderer does not extend. */
+    @Nullable
+    private RenderType getHeadRenderType(FerrouslimeEntity entity) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (!entity.isInvisible()) {
+            return sepia ? ACRenderTypes.getBookWidget(TEXTURE, true) : RenderType.entityCutoutNoCull(TEXTURE);
+        } else if (!entity.isInvisibleTo(minecraft.player)) {
+            return RenderType.itemEntityTranslucentCull(TEXTURE);
+        } else {
+            return minecraft.shouldEntityAppearGlowing(entity) ? RenderType.outline(TEXTURE) : null;
+        }
+    }
 
     private void renderGelSpikes(FerrouslimeEntity entity, float partialTicks, PoseStack poseStack, VertexConsumer consumer, float size, int packedLight) {
         float length = (size + 1) * entity.getAttackProgress(partialTicks);

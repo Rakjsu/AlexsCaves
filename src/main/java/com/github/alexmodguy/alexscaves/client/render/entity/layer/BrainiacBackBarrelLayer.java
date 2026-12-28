@@ -18,7 +18,7 @@ public class BrainiacBackBarrelLayer extends RenderLayer<BrainiacEntity, Brainia
     }
 
     public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, BrainiacEntity brainiac, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
-        if (brainiac.hasBarrel()) {
+        if (brainiac.hasBarrel() && !brainiac.isInvisible()) {
             boolean hand = (brainiac.getAnimation() == BrainiacEntity.ANIMATION_THROW_BARREL || brainiac.getAnimation() == BrainiacEntity.ANIMATION_DRINK_BARREL) && brainiac.getAnimationTick() > 10;
             matrixStackIn.pushPose();
             getParentModel().translateToArmOrChest(matrixStackIn, hand);

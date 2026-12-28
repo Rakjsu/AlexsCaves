@@ -74,6 +74,9 @@ public class GumbeeperRenderer extends MobRenderer<GumbeeperEntity, GumbeeperMod
         }
 
         public void render(PoseStack poseStack, MultiBufferSource bufferIn, int packedLightIn, GumbeeperEntity entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
+            if (entitylivingbaseIn.isInvisible()) {
+                return;
+            }
             VertexConsumer ivertexbuilder2 = bufferIn.getBuffer(sepia ? ACRenderTypes.getBookWidget(TEXTURE_GLASS, true) : RenderType.entityTranslucentCull(TEXTURE_GLASS));
             this.getParentModel().renderToBuffer(poseStack, ivertexbuilder2, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), -1);
             float explodeProgress = entitylivingbaseIn.getExplodeProgress(partialTicks);

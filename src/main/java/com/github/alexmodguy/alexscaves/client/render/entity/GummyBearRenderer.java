@@ -13,6 +13,7 @@ import com.github.alexmodguy.alexscaves.server.entity.living.GummyBearEntity;
 import com.github.alexmodguy.alexscaves.server.entity.living.SweetishFishEntity;
 import com.github.alexmodguy.alexscaves.server.entity.living.VallumraptorEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -84,6 +85,20 @@ public class GummyBearRenderer extends MobRenderer<GummyBearEntity, GummyBearMod
         return TEXTURE_RED;
     }
 
+    /** The inner model is invisible while the stomach is empty, so the outline and the look for allies have to come from the outside. */
+    @Nullable
+    private RenderType getOutsideRenderType(GummyBearEntity entity) {
+        ResourceLocation texture = getOutsideTextureLocation(entity);
+        Minecraft minecraft = Minecraft.getInstance();
+        if (!entity.isInvisible()) {
+            return sepia ? ACRenderTypes.getBookWidget(texture, true) : RenderType.entityTranslucent(texture);
+        } else if (!entity.isInvisibleTo(minecraft.player)) {
+            return RenderType.itemEntityTranslucentCull(texture);
+        } else {
+            return minecraft.shouldEntityAppearGlowing(entity) ? RenderType.outline(texture) : null;
+        }
+    }
+
     @Override
     public void setSepiaFlag(boolean sepiaFlag) {
         this.sepia = sepiaFlag;
@@ -97,10 +112,11 @@ public class GummyBearRenderer extends MobRenderer<GummyBearEntity, GummyBearMod
         }
 
         public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, GummyBearEntity entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
-            if (!entitylivingbaseIn.isInvisible()) {
+            RenderType renderType = getOutsideRenderType(entitylivingbaseIn);
+            if (renderType != null) {
                 this.getParentModel().copyPropertiesTo(OUTSIDE_MODEL);
                 OUTSIDE_MODEL.setupAnim(entitylivingbaseIn, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-                OUTSIDE_MODEL.renderToBuffer(matrixStackIn, bufferIn.getBuffer(sepia ? ACRenderTypes.getBookWidget(getOutsideTextureLocation(entitylivingbaseIn), true) : RenderType.entityTranslucent(getOutsideTextureLocation(entitylivingbaseIn))), packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), -1);
+                OUTSIDE_MODEL.renderToBuffer(matrixStackIn, bufferIn.getBuffer(renderType), packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), entitylivingbaseIn.isInvisible() ? 0x26FFFFFF : -1);
             }
         }
     }

@@ -137,7 +137,10 @@ public class WatcherRenderer extends MobRenderer<WatcherEntity, WatcherModel> {
     @Nullable
     protected RenderType getRenderType(WatcherEntity entity, boolean visible, boolean invisible, boolean glowing) {
         ResourceLocation resourcelocation = this.getTextureLocation(entity);
-        return RenderType.entityTranslucent(resourcelocation);
+        if (visible || invisible) {
+            return RenderType.entityTranslucent(resourcelocation);
+        }
+        return glowing ? RenderType.outline(resourcelocation) : null;
     }
 
     public ResourceLocation getTextureLocation(WatcherEntity entity) {
@@ -151,6 +154,9 @@ public class WatcherRenderer extends MobRenderer<WatcherEntity, WatcherModel> {
         }
 
         public void render(PoseStack poseStack, MultiBufferSource bufferIn, int packedLightIn, WatcherEntity entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
+            if (entitylivingbaseIn.isInvisible()) {
+                return;
+            }
             VertexConsumer ivertexbuilder1 = bufferIn.getBuffer(RenderType.entityCutoutNoCull(TEXTURE_MOTH));
             this.getParentModel().renderToBuffer(poseStack, ivertexbuilder1, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), -1);
             VertexConsumer ivertexbuilder2 = bufferIn.getBuffer(ACRenderTypes.getEyesAlphaEnabled(TEXTURE_EYESPOTS));

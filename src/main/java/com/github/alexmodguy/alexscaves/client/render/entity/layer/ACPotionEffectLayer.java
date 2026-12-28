@@ -4,6 +4,8 @@ import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.ClientProxy;
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
 import com.github.alexmodguy.alexscaves.client.render.ColorUtil;
+import com.github.alexmodguy.alexscaves.client.render.entity.GummyBearRenderer;
+import com.github.alexmodguy.alexscaves.server.entity.living.GummyBearEntity;
 import com.github.alexmodguy.alexscaves.server.potion.ACEffectRegistry;
 import com.github.alexmodguy.alexscaves.server.potion.DarknessIncarnateEffect;
 import com.github.alexmodguy.alexscaves.server.potion.IrradiatedEffect;
@@ -12,6 +14,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LightTexture;
@@ -92,15 +95,24 @@ public class ACPotionEffectLayer extends RenderLayer {
             float headPitch) {
         if (entity instanceof LivingEntity living) {
             if (living.hasEffect(ACEffectRegistry.IRRADIATED)
-                    && AlexsCaves.CLIENT_CONFIG.radiationGlowEffect.get()) {
+                    && AlexsCaves.CLIENT_CONFIG.radiationGlowEffect.get() && !living.isInvisible()) {
+                EntityModel glowModel = this.getParentModel();
+                ResourceLocation glowTexture = getTextureLocation(entity);
+                if (living instanceof GummyBearEntity gummyBear && parent instanceof GummyBearRenderer gummyBearRenderer) {
+                    // the parent model is the stomach, which is invisible while empty
+                    glowModel.copyPropertiesTo(GummyBearRenderer.OUTSIDE_MODEL);
+                    GummyBearRenderer.OUTSIDE_MODEL.setupAnim(gummyBear, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
+                    glowModel = GummyBearRenderer.OUTSIDE_MODEL;
+                    glowTexture = gummyBearRenderer.getOutsideTextureLocation(gummyBear);
+                }
                 PostEffectRegistry.renderEffectForNextTick(ClientProxy.IRRADIATED_SHADER);
                 int level = living.getEffect(ACEffectRegistry.IRRADIATED).getAmplifier() + 1;
                 VertexConsumer ivertexbuilder = bufferIn.getBuffer(level >= IrradiatedEffect.BLUE_LEVEL
-                        ? ACRenderTypes.getBlueRadiationGlow(getTextureLocation(entity))
-                        : ACRenderTypes.getRadiationGlow(getTextureLocation(entity)));
+                        ? ACRenderTypes.getBlueRadiationGlow(glowTexture)
+                        : ACRenderTypes.getRadiationGlow(glowTexture));
                 float alpha = level >= IrradiatedEffect.BLUE_LEVEL ? 0.9F : Math.min(level * 0.33F, 1F);
                 poseStack.pushPose();
-                this.getParentModel().renderToBuffer(poseStack, ivertexbuilder, packedLightIn,
+                glowModel.renderToBuffer(poseStack, ivertexbuilder, packedLightIn,
                         LivingEntityRenderer.getOverlayCoords((LivingEntity) entity, 0), ColorUtil.packColor(1.0F, 1.0F, 1.0F, alpha));
                 poseStack.popPose();
             }

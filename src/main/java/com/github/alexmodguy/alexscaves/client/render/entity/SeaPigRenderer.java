@@ -71,6 +71,9 @@ public class SeaPigRenderer extends MobRenderer<SeaPigEntity, SeaPigModel> imple
                 matrixStackIn.popPose();
 
             }
+            if (entitylivingbaseIn.isInvisible()) {
+                return;
+            }
             VertexConsumer ivertexbuilder1 = bufferIn.getBuffer(SeaPigRenderer.this.sepia ? ACRenderTypes.getBookWidget(TEXTURE, true) : RenderType.entityTranslucent(TEXTURE));
             this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder1, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), -1);
         }
