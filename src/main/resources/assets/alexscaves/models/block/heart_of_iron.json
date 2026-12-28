@@ -196,26 +196,6 @@
             8
           ],
           "texture": "#3"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            6,
-            4
-          ],
-          "rotation": 270,
-          "texture": "#missing"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            6,
-            4
-          ],
-          "rotation": 90,
-          "texture": "#missing"
         }
       }
     },
@@ -266,26 +246,6 @@
             12
           ],
           "texture": "#1"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            6,
-            4
-          ],
-          "rotation": 270,
-          "texture": "#missing"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            6,
-            4
-          ],
-          "rotation": 90,
-          "texture": "#missing"
         }
       }
     }

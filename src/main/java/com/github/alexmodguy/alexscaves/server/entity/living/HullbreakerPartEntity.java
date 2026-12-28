@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import com.github.alexmodguy.alexscaves.server.entity.util.ACMultipartEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
@@ -28,6 +29,7 @@ public class HullbreakerPartEntity extends PartEntity<HullbreakerEntity> {
 
     public HullbreakerPartEntity(HullbreakerEntity parent, Entity connectedTo, float sizeXZ, float sizeY) {
         super(parent);
+        ACMultipartEntity.assignClientId(this);
         this.blocksBuilding = true;
         this.connectedTo = connectedTo;
         this.size = EntityDimensions.fixed(sizeXZ, sizeY);

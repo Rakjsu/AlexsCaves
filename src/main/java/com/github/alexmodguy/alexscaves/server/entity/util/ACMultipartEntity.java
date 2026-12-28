@@ -21,6 +21,7 @@ public abstract class ACMultipartEntity<T extends Entity> extends PartEntity<T> 
 
     public ACMultipartEntity(T parent) {
         super(parent);
+        assignClientId(this);
         this.blocksBuilding = true;
     }
 
@@ -81,6 +82,18 @@ public abstract class ACMultipartEntity<T extends Entity> extends PartEntity<T> 
         Entity parent = this.getParent();
         // Server-side: directly apply damage to parent
         return !this.isInvulnerableToBase(source) && parent != null && parent.hurtServer(level, source, amount);
+    }
+
+    private static int lastClientId = -1000000;
+
+    /**
+     * Parts are never sent to the client, so the game leaves them there without an id, and fails when it compares them.
+     * Negative ones never match an entity of the server.
+     */
+    public static void assignClientId(PartEntity<?> part) {
+        if (part.level().isClientSide()) {
+            part.setId(--lastClientId);
+        }
     }
 
     /** Stands in for the old Entity.is(Entity), which was also true for the parent of a part. */

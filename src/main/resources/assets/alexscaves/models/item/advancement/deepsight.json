@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "alexscaves:mob_effect/deepsight"
+    "layer0": "alexscaves:misc/advancement/icon/deepsight"
   }
 }

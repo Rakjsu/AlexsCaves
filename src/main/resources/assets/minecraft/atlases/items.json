@@ -4,14 +4,6 @@
       "type": "minecraft:directory",
       "source": "misc/advancement/icon",
       "prefix": "misc/advancement/icon/"
-    },
-    {
-      "type": "minecraft:single",
-      "resource": "alexscaves:mob_effect/deepsight"
-    },
-    {
-      "type": "minecraft:single",
-      "resource": "alexscaves:mob_effect/sugar_rush"
     }
   ]
 }

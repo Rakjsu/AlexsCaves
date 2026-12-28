@@ -36,15 +36,6 @@
           ],
           "texture": "#1"
         },
-        "east": {
-          "uv": [
-            0,
-            0,
-            0,
-            16
-          ],
-          "texture": "#missing"
-        },
         "south": {
           "uv": [
             16,
@@ -53,33 +44,6 @@
             16
           ],
           "texture": "#1"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            0,
-            16
-          ],
-          "texture": "#missing"
-        },
-        "up": {
-          "uv": [
-            16,
-            0,
-            0,
-            0
-          ],
-          "texture": "#missing"
-        },
-        "down": {
-          "uv": [
-            16,
-            0,
-            0,
-            0
-          ],
-          "texture": "#missing"
         }
       },
       "shade_direction_override": "up"

@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import com.github.alexmodguy.alexscaves.server.entity.util.ACMultipartEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
@@ -34,6 +35,7 @@ public class MagnetronPartEntity extends PartEntity<MagnetronEntity> {
 
     public MagnetronPartEntity(MagnetronEntity parent, MagnetronJoint joint, boolean left) {
         super(parent);
+        ACMultipartEntity.assignClientId(this);
         this.blocksBuilding = true;
         this.size = EntityDimensions.fixed(0.9F, 0.9F);
         this.joint = joint;
