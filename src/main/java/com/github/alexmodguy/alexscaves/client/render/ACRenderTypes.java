@@ -99,6 +99,7 @@ public class ACRenderTypes extends RenderType {
                 .setShaderState(RenderType.RENDERTYPE_LIGHTNING_SHADER)
                 .setTransparencyState(EYES_ALPHA_TRANSPARENCY)
                 .setCullState(CULL)
+                .setWriteMaskState(COLOR_WRITE)
                 .setLightmapState(NO_LIGHTMAP)
                 .setOutputState(RenderStateShard.ITEM_ENTITY_TARGET)
                 .createCompositeState(true));
@@ -131,6 +132,7 @@ public class ACRenderTypes extends RenderType {
                 .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
                 .setCullState(CULL)
                 .setDepthTestState(LEQUAL_DEPTH_TEST)
+                .setWriteMaskState(COLOR_WRITE)
                 .setLightmapState(NO_LIGHTMAP)
                 .setOutputState(RenderStateShard.ITEM_ENTITY_TARGET)
                 .createCompositeState(false));

@@ -261,7 +261,10 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
             this.playSound(wereLightsOn ? ACSoundRegistry.SUBMARINE_LIGHT_OFF.get() :  ACSoundRegistry.SUBMARINE_LIGHT_ON.get());
             wereLightsOn = this.areLightsOn();
         }
-        this.setXRot(ACMath.approachRotation(this.getXRot(), Mth.clamp(getDamageLevel() >= 4 ? 0 : xRotSet, -50, 50), 2));
+        // everyone else receives the tilt, and has no motion here to compute it from
+        if (this.isControlledByLocalInstance()) {
+            this.setXRot(ACMath.approachRotation(this.getXRot(), Mth.clamp(getDamageLevel() >= 4 ? 0 : xRotSet, -50, 50), 2));
+        }
         prevLeftPropellerRot = leftPropellerRot;
         prevRightPropellerRot = rightPropellerRot;
         prevBackPropellerRot = backPropellerRot;
