@@ -12,7 +12,7 @@
 
     • 40.0 ♥
     • 100.0 🗡
-
+    • 4.0 ⛨
      Nükleeper, mekanik ve atomik geliştirmelerle modifiye edilmiş bir creeper türüdür. Bu zavallı yaratık, tıpkı normal creeper ataları gibi sürekli bir ızdırap içinde görünüyor.
 Nükleeperler yavaştır ve patlayıcı yeteneklerini şarj etmek normal creeper
 lardan çok daha uzun sürer. Bu, creeperin çekirdeğinin kapanmaya başlamasıyla başlar, parlayan yeşil kafasından bir uyarı sireni sesi ve parlak yanıp sönen ışıklar yayar. Creeperin çekirdeği tamamen kapandık
