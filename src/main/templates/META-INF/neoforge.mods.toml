@@ -1,15 +1,17 @@
 modLoader="javafml"
 loaderVersion="${loader_version_range}"
 license="${mod_license}"
-issueTrackerURL="https://github.com/AlexModGuy/AlexsCaves/issues"
+issueTrackerURL="https://github.com/Rakjsu/AlexsCaves/issues"
 
 [[mods]]
 modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
+displayURL="https://github.com/Rakjsu/AlexsCaves"
 enumExtensions="META-INF/enumextensions.json"
 
 authors="${mod_authors}"
+credits="Alex's Caves was created by Alexthe668 and Noonyeyz. Thanks to everyone who contributed code and translations to it."
 description='''${mod_description}'''
 logoFile="mod_logo.png"
 logoBlur=false
