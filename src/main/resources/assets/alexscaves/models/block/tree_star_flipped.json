@@ -47,7 +47,7 @@
           "texture": "#1"
         }
       },
-      "shade_direction_override": "up"
+      "shade": false
     },
     {
       "from": [
@@ -89,7 +89,7 @@
           "texture": "#2"
         }
       },
-      "shade_direction_override": "up"
+      "shade": false
     }
   ]
 }

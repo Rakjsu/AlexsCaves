@@ -38,7 +38,7 @@ public class WaveRenderer extends EntityRenderer<WaveEntity> {
         }
         matrixStackIn.pushPose();
         matrixStackIn.translate(0.0D, (double) 1.5F, 0.0D);
-        matrixStackIn.rotate(Axis.YN.rotationDegrees(Mth.lerp(partialTicks, entityIn.yRotO, entityIn.getYRot()) + 180.0F));
+        matrixStackIn.mulPose(Axis.YN.rotationDegrees(Mth.lerp(partialTicks, entityIn.yRotO, entityIn.getYRot()) + 180.0F));
         float ageInTicks = entityIn.activeWaveTicks + partialTicks;
         float f = ageInTicks / 10F;
         matrixStackIn.translate(0.0D, -0.1F + (1 - f) * -1, -(double) 0.5);

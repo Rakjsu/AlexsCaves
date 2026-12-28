@@ -18,15 +18,17 @@
   "criteria": {
     "discover": {
       "conditions": {
-        "player": {
-          "type": "minecraft:entity_properties",
-          "entity": "this",
-          "predicate": {
-            "minecraft:location": {
-              "biomes": "alexscaves:primordial_caves"
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "minecraft:location": {
+                "biomes": "alexscaves:primordial_caves"
+              }
             }
           }
-        }
+        ]
       },
       "trigger": "minecraft:location"
     }

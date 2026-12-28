@@ -83,15 +83,6 @@ public class RecordedGeometry implements VertexConsumer {
     }
 
     @Override
-    public VertexConsumer setUv3(float u, float v) {
-        mark(UV3);
-        int f = floatIndex();
-        floats[f + 5] = u;
-        floats[f + 6] = v;
-        return this;
-    }
-
-    @Override
     public VertexConsumer setNormal(float x, float y, float z) {
         mark(NORMAL);
         int f = floatIndex();
@@ -155,9 +146,6 @@ public class RecordedGeometry implements VertexConsumer {
             }
             if ((elements & LIGHT) != 0) {
                 target.setUv2(ints[i + 3] & 65535, ints[i + 3] >>> 16);
-            }
-            if ((elements & UV3) != 0) {
-                target.setUv3(floats[f + 5], floats[f + 6]);
             }
             if ((elements & NORMAL) != 0) {
                 target.setNormal(floats[f + 7], floats[f + 8], floats[f + 9]);

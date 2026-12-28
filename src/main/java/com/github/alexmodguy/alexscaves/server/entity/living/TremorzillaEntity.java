@@ -46,7 +46,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.control.SmoothSwimmingLookControl;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
@@ -893,7 +892,7 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
         for (BlockPos blockpos : BlockPos.betweenClosed(Mth.floor(center.x - radius), Mth.floor(center.y - radius), Mth.floor(center.z - radius), Mth.floor(center.x + radius), Mth.floor(center.y + radius), Mth.floor(center.z + radius))) {
             BlockState blockstate = this.level().getBlockState(blockpos);
             boolean nuke = blockstate.is(ACBlockRegistry.NUCLEAR_BOMB.get());
-            if (!blockstate.is(ACTagRegistry.NUKE_PROOF) && blockstate.is(BlockTags.BLOCKS_MOTION) && (blockstate.getBlock().getExplosionResistance() <= 15 || nuke) && (square || blockpos.distToCenterSqr(center.x, center.y, center.z) < radius * radius)) {
+            if (!blockstate.is(ACTagRegistry.NUKE_PROOF) && blockstate.blocksMotion() && (blockstate.getBlock().getExplosionResistance() <= 15 || nuke) && (square || blockpos.distToCenterSqr(center.x, center.y, center.z) < radius * radius)) {
                 if (random.nextFloat() <= dropChance && !nuke) {
                     level().destroyBlock(blockpos, true);
                 } else {
@@ -1037,9 +1036,11 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
     }
 
 
+    private final InterpolationHandler interpolation = new LegacyInterpolation(this, this::lerpTo);
+
     @Override
-    protected InterpolationHandler createInterpolationHandler() {
-        return new LegacyInterpolation(this, this::lerpTo);
+    public InterpolationHandler getInterpolation() {
+        return this.interpolation;
     }
 
     public void lerpTo(double x, double y, double z, float yr, float xr, int steps) {

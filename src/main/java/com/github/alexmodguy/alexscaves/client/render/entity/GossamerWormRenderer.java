@@ -26,8 +26,8 @@ public class GossamerWormRenderer extends MobRenderer<GossamerWormEntity, Gossam
         super(renderManagerIn, new GossamerWormModel(), 0.9F);
     }
 
-    public boolean shouldRender(GossamerWormEntity entity, Frustum camera, double x, double y, double z, float partialTicks) {
-        if (super.shouldRender(entity, camera, x, y, z, partialTicks)) {
+    public boolean shouldRender(GossamerWormEntity entity, Frustum camera, double x, double y, double z) {
+        if (super.shouldRender(entity, camera, x, y, z)) {
             return true;
         } else {
             for (PartEntity part : entity.getParts()) {
@@ -48,7 +48,7 @@ public class GossamerWormRenderer extends MobRenderer<GossamerWormEntity, Gossam
     protected RenderType getRenderType(GossamerWormEntity gossamerWorm, boolean normal, boolean translucent, boolean outline) {
         Identifier resourcelocation = this.getTextureLocation(gossamerWorm);
         if (translucent) {
-            return RenderTypes.entityTranslucentCull(resourcelocation);
+            return ACRenderTypes.entityTranslucentCull(resourcelocation);
         } else if (normal) {
             return sepia ? ACRenderTypes.getBookWidget(resourcelocation, true) : ACRenderTypes.getGhostly(resourcelocation);
         } else {

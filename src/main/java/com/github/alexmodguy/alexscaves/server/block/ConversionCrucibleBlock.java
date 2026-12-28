@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import com.mojang.serialization.MapCodec;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.ACBlockEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.ConversionCrucibleBlockEntity;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.CopperValveBlockEntity;
@@ -32,6 +33,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 public class ConversionCrucibleBlock extends BaseEntityBlock {
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return MapCodec.unit(this);
+    }
 
     private static final VoxelShape INSIDE = box(3.0D, 3.0D, 3.0D, 13.0D, 16.0D, 13.0D);
     private static final VoxelShape SHAPE = Shapes.join(Shapes.block(), Shapes.or(

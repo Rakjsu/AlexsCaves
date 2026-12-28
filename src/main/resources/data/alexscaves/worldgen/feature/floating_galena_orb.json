@@ -1,8 +1,0 @@
-{
-  "type": "alexscaves:floating_orb",
-  "orb_made_of": {
-    "id": "alexscaves:galena"
-  },
-  "min_radius": 1,
-  "max_radius": 6
-}

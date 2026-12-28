@@ -5,14 +5,16 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "min": 7,
-              "max": 12,
-              "type": "minecraft:uniform"
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 7,
+                "max": 12,
+                "type": "minecraft:uniform"
+              }
             }
-          },
+          ],
           "name": "alexscaves:pure_darkness",
           "weight": 1
         }

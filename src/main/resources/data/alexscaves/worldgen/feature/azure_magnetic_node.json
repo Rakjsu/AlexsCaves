@@ -1,9 +1,0 @@
-{
-  "type": "alexscaves:magnetic_node",
-  "pillar": {
-    "id": "alexscaves:azure_neodymium_pillar"
-  },
-  "node": {
-    "id": "alexscaves:azure_neodymium_node"
-  }
-}

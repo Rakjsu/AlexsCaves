@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.function.Predicate;
 
-public class ShotGumItem extends Item implements UpdatesStackTags, AlwaysCombinableOnAnvil {
+public class ShotGumItem extends Item implements ClientTickingItem, UpdatesStackTags, AlwaysCombinableOnAnvil {
 
     public static final Predicate<ItemStack> AMMO = (stack) -> {
         return stack.getItem() == ACItemRegistry.GUMBALL_PILE.get().asItem();

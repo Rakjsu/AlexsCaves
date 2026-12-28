@@ -27,14 +27,16 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "min": 2,
-              "max": 5,
-              "type": "minecraft:uniform"
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 2,
+                "max": 5,
+                "type": "minecraft:uniform"
+              }
             }
-          },
+          ],
           "name": "alexscaves:sea_glass_shards",
           "weight": 1
         }
@@ -46,14 +48,16 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "min": 2,
-              "max": 8,
-              "type": "minecraft:uniform"
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 2,
+                "max": 8,
+                "type": "minecraft:uniform"
+              }
             }
-          },
+          ],
           "name": "minecraft:copper_ingot",
           "weight": 1
         }
@@ -65,14 +69,16 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "min": 2,
-              "max": 4,
-              "type": "minecraft:uniform"
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 2,
+                "max": 4,
+                "type": "minecraft:uniform"
+              }
             }
-          },
+          ],
           "name": "alexscaves:scrap_metal",
           "weight": 1
         }

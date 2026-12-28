@@ -195,8 +195,8 @@ public class AmberMonolithBlockEntity extends BlockEntity {
         MobSpawnSettings.SpawnerData spawnerData = getDepopulatedEntitySpawnData(level, this.getBlockPos(), 4 + level.getRandom().nextInt(8), 64, forcedEntityList);
         if (spawnerData != null) {
             spawnType = spawnerData.type();
-            int j = Math.max(spawnerData.count().maxInclusive() - spawnerData.count().minInclusive(), 0);
-            spawnCount = j <= 0 ? spawnerData.count().minInclusive() : level.getRandom().nextInt(j) + spawnerData.count().minInclusive();
+            int j = Math.max(spawnerData.maxCount() - spawnerData.minCount(), 0);
+            spawnCount = j <= 0 ? spawnerData.minCount() : level.getRandom().nextInt(j) + spawnerData.minCount();
         }
         int i = Math.max(1000, AlexsCaves.COMMON_CONFIG.amberMonolithMeanTime.get());
         spawnsMobIn = i / 2 + level.getRandom().nextInt(i);
@@ -218,11 +218,11 @@ public class AmberMonolithBlockEntity extends BlockEntity {
     }
 
     private static MobSpawnSettings.SpawnerData getEntitySpawnSettingsForBiome(Level level, BlockPos pos, List<EntityType<?>> forcedEntityTypes) {
-        MobSpawnSettings mobSettings = level.environmentAttributes().getValue(EnvironmentAttributes.NATURAL_MOB_SPAWNS, pos);
+        MobSpawnSettings mobSettings = level.getBiome(pos).value().getMobSettings();
         if (mobSettings != null) {
-            WeightedList<MobSpawnSettings.SpawnerData> spawnList = mobSettings.getMobsToSpawn(ACEntityRegistry.CAVE_CREATURE);
+            WeightedList<MobSpawnSettings.SpawnerData> spawnList = mobSettings.getMobs(ACEntityRegistry.CAVE_CREATURE);
             if (spawnList.isEmpty()) {
-                spawnList = mobSettings.getMobsToSpawn(MobCategory.CREATURE);
+                spawnList = mobSettings.getMobs(MobCategory.CREATURE);
             }
             if(!forcedEntityTypes.isEmpty()){
                 List<Weighted<MobSpawnSettings.SpawnerData>> matching = new ArrayList<>();

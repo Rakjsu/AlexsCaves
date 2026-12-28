@@ -124,16 +124,16 @@ public class ACArmorRenderProperties implements IClientItemExtensions {
         Model<HumanoidRenderState> armorModel = getArmorModel(itemStack, slot, original);
         if(itemStack.getItem() instanceof DarknessArmorItem){
             submitWithFoil(poseStack, collector, light, itemStack, armorModel, state, RenderTypes.entityTranslucent(DARKNESS_ARMOR));
-            collector.order(3).submitModel(armorModel, state, poseStack, ACRenderTypes.getEyesAlphaEnabled(DARKNESS_ARMOR_GLOW), 240, OverlayTexture.NO_OVERLAY, -1, null, 0);
+            collector.order(3).submitModel(armorModel, state, poseStack, ACRenderTypes.getEyesAlphaEnabled(DARKNESS_ARMOR_GLOW), 240, OverlayTexture.NO_OVERLAY, -1, null, 0, null);
         }else if(itemStack.getItem() instanceof RainbounceBootsItem){
             submitWithFoil(poseStack, collector, 240, itemStack, armorModel, state, ACRenderTypes.getTeslaBulb(RAINBOUNCE_BOOTS));
         }
     }
 
     private static void submitWithFoil(PoseStack poseStack, SubmitNodeCollector collector, int light, ItemStack itemStack, Model<HumanoidRenderState> armorModel, HumanoidRenderState state, RenderType renderType) {
-        collector.order(1).submitModel(armorModel, state, poseStack, renderType, light, OverlayTexture.NO_OVERLAY, -1, null, state.outlineColor);
+        collector.order(1).submitModel(armorModel, state, poseStack, renderType, light, OverlayTexture.NO_OVERLAY, -1, null, state.outlineColor, null);
         if (itemStack.hasFoil()) {
-            collector.order(2).submitModel(armorModel, state, poseStack, RenderTypes.trimmedArmorGlint(), light, OverlayTexture.NO_OVERLAY, -1, null, 0);
+            collector.order(2).submitModel(armorModel, state, poseStack, RenderTypes.armorEntityGlint(), light, OverlayTexture.NO_OVERLAY, -1, null, 0, null);
         }
     }
 

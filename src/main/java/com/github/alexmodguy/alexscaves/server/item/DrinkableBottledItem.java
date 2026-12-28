@@ -1,6 +1,5 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
-import net.minecraft.util.Prediction;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
@@ -31,7 +30,7 @@ public class DrinkableBottledItem extends Item {
             if (livingEntity instanceof Player player && !((Player) livingEntity).getAbilities().instabuild) {
                 ItemStack itemstack = new ItemStack(Items.GLASS_BOTTLE);
                 if (!player.getInventory().add(itemstack)) {
-                    player.drop(itemstack, false, Prediction.PREDICTED);
+                    player.drop(itemstack, false);
                 }
             }
 

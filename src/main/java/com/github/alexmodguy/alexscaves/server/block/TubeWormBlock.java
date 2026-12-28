@@ -161,7 +161,7 @@ public class TubeWormBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     public PushReaction getPistonPushReaction(BlockState blockState) {
-        return PushReaction.POPPED;
+        return PushReaction.DESTROY;
     }
 
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource randomSource) {

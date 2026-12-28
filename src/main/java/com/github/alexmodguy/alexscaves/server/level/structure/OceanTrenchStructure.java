@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.level.structure;
 
+import com.github.alexmodguy.alexscaves.server.misc.CaveBiomeSampler;
 import com.github.alexmodguy.alexscaves.server.level.biome.ACBiomeRegistry;
 import com.github.alexmodguy.alexscaves.server.level.structure.piece.OceanTrenchStructurePiece;
 import com.mojang.serialization.MapCodec;
@@ -34,13 +35,13 @@ public class OceanTrenchStructure extends AbstractCaveGenerationStructure {
         BlockPos center = new BlockPos(i, getGenerateYHeight(context.random(), i, j), j);
         int heightRad = getHeightRadius(context.random(), context.chunkGenerator().getSeaLevel());
         int widthRad = getWidthRadius(context.random());
-        int biomeUp = biomeContinuesInDirectionFor(context.biomeResolver(), Direction.UP, center, heightRad) + getYExpandUp();
-        int biomeDown = biomeContinuesInDirectionFor(context.biomeResolver(), Direction.DOWN, center, heightRad) + getYExpandDown();
+        int biomeUp = biomeContinuesInDirectionFor(CaveBiomeSampler.of(context), Direction.UP, center, heightRad) + getYExpandUp();
+        int biomeDown = biomeContinuesInDirectionFor(CaveBiomeSampler.of(context), Direction.DOWN, center, heightRad) + getYExpandDown();
         BlockPos ground = center.below(biomeDown - 2);
-        int biomeEast = biomeContinuesInDirectionFor(context.biomeResolver(), Direction.EAST, ground, widthRad) + 32;
-        int biomeWest = biomeContinuesInDirectionFor(context.biomeResolver(), Direction.WEST, ground, widthRad) + 32;
-        int biomeNorth = biomeContinuesInDirectionFor(context.biomeResolver(), Direction.NORTH, ground, widthRad) + 32;
-        int biomeSouth = biomeContinuesInDirectionFor(context.biomeResolver(), Direction.SOUTH, ground, widthRad) + 32;
+        int biomeEast = biomeContinuesInDirectionFor(CaveBiomeSampler.of(context), Direction.EAST, ground, widthRad) + 32;
+        int biomeWest = biomeContinuesInDirectionFor(CaveBiomeSampler.of(context), Direction.WEST, ground, widthRad) + 32;
+        int biomeNorth = biomeContinuesInDirectionFor(CaveBiomeSampler.of(context), Direction.NORTH, ground, widthRad) + 32;
+        int biomeSouth = biomeContinuesInDirectionFor(CaveBiomeSampler.of(context), Direction.SOUTH, ground, widthRad) + 32;
         int widthBlocks = (biomeEast + biomeWest + biomeNorth + biomeSouth) / 4;
         int heightBlocks = (biomeUp + biomeDown) / 2;
         int widthChunks = (int) Math.ceil((widthBlocks + 16) / 16F / 2F) + 3;

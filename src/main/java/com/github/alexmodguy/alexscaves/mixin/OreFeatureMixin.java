@@ -1,6 +1,7 @@
 package com.github.alexmodguy.alexscaves.mixin;
 
-import net.minecraft.world.level.levelgen.feature.BlockReplacement;
+import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -52,8 +53,8 @@ public class OreFeatureMixin {
      * Capture the WorldGenLevel at the start of the place method.
      */
     @Inject(method = "place", at = @At("HEAD"))
-    private void ac_captureLevel(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource random, BlockPos origin, CallbackInfoReturnable<Boolean> cir) {
-        alexscaves$currentLevel.set(level);
+    private void ac_captureLevel(FeaturePlaceContext<OreConfiguration> context, CallbackInfoReturnable<Boolean> cir) {
+        alexscaves$currentLevel.set(context.level());
         alexscaves$sectionCache.get().clear(); // Clear cache for each new ore vein
     }
 
@@ -61,7 +62,7 @@ public class OreFeatureMixin {
      * Clear the captured level after place method completes.
      */
     @Inject(method = "place", at = @At("RETURN"))
-    private void ac_clearLevel(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource random, BlockPos origin, CallbackInfoReturnable<Boolean> cir) {
+    private void ac_clearLevel(FeaturePlaceContext<OreConfiguration> context, CallbackInfoReturnable<Boolean> cir) {
         alexscaves$currentLevel.remove();
         alexscaves$sectionCache.get().clear();
     }
@@ -74,20 +75,20 @@ public class OreFeatureMixin {
         method = "doPlace",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/world/level/levelgen/feature/OreFeature;canPlaceOre(Lnet/minecraft/world/level/block/state/BlockState;Ljava/util/function/Function;Lnet/minecraft/util/RandomSource;Lnet/minecraft/world/level/levelgen/feature/BlockReplacement;Lnet/minecraft/core/BlockPos$MutableBlockPos;)Z"
+            target = "Lnet/minecraft/world/level/levelgen/feature/OreFeature;canPlaceOre(Lnet/minecraft/world/level/block/state/BlockState;Ljava/util/function/Function;Lnet/minecraft/util/RandomSource;Lnet/minecraft/world/level/levelgen/feature/configurations/OreConfiguration;Lnet/minecraft/world/level/levelgen/feature/configurations/OreConfiguration$TargetBlockState;Lnet/minecraft/core/BlockPos$MutableBlockPos;)Z"
         )
     )
     private boolean ac_wrapCanPlaceOre(
-        OreFeature feature,
         BlockState orePosState,
         Function<BlockPos, BlockState> adjacentStateAccessor,
         RandomSource random,
-        BlockReplacement targetState,
+        OreConfiguration config,
+        OreConfiguration.TargetBlockState targetState,
         BlockPos.MutableBlockPos orePos,
         Operation<Boolean> original
     ) {
         // First check if the original would allow placement
-        boolean canPlace = original.call(feature, orePosState, adjacentStateAccessor, random, targetState, orePos);
+        boolean canPlace = original.call(orePosState, adjacentStateAccessor, random, config, targetState, orePos);
         
         if (!canPlace) {
             return false;
@@ -140,7 +141,7 @@ public class OreFeatureMixin {
             
             if (structureManager != null) {
                 StructureStart structureStart = structureManager.getStructureWithPieceAt(pos, ACTagRegistry.ORE_PROTECTED);
-                return structureStart != null;
+                return structureStart.isValid();
             }
         } catch (Exception e) {
             // Fail safely - if we can't check, allow ore generation

@@ -16,7 +16,7 @@ public class VesperRenderer extends MobRenderer<VesperEntity, VesperModel> {
     }
 
     @Override
-    protected AABB getBoundingBoxForCulling(VesperEntity entity, float partialTicks) {
+    protected AABB getBoundingBoxForCulling(VesperEntity entity) {
         return entity.getBoundingBoxForCulling();
     }
 

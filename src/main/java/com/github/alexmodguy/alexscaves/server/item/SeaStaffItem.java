@@ -34,7 +34,7 @@ public class SeaStaffItem extends Item {
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack itemstack = player.getItemInHand(hand);
         level.playSound((Player) null, player.getX(), player.getY(), player.getZ(), ACSoundRegistry.SEA_STAFF_CAST.get(), SoundSource.PLAYERS, 0.5F, (level.getRandom().nextFloat() * 0.45F + 0.75F));
-        player.swing(hand, player.getItemInHand(hand).getInteractAnimation(), false);
+        player.swing(hand);
         float seekAmount = ACEnchantmentHelper.getEnchantmentLevel(level, ACEnchantmentRegistry.SOAK_SEEKING, itemstack);
         if (!level.isClientSide()) {
             double dist = 128;

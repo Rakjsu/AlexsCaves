@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.misc;
 
+import net.minecraft.advancements.predicates.entity.EntityPredicate;
+import net.minecraft.advancements.predicates.ContextAwarePredicate;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.advancements.triggers.SimpleCriterionTrigger;
@@ -31,10 +33,10 @@ public class ACAdvancementTrigger extends SimpleCriterionTrigger<ACAdvancementTr
         }
     }
 
-    public static record Instance(Optional<Holder<LootItemCondition>> player) implements SimpleInstance {
+    public static record Instance(Optional<ContextAwarePredicate> player) implements SimpleInstance {
         public static final Codec<Instance> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
-                LootItemCondition.CODEC.optionalFieldOf("player").forGetter(Instance::player)
+                EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(Instance::player)
             ).apply(instance, Instance::new)
         );
 
@@ -43,7 +45,7 @@ public class ACAdvancementTrigger extends SimpleCriterionTrigger<ACAdvancementTr
         }
 
         @Override
-        public Optional<Holder<LootItemCondition>> player() {
+        public Optional<ContextAwarePredicate> player() {
             return this.player;
         }
     }

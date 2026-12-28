@@ -53,8 +53,8 @@ public class CaveLecternRenderer implements BlockEntityRenderer<CaveLecternBlock
         if (state.hasBook) {
             poseStack.pushPose();
             poseStack.translate(0.5D, 1.0625D, 0.5D);
-            poseStack.rotate(Axis.YP.rotationDegrees(-state.yRot));
-            poseStack.rotate(Axis.ZP.rotationDegrees(67.5F));
+            poseStack.mulPose(Axis.YP.rotationDegrees(-state.yRot));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(67.5F));
             poseStack.translate(0.0D, -0.125D, 0.0D);
             this.bookModel.setupAnim(BOOK_STATE);
             submitNodeCollector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(BOOK_PAGE_TEXTURE), (pose, buffer) -> {

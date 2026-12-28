@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves;
 
+import com.github.alexmodguy.alexscaves.server.misc.ACPotPatternRegistry;
 import com.github.alexmodguy.alexscaves.client.ClientProxy;
 import com.github.alexmodguy.alexscaves.lib.CaveLib;
 import com.github.alexmodguy.alexscaves.client.config.ACClientConfig;
@@ -96,7 +97,7 @@ public class AlexsCaves {
     }
 
     public AlexsCaves(IEventBus modEventBus, ModContainer modContainer) {
-        modContainer.registerConfig(ModConfig.Type.LOCAL, COMMON_CONFIG_SPEC, "alexscaves-general.toml");
+        modContainer.registerConfig(ModConfig.Type.COMMON, COMMON_CONFIG_SPEC, "alexscaves-general.toml");
         modContainer.registerConfig(ModConfig.Type.CLIENT, CLIENT_CONFIG_SPEC, "alexscaves-client.toml");
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(this::clientSetup);
@@ -119,6 +120,7 @@ public class AlexsCaves {
         FallBlockTimeData.DEF_REG.register(modEventBus);
         ACPOIRegistry.DEF_REG.register(modEventBus);
         ACFeatureRegistry.DEF_REG.register(modEventBus);
+        ACPotPatternRegistry.DEF_REG.register(modEventBus);
         ACSurfaceRuleConditionRegistry.DEF_REG.register(modEventBus);
         ACCarverRegistry.DEF_REG.register(modEventBus);
         ACSoundRegistry.DEF_REG.register(modEventBus);

@@ -8,41 +8,47 @@
           "children": [
             {
               "type": "minecraft:item",
-              "condition": {
-                "type": "minecraft:match_tool",
-                "predicate": {
-                  "predicates": {
-                    "minecraft:enchantments": [
-                      {
-                        "enchantments": "minecraft:silk_touch",
-                        "levels": {
-                          "min": 1
+              "conditions": [
+                {
+                  "condition": "minecraft:match_tool",
+                  "predicate": {
+                    "predicates": {
+                      "minecraft:enchantments": [
+                        {
+                          "enchantments": "minecraft:silk_touch",
+                          "levels": {
+                            "min": 1
+                          }
                         }
-                      }
-                    ]
+                      ]
+                    }
                   }
                 }
-              },
+              ],
               "name": "alexscaves:muck"
             },
             {
               "type": "minecraft:alternatives",
-              "condition": {
-                "type": "minecraft:survives_explosion"
-              },
+              "conditions": [
+                {
+                  "condition": "minecraft:survives_explosion"
+                }
+              ],
               "children": [
                 {
                   "type": "minecraft:item",
-                  "condition": {
-                    "type": "minecraft:table_bonus",
-                    "chances": [
-                      0.015,
-                      0.035,
-                      0.05,
-                      0.1
-                    ],
-                    "enchantment": "minecraft:fortune"
-                  },
+                  "conditions": [
+                    {
+                      "condition": "minecraft:table_bonus",
+                      "chances": [
+                        0.015,
+                        0.035,
+                        0.05,
+                        0.1
+                      ],
+                      "enchantment": "minecraft:fortune"
+                    }
+                  ],
                   "name": "alexscaves:sea_glass_shards"
                 },
                 {

@@ -4,7 +4,7 @@ import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyE
 import net.neoforged.neoforge.client.event.RegisterItemModelsEvent;
 import com.github.alexmodguy.alexscaves.lib.client.LibClient;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import org.lwjgl.sdl.SDLMouse;
+import org.lwjgl.glfw.GLFW;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.event.ClientEvents;
@@ -604,7 +604,7 @@ public class ClientProxy extends CommonProxy {
         if (minecraft.gui.screen() != null || key.equals(InputConstants.UNKNOWN)) {
             return false;
         }
-        return key.getType() == InputConstants.Type.MOUSE ? (SDLMouse.SDL_GetMouseState(null, null) & 1 << key.getValue() - 1) != 0 : InputConstants.isKeyDown(key.getValue());
+        return key.getType() == InputConstants.Type.MOUSE ? GLFW.glfwGetMouseButton(minecraft.getWindow().handle(), key.getValue()) == GLFW.GLFW_PRESS : InputConstants.isKeyDown(minecraft.getWindow(), key.getValue());
     }
 
     @Override

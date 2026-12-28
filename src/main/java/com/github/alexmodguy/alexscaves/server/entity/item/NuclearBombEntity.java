@@ -160,7 +160,7 @@ public class NuclearBombEntity extends Entity {
     public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
         ItemStack itemStack = player.getItemInHand(hand);
         if (itemStack.is(Items.SHEARS)) {
-            player.swing(hand, itemStack.getInteractAnimation(), false);
+            player.swing(hand);
             this.playSound(ACSoundRegistry.NUCLEAR_BOMB_DEFUSE.get());
             this.remove(RemovalReason.KILLED);
             if (this.level() instanceof ServerLevel serverLevel) {

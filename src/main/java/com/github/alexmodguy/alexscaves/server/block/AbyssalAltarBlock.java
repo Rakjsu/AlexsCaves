@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ScheduledTickAccess;
@@ -40,6 +41,11 @@ import org.jetbrains.annotations.Nullable;
 import java.util.function.ToIntFunction;
 
 public class AbyssalAltarBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return MapCodec.unit(this);
+    }
 
     public static final VoxelShape SHAPE = ACMath.buildShape(
             Block.box(3, 0, 3, 13, 12, 13), Block.box(0, 12, 0, 16, 16, 16)

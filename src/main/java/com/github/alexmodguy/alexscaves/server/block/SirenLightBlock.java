@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.level.block.SoundType;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.ACBlockEntityRegistry;
@@ -37,6 +38,13 @@ import org.jetbrains.annotations.Nullable;
 import java.util.function.ToIntFunction;
 
 public class SirenLightBlock extends BaseEntityBlock {
+
+    public static final MapCodec<SirenLightBlock> CODEC = simpleCodec((properties) -> new SirenLightBlock());
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
+    }
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 

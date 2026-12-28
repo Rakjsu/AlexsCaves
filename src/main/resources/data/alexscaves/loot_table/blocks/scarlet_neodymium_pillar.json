@@ -8,44 +8,50 @@
           "children": [
             {
               "type": "minecraft:item",
-              "condition": {
-                "type": "minecraft:match_tool",
-                "predicate": {
-                  "predicates": {
-                    "minecraft:enchantments": [
-                      {
-                        "enchantments": "minecraft:silk_touch",
-                        "levels": {
-                          "min": 1
+              "conditions": [
+                {
+                  "condition": "minecraft:match_tool",
+                  "predicate": {
+                    "predicates": {
+                      "minecraft:enchantments": [
+                        {
+                          "enchantments": "minecraft:silk_touch",
+                          "levels": {
+                            "min": 1
+                          }
                         }
-                      }
-                    ]
+                      ]
+                    }
                   }
                 }
-              },
+              ],
               "name": "alexscaves:scarlet_neodymium_pillar"
             },
             {
               "type": "minecraft:alternatives",
-              "condition": {
-                "type": "minecraft:survives_explosion"
-              },
+              "conditions": [
+                {
+                  "condition": "minecraft:survives_explosion"
+                }
+              ],
               "children": [
                 {
                   "type": "minecraft:item",
-                  "condition": {
-                    "type": "minecraft:table_bonus",
-                    "chances": [
-                      0.1,
-                      0.14285715,
-                      0.25,
-                      1.0
-                    ],
-                    "enchantment": "minecraft:fortune"
-                  },
-                  "modifier": [
+                  "conditions": [
                     {
-                      "type": "minecraft:set_count",
+                      "condition": "minecraft:table_bonus",
+                      "chances": [
+                        0.1,
+                        0.14285715,
+                        0.25,
+                        1.0
+                      ],
+                      "enchantment": "minecraft:fortune"
+                    }
+                  ],
+                  "functions": [
+                    {
+                      "function": "minecraft:set_count",
                       "count": {
                         "type": "minecraft:uniform",
                         "max": 2,
@@ -53,7 +59,7 @@
                       }
                     },
                     {
-                      "type": "minecraft:limit_count",
+                      "function": "minecraft:limit_count",
                       "limit": {
                         "max": 3,
                         "min": 1

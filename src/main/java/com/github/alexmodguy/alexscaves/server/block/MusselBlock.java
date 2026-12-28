@@ -171,7 +171,7 @@ public class MusselBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     public PushReaction getPistonPushReaction(BlockState blockState) {
-        return PushReaction.POPPED;
+        return PushReaction.DESTROY;
     }
 
 

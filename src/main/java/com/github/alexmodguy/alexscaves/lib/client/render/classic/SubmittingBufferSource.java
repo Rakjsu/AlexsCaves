@@ -1,6 +1,6 @@
 package com.github.alexmodguy.alexscaves.lib.client.render.classic;
 
-import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.blaze3d.PrimitiveTopology;
 import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -56,6 +56,11 @@ public class SubmittingBufferSource implements MultiBufferSource, AutoCloseable 
         types.add(renderType);
         geometries.add(geometry);
         return geometry;
+    }
+
+    /** For enchanted items: whatever is drawn goes to both, the glint over the item. */
+    public VertexConsumer getBufferWithGlint(RenderType renderType, RenderType glint) {
+        return new PairedConsumer(getBuffer(renderType), getBuffer(glint));
     }
 
     /** Call before closing, see {@link RecordedGeometry#keepLightOnBackFaces()}. */

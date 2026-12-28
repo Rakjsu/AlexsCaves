@@ -46,7 +46,7 @@
           "texture": "#1"
         }
       },
-      "shade_direction_override": "up"
+      "shade": false
     }
   ]
 }

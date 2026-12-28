@@ -27,7 +27,7 @@ import net.minecraft.world.level.Level;
 
 import javax.annotation.Nullable;
 
-public class DarknessArmorItem extends Item implements CustomArmorPostRender, KeybindUsingArmor, UpdatesStackTags {
+public class DarknessArmorItem extends Item implements ClientTickingItem, CustomArmorPostRender, KeybindUsingArmor, UpdatesStackTags {
 
     private final ACArmorMaterial acMaterial;
 

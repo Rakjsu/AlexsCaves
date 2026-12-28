@@ -17,15 +17,17 @@
   "criteria": {
     "underground_cabin": {
       "conditions": {
-        "player": {
-          "type": "minecraft:entity_properties",
-          "entity": "this",
-          "predicate": {
-            "minecraft:location": {
-              "structures": "alexscaves:underground_cabin"
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "minecraft:location": {
+                "structures": "alexscaves:underground_cabin"
+              }
             }
           }
-        }
+        ]
       },
       "trigger": "minecraft:location"
     }

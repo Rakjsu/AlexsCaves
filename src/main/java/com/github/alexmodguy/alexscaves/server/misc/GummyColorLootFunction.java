@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.misc;
 
+import java.util.List;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.util.GummyColors;
 import com.github.alexmodguy.alexscaves.server.entity.util.HasGummyColors;
@@ -24,13 +25,13 @@ public class GummyColorLootFunction extends LootItemConditionalFunction {
         commonFields(instance).apply(instance, GummyColorLootFunction::new)
     );
 
-    protected GummyColorLootFunction(Optional<Holder<LootItemCondition>> condition) {
+    protected GummyColorLootFunction(List<LootItemCondition> condition) {
         super(condition);
     }
 
     @Override
     protected ItemStack run(ItemStack stack, @NotNull LootContext context) {
-        if(stack.is(ACTagRegistry.GUMMY_ITEMS) && context.hasParameter(LootContextParams.THIS_ENTITY) && context.getOptional(LootContextParams.THIS_ENTITY) instanceof HasGummyColors hasGummyColors){
+        if(stack.is(ACTagRegistry.GUMMY_ITEMS) && context.hasParameter(LootContextParams.THIS_ENTITY) && context.getOptionalParameter(LootContextParams.THIS_ENTITY) instanceof HasGummyColors hasGummyColors){
             GummyColors color = hasGummyColors.getGummyColor();
             Item replaceItem = stack.getItem();
             if(stack.is(ACItemRegistry.SWEETISH_FISH_RED_BUCKET.get()) || stack.is(ACItemRegistry.SWEETISH_FISH_GREEN_BUCKET.get()) || stack.is(ACItemRegistry.SWEETISH_FISH_YELLOW_BUCKET.get()) || stack.is(ACItemRegistry.SWEETISH_FISH_BLUE_BUCKET.get()) || stack.is(ACItemRegistry.SWEETISH_FISH_PINK_BUCKET.get())){

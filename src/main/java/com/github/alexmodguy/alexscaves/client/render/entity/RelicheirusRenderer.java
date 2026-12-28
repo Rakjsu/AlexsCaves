@@ -24,7 +24,7 @@ public class RelicheirusRenderer extends MobRenderer<RelicheirusEntity, Relichei
     }
 
     @Override
-    protected AABB getBoundingBoxForCulling(RelicheirusEntity entity, float partialTicks) {
+    protected AABB getBoundingBoxForCulling(RelicheirusEntity entity) {
         return entity.getBoundingBoxForCulling();
     }
 

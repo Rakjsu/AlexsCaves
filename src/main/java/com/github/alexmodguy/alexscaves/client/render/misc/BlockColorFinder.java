@@ -65,13 +65,13 @@ public class BlockColorFinder {
         int vMax = image.contents().height();
         for (float i = 0; i < uMax; i++)
             for (float j = 0; j < vMax; j++) {
-                int alpha = image.getPixelARGB(0, (int) i, (int) j) >> 24 & 0xFF;
+                int alpha = image.contents().originalImage.getPixel((int) i, (int) j) >> 24 & 0xFF;
                 if (alpha == 0) {
                     continue;
                 }
-                red += image.getPixelARGB(0, (int) i, (int) j) >> 16 & 0xFF;
-                green += image.getPixelARGB(0, (int) i, (int) j) >> 8 & 0xFF;
-                blue += image.getPixelARGB(0, (int) i, (int) j) >> 0 & 0xFF;
+                red += image.contents().originalImage.getPixel((int) i, (int) j) >> 16 & 0xFF;
+                green += image.contents().originalImage.getPixel((int) i, (int) j) >> 8 & 0xFF;
+                blue += image.contents().originalImage.getPixel((int) i, (int) j) >> 0 & 0xFF;
                 count++;
             }
         //Average color

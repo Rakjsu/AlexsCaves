@@ -87,7 +87,7 @@ public class CaveInfoItem extends Item {
             String biomeStr = biomeResourceKey.identifier().toString();
             CaveBookProgress progress = CaveBookProgress.getCaveBookProgress(player);
             if(progress.unlockNextFor(biomeStr)){
-                player.swing(hand, player.getItemInHand(hand).getInteractAnimation(), false);
+                player.swing(hand);
                 if(!level.isClientSide()){
                     CaveBookProgress.saveCaveBookProgress(progress, player);
                     CaveBookProgress.Subcategory subcategory = progress.getLastUnlockedCategory(biomeStr);

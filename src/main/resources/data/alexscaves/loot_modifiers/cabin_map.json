@@ -2,8 +2,8 @@
   "type": "alexscaves:cabin_map",
   "conditions": [
     {
-      "type": "neoforge:loot_table_id",
-      "loot_table_id": "minecraft:chests/abandoned_mineshaft"
+      "loot_table_id": "minecraft:chests/abandoned_mineshaft",
+      "condition": "neoforge:loot_table_id"
     }
   ]
 }

@@ -21,7 +21,7 @@ public class SubterranodonRenderer extends MobRenderer<SubterranodonEntity, Subt
     }
 
     @Override
-    protected AABB getBoundingBoxForCulling(SubterranodonEntity entity, float partialTicks) {
+    protected AABB getBoundingBoxForCulling(SubterranodonEntity entity) {
         return entity.getBoundingBoxForCulling();
     }
 

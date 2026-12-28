@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.block.SoundType;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import net.minecraft.util.Util;
@@ -14,6 +15,11 @@ import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
 
 public class CavePaintingBlock extends DirectionalBlock {
+
+    @Override
+    protected MapCodec<? extends DirectionalBlock> codec() {
+        return MapCodec.unit(this);
+    }
 
     private static String id = Util.makeDescriptionId("block", Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "cave_painting"));
 

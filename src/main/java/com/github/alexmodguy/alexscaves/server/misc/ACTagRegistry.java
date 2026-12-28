@@ -98,7 +98,6 @@ public class ACTagRegistry {
     public static final TagKey<DamageType> DEEP_ONE_IGNORES = registerDamageTypeTag("deep_one_ignores");
     public static final TagKey<Fluid> DOES_NOT_FLOW_INTO_WATERLOGGABLE_BLOCKS = registerFluidTag("does_not_flow_into_waterloggable_blocks");
 
-    public static final TagKey<Feature> ABSENT_OVER_ABYSSAL_CHASM = TagKey.create(Registries.FEATURE, Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "absent_over_abyssal_chasm"));
 
     private static TagKey<EntityType<?>> registerEntityTag(String name) {
         return TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(AlexsCaves.MODID, name));

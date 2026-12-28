@@ -307,7 +307,7 @@ public class CaveMapRenderer {
             }
             poseStack.translate(0.0F + (float) label.x() - (textWidth * textScale) / 2.0F, (float) label.y(), -0.025F);
             poseStack.scale(textScale, textScale, -1.0F);
-            poseStack.rotate(Axis.ZP.rotationDegrees(label.rotation()));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(label.rotation()));
             poseStack.pushPose();
             poseStack.scale(1.1F, 1.1F, 1.1F);
             float f1 = (float) (-textWidth / 4);
@@ -342,7 +342,7 @@ public class CaveMapRenderer {
             double renderPlayerZ = Math.clamp( playerZ + 64.0F, 0, 128);
             poseStack.translate(renderPlayerX, renderPlayerZ, -0.05F);
             poseStack.pushPose();
-            poseStack.rotate(Axis.ZP.rotationDegrees((float) Minecraft.getInstance().player.getYRot() + 180));
+            poseStack.mulPose(Axis.ZP.rotationDegrees((float) Minecraft.getInstance().player.getYRot() + 180));
             renderDetail(multiBufferSource.getBuffer(CAVE_MAP_PLAYER_TEXTURE), poseStack, 3, light, 4);
             poseStack.popPose();
             poseStack.popPose();

@@ -5,166 +5,192 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_custom_data",
-            "tag": "{\"CaveBiome\": \"alexscaves:primordial_caves\"}"
-          },
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": "{\"CaveBiome\": \"alexscaves:primordial_caves\"}"
+            }
+          ],
           "name": "alexscaves:cave_tablet",
           "weight": 10
         },
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "min": 1,
-              "max": 3,
-              "type": "minecraft:uniform"
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 1,
+                "max": 3,
+                "type": "minecraft:uniform"
+              }
             }
-          },
+          ],
           "name": "minecraft:bone",
           "weight": 30
         },
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "min": 1,
-              "max": 3,
-              "type": "minecraft:uniform"
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 1,
+                "max": 3,
+                "type": "minecraft:uniform"
+              }
             }
-          },
+          ],
           "name": "minecraft:bowl",
           "weight": 20
         },
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "min": 2,
-              "max": 6,
-              "type": "minecraft:uniform"
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 2,
+                "max": 6,
+                "type": "minecraft:uniform"
+              }
             }
-          },
+          ],
           "name": "alexscaves:limestone_spear",
           "weight": 30
         },
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "min": 3,
-              "max": 6,
-              "type": "minecraft:uniform"
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 3,
+                "max": 6,
+                "type": "minecraft:uniform"
+              }
             }
-          },
+          ],
           "name": "minecraft:charcoal",
           "weight": 40
         },
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "min": 1,
-              "max": 2,
-              "type": "minecraft:uniform"
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 1,
+                "max": 2,
+                "type": "minecraft:uniform"
+              }
             }
-          },
+          ],
           "name": "minecraft:flint",
           "weight": 20
         },
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "min": 1,
-              "max": 2,
-              "type": "minecraft:uniform"
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 1,
+                "max": 2,
+                "type": "minecraft:uniform"
+              }
             }
-          },
+          ],
           "name": "alexscaves:amber",
           "weight": 20
         },
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "min": 1,
-              "max": 2,
-              "type": "minecraft:uniform"
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 1,
+                "max": 2,
+                "type": "minecraft:uniform"
+              }
             }
-          },
+          ],
           "name": "alexscaves:tough_hide",
           "weight": 21
         },
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "min": 1,
-              "max": 2,
-              "type": "minecraft:uniform"
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 1,
+                "max": 2,
+                "type": "minecraft:uniform"
+              }
             }
-          },
+          ],
           "name": "alexscaves:dinosaur_pottery_sherd",
           "weight": 5
         },
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "min": 1,
-              "max": 2,
-              "type": "minecraft:uniform"
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 1,
+                "max": 2,
+                "type": "minecraft:uniform"
+              }
             }
-          },
+          ],
           "name": "alexscaves:footprint_pottery_sherd",
           "weight": 5
         },
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "min": 1,
-              "max": 2,
-              "type": "minecraft:uniform"
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 1,
+                "max": 2,
+                "type": "minecraft:uniform"
+              }
             }
-          },
+          ],
           "name": "alexscaves:fiddlehead",
           "weight": 15
         },
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "min": 1,
-              "max": 10,
-              "type": "minecraft:uniform"
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 1,
+                "max": 10,
+                "type": "minecraft:uniform"
+              }
             }
-          },
+          ],
           "name": "alexscaves:dinosaur_nugget",
           "weight": 20
         },
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "min": 1,
-              "max": 10,
-              "type": "minecraft:uniform"
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 1,
+                "max": 10,
+                "type": "minecraft:uniform"
+              }
             }
-          },
+          ],
           "name": "alexscaves:pine_nuts",
           "weight": 20
         },

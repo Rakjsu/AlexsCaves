@@ -247,9 +247,11 @@ public class WaveEntity extends Entity {
         return super.getDimensions(pose).scale(this.getWaveScale());
     }
 
+    private final InterpolationHandler interpolation = new LegacyInterpolation(this, this::lerpTo);
+
     @Override
-    protected InterpolationHandler createInterpolationHandler() {
-        return new LegacyInterpolation(this, this::lerpTo);
+    public InterpolationHandler getInterpolation() {
+        return this.interpolation;
     }
 
     public void lerpTo(double x, double y, double z, float yr, float xr, int steps) {

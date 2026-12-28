@@ -63,7 +63,7 @@ public class ProtonParticle extends MagneticOrbitParticle {
             quaternion.mul(Axis.ZP.rotation(f3));
         }
 
-        VertexConsumer vertexconsumer = source.getBuffer(RenderTypes.entityTranslucentCull(getTexture()));
+        VertexConsumer vertexconsumer = source.getBuffer(ACRenderTypes.entityTranslucentCull(getTexture()));
 
         Vector3f vector3f1 = new Vector3f(-1.0F, -1.0F, 0.0F);
         vector3f1.rotate(quaternion);

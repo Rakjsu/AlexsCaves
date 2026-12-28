@@ -49,7 +49,7 @@ public class FerrouslimeRenderer extends EntityRenderer<FerrouslimeEntity> imple
             }
             poseStack.pushPose();
             poseStack.translate(vec3.x + orbitDist * Math.sin(i + ageInTicks * 0.05F), vec3.y + orbitDist * Math.sin(2 + i + ageInTicks * 0.1F), vec3.z + orbitDist * Math.cos(i + ageInTicks * 0.035F));
-            poseStack.rotate(Axis.YP.rotationDegrees(180 - bodyYaw));
+            poseStack.mulPose(Axis.YP.rotationDegrees(180 - bodyYaw));
             renderHead(entity, partialTicks, poseStack, source, light);
             poseStack.popPose();
         }
@@ -75,7 +75,7 @@ public class FerrouslimeRenderer extends EntityRenderer<FerrouslimeEntity> imple
         float headYaw = Mth.rotLerp(partialTicks, entity.yHeadRotO, entity.yHeadRot) - bodyYaw;
         float headPitch = Mth.rotLerp(partialTicks, entity.xRotO, entity.getXRot());
         poseStack.pushPose();
-        poseStack.rotate(Axis.ZP.rotationDegrees(180));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(180));
         FERROUSLIME_MODEL.setupAnim(entity, 0, 0, entity.tickCount + partialTicks, headYaw, headPitch);
         RenderType renderType = getHeadRenderType(entity);
         if (renderType != null) {
@@ -94,7 +94,7 @@ public class FerrouslimeRenderer extends EntityRenderer<FerrouslimeEntity> imple
         if (!entity.isInvisible()) {
             return sepia ? ACRenderTypes.getBookWidget(TEXTURE, true) : RenderTypes.entityCutout(TEXTURE);
         } else if (!entity.isInvisibleTo(minecraft.player)) {
-            return RenderTypes.entityTranslucentCull(TEXTURE);
+            return ACRenderTypes.entityTranslucentCull(TEXTURE);
         } else {
             return minecraft.shouldEntityAppearGlowing(entity) ? RenderTypes.outline(TEXTURE) : null;
         }
@@ -105,9 +105,9 @@ public class FerrouslimeRenderer extends EntityRenderer<FerrouslimeEntity> imple
         if (length > 0) {
             for (int i = 0; i < 8; i++) {
                 poseStack.pushPose();
-                poseStack.rotate(Axis.YP.rotationDegrees(i * 45));
-                poseStack.rotate(Axis.XP.rotationDegrees(20 * (float) Math.sin(i * 2.3F + (entity.tickCount + partialTicks) * 0.4F)));
-                poseStack.rotate(Axis.ZP.rotationDegrees(20 * (float) Math.sin(i * 2.3F + (entity.tickCount + partialTicks) * 0.4F)));
+                poseStack.mulPose(Axis.YP.rotationDegrees(i * 45));
+                poseStack.mulPose(Axis.XP.rotationDegrees(20 * (float) Math.sin(i * 2.3F + (entity.tickCount + partialTicks) * 0.4F)));
+                poseStack.mulPose(Axis.ZP.rotationDegrees(20 * (float) Math.sin(i * 2.3F + (entity.tickCount + partialTicks) * 0.4F)));
                 Matrix4f cubeAt = poseStack.last().pose();
                 Matrix3f matrix3f = poseStack.last().normal();
                 this.spikeCubeFace(entity, cubeAt, matrix3f, consumer, size * 0.25F, length, size * 0.25F, packedLight);

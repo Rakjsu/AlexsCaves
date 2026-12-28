@@ -16,15 +16,17 @@
   "criteria": {
     "ride_a_boat_with_a_goat": {
       "conditions": {
-        "player": {
-          "type": "minecraft:entity_properties",
-          "entity": "this",
-          "predicate": {
-            "minecraft:vehicle": {
-              "minecraft:entity_type": "alexscaves:nuclear_bomb"
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "minecraft:vehicle": {
+                "minecraft:entity_type": "alexscaves:nuclear_bomb"
+              }
             }
           }
-        }
+        ]
       },
       "trigger": "minecraft:started_riding"
     }

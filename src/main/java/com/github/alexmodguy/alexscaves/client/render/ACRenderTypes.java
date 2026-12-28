@@ -1,9 +1,10 @@
 package com.github.alexmodguy.alexscaves.client.render;
 
+import net.minecraft.client.renderer.RenderPipelines;
 import com.github.alexmodguy.alexscaves.client.ClientProxy;
 import com.github.alexmodguy.alexscaves.lib.client.shader.PostEffectRegistry;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.blaze3d.textures.FilterMode;
 import net.minecraft.client.renderer.rendertype.LayeringTransform;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -18,6 +19,20 @@ import java.util.function.UnaryOperator;
 
 // one instance per texture: a new one on every call made each mob its own batch
 public class ACRenderTypes {
+
+    // the game only has this one drawing into the item target
+    private static final Function<Identifier, RenderType> ENTITY_TRANSLUCENT_CULL = Util.memoize((Identifier locationIn) ->
+            RenderType.create("entity_translucent_cull", outlined(RenderSetup.builder(RenderPipelines.ENTITY_TRANSLUCENT_CULL))
+                    .withTexture("Sampler0", locationIn)
+                    .useLightmap()
+                    .useOverlay()
+                    .affectsCrumbling()
+                    .sortOnUpload()
+                    .createRenderSetup()));
+
+    public static RenderType entityTranslucentCull(Identifier resourceLocation) {
+        return ENTITY_TRANSLUCENT_CULL.apply(resourceLocation);
+    }
 
     private static final Function<Identifier, RenderType> PARTICLE_TRAIL = Util.memoize((Identifier locationIn) ->
             create("particle_trail", ACInternalShaders.UNLIT_FADE, setup -> outlined(setup)
@@ -277,9 +292,6 @@ public class ACRenderTypes {
 
     private static RenderType create(String name, ACInternalShaders.Pipeline pipeline, UnaryOperator<RenderSetup.RenderSetupBuilder> setup) {
         RenderSetup.RenderSetupBuilder builder = setup.apply(RenderSetup.builder(pipeline.pipeline()));
-        if (pipeline.oitPipelines() != null) {
-            builder.setOitPipelines(pipeline.oitPipelines());
-        }
         return RenderType.create(name, builder.createRenderSetup());
     }
 

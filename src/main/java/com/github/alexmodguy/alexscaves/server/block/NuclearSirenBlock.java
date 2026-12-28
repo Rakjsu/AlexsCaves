@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.level.block.SoundType;
@@ -29,6 +30,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 public class NuclearSirenBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
+
+    public static final MapCodec<NuclearSirenBlock> CODEC = simpleCodec((properties) -> new NuclearSirenBlock());
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
+    }
 
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;

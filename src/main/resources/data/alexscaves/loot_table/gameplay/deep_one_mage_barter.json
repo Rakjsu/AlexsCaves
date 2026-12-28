@@ -5,14 +5,16 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "min": 1,
-              "max": 2,
-              "type": "minecraft:uniform"
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 1,
+                "max": 2,
+                "type": "minecraft:uniform"
+              }
             }
-          },
+          ],
           "name": "minecraft:raw_gold",
           "weight": 10
         },
@@ -33,141 +35,165 @@
         },
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "min": 2,
-              "max": 4,
-              "type": "minecraft:uniform"
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 2,
+                "max": 4,
+                "type": "minecraft:uniform"
+              }
             }
-          },
+          ],
           "name": "minecraft:experience_bottle",
           "weight": 20
         },
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "min": 6,
-              "max": 12,
-              "type": "minecraft:uniform"
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 6,
+                "max": 12,
+                "type": "minecraft:uniform"
+              }
             }
-          },
+          ],
           "name": "minecraft:prismarine_shard",
           "weight": 50
         },
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "min": 6,
-              "max": 12,
-              "type": "minecraft:uniform"
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 6,
+                "max": 12,
+                "type": "minecraft:uniform"
+              }
             }
-          },
+          ],
           "name": "minecraft:prismarine_crystals",
           "weight": 30
         },
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "min": 10,
-              "max": 13,
-              "type": "minecraft:uniform"
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 10,
+                "max": 13,
+                "type": "minecraft:uniform"
+              }
             }
-          },
+          ],
           "name": "minecraft:prismarine",
           "weight": 60
         },
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "min": 5,
-              "max": 10,
-              "type": "minecraft:uniform"
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 5,
+                "max": 10,
+                "type": "minecraft:uniform"
+              }
             }
-          },
+          ],
           "name": "minecraft:dark_prismarine",
           "weight": 25
         },
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "min": 2,
-              "max": 7,
-              "type": "minecraft:uniform"
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 2,
+                "max": 7,
+                "type": "minecraft:uniform"
+              }
             }
-          },
+          ],
           "name": "minecraft:lapis_lazuli",
           "weight": 15
         },
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:enchant_randomly",
-            "options": "minecraft:depth_strider"
-          },
+          "functions": [
+            {
+              "function": "minecraft:enchant_randomly",
+              "options": "minecraft:depth_strider"
+            }
+          ],
           "name": "minecraft:book",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:enchant_randomly",
-            "options": "minecraft:respiration"
-          },
+          "functions": [
+            {
+              "function": "minecraft:enchant_randomly",
+              "options": "minecraft:respiration"
+            }
+          ],
           "name": "minecraft:book",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_potion",
-            "id": "minecraft:water_breathing"
-          },
+          "functions": [
+            {
+              "function": "minecraft:set_potion",
+              "id": "minecraft:water_breathing"
+            }
+          ],
           "name": "minecraft:potion",
           "weight": 20
         },
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_potion",
-            "id": "minecraft:night_vision"
-          },
+          "functions": [
+            {
+              "function": "minecraft:set_potion",
+              "id": "minecraft:night_vision"
+            }
+          ],
           "name": "minecraft:potion",
           "weight": 15
         },
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "min": 2,
-              "max": 5,
-              "type": "minecraft:uniform"
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 2,
+                "max": 5,
+                "type": "minecraft:uniform"
+              }
             }
-          },
+          ],
           "name": "alexscaves:glow_ink_bomb",
           "weight": 24
         },
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "min": 4,
-              "max": 8,
-              "type": "minecraft:uniform"
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 4,
+                "max": 8,
+                "type": "minecraft:uniform"
+              }
             }
-          },
+          ],
           "name": "alexscaves:sea_glass_shards",
           "weight": 3
         }

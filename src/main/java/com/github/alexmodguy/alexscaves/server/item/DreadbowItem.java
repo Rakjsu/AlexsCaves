@@ -40,7 +40,7 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.function.Predicate;
 
-public class DreadbowItem extends ProjectileWeaponItem implements UpdatesStackTags {
+public class DreadbowItem extends ProjectileWeaponItem implements ClientTickingItem, UpdatesStackTags {
 
     public DreadbowItem(Item.Properties properties) {
         super(properties.rarity(ACItemRegistry.getRarityDemonic()).durability(500).enchantable(1));

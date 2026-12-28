@@ -19,9 +19,9 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
-import com.github.alexmodguy.alexscaves.lib.server.generation.feature.Feature;
-import com.github.alexmodguy.alexscaves.lib.server.generation.feature.FeaturePlaceContext;
-import com.github.alexmodguy.alexscaves.lib.server.generation.feature.NoneFeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
@@ -53,7 +53,7 @@ public class LollipopFeature extends Feature<LollipopFeatureConfiguration> {
             BlockPos structurePos = genAt.above(poleHeight);
             Rotation rotation = Rotation.getRandom(randomsource);
             Identifier structureLocation = big ? context.config().bigLollipopTopStructures.get(randomsource.nextInt(context.config().bigLollipopTopStructures.size())) : context.config().smallLollipopTopStructures.get(randomsource.nextInt(context.config().smallLollipopTopStructures.size()));
-            StructureTemplateManager structuretemplatemanager = level.getLevel().getServer().getStructureTemplateManager();
+            StructureTemplateManager structuretemplatemanager = level.getLevel().getServer().getStructureManager();
 
             StructureTemplate structuretemplate = structuretemplatemanager.getOrCreate(structureLocation);
             StructurePlaceSettings structureplacesettings = (new StructurePlaceSettings()).setRotation(rotation).setRandom(randomsource).addProcessor(new LollipopProcessor(randomsource));

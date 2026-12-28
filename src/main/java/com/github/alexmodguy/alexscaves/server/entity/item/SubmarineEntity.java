@@ -291,9 +291,11 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
         }
     }
 
+    private final InterpolationHandler interpolation = new LegacyInterpolation(this, this::lerpTo);
+
     @Override
-    protected InterpolationHandler createInterpolationHandler() {
-        return new LegacyInterpolation(this, this::lerpTo);
+    public InterpolationHandler getInterpolation() {
+        return this.interpolation;
     }
 
     public void lerpTo(double x, double y, double z, float yr, float xr, int steps) {
@@ -473,22 +475,22 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
         } else {
             ItemStack itemStack = player.getItemInHand(hand);
             if (itemStack.is(ItemTags.AXES) && (this.getOxidizationLevel() > 0 || this.isWaxed())) {
-                player.swing(hand, itemStack.getInteractAnimation(), false);
+                player.swing(hand);
                 if (!player.isCreative()) {
                     itemStack.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
                 }
                 if (this.isWaxed()) {
-                    this.playSound(SoundEvents.AXE_WAX_OFF.value(), 1.0F, 1.0F);
+                    this.playSound(SoundEvents.AXE_WAX_OFF, 1.0F, 1.0F);
                     this.setWaxed(false);
                 } else {
                     this.setOxidizationLevel(this.getOxidizationLevel() - 1);
-                    this.playSound(SoundEvents.AXE_SCRAPE.value(), 1.0F, 1.0F);
+                    this.playSound(SoundEvents.AXE_SCRAPE, 1.0F, 1.0F);
                 }
                 this.level().broadcastEntityEvent(this, (byte) 46);
                 this.resetOxidizeTime();
                 return InteractionResult.CONSUME;
             } else if (itemStack.is(Items.HONEYCOMB) && !this.isWaxed()) {
-                player.swing(hand, itemStack.getInteractAnimation(), false);
+                player.swing(hand);
                 if (!player.isCreative()) {
                     itemStack.shrink(1);
                 }
@@ -497,7 +499,7 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
                 this.level().broadcastEntityEvent(this, (byte) 45);
                 return InteractionResult.CONSUME;
             } else if (itemStack.is(Items.COPPER_INGOT) && this.getDamageLevel() > 0) {
-                player.swing(hand, itemStack.getInteractAnimation(), false);
+                player.swing(hand);
                 if (!player.isCreative()) {
                     itemStack.shrink(1);
                 }

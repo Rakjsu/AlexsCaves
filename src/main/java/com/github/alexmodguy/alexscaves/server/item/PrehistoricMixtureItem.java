@@ -5,7 +5,6 @@ import net.minecraft.world.item.consume_effects.ConsumeEffect;
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.util.Prediction;
 import com.github.alexmodguy.alexscaves.server.entity.living.VallumraptorEntity;
 import com.github.alexmodguy.alexscaves.server.entity.living.DinosaurEntity;
 import com.github.alexmodguy.alexscaves.server.entity.living.RelicheirusEntity;
@@ -56,7 +55,7 @@ public class PrehistoricMixtureItem extends ACBowlFoodItem {
             if (!player.isCreative()) {
                 itemStack.shrink(1);
                 if (!player.addItem(new ItemStack(Items.BOWL))) {
-                    player.drop(new ItemStack(Items.BOWL), true, Prediction.PREDICTED);
+                    player.drop(new ItemStack(Items.BOWL), true);
                 }
             }
             return InteractionResult.SUCCESS;

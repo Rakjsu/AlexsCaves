@@ -49,7 +49,7 @@ public class CandyCaneHookItem extends Item {
 
                 player.awardStat(Stats.ITEM_USED.get(this));
                 player.gameEvent(GameEvent.ITEM_INTERACT_START);
-                player.swing(hand, player.getItemInHand(hand).getInteractAnimation(), false);
+                player.swing(hand);
                 return InteractionResult.CONSUME;
             } else if(!(player.getRootVehicle() instanceof GumWormSegmentEntity) && !(itemStackOpposite.is(this) && !isActive(itemStackOpposite))){
                 if (isActive(itemstack)) {

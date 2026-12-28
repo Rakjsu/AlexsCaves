@@ -267,7 +267,7 @@
           "cullface": "east"
         }
       },
-      "shade_direction_override": "up"
+      "shade": false
     },
     {
       "from": [
@@ -331,7 +331,7 @@
           "cullface": "east"
         }
       },
-      "shade_direction_override": "up"
+      "shade": false
     },
     {
       "from": [
@@ -385,7 +385,7 @@
           "cullface": "west"
         }
       },
-      "shade_direction_override": "up"
+      "shade": false
     }
   ]
 }

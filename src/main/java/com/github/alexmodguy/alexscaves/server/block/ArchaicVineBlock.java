@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -14,6 +15,11 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class ArchaicVineBlock extends GrowingPlantHeadBlock {
+
+    @Override
+    protected MapCodec<? extends GrowingPlantHeadBlock> codec() {
+        return MapCodec.unit(this);
+    }
     protected static final VoxelShape SHAPE = Block.box(4.0D, 9.0D, 4.0D, 12.0D, 16.0D, 12.0D);
 
     public ArchaicVineBlock() {

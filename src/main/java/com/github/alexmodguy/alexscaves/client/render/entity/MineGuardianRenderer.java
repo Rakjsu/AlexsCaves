@@ -67,13 +67,13 @@ public class MineGuardianRenderer extends MobRenderer<MineGuardianEntity, MineGu
             float extraX = (float) (scanProgress * (Math.sin(ticks * 0.1F) * 3));
             poseStack.pushPose();
             poseStack.translate(0, 0.5F, 0);
-            poseStack.rotate(Axis.YN.rotationDegrees(bodyYaw));
+            poseStack.mulPose(Axis.YN.rotationDegrees(bodyYaw));
             poseStack.translate(extraX * 0.5F / 16F, 0.25F, 0.75F);
-            poseStack.rotate(Axis.YP.rotationDegrees((float) (Math.sin(ticks * 0.1F) * 32 * scanProgress)));
+            poseStack.mulPose(Axis.YP.rotationDegrees((float) (Math.sin(ticks * 0.1F) * 32 * scanProgress)));
             model.translateToEye(poseStack);
             poseStack.pushPose();
-            poseStack.rotate(Axis.XP.rotationDegrees(90));
-            poseStack.rotate(Axis.YP.rotationDegrees(90));
+            poseStack.mulPose(Axis.XP.rotationDegrees(90));
+            poseStack.mulPose(Axis.YP.rotationDegrees(90));
             poseStack.translate(0F, -0.5F, 0F);
             PoseStack.Pose posestack$pose = poseStack.last();
             Matrix4f matrix4f1 = posestack$pose.pose();

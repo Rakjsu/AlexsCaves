@@ -4,8 +4,8 @@
   "replace": false,
   "conditions": [
     {
-      "type": "neoforge:loot_table_id",
-      "loot_table_id": "minecraft:chests/woodland_mansion"
+      "loot_table_id": "minecraft:chests/woodland_mansion",
+      "condition": "neoforge:loot_table_id"
     }
   ]
 }

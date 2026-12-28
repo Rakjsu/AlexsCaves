@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.LevelReader;
@@ -38,6 +39,13 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
 public class GeothermalVentBlock extends BaseEntityBlock {
+
+    public static final MapCodec<GeothermalVentBlock> CODEC = simpleCodec((properties) -> new GeothermalVentBlock());
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
+    }
 
     public static final IntegerProperty SMOKE_TYPE = IntegerProperty.create("smoke_type", 0, 3);
     public static final BooleanProperty SPAWNING_PARTICLES = BooleanProperty.create("spawning_particles");
@@ -90,7 +98,7 @@ public class GeothermalVentBlock extends BaseEntityBlock {
         if (heldItem.is(Items.GLASS_BOTTLE) && blockState.getValue(SMOKE_TYPE) == 3 && blockState.getValue(SPAWNING_PARTICLES)) {
             ItemStack bottle = new ItemStack(ACItemRegistry.RADON_BOTTLE.get());
             if (!player.addItem(bottle)) {
-                player.drop(bottle, false, net.minecraft.util.Prediction.PREDICTED);
+                player.drop(bottle, false);
             }
             if (!player.isCreative()) {
                 heldItem.shrink(1);

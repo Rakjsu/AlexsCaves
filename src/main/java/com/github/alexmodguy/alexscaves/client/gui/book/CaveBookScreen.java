@@ -267,9 +267,9 @@ public class CaveBookScreen extends Screen {
         float mouseLeanY = (mouseY - j) / (float) bookScale;
         poseStack.pushPose();
         poseStack.translate(invOpenGuiAmount * i * 0.5F, 6 + 15 * pageFlipBump, 100.0F);
-        poseStack.rotate(Axis.XP.rotationDegrees(90F));
-        poseStack.rotate(Axis.ZN.rotationDegrees(180));
-        poseStack.rotate(Axis.YN.rotationDegrees(50 * invOpenGuiAmount));
+        poseStack.mulPose(Axis.XP.rotationDegrees(90F));
+        poseStack.mulPose(Axis.ZN.rotationDegrees(180));
+        poseStack.mulPose(Axis.YN.rotationDegrees(50 * invOpenGuiAmount));
         poseStack.scale(bookScale, bookScale, bookScale);
         poseStack.pushPose();
         BOOK_MODEL.setupAnim(null, openBookAmount, pageAngle, pageUp, -20 * (openBookAmount) - 10 * pageFlipBump, 0);
@@ -277,7 +277,7 @@ public class CaveBookScreen extends Screen {
         RecordedGeometry book = new RecordedGeometry();
         BOOK_MODEL.renderToBuffer(poseStack, book, 240, OverlayTexture.NO_OVERLAY, -1);
         // before everything else, or the text would be drawn first and the pages would cover it
-        collector.order(-1).submitCustomGeometry(new PoseStack(), NeoForgeRenderTypes.getEntityUnlitTranslucent(BOOK_TEXTURE), (pose, buffer) -> book.replay(buffer));
+        collector.order(-1).submitCustomGeometry(new PoseStack(), NeoForgeRenderTypes.getUnlitTranslucent(BOOK_TEXTURE), (pose, buffer) -> book.replay(buffer));
         try (SubmittingBufferSource bufferSource = new SubmittingBufferSource(collector)) {
             renderBookContents(poseStack, bufferSource, mouseX, mouseY, partialTick);
         }
@@ -333,10 +333,10 @@ public class CaveBookScreen extends Screen {
         }
         poseStack.translate(0.75F, 0, 0.4F);
         poseStack.scale(0.005F, 0.005F, 0.005F);
-        poseStack.rotate(Axis.XP.rotationDegrees(90F));
-        poseStack.rotate(Axis.ZP.rotationDegrees(180F));
+        poseStack.mulPose(Axis.XP.rotationDegrees(90F));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(180F));
         if (kind == 3) {
-            poseStack.rotate(Axis.YP.rotationDegrees(180F));
+            poseStack.mulPose(Axis.YP.rotationDegrees(180F));
         }
         poseStack.scale(1F, 1F, 0.01F);
         contents.renderPage(this, poseStack, bufferSource, mouseX, mouseY, partialTick, kind >= 2);

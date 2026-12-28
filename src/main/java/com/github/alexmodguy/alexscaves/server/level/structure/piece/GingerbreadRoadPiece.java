@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.level.structure.piece;
 
+import net.minecraft.world.level.levelgen.structure.StructurePieceAccessor;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACMath;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
@@ -116,7 +117,7 @@ public class GingerbreadRoadPiece extends StructurePiece {
 
 
     @Override
-    public void addChildren(StructurePiece startPiece, StructurePiecesBuilder piecesBuilder, RandomSource randomSource) {
+    public void addChildren(StructurePiece startPiece, StructurePieceAccessor piecesBuilder, RandomSource randomSource) {
         if(startPiece instanceof GingerbreadRoadPiece startRoadPiece && branchesLeft > 0){
             for(int childrenIndex = 0; childrenIndex < this.branchesLeft; childrenIndex++){
                 Direction childDir = selectAnyOther(randomSource, true);

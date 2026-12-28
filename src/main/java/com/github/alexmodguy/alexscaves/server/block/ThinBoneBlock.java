@@ -112,7 +112,7 @@ public class ThinBoneBlock extends RotatedPillarBlock implements SimpleWaterlogg
     }
 
     public PushReaction getPistonPushReaction(BlockState blockState) {
-        return PushReaction.POPPED;
+        return PushReaction.DESTROY;
     }
 
 }

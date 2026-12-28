@@ -87,12 +87,12 @@ public class MagnetronRenderer extends MobRenderer<MagnetronEntity, MagnetronMod
                     }
                     if (blockstate.hasProperty(HorizontalDirectionalBlock.FACING)) {
                         poseStack.translate(0.5D, 0.5D, 0.5D);
-                        poseStack.rotate(Axis.YP.rotationDegrees(-blockstate.getValue(HorizontalDirectionalBlock.FACING).toYRot()));
+                        poseStack.mulPose(Axis.YP.rotationDegrees(-blockstate.getValue(HorizontalDirectionalBlock.FACING).toYRot()));
                         poseStack.translate(-0.5D, -0.5D, -0.5D);
                     }
                     if (blockstate.is(ACTagRegistry.MAGNETRON_WEAPONS) && part.getJoint() == MagnetronJoint.HAND) {
                         poseStack.translate(0.5D, 0.5D, 0.5D);
-                        poseStack.rotate(Axis.YP.rotationDegrees(-yaw));
+                        poseStack.mulPose(Axis.YP.rotationDegrees(-yaw));
                         float poseProgress = entityIn.getAttackPoseProgress(1.0F);
                         float priorPoseProgress = 1F - poseProgress;
                         rotateHandFor(poseStack, part, entityIn.getAttackPose(), poseProgress);
@@ -168,7 +168,7 @@ public class MagnetronRenderer extends MobRenderer<MagnetronEntity, MagnetronMod
 
     private void rotateHandFor(PoseStack poseStack, MagnetronPartEntity part, MagnetronEntity.AttackPose attackPose, float poseProgress) {
         if (attackPose.isRotatedJoint(part.getJoint(), part.left)) {
-            poseStack.rotate(Axis.XN.rotationDegrees(90 * poseProgress));
+            poseStack.mulPose(Axis.XN.rotationDegrees(90 * poseProgress));
         }
     }
 
@@ -209,7 +209,7 @@ public class MagnetronRenderer extends MobRenderer<MagnetronEntity, MagnetronMod
     }
 
     @Override
-    protected AABB getBoundingBoxForCulling(MagnetronEntity entity, float partialTicks) {
+    protected AABB getBoundingBoxForCulling(MagnetronEntity entity) {
         return entity.getBoundingBoxForCulling();
     }
 

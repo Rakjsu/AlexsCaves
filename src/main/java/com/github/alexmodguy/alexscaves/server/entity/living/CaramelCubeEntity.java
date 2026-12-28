@@ -321,7 +321,7 @@ public class CaramelCubeEntity extends Monster implements PossessedByLicowitch {
                     }
                     slime.setCustomName(component);
                     slime.setNoAi(flag);
-                    slime.setPermanentlyInvulnerable(this.isPermanentlyInvulnerable());
+                    slime.setInvulnerable(this.isInvulnerable());
                     slime.setSlimeSize(j, true);
                     slime.snapTo(this.getX() + (double) f1, this.getY() + 0.5D, this.getZ() + (double) f2, this.random.nextFloat() * 360.0F, 0.0F);
                     this.level().addFreshEntity(slime);

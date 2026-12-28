@@ -15,9 +15,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.block.state.properties.StairsShape;
-import com.github.alexmodguy.alexscaves.lib.server.generation.feature.Feature;
-import com.github.alexmodguy.alexscaves.lib.server.generation.feature.FeaturePlaceContext;
-import com.github.alexmodguy.alexscaves.lib.server.generation.feature.NoneFeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 public class CeilingFrostmintFeature extends Feature<NoneFeatureConfiguration> {
 

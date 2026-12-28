@@ -684,7 +684,7 @@ public class GummyBearEntity extends Animal implements IDancesToJukebox, IAnimat
                 this.digestEffect(potionContents);
                 this.usePlayerItem(player, hand, itemstack);
                 if (!player.getAbilities().instabuild) {
-                    player.getInventory().placeItemBackInInventory(new ItemStack(Items.GLASS_BOTTLE), net.minecraft.util.Prediction.PREDICTED);
+                    player.getInventory().placeItemBackInInventory(new ItemStack(Items.GLASS_BOTTLE));
                 }
                 this.sleepFor = 24000 * (2 + random.nextInt(2));
                 this.jellybeansToMake = random.nextInt(2) + 3;

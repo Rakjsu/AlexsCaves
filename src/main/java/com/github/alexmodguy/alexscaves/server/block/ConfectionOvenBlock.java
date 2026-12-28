@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.redstone.Orientation;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.ACBlockEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.ConfectionOvenBlockEntity;
@@ -26,6 +27,11 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 public class ConfectionOvenBlock extends BaseEntityBlock {
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return MapCodec.unit(this);
+    }
     public static final EnumProperty<Direction> FACING = DirectionalBlock.FACING;
     public static final IntegerProperty COOKSTATE = IntegerProperty.create("cookstate", 0, 2);
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;

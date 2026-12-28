@@ -44,7 +44,7 @@ public class RaycatRenderer extends MobRenderer<RaycatEntity, RaycatModel> imple
     protected RenderType getRenderType(RaycatEntity raycatEntity, boolean normal, boolean translucent, boolean outline) {
         Identifier resourcelocation = this.getTextureLocation(raycatEntity);
         if (translucent) {
-            return RenderTypes.entityTranslucentCull(resourcelocation);
+            return ACRenderTypes.entityTranslucentCull(resourcelocation);
         } else if (normal) {
             return sepia ? null : AlexsCaves.CLIENT_CONFIG.radiationGlowEffect.get() ? ACRenderTypes.getRadiationGlow(resourcelocation) : RenderTypes.entityTranslucent(resourcelocation);
         } else {
@@ -79,11 +79,11 @@ public class RaycatRenderer extends MobRenderer<RaycatEntity, RaycatModel> imple
             float width = absorbAmount * 0.8F;
             poseStack.pushPose();
             poseStack.translate(0, entityIn.getBbHeight() * 0.5F, 0);
-            poseStack.rotate(Axis.XP.rotationDegrees(xRot));
-            poseStack.rotate(Axis.YP.rotationDegrees(yRot - 90));
+            poseStack.mulPose(Axis.XP.rotationDegrees(xRot));
+            poseStack.mulPose(Axis.YP.rotationDegrees(yRot - 90));
             poseStack.pushPose();
-            poseStack.rotate(Axis.XN.rotationDegrees(90));
-            poseStack.rotate(Axis.ZN.rotationDegrees(90));
+            poseStack.mulPose(Axis.XN.rotationDegrees(90));
+            poseStack.mulPose(Axis.ZN.rotationDegrees(90));
             PoseStack.Pose posestack$pose = poseStack.last();
             Matrix4f matrix4f1 = posestack$pose.pose();
             VertexConsumer lightConsumer = bufferIn.getBuffer(ACRenderTypes.getNucleeperLights());

@@ -46,8 +46,8 @@ public class QuarrySmasherRenderer extends EntityRenderer<QuarrySmasherEntity> {
         super(renderManagerIn);
     }
 
-    public boolean shouldRender(QuarrySmasherEntity entity, Frustum camera, double x, double y, double z, float partialTicks) {
-        if (super.shouldRender(entity, camera, x, y, z, partialTicks)) {
+    public boolean shouldRender(QuarrySmasherEntity entity, Frustum camera, double x, double y, double z) {
+        if (super.shouldRender(entity, camera, x, y, z)) {
             return true;
         } else {
             for (PartEntity part : entity.getParts()) {
@@ -66,7 +66,7 @@ public class QuarrySmasherRenderer extends EntityRenderer<QuarrySmasherEntity> {
 
         poseStack.pushPose();
         poseStack.translate(0.0D, (double) 1.5F, 0.0D);
-        poseStack.rotate(Axis.XP.rotationDegrees(180));
+        poseStack.mulPose(Axis.XP.rotationDegrees(180));
         QUARRY_SMASHER_MODEL.setupAnim(entity, 0.0F, 0.0F, ageInTicks, 0.0F, 0.0F);
         VertexConsumer textureVertexConsumer = bufferIn.getBuffer(RenderTypes.entityCutout(TEXTURE));
         QUARRY_SMASHER_MODEL.renderToBuffer(poseStack, textureVertexConsumer, packedLightIn, OverlayTexture.NO_OVERLAY, -1);
@@ -124,7 +124,7 @@ public class QuarrySmasherRenderer extends EntityRenderer<QuarrySmasherEntity> {
             poseStack.pushPose();
             poseStack.translate(boundroidTop.x, boundroidTop.y, boundroidTop.z);
             poseStack.translate(0.0D, (double) 1.5F, 0.0D);
-            poseStack.rotate(Axis.XP.rotationDegrees(180));
+            poseStack.mulPose(Axis.XP.rotationDegrees(180));
             BOUNDROID_MODEL.animateForQuarry(ageInTicks, Math.max(headStill, inactive));
             VertexConsumer boundroidVertexConsumer = bufferIn.getBuffer(RenderTypes.entityCutout(TEXTURE_BOUNDROID));
             BOUNDROID_MODEL.renderToBuffer(poseStack, boundroidVertexConsumer, packedLightIn, OverlayTexture.NO_OVERLAY, -1);

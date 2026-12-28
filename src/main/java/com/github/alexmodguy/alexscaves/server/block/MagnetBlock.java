@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.world.Containers;
 import net.minecraft.world.level.redstone.Orientation;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.ACBlockEntityRegistry;
@@ -33,6 +34,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 public class MagnetBlock extends BaseEntityBlock {
+
+    public static final MapCodec<MagnetBlock> CODEC = MapCodec.unit(() -> new MagnetBlock(false));
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
+    }
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     private final boolean azure;
@@ -151,14 +159,14 @@ public class MagnetBlock extends BaseEntityBlock {
                 if (!player.isCreative()) {
                     heldItem.shrink(1);
                 }
-                player.swing(handIn, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
+                player.swing(handIn);
                 return InteractionResult.SUCCESS;
             } else if (magnet.canRemoveRange() && magnet.isRetracterItem(heldItem)) {
                 magnet.increaseRange(-1);
                 if (!player.isCreative()) {
                     heldItem.shrink(1);
                 }
-                player.swing(handIn, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
+                player.swing(handIn);
                 return InteractionResult.SUCCESS;
             }
         }

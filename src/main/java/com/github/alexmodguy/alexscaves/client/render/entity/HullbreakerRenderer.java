@@ -40,7 +40,7 @@ public class HullbreakerRenderer extends MobRenderer<HullbreakerEntity, Hullbrea
     protected RenderType getRenderType(HullbreakerEntity mob, boolean normal, boolean translucent, boolean outline) {
         Identifier resourcelocation = this.getTextureLocation(mob);
         if (translucent) {
-            return RenderTypes.entityTranslucentCull(resourcelocation);
+            return ACRenderTypes.entityTranslucentCull(resourcelocation);
         } else if (normal) {
             return sepia ? ACRenderTypes.getBookWidget(resourcelocation, true) : RenderTypes.entityTranslucent(resourcelocation);
         } else {
@@ -55,8 +55,8 @@ public class HullbreakerRenderer extends MobRenderer<HullbreakerEntity, Hullbrea
         return TEXTURE;
     }
 
-    public boolean shouldRender(HullbreakerEntity entity, Frustum camera, double x, double y, double z, float partialTicks) {
-        if (super.shouldRender(entity, camera, x, y, z, partialTicks)) {
+    public boolean shouldRender(HullbreakerEntity entity, Frustum camera, double x, double y, double z) {
+        if (super.shouldRender(entity, camera, x, y, z)) {
             return true;
         } else {
             for (PartEntity part : entity.getParts()) {

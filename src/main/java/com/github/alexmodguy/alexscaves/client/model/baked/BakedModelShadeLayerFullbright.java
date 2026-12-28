@@ -39,15 +39,14 @@ public class BakedModelShadeLayerFullbright extends DelegateBlockStateModel {
     private static List<BakedQuad> transformUnshadedQuad(List<BakedQuad> oldQuads) {
         List<BakedQuad> quads = new ArrayList<>(oldQuads);
         if (!quads.isEmpty()) {
-            // "shade": false is now written as a shade direction override of up
-            quads.replaceAll(quad -> quad.materialInfo().shadeDirectionOverride() == Direction.UP ? setFullbright(quad) : quad);
+            quads.replaceAll(quad -> !quad.materialInfo().shade() ? setFullbright(quad) : quad);
         }
         return quads;
     }
 
     private static BakedQuad setFullbright(BakedQuad quad) {
         BakedQuad.MaterialInfo info = quad.materialInfo();
-        BakedQuad.MaterialInfo fullbright = new BakedQuad.MaterialInfo(info.sprite(), info.layer(), info.itemRenderType(), info.itemGlintRenderType(), info.itemGlintSpecialRenderType(), info.tintIndex(), info.shadeDirectionOverride(), 15, info.ambientOcclusion());
+        BakedQuad.MaterialInfo fullbright = new BakedQuad.MaterialInfo(info.sprite(), info.layer(), info.itemRenderType(), info.tintIndex(), info.shade(), 15, info.ambientOcclusion());
         return new BakedQuad(quad.position0(), quad.position1(), quad.position2(), quad.position3(), quad.packedUV0(), quad.packedUV1(), quad.packedUV2(), quad.packedUV3(), quad.direction(), fullbright, quad.bakedNormals(), quad.bakedColors());
     }
 

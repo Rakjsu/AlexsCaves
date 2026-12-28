@@ -47,7 +47,7 @@ public class AlexsCavesBoatRenderer<T extends AbstractBoat & AlexsCavesBoat> ext
         ACBoatModel model = modelMap.get(entity.getACBoatType());
         poseStack.pushPose();
         poseStack.translate(0.0F, 1.5F, 0.0F);
-        poseStack.rotate(Axis.YP.rotationDegrees(180.0F - entityYaw));
+        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - entityYaw));
         float f = (float) entity.getHurtTime() - partialTicks;
         float f1 = entity.getDamage() - partialTicks;
         if (f1 < 0.0F) {
@@ -55,12 +55,12 @@ public class AlexsCavesBoatRenderer<T extends AbstractBoat & AlexsCavesBoat> ext
         }
 
         if (f > 0.0F) {
-            poseStack.rotate(Axis.XP.rotationDegrees(Mth.sin(f) * f * f1 / 10.0F * (float) entity.getHurtDir()));
+            poseStack.mulPose(Axis.XP.rotationDegrees(Mth.sin(f) * f * f1 / 10.0F * (float) entity.getHurtDir()));
         }
 
         float f2 = entity.getBubbleAngle(partialTicks);
         if (!Mth.equal(f2, 0.0F)) {
-            poseStack.rotate((new Quaternionf()).setAngleAxis(entity.getBubbleAngle(partialTicks) * ((float) Math.PI / 180F), 1.0F, 0.0F, 1.0F));
+            poseStack.mulPose((new Quaternionf()).setAngleAxis(entity.getBubbleAngle(partialTicks) * ((float) Math.PI / 180F), 1.0F, 0.0F, 1.0F));
         }
 
         poseStack.scale(-1.0F, -1.0F, 1.0F);

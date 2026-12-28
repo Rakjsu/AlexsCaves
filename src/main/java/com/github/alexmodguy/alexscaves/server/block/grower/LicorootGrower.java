@@ -1,24 +1,23 @@
 package com.github.alexmodguy.alexscaves.server.block.grower;
 
-import net.minecraft.util.random.WeightedList;
+import java.util.Optional;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.grower.TreeGrower;
-import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 
 
 public class LicorootGrower {
 
-    public static final ResourceKey<Feature> LICOROOT_TREE = ResourceKey.create(Registries.FEATURE, Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "licoroot_tree"));
+    public static final ResourceKey<ConfiguredFeature<?, ?>> LICOROOT_TREE = ResourceKey.create(Registries.CONFIGURED_FEATURE, Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "licoroot_tree"));
 
     public static final TreeGrower GROWER = new TreeGrower(
             "licoroot",
-            WeightedList.of(LICOROOT_TREE),
-            WeightedList.of(),
-            WeightedList.of(),
-            LICOROOT_TREE
+            Optional.empty(),
+            Optional.of(LICOROOT_TREE),
+            Optional.empty()
     );
 }

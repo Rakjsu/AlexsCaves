@@ -18,13 +18,15 @@
         "item": {
           "items": "alexscaves:spelunkie"
         },
-        "entity": {
-          "type": "minecraft:entity_properties",
-          "entity": "this",
-          "predicate": {
-            "minecraft:entity_type": "alexscaves:gammaroach"
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "minecraft:entity_type": "alexscaves:gammaroach"
+            }
           }
-        }
+        ]
       }
     }
   }

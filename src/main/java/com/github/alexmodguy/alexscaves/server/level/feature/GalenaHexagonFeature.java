@@ -8,8 +8,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
-import com.github.alexmodguy.alexscaves.lib.server.generation.feature.Feature;
-import com.github.alexmodguy.alexscaves.lib.server.generation.feature.FeaturePlaceContext;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 
 import java.util.ArrayList;
@@ -45,7 +45,7 @@ public class GalenaHexagonFeature extends Feature<GalenaHexagonFeatureConfigurat
             chunkCenter = next;
         }
         for (BlockPos floor : genPos) {
-            drawHexagon(level, floor, randomSource, context.config().hexBlock.value(), 3 + randomSource.nextInt(6), 1 + randomSource.nextInt(3), !context.config().ceiling);
+            drawHexagon(level, floor, randomSource, context.config().hexBlock, 3 + randomSource.nextInt(6), 1 + randomSource.nextInt(3), !context.config().ceiling);
         }
         return true;
     }

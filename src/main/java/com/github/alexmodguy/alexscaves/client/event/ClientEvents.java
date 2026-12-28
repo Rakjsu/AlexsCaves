@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client.event;
 
+import com.github.alexmodguy.alexscaves.server.item.ClientTickingItem;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
@@ -145,7 +146,7 @@ public class ClientEvents {
             float prevProg = 1F - progress;
             float bodyRot = 180.0F - bodyYRot;
             if (magnetic.getMagneticAttachmentFace().getAxis() != Direction.Axis.Y) {
-                poseStack.rotate(Axis.YN.rotationDegrees(bodyRot));
+                poseStack.mulPose(Axis.YN.rotationDegrees(bodyRot));
             }
             rotateForAngle(entity, poseStack, magnetic.getPrevMagneticAttachmentFace(), prevProg,
                     width, height);
@@ -257,9 +258,9 @@ public class ClientEvents {
 
     private static void updateShader(Identifier resourceLocation, boolean active) {
         GameRenderer renderer = Minecraft.getInstance().gameRenderer;
-        boolean loaded = resourceLocation.equals(renderer.spectatedEntityPostEffect());
+        boolean loaded = resourceLocation.equals(renderer.currentPostEffect());
         if (active && !loaded) {
-            renderer.setSpectatedEntityPostEffect(resourceLocation);
+            renderer.setPostEffect(resourceLocation);
         } else if (!active && loaded) {
             renderer.checkEntityPostEffect(null);
         }
@@ -978,38 +979,38 @@ public class ClientEvents {
                 break;
             case UP:
                 matrixStackIn.translate(0.0D, height * f, 0.0D);
-                matrixStackIn.rotate(Axis.XP.rotationDegrees(-180.0F * f));
-                matrixStackIn.rotate(Axis.YP.rotationDegrees(-180.0F * f));
+                matrixStackIn.mulPose(Axis.XP.rotationDegrees(-180.0F * f));
+                matrixStackIn.mulPose(Axis.YP.rotationDegrees(-180.0F * f));
                 break;
             case NORTH:
-                matrixStackIn.rotate(Axis.XP.rotationDegrees(90.0F * f));
+                matrixStackIn.mulPose(Axis.XP.rotationDegrees(90.0F * f));
                 matrixStackIn.translate(0.0D, -0.25f * f, 0.0D);
                 if (down) {
-                    matrixStackIn.rotate(Axis.YP.rotationDegrees(180.0F * f));
+                    matrixStackIn.mulPose(Axis.YP.rotationDegrees(180.0F * f));
                 }
                 break;
             case SOUTH:
-                matrixStackIn.rotate(Axis.YP.rotationDegrees(180 * f));
-                matrixStackIn.rotate(Axis.XP.rotationDegrees(90.0F * f));
+                matrixStackIn.mulPose(Axis.YP.rotationDegrees(180 * f));
+                matrixStackIn.mulPose(Axis.XP.rotationDegrees(90.0F * f));
                 matrixStackIn.translate(0.0D, -0.25f * f, 0.0D);
                 if (down) {
-                    matrixStackIn.rotate(Axis.YP.rotationDegrees(180.0F * f));
+                    matrixStackIn.mulPose(Axis.YP.rotationDegrees(180.0F * f));
                 }
                 break;
             case WEST:
-                matrixStackIn.rotate(Axis.YP.rotationDegrees(90 * f));
-                matrixStackIn.rotate(Axis.XP.rotationDegrees(90.0F * f));
+                matrixStackIn.mulPose(Axis.YP.rotationDegrees(90 * f));
+                matrixStackIn.mulPose(Axis.XP.rotationDegrees(90.0F * f));
                 matrixStackIn.translate(0.0D, -0.25f * f, 0.0D);
                 if (down) {
-                    matrixStackIn.rotate(Axis.YP.rotationDegrees(180.0F * f));
+                    matrixStackIn.mulPose(Axis.YP.rotationDegrees(180.0F * f));
                 }
                 break;
             case EAST:
-                matrixStackIn.rotate(Axis.YP.rotationDegrees(-90 * f));
-                matrixStackIn.rotate(Axis.XP.rotationDegrees(90.0F * f));
+                matrixStackIn.mulPose(Axis.YP.rotationDegrees(-90 * f));
+                matrixStackIn.mulPose(Axis.XP.rotationDegrees(90.0F * f));
                 matrixStackIn.translate(0.0D, -0.25f * f, 0.0D);
                 if (down) {
-                    matrixStackIn.rotate(Axis.YP.rotationDegrees(180.0F * f));
+                    matrixStackIn.mulPose(Axis.YP.rotationDegrees(180.0F * f));
                 }
                 break;
         }
@@ -1068,7 +1069,7 @@ public class ClientEvents {
     }
 
     /** @param defaultColor for the biomes that leave it to the dimension */
-    private static Vec3 calculateBiomeColor(Entity player, EnvironmentAttribute<Vector3fc> attribute, int defaultColor) {
+    private static Vec3 calculateBiomeColor(Entity player, EnvironmentAttribute<Integer> attribute, int defaultColor) {
         int i = Minecraft.getInstance().options.biomeBlendRadius().get();
         if (i == 0) {
             return getBiomeColor(player.level().getBiome(player.blockPosition()), attribute, defaultColor);
@@ -1077,9 +1078,12 @@ public class ClientEvents {
         }
     }
 
-    private static Vec3 getBiomeColor(Holder<Biome> biome, EnvironmentAttribute<Vector3fc> attribute, int defaultColor) {
-        Vector3fc color = biome.value().getAttributes().applyModifier(attribute, ARGB.vector3fFromRGB24(defaultColor));
-        return new Vec3(color.x(), color.y(), color.z());
+    private static Vec3 rgb(int color) {
+        return new Vec3(ARGB.redFloat(color), ARGB.greenFloat(color), ARGB.blueFloat(color));
+    }
+
+    private static Vec3 getBiomeColor(Holder<Biome> biome, EnvironmentAttribute<Integer> attribute, int defaultColor) {
+        return rgb(biome.value().getAttributes().applyModifier(attribute, defaultColor));
     }
 
     @SubscribeEvent
@@ -1130,7 +1134,7 @@ public class ClientEvents {
                 ItemStack stack = player.getItemInHand(hand);
                 if (stack.getItem() instanceof RaygunItem || stack.getItem() instanceof ResistorShieldItem
                         || stack.getItem() instanceof GalenaGauntletItem || stack.getItem() instanceof DreadbowItem) {
-                    stack.getItem().clientInventoryTick(stack, minecraft.level, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
+                    ((ClientTickingItem) stack.getItem()).clientInventoryTick(stack, minecraft.level, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
                 }
             }
         }
@@ -1255,10 +1259,10 @@ public class ClientEvents {
     }
 
     @SubscribeEvent
-    public void onRenderBlockScreenEffect(ExtractBlockScreenEffectEvent event) {
+    public void onRenderBlockScreenEffect(RenderBlockScreenEffectEvent event) {
         Player player = event.getPlayer();
         if (player.isPassenger() && player.getVehicle() instanceof SubmarineEntity
-                && event.getOverlayType() == ExtractBlockScreenEffectEvent.OverlayType.WATER) {
+                && event.getOverlayType() == RenderBlockScreenEffectEvent.OverlayType.WATER) {
             event.setCanceled(true);
         }
     }
@@ -1273,8 +1277,8 @@ public class ClientEvents {
             // the game has already moved it to where items are, the map starts from the center of the frame
             poseStack.translate(0.0F, 0.0F, state.isInvisible ? -0.5F : -0.4375F);
             int j = state.rotation % 4 * 2;
-            poseStack.rotate(Axis.ZP.rotationDegrees((float) j * 360.0F / 8.0F));
-            poseStack.rotate(Axis.ZP.rotationDegrees(180.0F));
+            poseStack.mulPose(Axis.ZP.rotationDegrees((float) j * 360.0F / 8.0F));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
             float scale = 1F / 128F;
             poseStack.scale(scale, scale, scale);
             try (SubmittingBufferSource source = new SubmittingBufferSource(event.getSubmitNodeCollector())) {
@@ -1349,7 +1353,7 @@ public class ClientEvents {
             poseStack.pushPose();
             poseStack.translate(0.0F + (float) mapdecoration.x() / 2.0F + 64.0F,
                     0.0F + (float) mapdecoration.y() / 2.0F + 64.0F, -0.02F);
-            poseStack.rotate(Axis.ZP.rotationDegrees((float) (mapdecoration.rot() * 360) / 16.0F));
+            poseStack.mulPose(Axis.ZP.rotationDegrees((float) (mapdecoration.rot() * 360) / 16.0F));
             poseStack.scale(4.0F, 4.0F, 3.0F);
             poseStack.translate(-0.125F, 0.125F, 0.0F);
             byte b0 = ACVanillaMapUtil.getMapIconRenderOrdinal(mapdecoration.type());

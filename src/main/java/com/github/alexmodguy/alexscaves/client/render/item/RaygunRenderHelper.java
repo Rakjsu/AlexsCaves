@@ -37,9 +37,9 @@ public class RaygunRenderHelper {
         vec3 = vec3.normalize();
         float f5 = (float) Math.acos(vec3.y);
         float f6 = (float) Math.atan2(vec3.z, vec3.x);
-        poseStack.rotate(Axis.YP.rotationDegrees(((Mth.PI / 2F) - f6) * Mth.RAD_TO_DEG));
-        poseStack.rotate(Axis.XP.rotationDegrees(f5 * Mth.RAD_TO_DEG));
-        poseStack.rotate(Axis.YP.rotationDegrees(offset * 3.0F));
+        poseStack.mulPose(Axis.YP.rotationDegrees(((Mth.PI / 2F) - f6) * Mth.RAD_TO_DEG));
+        poseStack.mulPose(Axis.XP.rotationDegrees(f5 * Mth.RAD_TO_DEG));
+        poseStack.mulPose(Axis.YP.rotationDegrees(offset * 3.0F));
         float f8 = 1F;
         int j = (int) (f8 * 255.0F);
         int k = (int) (f8 * 255.0F);
@@ -130,7 +130,7 @@ public class RaygunRenderHelper {
         if(firstPerson){
             double d7 = 1000.0D / (double) Minecraft.getInstance().options.fov().get().intValue();
             Vec3 vec3 = Minecraft.getInstance().gameRenderer.mainCamera().getNearPlane(Minecraft.getInstance().options.fov().get().intValue()).getPointOnPlane((float)i * 0.35F, -0.25F);
-            float f = entity.getSwingAnimation(partialTicks);
+            float f = entity.getAttackAnim(partialTicks);
             float f1 = Mth.sin(Mth.sqrt(f) * (float) Math.PI);
             vec3 = vec3.scale(d7);
             vec3 = vec3.yRot(f1 * 0.5F);

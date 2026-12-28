@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.lib.client.render.classic;
 
+import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
 import com.github.alexmodguy.alexscaves.lib.client.model.basic.BasicEntityModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -115,7 +116,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Bas
     protected RenderType getRenderType(T entity, boolean bodyVisible, boolean translucent, boolean glowing) {
         Identifier texture = this.getTextureLocation(entity);
         if (translucent) {
-            return RenderTypes.entityTranslucentCull(texture);
+            return ACRenderTypes.entityTranslucentCull(texture);
         } else if (bodyVisible) {
             return this.model.renderType(texture);
         }
@@ -148,27 +149,27 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Bas
             yBodyRot += (float) (Math.cos(entity.tickCount * 3.25D) * Math.PI * 0.4F);
         }
         if (!entity.hasPose(Pose.SLEEPING)) {
-            poseStack.rotate(Axis.YP.rotationDegrees(180.0F - yBodyRot));
+            poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - yBodyRot));
         }
         if (entity.deathTime > 0) {
             float fall = Math.min(Mth.sqrt((entity.deathTime + partialTicks - 1.0F) / 20.0F * 1.6F), 1.0F);
-            poseStack.rotate(Axis.ZP.rotationDegrees(fall * this.getFlipDegrees(entity)));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(fall * this.getFlipDegrees(entity)));
         } else if (entity.isAutoSpinAttack()) {
-            poseStack.rotate(Axis.XP.rotationDegrees(-90.0F - entity.getXRot()));
-            poseStack.rotate(Axis.YP.rotationDegrees((entity.tickCount + partialTicks) * -75.0F));
+            poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F - entity.getXRot()));
+            poseStack.mulPose(Axis.YP.rotationDegrees((entity.tickCount + partialTicks) * -75.0F));
         } else if (entity.hasPose(Pose.SLEEPING)) {
             Direction bed = entity.getBedOrientation();
-            poseStack.rotate(Axis.YP.rotationDegrees(bed != null ? sleepDirectionToRotation(bed) : yBodyRot));
-            poseStack.rotate(Axis.ZP.rotationDegrees(this.getFlipDegrees(entity)));
-            poseStack.rotate(Axis.YP.rotationDegrees(270.0F));
+            poseStack.mulPose(Axis.YP.rotationDegrees(bed != null ? sleepDirectionToRotation(bed) : yBodyRot));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(this.getFlipDegrees(entity)));
+            poseStack.mulPose(Axis.YP.rotationDegrees(270.0F));
         } else if (isEntityUpsideDown(entity)) {
             poseStack.translate(0.0F, (entity.getBbHeight() + 0.1F) / scale, 0.0F);
-            poseStack.rotate(Axis.ZP.rotationDegrees(180.0F));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
         }
     }
 
     protected float getAttackAnim(T entity, float partialTicks) {
-        return entity.getSwingAnimation(partialTicks);
+        return entity.getAttackAnim(partialTicks);
     }
 
     protected float getBob(T entity, float partialTicks) {

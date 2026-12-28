@@ -4,8 +4,8 @@
   "replace": false,
   "conditions": [
     {
-      "type": "neoforge:loot_table_id",
-      "loot_table_id": "minecraft:chests/jungle_temple"
+      "loot_table_id": "minecraft:chests/jungle_temple",
+      "condition": "neoforge:loot_table_id"
     }
   ]
 }

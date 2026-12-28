@@ -18,15 +18,17 @@
   "criteria": {
     "ride_gum_worm": {
       "conditions": {
-        "player": {
-          "type": "minecraft:entity_properties",
-          "entity": "this",
-          "predicate": {
-            "minecraft:vehicle": {
-              "minecraft:entity_type": "alexscaves:gum_worm_segment"
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "minecraft:vehicle": {
+                "minecraft:entity_type": "alexscaves:gum_worm_segment"
+              }
             }
           }
-        }
+        ]
       },
       "trigger": "minecraft:started_riding"
     }

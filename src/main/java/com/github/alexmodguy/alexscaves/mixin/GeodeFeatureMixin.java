@@ -8,7 +8,9 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.GeodeFeature;
+import net.minecraft.world.level.levelgen.feature.configurations.GeodeConfiguration;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -27,8 +29,8 @@ public class GeodeFeatureMixin {
      * Prevent geode generation if the origin is inside an ore-protected structure.
      */
     @Inject(method = "place", at = @At("HEAD"), cancellable = true)
-    private void ac_preventGeodeInStructure(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource random, BlockPos origin, CallbackInfoReturnable<Boolean> cir) {
-        if (alexscaves$isInsideProtectedStructure(level, origin)) {
+    private void ac_preventGeodeInStructure(FeaturePlaceContext<GeodeConfiguration> context, CallbackInfoReturnable<Boolean> cir) {
+        if (alexscaves$isInsideProtectedStructure(context.level(), context.origin())) {
             cir.setReturnValue(false);
         }
     }
@@ -50,7 +52,7 @@ public class GeodeFeatureMixin {
             
             if (structureManager != null) {
                 StructureStart structureStart = structureManager.getStructureWithPieceAt(pos, ACTagRegistry.ORE_PROTECTED);
-                return structureStart != null;
+                return structureStart.isValid();
             }
         } catch (Exception e) {
             // Fail safely - if we can't check, allow geode generation

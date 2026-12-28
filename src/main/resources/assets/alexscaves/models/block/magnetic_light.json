@@ -210,7 +210,7 @@
           "texture": "#0"
         }
       },
-      "shade_direction_override": "up"
+      "shade": false
     },
     {
       "name": "pin2",
@@ -280,7 +280,7 @@
           "texture": "#0"
         }
       },
-      "shade_direction_override": "up"
+      "shade": false
     },
     {
       "name": "core",
@@ -350,7 +350,7 @@
           "texture": "#0"
         }
       },
-      "shade_direction_override": "up"
+      "shade": false
     }
   ]
 }

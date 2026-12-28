@@ -26,7 +26,7 @@ public class GobthumperBlockRenderer<T extends GobthumperBlockEntity> implements
     public void render(T gobthumper, float partialTicks, PoseStack poseStack, MultiBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn) {
         poseStack.pushPose();
         poseStack.translate(0.5F, 1.5F, 0.5F);
-        poseStack.rotate(Axis.XP.rotationDegrees(-180));
+        poseStack.mulPose(Axis.XP.rotationDegrees(-180));
         MODEL.setupAnim(null, 0.0F, 0.0F, gobthumper.getThumpTime(partialTicks), 0, 0);
         MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(RenderTypes.entityCutout(TEXTURE)), combinedLightIn, combinedOverlayIn, ColorUtil.packColor(1.0F, 1.0F, 1.0F, 1.0F));
         MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(RenderTypes.entityTranslucent(TEXTURE_JELLY)), combinedLightIn, combinedOverlayIn, ColorUtil.packColor(1.0F, 1.0F, 1.0F, 1.0F));

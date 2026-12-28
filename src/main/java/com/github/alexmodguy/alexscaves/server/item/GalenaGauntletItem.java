@@ -29,7 +29,7 @@ import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 
-public class GalenaGauntletItem extends Item {
+public class GalenaGauntletItem extends Item implements ClientTickingItem {
     private static TagKey<Item> repairTag(String name) {
         return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "repairs_" + name));
     }

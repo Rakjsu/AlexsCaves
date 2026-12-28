@@ -27,7 +27,7 @@ public class TremorsaurusRenderer extends MobRenderer<TremorsaurusEntity, Tremor
     }
 
     @Override
-    protected AABB getBoundingBoxForCulling(TremorsaurusEntity entity, float partialTicks) {
+    protected AABB getBoundingBoxForCulling(TremorsaurusEntity entity) {
         return entity.getBoundingBoxForCulling();
     }
 

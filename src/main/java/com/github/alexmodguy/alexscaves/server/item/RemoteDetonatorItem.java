@@ -2,7 +2,6 @@ package com.github.alexmodguy.alexscaves.server.item;
 
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.util.Prediction;
 import java.util.function.Consumer;
 import net.minecraft.world.item.component.TooltipDisplay;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
@@ -87,7 +86,7 @@ public class RemoteDetonatorItem extends Item {
                     TransientChunkTickets.loadForRemoteUse(dimensionLevel, globalPos.pos());
                     BlockState blockState = dimensionLevel.getBlockState(globalPos.pos());
                     if(blockState.is(ACTagRegistry.REMOTE_DETONATOR_ACTIVATES)){
-                        blockState.onCaughtFire(dimensionLevel, globalPos.pos(), Direction.UP, player, ItemStack.EMPTY);
+                        blockState.onCaughtFire(dimensionLevel, globalPos.pos(), Direction.UP, player);
                         if(player.distanceToSqr(Vec3.atCenterOf(globalPos.pos())) > 1000){
                             ACAdvancementTriggerRegistry.REMOTE_DETONATION.get().triggerForEntity(player);
                         }
@@ -156,7 +155,7 @@ public class RemoteDetonatorItem extends Item {
                 itemstack1.set(DataComponents.CUSTOM_DATA, CustomData.of(compoundtag));
                 itemstack.shrink(1);
                 if (!player.getInventory().add(itemstack1)) {
-                    player.drop(itemstack1, false, Prediction.PREDICTED);
+                    player.drop(itemstack1, false);
                 }
             }
 

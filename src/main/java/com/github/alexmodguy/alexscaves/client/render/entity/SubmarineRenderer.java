@@ -74,13 +74,13 @@ public class SubmarineRenderer extends EntityRenderer<SubmarineEntity> {
         float submarinePitch = entity.getViewXRot(partialTicks);
         poseStack.pushPose();
         poseStack.translate(0.0D, 1.5D, 0.0D);
-        poseStack.rotate(Axis.YP.rotationDegrees(180 - submarineYaw));
+        poseStack.mulPose(Axis.YP.rotationDegrees(180 - submarineYaw));
         poseStack.scale(-1.0F, -1.0F, 1.0F);
-        poseStack.rotate(Axis.XN.rotationDegrees(submarinePitch));
+        poseStack.mulPose(Axis.XN.rotationDegrees(submarinePitch));
         poseStack.translate(0, 0, 0);
         if (entity.getWaterHeight() > 0 && entity.getWaterHeight() < 1.6F) {
-            poseStack.rotate(Axis.ZP.rotationDegrees((float) (Math.sin(ageInTicks * 0.1F) * 0.5F)));
-            poseStack.rotate(Axis.XP.rotationDegrees((float) (Math.sin(ageInTicks * 0.1F + 1.3F) * 0.5F)));
+            poseStack.mulPose(Axis.ZP.rotationDegrees((float) (Math.sin(ageInTicks * 0.1F) * 0.5F)));
+            poseStack.mulPose(Axis.XP.rotationDegrees((float) (Math.sin(ageInTicks * 0.1F + 1.3F) * 0.5F)));
         }
         poseStack.pushPose();
         MODEL.setupAnim(entity, 0.0F, 0.0F, ageInTicks, 0.0F, 0.0F);
@@ -91,8 +91,8 @@ public class SubmarineRenderer extends EntityRenderer<SubmarineEntity> {
             AlexsCaves.PROXY.releaseRenderingEntity(passenger.getUUID());
             poseStack.pushPose();
             poseStack.translate(0, 0.65F, -0.75F);
-            poseStack.rotate(Axis.XN.rotationDegrees(180F));
-            poseStack.rotate(Axis.YN.rotationDegrees(360 - submarineYaw));
+            poseStack.mulPose(Axis.XN.rotationDegrees(180F));
+            poseStack.mulPose(Axis.YN.rotationDegrees(360 - submarineYaw));
             renderPassenger(passenger, 0, 0, 0, 0, partialTicks, poseStack, source, lightIn);
             poseStack.popPose();
             AlexsCaves.PROXY.blockRenderingEntity(passenger.getUUID());
@@ -127,9 +127,9 @@ public class SubmarineRenderer extends EntityRenderer<SubmarineEntity> {
             float width = 0.45F;
             poseStack.pushPose();
             poseStack.translate(0, 0.75F, -2.4F);
-            poseStack.rotate(Axis.YN.rotationDegrees(submarineYaw));
-            poseStack.rotate(Axis.YP.rotationDegrees(yRot));
-            poseStack.rotate(Axis.XN.rotationDegrees(90 - xRot));
+            poseStack.mulPose(Axis.YN.rotationDegrees(submarineYaw));
+            poseStack.mulPose(Axis.YP.rotationDegrees(yRot));
+            poseStack.mulPose(Axis.XN.rotationDegrees(90 - xRot));
             poseStack.scale(3, 1, 1);
             poseStack.translate(0, -1, 0F);
             PoseStack.Pose posestack$pose = poseStack.last();

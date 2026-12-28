@@ -5,9 +5,9 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": {
                 "min": 0,
                 "max": 3,
@@ -15,7 +15,7 @@
               }
             },
             {
-              "type": "minecraft:enchanted_count_increase",
+              "function": "minecraft:enchanted_count_increase",
               "enchantment": "minecraft:looting",
               "count": {
                 "min": 0,
@@ -24,7 +24,7 @@
               }
             },
             {
-              "type": "alexscaves:gummy_colors"
+              "function": "alexscaves:gummy_colors"
             }
           ],
           "name": "alexscaves:gelatin_red"
@@ -37,9 +37,9 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": {
                 "min": 0,
                 "max": 1,
@@ -47,7 +47,7 @@
               }
             },
             {
-              "type": "minecraft:enchanted_count_increase",
+              "function": "minecraft:enchanted_count_increase",
               "enchantment": "minecraft:looting",
               "count": {
                 "min": 0,
@@ -56,7 +56,7 @@
               }
             },
             {
-              "type": "alexscaves:gummy_colors"
+              "function": "alexscaves:gummy_colors"
             }
           ],
           "name": "alexscaves:sweetish_fish_red"

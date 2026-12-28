@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.LevelReader;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.ACBlockEntityRegistry;
@@ -32,6 +33,13 @@ import net.minecraft.world.level.material.MapColor;
 import javax.annotation.Nullable;
 
 public class VolcanicCoreBlock extends BaseEntityBlock {
+
+    public static final MapCodec<VolcanicCoreBlock> CODEC = simpleCodec((properties) -> new VolcanicCoreBlock());
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
+    }
 
     public VolcanicCoreBlock() {
         super(BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.COLOR_RED).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().lightLevel((state) -> {

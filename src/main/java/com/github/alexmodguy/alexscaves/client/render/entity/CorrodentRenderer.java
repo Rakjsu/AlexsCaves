@@ -43,7 +43,7 @@ public class CorrodentRenderer extends MobRenderer<CorrodentEntity, CorrodentMod
     }
 
     @Override
-    protected AABB getBoundingBoxForCulling(CorrodentEntity entity, float partialTicks) {
+    protected AABB getBoundingBoxForCulling(CorrodentEntity entity) {
         return entity.getBoundingBoxForCulling();
     }
 
@@ -85,7 +85,7 @@ public class CorrodentRenderer extends MobRenderer<CorrodentEntity, CorrodentMod
                         List<BlockStateModelPart> parts = new ArrayList<>();
                         BlockStateModel model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state);
                         model.collectParts(Minecraft.getInstance().level, pos, state, random, parts);
-                        collector.submitBreakingBlockModel(poseStack, parts, progress, model.hasMaterialFlag(Minecraft.getInstance().level, pos, state, 1));
+                        collector.submitBreakingBlockModel(poseStack, parts, progress);
                     }
                     poseStack.popPose();
                 }

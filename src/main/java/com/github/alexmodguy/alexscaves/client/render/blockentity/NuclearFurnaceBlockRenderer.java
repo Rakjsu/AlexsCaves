@@ -41,7 +41,7 @@ public class NuclearFurnaceBlockRenderer<T extends NuclearFurnaceBlockEntity> im
         poseStack.pushPose();
         BlockState state = furnace.getBlockState();
         Direction dir = state.getValue(NuclearFurnaceBlock.FACING);
-        poseStack.rotate(Axis.ZN.rotationDegrees(180));
+        poseStack.mulPose(Axis.ZN.rotationDegrees(180));
         poseStack.translate(0.0F, -1.5F, 0.0F);
         MODEL.setupAnim(null, dir.toYRot() - 180, furnace.getCriticality(), furnace.age + partialTicks, furnace.getWasteScale(), 0);
         MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(getRenderTypeFor(furnace, false)), combinedLightIn, combinedOverlayIn, ColorUtil.packColor(1.0F, 1.0F, 1.0F, 1.0F));

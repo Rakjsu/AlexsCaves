@@ -281,7 +281,7 @@ public class FerrouslimeEntity extends Monster {
         ferrouslime.setHeadCount(heads);
         ferrouslime.setCustomName(component);
         ferrouslime.setNoAi(this.isNoAi());
-        ferrouslime.setPermanentlyInvulnerable(this.isPermanentlyInvulnerable());
+        ferrouslime.setInvulnerable(this.isInvulnerable());
         ferrouslime.mergeCooldown = cooldown;
         ferrouslime.setYRot(this.yHeadRot);
         ferrouslime.yBodyRot = this.yHeadRot;

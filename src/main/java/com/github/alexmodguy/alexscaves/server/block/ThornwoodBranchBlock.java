@@ -97,6 +97,6 @@ public class ThornwoodBranchBlock extends Block implements SimpleWaterloggedBloc
     }
 
     public PushReaction getPistonPushReaction(BlockState blockState) {
-        return PushReaction.POPPED;
+        return PushReaction.DESTROY;
     }
 }

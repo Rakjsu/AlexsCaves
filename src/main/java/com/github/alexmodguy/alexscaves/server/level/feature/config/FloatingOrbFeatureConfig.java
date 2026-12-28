@@ -2,8 +2,7 @@ package com.github.alexmodguy.alexscaves.server.level.feature.config;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.core.Holder;
-import com.github.alexmodguy.alexscaves.lib.server.generation.feature.FeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 
 public class FloatingOrbFeatureConfig implements FeatureConfiguration {
@@ -16,11 +15,11 @@ public class FloatingOrbFeatureConfig implements FeatureConfiguration {
             return otherConfig.maxRadius;
         })).apply(config, FloatingOrbFeatureConfig::new);
     });
-    public final Holder<BlockStateProvider> orbBlock;
+    public final BlockStateProvider orbBlock;
     public final int minRadius;
     public final int maxRadius;
 
-    public FloatingOrbFeatureConfig(Holder<BlockStateProvider> orbBlock, int minRadius, int maxRadius) {
+    public FloatingOrbFeatureConfig(BlockStateProvider orbBlock, int minRadius, int maxRadius) {
         this.orbBlock = orbBlock;
         this.minRadius = minRadius;
         this.maxRadius = maxRadius;

@@ -4,16 +4,16 @@
   "replace": false,
   "conditions": [
     {
-      "type": "neoforge:loot_table_id",
-      "loot_table_id": "minecraft:chests/underwater_ruin_big"
+      "loot_table_id": "minecraft:chests/underwater_ruin_big",
+      "condition": "neoforge:loot_table_id"
     },
     {
-      "type": "neoforge:loot_table_id",
-      "loot_table_id": "minecraft:chests/underwater_ruin_small"
+      "loot_table_id": "minecraft:chests/underwater_ruin_small",
+      "condition": "neoforge:loot_table_id"
     },
     {
-      "type": "neoforge:loot_table_id",
-      "loot_table_id": "minecraft:chests/buried_treasure"
+      "loot_table_id": "minecraft:chests/buried_treasure",
+      "condition": "neoforge:loot_table_id"
     }
   ]
 }

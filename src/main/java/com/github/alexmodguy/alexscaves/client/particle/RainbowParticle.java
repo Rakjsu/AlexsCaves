@@ -84,7 +84,7 @@ public class RainbowParticle extends CustomParticle {
         posestack.pushPose();
         posestack.translate(origin.x - cameraPos.x, origin.y - cameraPos.y, origin.z - cameraPos.z);
         float f = processAngle((float) angle, partialTick, posestack);
-        posestack.rotate(Axis.YP.rotation(f  - Mth.HALF_PI));
+        posestack.mulPose(Axis.YP.rotation(f  - Mth.HALF_PI));
         scaleRainbow(partialTick, posestack);
         int j = getLightCoords(partialTick);
         int vertIndex = 0;

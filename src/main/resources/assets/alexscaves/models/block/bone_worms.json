@@ -37,7 +37,7 @@
           "texture": "#crop"
         }
       },
-      "shade_direction_override": "up"
+      "shade": false
     },
     {
       "from": [
@@ -70,7 +70,7 @@
           "texture": "#crop"
         }
       },
-      "shade_direction_override": "up"
+      "shade": false
     },
     {
       "from": [
@@ -103,7 +103,7 @@
           "texture": "#crop"
         }
       },
-      "shade_direction_override": "up"
+      "shade": false
     },
     {
       "from": [
@@ -136,7 +136,7 @@
           "texture": "#crop"
         }
       },
-      "shade_direction_override": "up"
+      "shade": false
     }
   ]
 }

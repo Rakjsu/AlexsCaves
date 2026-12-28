@@ -420,9 +420,11 @@ public abstract class SauropodBaseEntity extends DinosaurEntity implements Shake
         return allParts;
     }
 
+    private final InterpolationHandler interpolation = new LegacyInterpolation(this, this::lerpTo);
+
     @Override
-    protected InterpolationHandler createInterpolationHandler() {
-        return new LegacyInterpolation(this, this::lerpTo);
+    public InterpolationHandler getInterpolation() {
+        return this.interpolation;
     }
 
     public void lerpTo(double x, double y, double z, float yr, float xr, int steps) {

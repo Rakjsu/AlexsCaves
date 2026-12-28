@@ -12,7 +12,6 @@ import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.block.model.BlockDisplayContext;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.client.resources.model.geometry.ItemQuads;
 import net.minecraft.core.Direction;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.RandomSource;
@@ -65,8 +64,8 @@ public final class ClassicModels {
         SubmitNodeCollector reader = (SubmitNodeCollector) Proxy.newProxyInstance(SubmitNodeCollector.class.getClassLoader(), new Class<?>[]{SubmitNodeCollector.class}, (proxy, method, args) -> {
             if (method.getName().equals("submitItem")) {
                 for (Object arg : args) {
-                    if (arg instanceof ItemQuads itemQuads) {
-                        quads.addAll(itemQuads.all());
+                    if (arg instanceof List<?> list) {
+                        list.forEach(quad -> quads.add((BakedQuad) quad));
                     }
                 }
             }

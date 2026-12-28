@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import com.mojang.serialization.MapCodec;
 import java.util.function.Function;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ScheduledTickAccess;
@@ -23,8 +24,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class CandyCanePoleBlock extends CrossCollisionBlock {
 
+    @Override
+    protected MapCodec<? extends CrossCollisionBlock> codec() {
+        return MapCodec.unit(this);
+    }
+
     public CandyCanePoleBlock() {
-        super(2.0F, 2.0F, 16.0F, 16.0F, 16.0F, BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.COLOR_RED).noOcclusion().noCollision().pushReaction(PushReaction.POPPED).instabreak().sound(ACSoundTypes.HARD_CANDY).dynamicShape());
+        super(2.0F, 2.0F, 16.0F, 16.0F, 16.0F, BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.COLOR_RED).noOcclusion().noCollision().pushReaction(PushReaction.DESTROY).instabreak().sound(ACSoundTypes.HARD_CANDY).dynamicShape());
         this.registerDefaultState(this.defaultBlockState().setValue(WATERLOGGED, false).setValue(NORTH, false).setValue(EAST, false).setValue(SOUTH, false).setValue(WEST, false));
     }
 

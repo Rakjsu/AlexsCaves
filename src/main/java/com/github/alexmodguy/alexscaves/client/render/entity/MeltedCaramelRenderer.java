@@ -33,7 +33,7 @@ public class MeltedCaramelRenderer extends EntityRenderer<MeltedCaramelEntity> {
         Matrix3f matrix3f = posestack$pose.normal();
         float alpha = despawnAlpha;
         poseStack.translate(0, randomYOffset, 0);
-        poseStack.rotate(Axis.YP.rotationDegrees(randomRotation));
+        poseStack.mulPose(Axis.YP.rotationDegrees(randomRotation));
         VertexConsumer vertexconsumer = multiBufferSource.getBuffer(RenderTypes.entityTranslucent(getTextureLocation(entity)));
         vertex(vertexconsumer, matrix4f, matrix3f, packedLight, 0.0F, 0, 0, 1, alpha);
         vertex(vertexconsumer, matrix4f, matrix3f, packedLight, 1.0F, 0, 1, 1, alpha);

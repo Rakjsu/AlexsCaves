@@ -14,9 +14,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
-import com.github.alexmodguy.alexscaves.lib.server.generation.feature.Feature;
-import com.github.alexmodguy.alexscaves.lib.server.generation.feature.FeaturePlaceContext;
-import com.github.alexmodguy.alexscaves.lib.server.generation.feature.NoneFeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 public class SpilledIceCreamConeFeature extends Feature<NoneFeatureConfiguration> {
 

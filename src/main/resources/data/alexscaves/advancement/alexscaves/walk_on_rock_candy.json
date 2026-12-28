@@ -15,17 +15,19 @@
     "cave_book": {
       "trigger": "minecraft:location",
       "conditions": {
-        "player": {
-          "type": "minecraft:entity_properties",
-          "entity": "this",
-          "predicate": {
-            "stepping_on": {
-              "block": {
-                "blocks": "#alexscaves:rock_candies"
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "stepping_on": {
+                "block": {
+                  "blocks": "#alexscaves:rock_candies"
+                }
               }
             }
           }
-        }
+        ]
       }
     }
   }

@@ -22,99 +22,6 @@
         "sound": "alexscaves:candy_cavity_music"
       }
     },
-    "minecraft:gameplay/creature_world_gen_spawn_probability": 0.04,
-    "minecraft:gameplay/natural_mob_spawns": {
-      "argument": {
-        "spawn_costs": {
-          "alexscaves:caniac": {
-            "charge": 1.1,
-            "energy_budget": 0.3
-          },
-          "alexscaves:gumbeeper": {
-            "charge": 1.0,
-            "energy_budget": 0.3
-          },
-          "alexscaves:gum_worm": {
-            "charge": 1.2,
-            "energy_budget": 0.2
-          },
-          "alexscaves:caramel_cube": {
-            "charge": 0.9,
-            "energy_budget": 0.15
-          }
-        },
-        "spawns_by_category": {
-          "ambient": [],
-          "axolotls": [],
-          "creature": [],
-          "misc": [],
-          "monster": [
-            {
-              "type": "alexscaves:caniac",
-              "count": 1,
-              "weight": 100
-            },
-            {
-              "type": "alexscaves:gumbeeper",
-              "count": {
-                "type": "minecraft:uniform",
-                "max_inclusive": 2,
-                "min_inclusive": 1
-              },
-              "weight": 100
-            },
-            {
-              "type": "alexscaves:gum_worm",
-              "count": 1,
-              "weight": 80
-            },
-            {
-              "type": "alexscaves:caramel_cube",
-              "count": {
-                "type": "minecraft:uniform",
-                "max_inclusive": 3,
-                "min_inclusive": 2
-              },
-              "weight": 40
-            }
-          ],
-          "underground_water_creature": [],
-          "water_ambient": [
-            {
-              "type": "alexscaves:sweetish_fish",
-              "count": {
-                "type": "minecraft:uniform",
-                "max_inclusive": 3,
-                "min_inclusive": 1
-              },
-              "weight": 10
-            }
-          ],
-          "water_creature": [],
-          "alexscaves:cave_creature": [
-            {
-              "type": "alexscaves:candicorn",
-              "count": {
-                "type": "minecraft:uniform",
-                "max_inclusive": 6,
-                "min_inclusive": 4
-              },
-              "weight": 100
-            },
-            {
-              "type": "alexscaves:gummy_bear",
-              "count": {
-                "type": "minecraft:uniform",
-                "max_inclusive": 3,
-                "min_inclusive": 1
-              },
-              "weight": 100
-            }
-          ]
-        }
-      },
-      "modifier": "overlay"
-    },
     "minecraft:visual/ambient_particles": [
       {
         "particle": {
@@ -212,5 +119,80 @@
     ]
   ],
   "has_precipitation": false,
-  "temperature": 0.7
+  "temperature": 0.7,
+  "spawners": {
+    "ambient": [],
+    "axolotls": [],
+    "creature": [],
+    "misc": [],
+    "monster": [
+      {
+        "type": "alexscaves:caniac",
+        "weight": 100,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "alexscaves:gumbeeper",
+        "weight": 100,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "alexscaves:gum_worm",
+        "weight": 80,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "alexscaves:caramel_cube",
+        "weight": 40,
+        "minCount": 2,
+        "maxCount": 3
+      }
+    ],
+    "underground_water_creature": [],
+    "water_ambient": [
+      {
+        "type": "alexscaves:sweetish_fish",
+        "weight": 10,
+        "minCount": 1,
+        "maxCount": 3
+      }
+    ],
+    "water_creature": [],
+    "alexscaves:cave_creature": [
+      {
+        "type": "alexscaves:candicorn",
+        "weight": 100,
+        "minCount": 4,
+        "maxCount": 6
+      },
+      {
+        "type": "alexscaves:gummy_bear",
+        "weight": 100,
+        "minCount": 1,
+        "maxCount": 3
+      }
+    ]
+  },
+  "spawn_costs": {
+    "alexscaves:caniac": {
+      "charge": 1.1,
+      "energy_budget": 0.3
+    },
+    "alexscaves:gumbeeper": {
+      "charge": 1.0,
+      "energy_budget": 0.3
+    },
+    "alexscaves:gum_worm": {
+      "charge": 1.2,
+      "energy_budget": 0.2
+    },
+    "alexscaves:caramel_cube": {
+      "charge": 0.9,
+      "energy_budget": 0.15
+    }
+  },
+  "creature_spawn_probability": 0.04
 }

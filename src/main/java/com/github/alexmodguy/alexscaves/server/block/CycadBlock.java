@@ -1,6 +1,5 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
-import net.minecraft.world.level.block.BonemealSource;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -108,7 +107,7 @@ public class CycadBlock extends BushBlock implements BonemealableBlock {
         return false;
     }
 
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos blockPos, BlockState blockState, BonemealSource source) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos blockPos, BlockState blockState) {
         if(blockState.getValue(TOP)){
             int size = 0;
             BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
@@ -122,11 +121,11 @@ public class CycadBlock extends BushBlock implements BonemealableBlock {
         return false;
     }
 
-    public boolean isBonemealSuccess(Level level, RandomSource randomSource, BlockPos blockPos, BlockState state, BonemealSource source) {
+    public boolean isBonemealSuccess(Level level, RandomSource randomSource, BlockPos blockPos, BlockState state) {
         return randomSource.nextBoolean();
     }
 
-    public void performBonemeal(ServerLevel level, RandomSource randomSource, BlockPos blockPos, BlockState state, BonemealSource source) {
+    public void performBonemeal(ServerLevel level, RandomSource randomSource, BlockPos blockPos, BlockState state) {
         if(level.getBlockState(blockPos.above()).canBeReplaced()){
             level.setBlockAndUpdate(blockPos, state.setValue(TOP, false));
             level.setBlockAndUpdate(blockPos.above(), state.setValue(TOP, true));

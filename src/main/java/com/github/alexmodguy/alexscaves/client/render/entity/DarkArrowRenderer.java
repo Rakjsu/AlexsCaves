@@ -27,14 +27,14 @@ public class DarkArrowRenderer extends EntityRenderer<DarkArrowEntity> {
 
     public void render(DarkArrowEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource bufferSource, int lighting) {
         poseStack.pushPose();
-        poseStack.rotate(Axis.YP.rotationDegrees(Mth.lerp(partialTicks, entity.yRotO, entity.getYRot())));
-        poseStack.rotate(Axis.XN.rotationDegrees(Mth.lerp(partialTicks, entity.xRotO, entity.getXRot())));
+        poseStack.mulPose(Axis.YP.rotationDegrees(Mth.lerp(partialTicks, entity.yRotO, entity.getYRot())));
+        poseStack.mulPose(Axis.XN.rotationDegrees(Mth.lerp(partialTicks, entity.xRotO, entity.getXRot())));
         poseStack.translate(0.0D, (double) 1.5F, -0.15D);
-        poseStack.rotate(Axis.XP.rotationDegrees(180));
+        poseStack.mulPose(Axis.XP.rotationDegrees(180));
         float f9 = (float) entity.shakeTime - partialTicks;
         if (f9 > 0.0F) {
             float f10 = -Mth.sin(f9 * 3.0F) * f9;
-            poseStack.rotate(Axis.ZP.rotationDegrees(f10));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(f10));
         }
         float ageInTicks = entity.tickCount + partialTicks;
         float invFade = 1.0F - entity.getFadeOut(ageInTicks - entity.tickCount);

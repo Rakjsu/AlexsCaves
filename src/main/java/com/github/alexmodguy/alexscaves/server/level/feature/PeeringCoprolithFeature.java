@@ -12,9 +12,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.BulkSectionAccess;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.Heightmap;
-import com.github.alexmodguy.alexscaves.lib.server.generation.feature.Feature;
-import com.github.alexmodguy.alexscaves.lib.server.generation.feature.FeaturePlaceContext;
-import com.github.alexmodguy.alexscaves.lib.server.generation.feature.NoneFeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 import java.util.BitSet;
 import java.util.function.Function;
@@ -159,11 +159,11 @@ public class PeeringCoprolithFeature extends Feature<NoneFeatureConfiguration> {
         if (!blockState.is(ACBlockRegistry.COPROLITH.get()) && !blockState.is(ACBlockRegistry.GUANOSTONE.get())) {
             return false;
         } else {
-            return isAdjacentToAir(blockStateFunction, blockPos);
+            return isNextToAir(blockStateFunction, blockPos);
         }
     }
 
-    private static boolean isAdjacentToAir(Function<BlockPos, BlockState> blockStateFunction, BlockPos pos) {
+    private static boolean isNextToAir(Function<BlockPos, BlockState> blockStateFunction, BlockPos pos) {
         BlockPos.MutableBlockPos neighbor = new BlockPos.MutableBlockPos();
         for (Direction direction : Direction.values()) {
             neighbor.setWithOffset(pos, direction);

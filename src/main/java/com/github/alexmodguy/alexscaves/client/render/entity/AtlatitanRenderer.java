@@ -39,7 +39,7 @@ public class AtlatitanRenderer extends MobRenderer<AtlatitanEntity, AtlatitanMod
     protected RenderType getRenderType(AtlatitanEntity mob, boolean normal, boolean translucent, boolean outline) {
         Identifier resourcelocation = this.getTextureLocation(mob);
         if (translucent) {
-            return RenderTypes.entityTranslucentCull(resourcelocation);
+            return ACRenderTypes.entityTranslucentCull(resourcelocation);
         } else if (normal) {
             return sepia ? ACRenderTypes.getBookWidget(resourcelocation, true) : RenderTypes.entityCutout(resourcelocation);
         } else {
@@ -48,7 +48,7 @@ public class AtlatitanRenderer extends MobRenderer<AtlatitanEntity, AtlatitanMod
     }
 
     @Override
-    protected AABB getBoundingBoxForCulling(AtlatitanEntity entity, float partialTicks) {
+    protected AABB getBoundingBoxForCulling(AtlatitanEntity entity) {
         return entity.getBoundingBoxForCulling();
     }
 
@@ -71,8 +71,8 @@ public class AtlatitanRenderer extends MobRenderer<AtlatitanEntity, AtlatitanMod
         this.sepia = sepiaFlag;
     }
 
-    public boolean shouldRender(AtlatitanEntity entity, Frustum camera, double x, double y, double z, float partialTicks) {
-        if (super.shouldRender(entity, camera, x, y, z, partialTicks)) {
+    public boolean shouldRender(AtlatitanEntity entity, Frustum camera, double x, double y, double z) {
+        if (super.shouldRender(entity, camera, x, y, z)) {
             return true;
         } else {
             for (PartEntity part : entity.getParts()) {

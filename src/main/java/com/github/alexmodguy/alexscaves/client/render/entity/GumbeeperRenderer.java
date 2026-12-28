@@ -60,7 +60,7 @@ public class GumbeeperRenderer extends MobRenderer<GumbeeperEntity, GumbeeperMod
     protected RenderType getRenderType(GumbeeperEntity deepOneMageEntity, boolean normal, boolean translucent, boolean outline) {
         Identifier resourcelocation = this.getTextureLocation(deepOneMageEntity);
         if (translucent) {
-            return RenderTypes.entityTranslucentCull(resourcelocation);
+            return ACRenderTypes.entityTranslucentCull(resourcelocation);
         } else if (normal) {
             return sepia ? ACRenderTypes.getBookWidget(resourcelocation, true) : RenderTypes.entityCutout(resourcelocation);
         } else {
@@ -78,7 +78,7 @@ public class GumbeeperRenderer extends MobRenderer<GumbeeperEntity, GumbeeperMod
             if (entitylivingbaseIn.isInvisible()) {
                 return;
             }
-            VertexConsumer ivertexbuilder2 = bufferIn.getBuffer(sepia ? ACRenderTypes.getBookWidget(TEXTURE_GLASS, true) : RenderTypes.entityTranslucentCull(TEXTURE_GLASS));
+            VertexConsumer ivertexbuilder2 = bufferIn.getBuffer(sepia ? ACRenderTypes.getBookWidget(TEXTURE_GLASS, true) : ACRenderTypes.entityTranslucentCull(TEXTURE_GLASS));
             this.getParentModel().renderToBuffer(poseStack, ivertexbuilder2, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), -1);
             float explodeProgress = entitylivingbaseIn.getExplodeProgress(partialTicks);
             float alpha = (float)(Math.sin(ageInTicks * 1.2F) + 1F) * 0.5F * explodeProgress * 0.8F;

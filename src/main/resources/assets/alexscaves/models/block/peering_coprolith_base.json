@@ -567,7 +567,7 @@
           "texture": "#eyes"
         }
       },
-      "shade_direction_override": "up"
+      "shade": false
     }
   ]
 }

@@ -69,7 +69,7 @@ public class ConversionCrucibleBlockRenderer<T extends ConversionCrucibleBlockEn
 
         poseStack.pushPose();
         poseStack.translate(0.5F, 1.5F, 0.5F);
-        poseStack.rotate(Axis.XP.rotationDegrees(-180));
+        poseStack.mulPose(Axis.XP.rotationDegrees(-180));
         MODEL.hideBeam(true);
         MODEL.hideSauce(true);
         MODEL.setupAnim(null, splashProgress, conversionProgress, ageInTicks, 0, 0);
@@ -78,7 +78,7 @@ public class ConversionCrucibleBlockRenderer<T extends ConversionCrucibleBlockEn
         if(conversionProgress > 0){
             poseStack.pushPose();
             poseStack.translate(0, 1.3F, 0);
-            poseStack.rotate(Axis.YP.rotationDegrees(ageInTicks * 15.0F));
+            poseStack.mulPose(Axis.YP.rotationDegrees(ageInTicks * 15.0F));
             poseStack.scale(15 * conversionProgress, 15 * conversionProgress, 15 * conversionProgress);
             for(int i = 0; i < 5; i++){
                 float f = (1F - i / 5F) * 0.5F;
@@ -108,7 +108,7 @@ public class ConversionCrucibleBlockRenderer<T extends ConversionCrucibleBlockEn
                 poseStack.translate(-0.15F, bob2 - 0.15F, -0.15F);
                 poseStack.scale(0.35F, 0.35F, 0.35F);
                 poseStack.translate(0.5F, 0.0, 0.5F);
-                poseStack.rotate(Axis.YN.rotationDegrees(ageInTicks * 3.0F));
+                poseStack.mulPose(Axis.YN.rotationDegrees(ageInTicks * 3.0F));
                 poseStack.translate(-0.5F, 0.0, -0.5F);
                 VertexConsumer quadConsumer = bufferIn.getBuffer(ACRenderTypes.getTeslaBulb(TextureAtlas.LOCATION_BLOCKS));
                 for (BakedQuad quad : ClassicModels.itemQuads(displayStack, crucible.getLevel())) {
@@ -119,8 +119,8 @@ public class ConversionCrucibleBlockRenderer<T extends ConversionCrucibleBlockEn
             if(text != null){
                 poseStack.pushPose();
                 poseStack.translate(0F, 0.45F + bob2, 0F);
-                poseStack.rotate(Axis.YP.rotationDegrees(180 - cameraY));
-                poseStack.rotate(Axis.XP.rotationDegrees(180));
+                poseStack.mulPose(Axis.YP.rotationDegrees(180 - cameraY));
+                poseStack.mulPose(Axis.XP.rotationDegrees(180));
                 poseStack.scale(0.02F, 0.02F, 0.02F);
                 float f = (float)(-Minecraft.getInstance().font.width(text) / 2);
                 SubmittingBufferSource.collector(bufferIn).submitText(poseStack, f, 0.0F, text.getVisualOrderText(), false, Font.DisplayMode.NORMAL, 240, ARGB.color(Math.clamp((int) (showItemProgress * 255), 4, 255), 255, 255, 255), 0, ARGB.color((int) (Math.clamp((int) (showItemProgress * 200), 4, 255)), (int) (r * 255), (int) (g * 255), (int) (b * 255)));
@@ -128,7 +128,7 @@ public class ConversionCrucibleBlockRenderer<T extends ConversionCrucibleBlockEn
             }
             poseStack.pushPose();
             poseStack.translate(0F, -1.1F, 0F);
-            poseStack.rotate(Axis.YP.rotationDegrees(180 - cameraY));
+            poseStack.mulPose(Axis.YP.rotationDegrees(180 - cameraY));
             PoseStack.Pose posestack$pose1 = poseStack.last();
             Matrix4f matrix4f2 = posestack$pose1.pose();
             VertexConsumer lightConsumer = bufferIn.getBuffer(ACRenderTypes.getCrucibleItemBeam());

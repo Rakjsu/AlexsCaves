@@ -18,15 +18,17 @@
   "criteria": {
     "discover": {
       "conditions": {
-        "player": {
-          "type": "minecraft:entity_properties",
-          "entity": "this",
-          "predicate": {
-            "minecraft:location": {
-              "biomes": "alexscaves:forlorn_hollows"
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "minecraft:location": {
+                "biomes": "alexscaves:forlorn_hollows"
+              }
             }
           }
-        }
+        ]
       },
       "trigger": "minecraft:location"
     }

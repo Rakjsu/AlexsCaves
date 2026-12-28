@@ -62,8 +62,8 @@ public class SeaPigRenderer extends MobRenderer<SeaPigEntity, SeaPigModel> imple
                 getParentModel().translateToBody(matrixStackIn);
                 matrixStackIn.translate(0F, 0.25F - invProgress * 0.1F, -0.5F + progress * 0.2F);
                 matrixStackIn.scale(invProgress, invProgress, invProgress);
-                matrixStackIn.rotate(Axis.XN.rotationDegrees(200F));
-                matrixStackIn.rotate(Axis.ZN.rotationDegrees((float) (Math.sin(progress * 15) * 4F)));
+                matrixStackIn.mulPose(Axis.XN.rotationDegrees(200F));
+                matrixStackIn.mulPose(Axis.ZN.rotationDegrees((float) (Math.sin(progress * 15) * 4F)));
                 ClassicModels.renderHeldItem(entitylivingbaseIn, itemStack, ItemDisplayContext.GROUND, matrixStackIn, bufferIn, packedLightIn);
                 matrixStackIn.popPose();
 

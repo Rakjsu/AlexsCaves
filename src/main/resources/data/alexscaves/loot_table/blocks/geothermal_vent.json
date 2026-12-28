@@ -8,28 +8,32 @@
           "children": [
             {
               "type": "minecraft:item",
-              "condition": {
-                "type": "minecraft:match_tool",
-                "predicate": {
-                  "predicates": {
-                    "minecraft:enchantments": [
-                      {
-                        "enchantments": "minecraft:silk_touch",
-                        "levels": {
-                          "min": 1
+              "conditions": [
+                {
+                  "condition": "minecraft:match_tool",
+                  "predicate": {
+                    "predicates": {
+                      "minecraft:enchantments": [
+                        {
+                          "enchantments": "minecraft:silk_touch",
+                          "levels": {
+                            "min": 1
+                          }
                         }
-                      }
-                    ]
+                      ]
+                    }
                   }
                 }
-              },
+              ],
               "name": "alexscaves:geothermal_vent"
             },
             {
               "type": "minecraft:item",
-              "modifier": {
-                "type": "minecraft:explosion_decay"
-              },
+              "functions": [
+                {
+                  "function": "minecraft:explosion_decay"
+                }
+              ],
               "name": "minecraft:tuff"
             }
           ]

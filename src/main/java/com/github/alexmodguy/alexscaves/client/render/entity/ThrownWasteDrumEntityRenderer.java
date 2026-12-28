@@ -37,10 +37,10 @@ public class ThrownWasteDrumEntityRenderer extends EntityRenderer<ThrownWasteDru
         poseStack.scale(expandScale, expandScale - progress * 0.3F, expandScale);
         poseStack.translate(0D, 0.5D, 0D);
         if (entity.onGround()) {
-            poseStack.rotate(Axis.XP.rotationDegrees(90));
+            poseStack.mulPose(Axis.XP.rotationDegrees(90));
         } else {
-            poseStack.rotate(Axis.YN.rotationDegrees(Mth.lerp(partialTicks, entity.yRotO, entity.getYRot()) - 90.0F));
-            poseStack.rotate(Axis.ZP.rotationDegrees((float) (ageInTicks * 25)));
+            poseStack.mulPose(Axis.YN.rotationDegrees(Mth.lerp(partialTicks, entity.yRotO, entity.getYRot()) - 90.0F));
+            poseStack.mulPose(Axis.ZP.rotationDegrees((float) (ageInTicks * 25)));
         }
         poseStack.translate(-0.5D, -0.5D, -0.5D);
         BlockState state = ACBlockRegistry.WASTE_DRUM.get().defaultBlockState();

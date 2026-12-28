@@ -90,10 +90,10 @@ public class AmbersolBlockRenderer<T extends AmbersolBlockEntity> implements Blo
             float time1 = time * ambersol.getRotSpeed() * 0.3F;
             float time2 = time * 0.1F;
             matrixStackIn.pushPose();
-            matrixStackIn.rotate(camera);
+            matrixStackIn.mulPose(camera);
             VertexConsumer lightConsumer = bufferIn.getBuffer(ACRenderTypes.getAmbersolShine());
             int lights = ambersol.getLights();
-            matrixStackIn.rotate(Axis.ZN.rotationDegrees(ambersol.getRotOffset()));
+            matrixStackIn.mulPose(Axis.ZN.rotationDegrees(ambersol.getRotOffset()));
             for (int i = 0; i < lights; i++) {
                 float length = (float) (3F + Math.sin(time2 + i * 2)) * scale;
                 float width = (float) (1F - 0.2F * Math.abs(Math.cos(time2 - i * Math.PI * 0.5F))) * scale;
@@ -101,7 +101,7 @@ public class AmbersolBlockRenderer<T extends AmbersolBlockEntity> implements Blo
                 float u = 0;
                 float v = 0;
                 matrixStackIn.pushPose();
-                matrixStackIn.rotate(Axis.ZN.rotationDegrees(time1 - (i / (float) lights * 360)));
+                matrixStackIn.mulPose(Axis.ZN.rotationDegrees(time1 - (i / (float) lights * 360)));
                 PoseStack.Pose posestack$pose = matrixStackIn.last();
                 Matrix4f matrix4f = posestack$pose.pose();
                 shineOriginVertex(lightConsumer, matrix4f, j, u, v);

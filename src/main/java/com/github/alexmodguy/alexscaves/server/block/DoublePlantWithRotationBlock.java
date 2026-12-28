@@ -58,15 +58,15 @@ public class DoublePlantWithRotationBlock extends DoublePlantBlock implements Bo
         level.setBlock(blockpos, copyWaterloggedFrom(level, blockpos, this.defaultBlockState().setValue(HALF, DoubleBlockHalf.UPPER).setValue(FACING, state.getValue(FACING))), 3);
     }
 
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos blockPos, BlockState blockState, BonemealSource source) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos blockPos, BlockState blockState) {
         return true;
     }
 
-    public boolean isBonemealSuccess(Level level, RandomSource randomSource, BlockPos blockPos, BlockState state, BonemealSource source) {
+    public boolean isBonemealSuccess(Level level, RandomSource randomSource, BlockPos blockPos, BlockState state) {
         return true;
     }
 
-    public void performBonemeal(ServerLevel level, RandomSource randomSource, BlockPos blockPos, BlockState state, BonemealSource source) {
+    public void performBonemeal(ServerLevel level, RandomSource randomSource, BlockPos blockPos, BlockState state) {
         popResource(level, blockPos, new ItemStack(this));
     }
 }

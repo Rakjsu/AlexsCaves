@@ -6,18 +6,16 @@ import com.github.alexmodguy.alexscaves.server.level.biome.ACBiomeRarity;
 import com.github.alexmodguy.alexscaves.server.level.biome.BiomeSourceAccessor;
 import com.github.alexmodguy.alexscaves.server.level.biome.MultiNoiseBiomeSourceAccessor;
 import com.github.alexmodguy.alexscaves.server.misc.VoronoiGenerator;
-import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
-import net.minecraft.world.level.biome.BiomeResolver;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.Map;
 
@@ -28,41 +26,21 @@ public class MultiNoiseBiomeSourceMixin implements MultiNoiseBiomeSourceAccessor
 
     private ResourceKey<Level> lastSampledDimension;
 
-    @ModifyReturnValue(at = @At("RETURN"),
-            method = "createResolver(Lnet/minecraft/world/level/biome/Climate$Sampler;)Lnet/minecraft/world/level/biome/BiomeResolver;")
-    private BiomeResolver ac_createResolver(BiomeResolver original, @Local(argsOnly = true) Climate.Sampler sampler) {
-        return ac_withRareBiomes(original, sampler);
-    }
-
-    // chunk generation asks for this one, which does not go through createResolver
-    @ModifyReturnValue(at = @At("RETURN"),
-            method = "createResolverForChunk(Lnet/minecraft/world/level/biome/Climate$Sampler;IIIIII)Lnet/minecraft/world/level/biome/BiomeResolver;")
-    private BiomeResolver ac_createResolverForChunk(BiomeResolver original, @Local(argsOnly = true) Climate.Sampler sampler) {
-        return ac_withRareBiomes(original, sampler);
-    }
-
-    @Unique
-    private BiomeResolver ac_withRareBiomes(BiomeResolver original, Climate.Sampler sampler) {
-        return (x, y, z) -> {
-            Holder<Biome> rareBiome = ac_getRareBiome(x, y, z, sampler);
-            return rareBiome != null ? rareBiome : original.getNoiseBiome(x, y, z);
-        };
-    }
-
-    @Unique
-    private Holder<Biome> ac_getRareBiome(int x, int y, int z, Climate.Sampler sampler) {
-        Holder<Biome> rareBiome = null;
+    @Inject(at = @At("HEAD"),
+            method = "Lnet/minecraft/world/level/biome/MultiNoiseBiomeSource;getNoiseBiome(IIILnet/minecraft/world/level/biome/Climate$Sampler;)Lnet/minecraft/core/Holder;",
+            cancellable = true
+    )
+    private void ac_getNoiseBiomeCoords(int x, int y, int z, Climate.Sampler sampler, CallbackInfoReturnable<Holder<Biome>> cir) {
         VoronoiGenerator.VoronoiInfo voronoiInfo = ACBiomeRarity.getRareBiomeInfoForQuad(lastSampledWorldSeed, x, z);
         if(voronoiInfo != null){
             float unquantizedDepth = Climate.unquantizeCoord(sampler.sample(x, y, z).depth());
             int foundRarityOffset = ACBiomeRarity.getRareBiomeOffsetId(voronoiInfo);
             for (Map.Entry<ResourceKey<Biome>, BiomeGenerationNoiseCondition> condition : BiomeGenerationConfig.BIOMES.entrySet()) {
                 if (foundRarityOffset == condition.getValue().getRarityOffset() && condition.getValue().test(x, y, z, unquantizedDepth, sampler, lastSampledDimension, voronoiInfo)) {
-                    rareBiome = ((BiomeSourceAccessor)this).getResourceKeyMap().get(condition.getKey());
+                    cir.setReturnValue(((BiomeSourceAccessor)this).getResourceKeyMap().get(condition.getKey()));
                 }
             }
         }
-        return rareBiome;
     }
 
     @Override

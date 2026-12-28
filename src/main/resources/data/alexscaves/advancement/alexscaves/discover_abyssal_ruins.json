@@ -14,15 +14,17 @@
   "criteria": {
     "abyssal_ruins": {
       "conditions": {
-        "player": {
-          "type": "minecraft:entity_properties",
-          "entity": "this",
-          "predicate": {
-            "minecraft:location": {
-              "structures": "alexscaves:abyssal_ruins"
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "minecraft:location": {
+                "structures": "alexscaves:abyssal_ruins"
+              }
             }
           }
-        }
+        ]
       },
       "trigger": "minecraft:location"
     }

@@ -37,7 +37,7 @@ public class QuarryBlockRenderer<T extends QuarryBlockEntity> implements BlockEn
         } else if (dir == Direction.WEST) {
             poseStack.translate(-0.5F, 0.5F, 0.5F);
         }
-        poseStack.rotate(dir.getOpposite().getRotation());
+        poseStack.mulPose(dir.getOpposite().getRotation());
         float spin = valve.getGrindRotation(partialTicks);
         GRINDER_MODEL.setupAnim(null, spin, 0, 0, 0, 0);
         GRINDER_MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(RenderTypes.entityCutout(GRINDER_TEXTURE)), combinedLightIn, combinedOverlayIn, ColorUtil.packColor(1.0F, 1.0F, 1.0F, 1.0F));

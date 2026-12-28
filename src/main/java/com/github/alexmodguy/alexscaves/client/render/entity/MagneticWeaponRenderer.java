@@ -55,7 +55,7 @@ public class MagneticWeaponRenderer extends EntityRenderer<MagneticWeaponEntity>
                     leftAmount = -leftAmount;
                 }
                 double d7 = 1000.0D / (double) this.entityRenderDispatcher.options.fov().get().intValue();
-                float f = player.getSwingAnimation(partialTicks);
+                float f = player.getAttackAnim(partialTicks);
                 float f1 = Mth.sin(Mth.sqrt(f) * (float) Math.PI);
                 Vec3 vec3 = this.entityRenderDispatcher.camera.getNearPlane(Minecraft.getInstance().options.fov().get().intValue()).getPointOnPlane((float) leftAmount * 0.525F, -0.7F);
                 vec3 = vec3.scale(d7);
@@ -89,10 +89,10 @@ public class MagneticWeaponRenderer extends EntityRenderer<MagneticWeaponEntity>
 
             poseStack.popPose();
         }
-        poseStack.rotate(Axis.YN.rotationDegrees(Mth.lerp(partialTicks, entity.yRotO, entity.getYRot()) - 180.0F));
-        poseStack.rotate(Axis.XN.rotationDegrees(Mth.lerp(partialTicks, entity.xRotO, entity.getXRot())));
+        poseStack.mulPose(Axis.YN.rotationDegrees(Mth.lerp(partialTicks, entity.yRotO, entity.getYRot()) - 180.0F));
+        poseStack.mulPose(Axis.XN.rotationDegrees(Mth.lerp(partialTicks, entity.xRotO, entity.getXRot())));
         poseStack.translate(0, strikeProgress * 0.1F, strikeProgress * 0.2F);
-        poseStack.rotate(Axis.XN.rotationDegrees(strikeProgress * 90F));
+        poseStack.mulPose(Axis.XN.rotationDegrees(strikeProgress * 90F));
         ClassicModels.renderItem(itemStack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, entity.level(), poseStack, source, i, OverlayTexture.NO_OVERLAY);
         poseStack.popPose();
 
@@ -109,8 +109,8 @@ public class MagneticWeaponRenderer extends EntityRenderer<MagneticWeaponEntity>
         return lightningRenderMap.get(uuid);
     }
 
-    public boolean shouldRender(MagneticWeaponEntity entity, Frustum camera, double x, double y, double z, float partialTicks) {
-        if (super.shouldRender(entity, camera, x, y, z, partialTicks)) {
+    public boolean shouldRender(MagneticWeaponEntity entity, Frustum camera, double x, double y, double z) {
+        if (super.shouldRender(entity, camera, x, y, z)) {
             return true;
         } else {
             Entity controller = entity.getController();

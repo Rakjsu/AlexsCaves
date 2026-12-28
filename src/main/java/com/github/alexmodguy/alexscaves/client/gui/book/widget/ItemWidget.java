@@ -80,10 +80,10 @@ public class ItemWidget extends BookWidget {
         try {
             poseStack.scale(scale, scale, scale);
             if (!sepia) {
-                poseStack.rotate(Axis.YP.rotationDegrees(180F));
-                poseStack.rotate(Axis.ZP.rotationDegrees(180F));
+                poseStack.mulPose(Axis.YP.rotationDegrees(180F));
+                poseStack.mulPose(Axis.ZP.rotationDegrees(180F));
             } else {
-                poseStack.rotate(Axis.ZN.rotationDegrees(180F));
+                poseStack.mulPose(Axis.ZN.rotationDegrees(180F));
                 poseStack.scale(-1F, 1F, 1F);
                 ACItemstackRenderer.sepiaFlag = true;
             }

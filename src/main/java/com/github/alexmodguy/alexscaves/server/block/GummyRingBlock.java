@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ScheduledTickAccess;
@@ -34,6 +35,13 @@ import javax.annotation.Nullable;
 import java.util.Optional;
 
 public class GummyRingBlock extends DirectionalBlock implements BucketPickup, LiquidBlockContainer {
+
+    public static final MapCodec<GummyRingBlock> CODEC = simpleCodec((properties) -> new GummyRingBlock());
+
+    @Override
+    protected MapCodec<? extends DirectionalBlock> codec() {
+        return CODEC;
+    }
     public static final IntegerProperty LIQUID_LOGGED = IntegerProperty.create("liquid_logged", 0, 2);
     public static final BooleanProperty FLOATING = BooleanProperty.create("floating");
 
@@ -184,6 +192,6 @@ public class GummyRingBlock extends DirectionalBlock implements BucketPickup, Li
     }
 
     public PushReaction getPistonPushReaction(BlockState blockState) {
-        return PushReaction.POPPED;
+        return PushReaction.DESTROY;
     }
 }

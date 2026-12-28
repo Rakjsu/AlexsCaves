@@ -50,7 +50,7 @@ public class AmberMonolithBlockRenderer<T extends AmberMonolithBlockEntity> impl
             }
             poseStack.translate(0, f * 1.5F - 1.25F + (float) (Math.cos(age * 0.05) * 0.05F), 0);
             poseStack.scale(f, f, f);
-            poseStack.rotate(Axis.YP.rotationDegrees(spin));
+            poseStack.mulPose(Axis.YP.rotationDegrees(spin));
             renderEntityInAmber(currentEntity, 0, 0, 0, 0, partialTicks, poseStack, bufferIn, 1.0F);
         }
         poseStack.popPose();
@@ -90,7 +90,7 @@ public class AmberMonolithBlockRenderer<T extends AmberMonolithBlockEntity> impl
                     boolean shouldSit = entityIn.isPassenger() && (entityIn.getVehicle() != null && entityIn.getVehicle().shouldRiderSit());
                     model.young = living.isBaby();
                     model.riding = shouldSit;
-                    model.attackTime = living.getSwingAnimation(partialTicks);
+                    model.attackTime = living.getAttackAnim(partialTicks);
                     if(model instanceof SauropodBaseModel sauropodBaseModel){
                         sauropodBaseModel.straighten = true;
                     }

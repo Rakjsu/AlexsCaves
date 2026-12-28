@@ -30,7 +30,7 @@ public class CaveBookItem extends Item {
             CriteriaTriggers.CONSUME_ITEM.trigger(serverplayerentity, itemStackIn);
             serverplayerentity.awardStat(Stats.ITEM_USED.get(this));
         }
-        playerIn.swing(handIn, playerIn.getItemInHand(handIn).getInteractAnimation(), false);
+        playerIn.swing(handIn);
         if (worldIn.isClientSide()) {
             AlexsCaves.PROXY.openBookGUI(itemStackIn);
         }

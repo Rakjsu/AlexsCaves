@@ -179,7 +179,7 @@ public class TotemOfPossessionItem extends Item implements UpdatesStackTags {
             }
             controlledEntity.setDeltaMovement(controlledEntity.getDeltaMovement().scale(0.8F).add(jumpAdd));
             if (controlledEntity instanceof Player) {
-                controlledEntity.syncVelocity = true; // players move themselves, so their client has to know
+                controlledEntity.hurtMarked = true; // players move themselves, so their client has to know
             }
         }
         if (level.isClientSide()) {

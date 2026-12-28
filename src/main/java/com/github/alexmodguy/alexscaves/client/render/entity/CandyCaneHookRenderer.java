@@ -45,8 +45,8 @@ public class CandyCaneHookRenderer extends EntityRenderer<CandyCaneHookEntity> {
         super(context);
     }
 
-    public boolean shouldRender(CandyCaneHookEntity entity, Frustum camera, double x, double y, double z, float partialTicks) {
-        if (super.shouldRender(entity, camera, x, y, z, partialTicks)) {
+    public boolean shouldRender(CandyCaneHookEntity entity, Frustum camera, double x, double y, double z) {
+        if (super.shouldRender(entity, camera, x, y, z)) {
             return true;
         } else {
             Entity owner = entity.getOwner();
@@ -61,10 +61,10 @@ public class CandyCaneHookRenderer extends EntityRenderer<CandyCaneHookEntity> {
 
     public void render(CandyCaneHookEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource bufferSource, int lighting) {
         poseStack.pushPose();
-        poseStack.rotate(Axis.YP.rotationDegrees(Mth.lerp(partialTicks, entity.yRotO, entity.getYRot())));
-        poseStack.rotate(Axis.XN.rotationDegrees(Mth.lerp(partialTicks, entity.xRotO, entity.getXRot())));
+        poseStack.mulPose(Axis.YP.rotationDegrees(Mth.lerp(partialTicks, entity.yRotO, entity.getYRot())));
+        poseStack.mulPose(Axis.XN.rotationDegrees(Mth.lerp(partialTicks, entity.xRotO, entity.getXRot())));
         poseStack.translate(0.0D, 1.5F, -0.15D);
-        poseStack.rotate(Axis.XP.rotationDegrees(180));
+        poseStack.mulPose(Axis.XP.rotationDegrees(180));
         float ageInTicks = entity.tickCount + partialTicks;
         RenderType renderType = RenderTypes.entityCutout(this.getTextureLocation(entity));
         VertexConsumer vertexconsumer = bufferSource.getBuffer(renderType);
@@ -82,7 +82,7 @@ public class CandyCaneHookRenderer extends EntityRenderer<CandyCaneHookEntity> {
             } else if (entity.getHandLaunchedFrom() == InteractionHand.OFF_HAND) {
                 i = player.getMainArm() == HumanoidArm.LEFT ? 1 : -1;
             }
-            float f = player.getSwingAnimation(partialTicks);
+            float f = player.getAttackAnim(partialTicks);
             float f1 = Mth.sin(Mth.sqrt(f) * (float) Math.PI);
             float f2 = Mth.lerp(partialTicks, player.yBodyRotO, player.yBodyRot) * ((float) Math.PI / 180F);
             boolean wormRiding = player.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof CandyCaneHookItem && CandyCaneHookItem.isActive(player.getItemInHand(InteractionHand.MAIN_HAND)) && player.getItemInHand(InteractionHand.OFF_HAND).getItem() instanceof CandyCaneHookItem && CandyCaneHookItem.isActive(player.getItemInHand(InteractionHand.OFF_HAND)) && player.getVehicle() instanceof GumWormSegmentEntity;

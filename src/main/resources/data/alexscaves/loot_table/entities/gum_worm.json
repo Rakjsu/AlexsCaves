@@ -5,14 +5,16 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "min": 2,
-              "max": 4,
-              "type": "minecraft:uniform"
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 2,
+                "max": 4,
+                "type": "minecraft:uniform"
+              }
             }
-          },
+          ],
           "name": "alexscaves:sweet_tooth",
           "weight": 1
         }

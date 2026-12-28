@@ -49,8 +49,8 @@ public class TeletorRenderer extends MobRenderer<TeletorEntity, TeletorModel> {
     }
 
 
-    public boolean shouldRender(TeletorEntity entity, Frustum camera, double x, double y, double z, float partialTicks) {
-        if (super.shouldRender(entity, camera, x, y, z, partialTicks)) {
+    public boolean shouldRender(TeletorEntity entity, Frustum camera, double x, double y, double z) {
+        if (super.shouldRender(entity, camera, x, y, z)) {
             return true;
         } else {
             Entity weapon = entity.getWeapon();

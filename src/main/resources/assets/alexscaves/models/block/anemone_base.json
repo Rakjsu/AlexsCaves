@@ -148,7 +148,7 @@
           "texture": "#tentacles"
         }
       },
-      "shade_direction_override": "up"
+      "shade": false
     },
     {
       "name": "tentacle2",
@@ -227,7 +227,7 @@
           "texture": "#tentacles"
         }
       },
-      "shade_direction_override": "up"
+      "shade": false
     },
     {
       "name": "tentacle3",
@@ -308,7 +308,7 @@
           "texture": "#tentacles"
         }
       },
-      "shade_direction_override": "up"
+      "shade": false
     },
     {
       "name": "tentacle4",
@@ -389,7 +389,7 @@
           "texture": "#tentacles"
         }
       },
-      "shade_direction_override": "up"
+      "shade": false
     },
     {
       "name": "top",

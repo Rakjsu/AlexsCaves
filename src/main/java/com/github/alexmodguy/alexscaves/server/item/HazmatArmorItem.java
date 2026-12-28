@@ -18,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
 
-public class HazmatArmorItem extends Item {
+public class HazmatArmorItem extends Item implements ClientTickingItem {
 
     private final ACArmorMaterial acMaterial;
 

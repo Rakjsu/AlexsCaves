@@ -52,7 +52,7 @@ public class SirenLightBlockRenderer<T extends SirenLightBlockEntity> implements
         } else if (dir == Direction.WEST) {
             poseStack.translate(-0.5F, 0.5F, 0.5F);
         }
-        poseStack.rotate(dir.getOpposite().getRotation());
+        poseStack.mulPose(dir.getOpposite().getRotation());
         int color = light.getColor();
         float r = (float) (color >> 16 & 255) / 255F;
         float g = (float) (color >> 8 & 255) / 255F;
@@ -67,9 +67,9 @@ public class SirenLightBlockRenderer<T extends SirenLightBlockEntity> implements
             poseStack.pushPose();
             poseStack.translate(0, 1.125F, 0);
 
-            poseStack.rotate(Axis.YP.rotationDegrees(rotation + 90));
+            poseStack.mulPose(Axis.YP.rotationDegrees(rotation + 90));
             poseStack.pushPose();
-            poseStack.rotate(Axis.ZN.rotationDegrees(90));
+            poseStack.mulPose(Axis.ZN.rotationDegrees(90));
             PoseStack.Pose posestack$pose = poseStack.last();
             Matrix4f matrix4f1 = posestack$pose.pose();
             VertexConsumer lightConsumer = bufferIn.getBuffer(ACRenderTypes.getNucleeperLights());
@@ -78,7 +78,7 @@ public class SirenLightBlockRenderer<T extends SirenLightBlockEntity> implements
             shineRightCornerVertex(lightConsumer, matrix4f1, length, width, 0, 0, r, g, b);
             shineLeftCornerVertex(lightConsumer, matrix4f1, length, width, 0, 0, r, g, b);
             Matrix4f matrix4f2 = posestack$pose.pose();
-            poseStack.rotate(Axis.ZN.rotationDegrees(180));
+            poseStack.mulPose(Axis.ZN.rotationDegrees(180));
             shineOriginVertex(lightConsumer, matrix4f2, 0, 0, r, g, b);
             shineLeftCornerVertex(lightConsumer, matrix4f2, length, width, 0, 0, r, g, b);
             shineRightCornerVertex(lightConsumer, matrix4f2, length, width, 0, 0, r, g, b);

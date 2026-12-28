@@ -87,8 +87,8 @@ public class VallumraptorRenderer extends MobRenderer<VallumraptorEntity, Vallum
                     matrixStackIn.translate(0.0D, 0.1F, -0.6D);
                 }
                 matrixStackIn.translate(left ? -0.2F : 0.2F, 0.2F, -0.3F);
-                matrixStackIn.rotate(Axis.XP.rotationDegrees(180));
-                matrixStackIn.rotate(Axis.ZP.rotationDegrees(-10));
+                matrixStackIn.mulPose(Axis.XP.rotationDegrees(180));
+                matrixStackIn.mulPose(Axis.ZP.rotationDegrees(-10));
                 ClassicModels.renderHeldItem(entitylivingbaseIn, itemstack, ItemDisplayContext.GROUND, matrixStackIn, bufferIn, packedLightIn);
                 matrixStackIn.popPose();
                 matrixStackIn.popPose();

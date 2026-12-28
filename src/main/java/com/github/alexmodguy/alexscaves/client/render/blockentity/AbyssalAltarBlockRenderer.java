@@ -33,10 +33,10 @@ public class AbyssalAltarBlockRenderer<T extends AbyssalAltarBlockEntity> implem
             int j = this.getModelCount(itemStack);
             poseStack.pushPose();
             poseStack.translate(0.5F, 1.02F, 0.5F);
-            poseStack.rotate(Axis.YP.rotationDegrees(altar.getItemAngle()));
+            poseStack.mulPose(Axis.YP.rotationDegrees(altar.getItemAngle()));
             float slideBy = altar.getItem(0).isEmpty() ? 0.5F * (1F - altar.getSlideProgress(partialTicks)) : 0.5F * altar.getSlideProgress(partialTicks);
             poseStack.translate(0, 0, slideBy);
-            poseStack.rotate(Axis.XP.rotationDegrees(90));
+            poseStack.mulPose(Axis.XP.rotationDegrees(90));
             poseStack.scale(0.5F, 0.5F, 0.5F);
             ItemStackRenderState itemState = ClassicModels.itemState(itemStack, ItemDisplayContext.FIXED, altar.getLevel(), 0);
 

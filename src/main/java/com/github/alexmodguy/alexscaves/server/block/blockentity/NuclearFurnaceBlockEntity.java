@@ -571,8 +571,7 @@ public class NuclearFurnaceBlockEntity extends BaseContainerBlockEntity implemen
         if (AlexsCaves.COMMON_CONFIG.nuclearFurnaceCustomType.get()) {
             return SPEED_REDUCTION;
         }
-        // blasting recipes now state the same time as smelting ones, the blast furnace is what runs them twice as fast
-        return SPEED_REDUCTION * 0.5F;
+        return AlexsCaves.COMMON_CONFIG.nuclearFurnaceBlastingOnly.get() ? SPEED_REDUCTION : SPEED_REDUCTION * 0.5F;
     }
 
     public static int getMaxFissionTime() {

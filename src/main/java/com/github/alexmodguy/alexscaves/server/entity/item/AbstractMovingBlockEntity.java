@@ -138,7 +138,7 @@ public abstract class AbstractMovingBlockEntity extends Entity {
         for (MovingBlockData dataBlock : this.getData()) {
             BlockPos wanted = pos.offset(dataBlock.getOffset());
             BlockPos free = null;
-            for (BlockPos check : BlockPos.withinBoxByManhattanDistance(wanted, 8, 8, 8)) {
+            for (BlockPos check : BlockPos.withinManhattan(wanted, 8, 8, 8)) {
                 if (!spots.contains(check) && level().isInWorldBounds(check) && level().getBlockState(check).isAir()) {
                     free = check.immutable();
                     break;

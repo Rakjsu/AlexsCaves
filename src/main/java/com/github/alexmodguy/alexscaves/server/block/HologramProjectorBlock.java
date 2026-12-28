@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.storage.TagValueInput;
@@ -45,6 +46,13 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 
 public class HologramProjectorBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
+
+    public static final MapCodec<HologramProjectorBlock> CODEC = simpleCodec((properties) -> new HologramProjectorBlock());
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
+    }
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
     public static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 4, 16);

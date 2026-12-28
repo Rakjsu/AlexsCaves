@@ -106,8 +106,8 @@ public class ACItemRegistry {
     public static final DeferredHolder<Item, Item> RESISTOR_SHIELD = DEF_REG.registerItem("resistor_shield", p -> new ResistorShieldItem(p));
     public static final DeferredHolder<Item, Item> POLARITY_ARMOR_TRIM_SMITHING_TEMPLATE = DEF_REG.registerItem("polarity_armor_trim_smithing_template", p -> SmithingTemplateItem.createArmorTrimTemplate(p));
     public static final DeferredHolder<Item, Item> PEWEN_DOOR = DEF_REG.registerItem("pewen_door", p -> new DoubleHighBlockItem(ACBlockRegistry.PEWEN_DOOR.get(), p.useBlockDescriptionPrefix()));
-    public static final DeferredHolder<Item, Item> PEWEN_SIGN = DEF_REG.registerItem("pewen_sign", p -> new StandingAndWallBlockItem(ACBlockRegistry.PEWEN_SIGN.get(), ACBlockRegistry.PEWEN_WALL_SIGN.get(), Direction.DOWN, p.stacksTo(16).signText().useBlockDescriptionPrefix()));
-    public static final DeferredHolder<Item, Item> PEWEN_HANGING_SIGN = DEF_REG.registerItem("pewen_hanging_sign", p -> new HangingSignItem(ACBlockRegistry.PEWEN_HANGING_SIGN.get(), ACBlockRegistry.PEWEN_WALL_HANGING_SIGN.get(), p.stacksTo(16).signText().useBlockDescriptionPrefix()));
+    public static final DeferredHolder<Item, Item> PEWEN_SIGN = DEF_REG.registerItem("pewen_sign", p -> new StandingAndWallBlockItem(ACBlockRegistry.PEWEN_SIGN.get(), ACBlockRegistry.PEWEN_WALL_SIGN.get(), Direction.DOWN, p.stacksTo(16).useBlockDescriptionPrefix()));
+    public static final DeferredHolder<Item, Item> PEWEN_HANGING_SIGN = DEF_REG.registerItem("pewen_hanging_sign", p -> new HangingSignItem(ACBlockRegistry.PEWEN_HANGING_SIGN.get(), ACBlockRegistry.PEWEN_WALL_HANGING_SIGN.get(), p.stacksTo(16).useBlockDescriptionPrefix()));
     public static final DeferredHolder<Item, Item> PEWEN_BOAT = DEF_REG.registerItem("pewen_boat", p -> new CaveBoatItem(false, AlexsCavesBoat.Type.PEWEN, p.stacksTo(1)));
     public static final DeferredHolder<Item, Item> PEWEN_CHEST_BOAT = DEF_REG.registerItem("pewen_chest_boat", p -> new CaveBoatItem(true, AlexsCavesBoat.Type.PEWEN, p.stacksTo(1)));
     public static final DeferredHolder<Item, Item> TRILOCARIS_BUCKET = DEF_REG.registerItem("trilocaris_bucket", p -> new ModFishBucketItem(ACEntityRegistry.TRILOCARIS, () -> Fluids.WATER, p.craftRemainder(Items.BUCKET).stacksTo(1)));
@@ -133,8 +133,8 @@ public class ACItemRegistry {
     public static final DeferredHolder<Item, Item> TECTONIC_SHARD = DEF_REG.registerItem("tectonic_shard", p -> new Item(p.rarity(getRarityDemonic()).fireResistant()));
     public static final DeferredHolder<Item, Item> EXTINCTION_SPEAR = DEF_REG.registerItem("extinction_spear", p -> new ExtinctionSpearItem(p.durability(1300).rarity(getRarityDemonic()).fireResistant()));
     public static final DeferredHolder<Item, Item> EXTINCTION_SPEAR_SPRITE = DEF_REG.registerItem("extinction_spear_inventory", p -> new Item(p));
-    public static final DeferredHolder<Item, Item> DINOSAUR_POTTERY_SHERD = DEF_REG.registerItem("dinosaur_pottery_sherd", p -> new Item(p.potPattern(ACPotPatternRegistry.DINOSAUR)));
-    public static final DeferredHolder<Item, Item> FOOTPRINT_POTTERY_SHERD = DEF_REG.registerItem("footprint_pottery_sherd", p -> new Item(p.potPattern(ACPotPatternRegistry.FOOTPRINT)));
+    public static final DeferredHolder<Item, Item> DINOSAUR_POTTERY_SHERD = DEF_REG.registerItem("dinosaur_pottery_sherd", p -> new Item(p));
+    public static final DeferredHolder<Item, Item> FOOTPRINT_POTTERY_SHERD = DEF_REG.registerItem("footprint_pottery_sherd", p -> new Item(p));
     public static final DeferredHolder<Item, Item> DINOSAUR_TRAIN = DEF_REG.registerItem("dinosaur_train", p -> new Item(p.stacksTo(1).rarity(Rarity.UNCOMMON)));
     public static final DeferredHolder<Item, Item> ACID_BUCKET = DEF_REG.registerItem("acid_bucket", p -> new BucketItem(ACFluidRegistry.ACID_FLUID_SOURCE.get(), p.craftRemainder(Items.BUCKET).stacksTo(1)));
     public static final DeferredHolder<Item, Item> RADGILL_BUCKET = DEF_REG.registerItem("radgill_bucket", p -> new ModFishBucketItem(ACEntityRegistry.RADGILL, ACFluidRegistry.ACID_FLUID_SOURCE::get, p.craftRemainder(Items.BUCKET).stacksTo(1)));
@@ -193,8 +193,8 @@ public class ACItemRegistry {
     public static final DeferredHolder<Item, Item> ORTHOLANCE = DEF_REG.registerItem("ortholance", p -> new OrtholanceItem(p.durability(340).rarity(Rarity.UNCOMMON)));
     public static final DeferredHolder<Item, Item> ORTHOLANCE_SPRITE = DEF_REG.registerItem("ortholance_inventory", p -> new Item(p));
     public static final DeferredHolder<Item, Item> DEPTH_CHARGE = DEF_REG.registerItem("depth_charge", p -> new ThrownProjectileItem(p, player -> new DepthChargeEntity(player.level(), player), -10.0F, 0.65F, 1.5F));
-    public static final DeferredHolder<Item, Item> GUARDIAN_POTTERY_SHERD = DEF_REG.registerItem("guardian_pottery_sherd", p -> new Item(p.potPattern(ACPotPatternRegistry.GUARDIAN)));
-    public static final DeferredHolder<Item, Item> HERO_POTTERY_SHERD = DEF_REG.registerItem("hero_pottery_sherd", p -> new Item(p.potPattern(ACPotPatternRegistry.HERO)));
+    public static final DeferredHolder<Item, Item> GUARDIAN_POTTERY_SHERD = DEF_REG.registerItem("guardian_pottery_sherd", p -> new Item(p));
+    public static final DeferredHolder<Item, Item> HERO_POTTERY_SHERD = DEF_REG.registerItem("hero_pottery_sherd", p -> new Item(p));
     public static final DeferredHolder<Item, Item> BIOLUMINESCENT_TORCH = DEF_REG.registerItem("bioluminescent_torch", p -> new StandingAndWallBlockItem(ACBlockRegistry.BIOLUMINESCENT_TORCH.get(), ACBlockRegistry.BIOLUMINESCENT_WALL_TORCH.get(), Direction.DOWN, p.useBlockDescriptionPrefix()));
     public static final DeferredHolder<Item, Item> GAME_CONTROLLER = DEF_REG.registerItem("game_controller", p -> new Item(p.rarity(Rarity.RARE)));
     public static final DeferredHolder<Item, Item> STINKY_FISH = DEF_REG.registerItem("stinky_fish", p -> new Item(ACFoods.apply(p.rarity(Rarity.RARE), ACFoods.STINKY_FISH)));
@@ -221,8 +221,8 @@ public class ACItemRegistry {
     public static final DeferredHolder<Item, Item> DREADBOW_PULLING_1_SPRITE = DEF_REG.registerItem("dreadbow_pulling_1_inventory", p -> new Item(p));
     public static final DeferredHolder<Item, Item> DREADBOW_PULLING_2_SPRITE = DEF_REG.registerItem("dreadbow_pulling_2_inventory", p -> new Item(p));
     public static final DeferredHolder<Item, Item> THORNWOOD_DOOR = DEF_REG.registerItem("thornwood_door", p -> new DoubleHighBlockItem(ACBlockRegistry.THORNWOOD_DOOR.get(), p.useBlockDescriptionPrefix()));
-    public static final DeferredHolder<Item, Item> THORNWOOD_SIGN = DEF_REG.registerItem("thornwood_sign", p -> new StandingAndWallBlockItem(ACBlockRegistry.THORNWOOD_SIGN.get(), ACBlockRegistry.THORNWOOD_WALL_SIGN.get(), Direction.DOWN, p.stacksTo(16).signText().useBlockDescriptionPrefix()));
-    public static final DeferredHolder<Item, Item> THORNWOOD_HANGING_SIGN = DEF_REG.registerItem("thornwood_hanging_sign", p -> new HangingSignItem(ACBlockRegistry.THORNWOOD_HANGING_SIGN.get(), ACBlockRegistry.THORNWOOD_WALL_HANGING_SIGN.get(), p.stacksTo(16).signText().useBlockDescriptionPrefix()));
+    public static final DeferredHolder<Item, Item> THORNWOOD_SIGN = DEF_REG.registerItem("thornwood_sign", p -> new StandingAndWallBlockItem(ACBlockRegistry.THORNWOOD_SIGN.get(), ACBlockRegistry.THORNWOOD_WALL_SIGN.get(), Direction.DOWN, p.stacksTo(16).useBlockDescriptionPrefix()));
+    public static final DeferredHolder<Item, Item> THORNWOOD_HANGING_SIGN = DEF_REG.registerItem("thornwood_hanging_sign", p -> new HangingSignItem(ACBlockRegistry.THORNWOOD_HANGING_SIGN.get(), ACBlockRegistry.THORNWOOD_WALL_HANGING_SIGN.get(), p.stacksTo(16).useBlockDescriptionPrefix()));
     public static final DeferredHolder<Item, Item> THORNWOOD_BOAT = DEF_REG.registerItem("thornwood_boat", p -> new CaveBoatItem(false, AlexsCavesBoat.Type.THORNWOOD, p.stacksTo(1)));
     public static final DeferredHolder<Item, Item> THORNWOOD_CHEST_BOAT = DEF_REG.registerItem("thornwood_chest_boat", p -> new CaveBoatItem(true, AlexsCavesBoat.Type.THORNWOOD, p.stacksTo(1)));
     public static final DeferredHolder<Item, Item> PURPLE_SODA_BUCKET = DEF_REG.registerItem("purple_soda_bucket", p -> new BucketItem(ACFluidRegistry.PURPLE_SODA_FLUID_SOURCE.get(), p.craftRemainder(Items.BUCKET).stacksTo(1)));

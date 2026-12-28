@@ -41,8 +41,8 @@ public class ClassicItemInHandLayer<T extends LivingEntity, M extends BasicEntit
         if (!stack.isEmpty()) {
             poseStack.pushPose();
             this.getParentModel().translateToHand(arm, poseStack);
-            poseStack.rotate(Axis.XP.rotationDegrees(-90.0F));
-            poseStack.rotate(Axis.YP.rotationDegrees(180.0F));
+            poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
+            poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
             boolean leftHand = arm == HumanoidArm.LEFT;
             poseStack.translate((float) (leftHand ? -1 : 1) / 16.0F, 0.125F, -0.625F);
             ClassicModels.renderHeldItem(entity, stack, displayContext, poseStack, buffer, packedLight);

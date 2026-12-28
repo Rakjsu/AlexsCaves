@@ -31,15 +31,15 @@ import java.util.Optional;
 public class NaturalSpawnerMixin {
 
     @Inject(
-            method = {"spawnMobsForChunkGeneration(Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/ChunkPos;Lnet/minecraft/util/RandomSource;)V"},
+            method = {"spawnMobsForChunkGeneration(Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/core/Holder;Lnet/minecraft/world/level/ChunkPos;Lnet/minecraft/util/RandomSource;)V"},
             remap = true,
             at = @At(value = "TAIL")
     )
-    private static void ac_spawnMobsForChunkGeneration(ServerLevelAccessor level, BlockPos sourcePos, ChunkPos chunkPos, RandomSource randomSource, CallbackInfo ci) {
+    private static void ac_spawnMobsForChunkGeneration(ServerLevelAccessor level, Holder<Biome> chunkBiome, ChunkPos chunkPos, RandomSource randomSource, CallbackInfo ci) {
         Holder<Biome> caveBiome = getCaveCreaturesBiome(level, chunkPos, randomSource);
         if (caveBiome != null) {
             WeightedList<MobSpawnSettings.SpawnerData> weightedrandomlist = getCaveCreatures(caveBiome);
-            float creatureProbability = caveBiome.value().getAttributes().applyModifier(EnvironmentAttributes.CREATURE_WORLD_GEN_SPAWN_PROBABILITY, EnvironmentAttributes.CREATURE_WORLD_GEN_SPAWN_PROBABILITY.defaultValue());
+            float creatureProbability = caveBiome.value().getMobSettings().getCreatureProbability();
 
             if (!weightedrandomlist.isEmpty()) {
                 int i = chunkPos.getMinBlockX();
@@ -48,7 +48,7 @@ public class NaturalSpawnerMixin {
                     Optional<MobSpawnSettings.SpawnerData> optional = weightedrandomlist.getRandom(randomSource);
                     if (optional.isPresent()) {
                         MobSpawnSettings.SpawnerData mobspawnsettings$spawnerdata = optional.get();
-                        int k = mobspawnsettings$spawnerdata.count().sample(randomSource);
+                        int k = mobspawnsettings$spawnerdata.minCount() + randomSource.nextInt(1 + mobspawnsettings$spawnerdata.maxCount() - mobspawnsettings$spawnerdata.minCount());
                         SpawnGroupData spawngroupdata = null;
                         int l = i + randomSource.nextInt(16);
                         int i1 = j + randomSource.nextInt(16);
@@ -119,7 +119,7 @@ public class NaturalSpawnerMixin {
     }
 
     private static WeightedList<MobSpawnSettings.SpawnerData> getCaveCreatures(Holder<Biome> biome) {
-        return biome.value().getAttributes().applyModifier(EnvironmentAttributes.NATURAL_MOB_SPAWNS, MobSpawnSettings.EMPTY).getMobsToSpawn(ACEntityRegistry.CAVE_CREATURE);
+        return biome.value().getMobSettings().getMobs(ACEntityRegistry.CAVE_CREATURE);
     }
 
     private static BlockPos getCaveCreatureSpawnPos(ServerLevelAccessor level, RandomSource random, Holder<Biome> checkAgainst, EntityType<?> type, int x, int z) {

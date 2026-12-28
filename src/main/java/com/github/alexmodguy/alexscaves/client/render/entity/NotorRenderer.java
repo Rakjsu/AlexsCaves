@@ -68,8 +68,8 @@ public class NotorRenderer extends MobRenderer<NotorEntity, NotorModel> {
         this.addLayer(new NotorRenderer.LayerGlow());
     }
 
-    public boolean shouldRender(NotorEntity entity, Frustum camera, double x, double y, double z, float partialTicks) {
-        if (super.shouldRender(entity, camera, x, y, z, partialTicks)) {
+    public boolean shouldRender(NotorEntity entity, Frustum camera, double x, double y, double z) {
+        if (super.shouldRender(entity, camera, x, y, z)) {
             return true;
         } else {
             if (entity.getBeamProgress(1.0F) > 0) {
@@ -97,7 +97,7 @@ public class NotorRenderer extends MobRenderer<NotorEntity, NotorModel> {
                 poseStack.pushPose();
                 poseStack.translate(hologramScanPos.x - renderAt.x, hologramScanPos.y - renderAt.y, hologramScanPos.z - renderAt.z);
                 poseStack.scale(1F, entity.getHologramProgress(partialTicks), 1F);
-                poseStack.rotate(Axis.YP.rotationDegrees((entity.tickCount + partialTicks) * 3F));
+                poseStack.mulPose(Axis.YP.rotationDegrees((entity.tickCount + partialTicks) * 3F));
                 renderEntityInHologram(hologramEntity, 0, 0, 0, 0, partialTicks, poseStack, source, 240);
                 poseStack.popPose();
             }
@@ -111,11 +111,11 @@ public class NotorRenderer extends MobRenderer<NotorEntity, NotorModel> {
                 float width = hologramEntity == null ? 1.3F : hologramEntity.getBbHeight() / 2F;
                 poseStack.pushPose();
                 poseStack.translate(modelOffset.x, modelOffset.y, modelOffset.z);
-                poseStack.rotate(Axis.YP.rotationDegrees(yRot - 90));
-                poseStack.rotate(Axis.ZN.rotationDegrees(xRot));
-                poseStack.rotate(Axis.ZN.rotationDegrees(90));
+                poseStack.mulPose(Axis.YP.rotationDegrees(yRot - 90));
+                poseStack.mulPose(Axis.ZN.rotationDegrees(xRot));
+                poseStack.mulPose(Axis.ZN.rotationDegrees(90));
                 if (scanning) {
-                    poseStack.rotate(Axis.YN.rotationDegrees(90));
+                    poseStack.mulPose(Axis.YN.rotationDegrees(90));
                 }
                 PoseStack.Pose posestack$pose = poseStack.last();
                 Matrix4f matrix4f1 = posestack$pose.pose();
@@ -208,7 +208,7 @@ public class NotorRenderer extends MobRenderer<NotorEntity, NotorModel> {
         boolean shouldSit = living.isPassenger() && (living.getVehicle() != null && living.getVehicle().shouldRiderSit());
         model.young = living.isBaby();
         model.riding = shouldSit;
-        model.attackTime = living.getSwingAnimation(partialTicks);
+        model.attackTime = living.getAttackAnim(partialTicks);
         if(model instanceof UnderzealotModel underzealotModel){
             underzealotModel.noBurrowing = true;
         }
@@ -313,7 +313,7 @@ public class NotorRenderer extends MobRenderer<NotorEntity, NotorModel> {
             matrixStack.pushPose();
             snowGolemModel.getHead().translateAndRotate(matrixStack);
             matrixStack.translate(0.0F, -0.34375F, 0.0F);
-            matrixStack.rotate(Axis.YP.rotationDegrees(180.0F));
+            matrixStack.mulPose(Axis.YP.rotationDegrees(180.0F));
             matrixStack.scale(0.625F, -0.625F, -0.625F);
             matrixStack.translate(-0.5F, -0.5F, -0.5F);
             VertexConsumer pumpkin = bufferIn.getBuffer(ACRenderTypes.getHologram(TextureAtlas.LOCATION_BLOCKS));

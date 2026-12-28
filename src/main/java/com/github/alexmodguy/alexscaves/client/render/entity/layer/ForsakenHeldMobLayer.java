@@ -47,8 +47,8 @@ public class ForsakenHeldMobLayer extends RenderLayer<ForsakenEntity, ForsakenMo
             }
             Vec3 handPosition = getParentModel().getHandPosition(right, offset);
             matrixStackIn.translate(handPosition.x, handPosition.y, handPosition.z);
-            matrixStackIn.rotate(Axis.ZP.rotationDegrees(180F));
-            matrixStackIn.rotate(Axis.YP.rotationDegrees(vehicleRot - riderRot));
+            matrixStackIn.mulPose(Axis.ZP.rotationDegrees(180F));
+            matrixStackIn.mulPose(Axis.YP.rotationDegrees(vehicleRot - riderRot));
             if (!AlexsCaves.PROXY.isFirstPersonPlayer(heldMob)) {
                 renderEntity(heldMob, 0, 0, 0, 0, partialTicks, matrixStackIn, bufferIn, packedLightIn);
             }

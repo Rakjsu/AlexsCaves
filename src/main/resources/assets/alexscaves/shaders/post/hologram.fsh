@@ -1,13 +1,12 @@
 #version 330
-#extension GL_ARB_separate_shader_objects : require
 
-#include <minecraft:globals.glsl>
+#moj_import <minecraft:globals.glsl>
 
 uniform sampler2D InSampler;
 
-layout(location = 0) in vec2 texCoord;
+in vec2 texCoord;
 
-layout(location = 0) out vec4 fragColor;
+out vec4 fragColor;
 
 const vec2 Frequency = vec2(64.0, 64.0);
 const vec2 WobbleAmount = vec2(0.001, 0.001);

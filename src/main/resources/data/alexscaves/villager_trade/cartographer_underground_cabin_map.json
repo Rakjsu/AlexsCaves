@@ -10,12 +10,15 @@
     "id": "minecraft:filled_map"
   },
   "merchant_predicate": {
-    "type": "alexscaves:sells_cabin_maps",
+    "condition": "alexscaves:sells_cabin_maps",
     "wandering_trader": false
   },
-  "given_item_modifier": [
+  "max_uses": 10,
+  "xp": 6,
+  "reputation_discount": 0.2,
+  "given_item_modifiers": [
     {
-      "type": "minecraft:exploration_map",
+      "function": "minecraft:exploration_map",
       "destination": "#alexscaves:on_underground_cabin_maps",
       "decoration": "minecraft:mansion",
       "zoom": 2,
@@ -23,25 +26,22 @@
       "skip_existing_chunks": true
     },
     {
-      "type": "minecraft:filtered",
+      "function": "minecraft:filtered",
       "item_filter": {
         "predicates": {
           "minecraft:map_id": {}
         }
       },
       "on_fail": {
-        "type": "minecraft:discard"
+        "function": "minecraft:discard"
       }
     },
     {
-      "type": "minecraft:set_name",
+      "function": "minecraft:set_name",
       "target": "custom_name",
       "name": {
         "translate": "item.alexscaves.underground_cabin_explorer_map"
       }
     }
-  ],
-  "max_uses": 10,
-  "xp": 6,
-  "reputation_discount": 0.2
+  ]
 }

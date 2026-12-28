@@ -2,8 +2,7 @@ package com.github.alexmodguy.alexscaves.server.level.feature.config;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.core.Holder;
-import com.github.alexmodguy.alexscaves.lib.server.generation.feature.FeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 
 public class CoveredBlockBlobConfiguration implements FeatureConfiguration {
@@ -14,10 +13,10 @@ public class CoveredBlockBlobConfiguration implements FeatureConfiguration {
             return otherConfig.coverBlock;
         })).apply(config, CoveredBlockBlobConfiguration::new);
     });
-    public final Holder<BlockStateProvider> block;
-    public final Holder<BlockStateProvider> coverBlock;
+    public final BlockStateProvider block;
+    public final BlockStateProvider coverBlock;
 
-    public CoveredBlockBlobConfiguration(Holder<BlockStateProvider> block, Holder<BlockStateProvider> coverBlock) {
+    public CoveredBlockBlobConfiguration(BlockStateProvider block, BlockStateProvider coverBlock) {
         this.block = block;
         this.coverBlock = coverBlock;
     }

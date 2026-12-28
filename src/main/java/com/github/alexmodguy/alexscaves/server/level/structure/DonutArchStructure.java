@@ -12,7 +12,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeResolver;
+import com.github.alexmodguy.alexscaves.server.misc.CaveBiomeSampler;
 import net.minecraft.world.level.levelgen.*;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
@@ -51,13 +51,13 @@ public class DonutArchStructure extends Structure {
         int j = context.chunkPos().getMinBlockZ();
         int k = context.chunkGenerator().getSeaLevel();
         BlockPos xzCoords = new BlockPos(i, -30, j);
-        int biomeUp = biomeContinuesInDirectionFor(context.biomeResolver(), Direction.UP, xzCoords, 25);
-        int biomeDown = biomeContinuesInDirectionFor(context.biomeResolver(), Direction.DOWN, xzCoords, 16);
+        int biomeUp = biomeContinuesInDirectionFor(CaveBiomeSampler.of(context), Direction.UP, xzCoords, 25);
+        int biomeDown = biomeContinuesInDirectionFor(CaveBiomeSampler.of(context), Direction.DOWN, xzCoords, 16);
         BlockPos center = xzCoords.below(biomeDown).above(5 + worldgenrandom.nextInt(Math.max(biomeUp, 10)));
         Direction donutFacing = Util.getRandom(ACMath.HORIZONTAL_DIRECTIONS, worldgenrandom);
         int donutRadius = 32;
-        int biomeLeft = biomeContinuesInDirectionFor(context.biomeResolver(), donutFacing.getClockWise(), center, donutRadius);
-        int biomeRight = biomeContinuesInDirectionFor(context.biomeResolver(), donutFacing.getCounterClockWise(), center, donutRadius);
+        int biomeLeft = biomeContinuesInDirectionFor(CaveBiomeSampler.of(context), donutFacing.getClockWise(), center, donutRadius);
+        int biomeRight = biomeContinuesInDirectionFor(CaveBiomeSampler.of(context), donutFacing.getCounterClockWise(), center, donutRadius);
         int widthChunks = (int) Math.ceil(biomeRight + biomeLeft) / 2 / DONUT_SECTION_WIDTH;
         int frostingType = worldgenrandom.nextInt(3);
         for (int chunkXZ = -widthChunks; chunkXZ <= widthChunks; chunkXZ++) {
@@ -68,15 +68,15 @@ public class DonutArchStructure extends Structure {
         }
     }
 
-    private static Holder<Biome> getBiomeHolder(BiomeResolver biomeResolver, BlockPos pos) {
-        return biomeResolver.getNoiseBiome(QuartPos.fromBlock(pos.getX()), QuartPos.fromBlock(pos.getY()), QuartPos.fromBlock(pos.getZ()));
+    private static Holder<Biome> getBiomeHolder(CaveBiomeSampler biomes, BlockPos pos) {
+        return biomes.getNoiseBiome(QuartPos.fromBlock(pos.getX()), QuartPos.fromBlock(pos.getY()), QuartPos.fromBlock(pos.getZ()));
     }
 
-    protected int biomeContinuesInDirectionFor(BiomeResolver biomeResolver, Direction direction, BlockPos start, int cutoff) {
+    protected int biomeContinuesInDirectionFor(CaveBiomeSampler biomes, Direction direction, BlockPos start, int cutoff) {
         int i = 0;
         while (i < cutoff) {
             BlockPos check = start.relative(direction, i);
-            Holder<Biome> biomeHolder = getBiomeHolder(biomeResolver, check);
+            Holder<Biome> biomeHolder = getBiomeHolder(biomes, check);
             if (!biomeHolder.is(ACBiomeRegistry.CANDY_CAVITY)) {
                 break;
             }

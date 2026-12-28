@@ -5,14 +5,16 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "min": 0,
-              "max": 2,
-              "type": "minecraft:uniform"
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 0,
+                "max": 2,
+                "type": "minecraft:uniform"
+              }
             }
-          },
+          ],
           "name": "alexscaves:dark_tatters",
           "weight": 1
         }
@@ -21,24 +23,21 @@
       "name": "underzealot_tatters"
     },
     {
-      "condition": {
-        "type": "minecraft:all_of",
-        "terms": [
-          {
-            "type": "minecraft:killed_by_player"
-          },
-          {
-            "type": "minecraft:random_chance_with_enchanted_bonus",
-            "enchantment": "minecraft:looting",
-            "unenchanted_chance": 0.025,
-            "enchanted_chance": {
-              "type": "minecraft:linear",
-              "base": 0.025,
-              "per_level_above_first": 0.01
-            }
+      "conditions": [
+        {
+          "condition": "minecraft:killed_by_player"
+        },
+        {
+          "condition": "minecraft:random_chance_with_enchanted_bonus",
+          "enchantment": "minecraft:looting",
+          "unenchanted_chance": 0.025,
+          "enchanted_chance": {
+            "type": "minecraft:linear",
+            "base": 0.025,
+            "per_level_above_first": 0.01
           }
-        ]
-      },
+        }
+      ],
       "entries": [
         {
           "type": "minecraft:item",

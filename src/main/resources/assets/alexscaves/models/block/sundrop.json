@@ -53,7 +53,7 @@
           "cullface": "east"
         }
       },
-      "shade_direction_override": "up"
+      "shade": false
     }
   ]
 }

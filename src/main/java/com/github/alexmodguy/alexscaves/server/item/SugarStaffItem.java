@@ -32,7 +32,7 @@ public class SugarStaffItem extends Item {
         ItemStack itemstack = player.getItemInHand(hand);
         if(!level.isClientSide()){
             boolean hex = player.isShiftKeyDown();
-            player.swing(hand, player.getItemInHand(hand).getInteractAnimation(), false);
+            player.swing(hand);
             Entity lookingAtEntity = SeaStaffItem.getClosestLookingAtEntityFor(level, player, 32);
             if(hex){
                 Vec3 ground = ACMath.getGroundBelowPosition(player.level(), player.getEyePosition());

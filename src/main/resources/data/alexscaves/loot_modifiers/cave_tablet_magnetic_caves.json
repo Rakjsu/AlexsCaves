@@ -4,16 +4,16 @@
   "replace": false,
   "conditions": [
     {
-      "type": "neoforge:loot_table_id",
-      "loot_table_id": "minecraft:chests/bastion_treasure"
+      "loot_table_id": "minecraft:chests/bastion_treasure",
+      "condition": "neoforge:loot_table_id"
     },
     {
-      "type": "neoforge:loot_table_id",
-      "loot_table_id": "minecraft:chests/bastion_other"
+      "loot_table_id": "minecraft:chests/bastion_other",
+      "condition": "neoforge:loot_table_id"
     },
     {
-      "type": "neoforge:loot_table_id",
-      "loot_table_id": "minecraft:chests/bastion_bridge"
+      "loot_table_id": "minecraft:chests/bastion_bridge",
+      "condition": "neoforge:loot_table_id"
     }
   ]
 }

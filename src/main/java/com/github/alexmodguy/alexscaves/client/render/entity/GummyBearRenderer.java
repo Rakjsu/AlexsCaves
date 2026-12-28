@@ -60,7 +60,7 @@ public class GummyBearRenderer extends MobRenderer<GummyBearEntity, GummyBearMod
     protected RenderType getRenderType(GummyBearEntity gummyBearEntity, boolean notInvisible, boolean renderAsItemCull, boolean outline) {
         Identifier resourcelocation = this.getTextureLocation(gummyBearEntity);
         if (renderAsItemCull) {
-            return RenderTypes.entityTranslucentCull(resourcelocation);
+            return ACRenderTypes.entityTranslucentCull(resourcelocation);
         } else if (notInvisible) {
             return sepia ? ACRenderTypes.getBookWidget(resourcelocation, true) : RenderTypes.entityTranslucent(resourcelocation);
         } else {
@@ -92,7 +92,7 @@ public class GummyBearRenderer extends MobRenderer<GummyBearEntity, GummyBearMod
         if (!entity.isInvisible()) {
             return sepia ? ACRenderTypes.getBookWidget(texture, true) : RenderTypes.entityTranslucent(texture);
         } else if (!entity.isInvisibleTo(minecraft.player)) {
-            return RenderTypes.entityTranslucentCull(texture);
+            return ACRenderTypes.entityTranslucentCull(texture);
         } else {
             return minecraft.shouldEntityAppearGlowing(entity) ? RenderTypes.outline(texture) : null;
         }

@@ -1,0 +1,115 @@
+{
+  "values": {
+    "alexscaves:pewen_log": {
+      "burn_time": 300
+    },
+    "alexscaves:pewen_wood": {
+      "burn_time": 300
+    },
+    "alexscaves:stripped_pewen_log": {
+      "burn_time": 300
+    },
+    "alexscaves:stripped_pewen_wood": {
+      "burn_time": 300
+    },
+    "alexscaves:pewen_planks": {
+      "burn_time": 300
+    },
+    "alexscaves:pewen_stairs": {
+      "burn_time": 300
+    },
+    "alexscaves:pewen_trapdoor": {
+      "burn_time": 300
+    },
+    "alexscaves:pewen_pressure_plate": {
+      "burn_time": 300
+    },
+    "alexscaves:pewen_fence": {
+      "burn_time": 300
+    },
+    "alexscaves:pewen_fence_gate": {
+      "burn_time": 300
+    },
+    "alexscaves:pewen_slab": {
+      "burn_time": 150
+    },
+    "alexscaves:pewen_door": {
+      "burn_time": 200
+    },
+    "alexscaves:pewen_sign": {
+      "burn_time": 200
+    },
+    "alexscaves:pewen_button": {
+      "burn_time": 100
+    },
+    "alexscaves:pewen_hanging_sign": {
+      "burn_time": 800
+    },
+    "alexscaves:pewen_boat": {
+      "burn_time": 1200
+    },
+    "alexscaves:pewen_chest_boat": {
+      "burn_time": 1200
+    },
+    "alexscaves:thornwood_log": {
+      "burn_time": 300
+    },
+    "alexscaves:thornwood_wood": {
+      "burn_time": 300
+    },
+    "alexscaves:stripped_thornwood_log": {
+      "burn_time": 300
+    },
+    "alexscaves:stripped_thornwood_wood": {
+      "burn_time": 300
+    },
+    "alexscaves:thornwood_planks": {
+      "burn_time": 300
+    },
+    "alexscaves:thornwood_stairs": {
+      "burn_time": 300
+    },
+    "alexscaves:thornwood_trapdoor": {
+      "burn_time": 300
+    },
+    "alexscaves:thornwood_pressure_plate": {
+      "burn_time": 300
+    },
+    "alexscaves:thornwood_fence": {
+      "burn_time": 300
+    },
+    "alexscaves:thornwood_fence_gate": {
+      "burn_time": 300
+    },
+    "alexscaves:thornwood_slab": {
+      "burn_time": 150
+    },
+    "alexscaves:thornwood_door": {
+      "burn_time": 200
+    },
+    "alexscaves:thornwood_sign": {
+      "burn_time": 200
+    },
+    "alexscaves:thornwood_button": {
+      "burn_time": 100
+    },
+    "alexscaves:thornwood_hanging_sign": {
+      "burn_time": 800
+    },
+    "alexscaves:thornwood_boat": {
+      "burn_time": 1200
+    },
+    "alexscaves:thornwood_chest_boat": {
+      "burn_time": 1200
+    },
+    "alexscaves:pewen_sapling": {
+      "burn_time": 100
+    },
+    "alexscaves:ancient_sapling": {
+      "burn_time": 100
+    },
+    "alexscaves:thornwood_sapling": {
+      "burn_time": 100
+    }
+  }
+}

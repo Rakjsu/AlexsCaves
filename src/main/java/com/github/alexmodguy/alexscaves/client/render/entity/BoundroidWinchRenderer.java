@@ -39,8 +39,8 @@ public class BoundroidWinchRenderer extends MobRenderer<BoundroidWinchEntity, Bo
 
     }
 
-    public boolean shouldRender(BoundroidWinchEntity entity, Frustum camera, double x, double y, double z, float partialTicks) {
-        if (super.shouldRender(entity, camera, x, y, z, partialTicks)) {
+    public boolean shouldRender(BoundroidWinchEntity entity, Frustum camera, double x, double y, double z) {
+        if (super.shouldRender(entity, camera, x, y, z)) {
             return true;
         } else {
             Entity weapon = entity.getHead();
@@ -57,7 +57,7 @@ public class BoundroidWinchRenderer extends MobRenderer<BoundroidWinchEntity, Bo
     protected void setupRotations(BoundroidWinchEntity entity, PoseStack poseStack, float ptich, float yaw, float partialTicks, float scale) {
         if (isEntityUpsideDown(entity)) {
             poseStack.translate(0.0F, entity.getBbHeight() + 0.1F, 0.0F);
-            poseStack.rotate(Axis.ZP.rotationDegrees(180.0F));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
         }
     }
 
@@ -94,8 +94,8 @@ public class BoundroidWinchRenderer extends MobRenderer<BoundroidWinchEntity, Bo
         float chainOffset = chainWidth * -0.5F;
         float chainLength = (float) to.length();
         poseStack.pushPose();
-        poseStack.rotate(Axis.YP.rotationDegrees(rotY));
-        poseStack.rotate(Axis.XP.rotationDegrees(rotX));
+        poseStack.mulPose(Axis.YP.rotationDegrees(rotY));
+        poseStack.mulPose(Axis.XP.rotationDegrees(rotX));
         poseStack.translate(0, -chainLength, 0);
         PoseStack.Pose posestack$pose = poseStack.last();
         Matrix4f matrix4f = posestack$pose.pose();

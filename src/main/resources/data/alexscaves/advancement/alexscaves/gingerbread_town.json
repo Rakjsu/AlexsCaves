@@ -18,15 +18,17 @@
     "gingerbread_town": {
       "trigger": "minecraft:location",
       "conditions": {
-        "player": {
-          "type": "minecraft:entity_properties",
-          "entity": "this",
-          "predicate": {
-            "minecraft:location": {
-              "structures": "alexscaves:gingerbread_town"
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "minecraft:location": {
+                "structures": "alexscaves:gingerbread_town"
+              }
             }
           }
-        }
+        ]
       }
     }
   }

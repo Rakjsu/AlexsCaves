@@ -42,7 +42,7 @@ public class LibEvents {
                     event.getItemStack().shrink(1);
                 }
                 event.getLevel().setBlockEntity(newBe);
-                event.getEntity().swing(event.getHand(), net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+                event.getEntity().swing(event.getHand(), true);
                 event.getLevel().playSound(null, event.getPos(), SoundEvents.BOOK_PUT, SoundSource.BLOCKS, 1.0F, 1.0F);
             }
         }

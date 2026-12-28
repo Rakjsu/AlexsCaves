@@ -34,8 +34,8 @@ public class GumWormSegmentRenderer extends EntityRenderer<GumWormSegmentEntity>
         super(renderManagerIn);
     }
 
-    public boolean shouldRender(GumWormSegmentEntity entity, Frustum camera, double x, double y, double z, float partialTicks) {
-        if (super.shouldRender(entity, camera, x, y, z, partialTicks)) {
+    public boolean shouldRender(GumWormSegmentEntity entity, Frustum camera, double x, double y, double z) {
+        if (super.shouldRender(entity, camera, x, y, z)) {
             return true;
         } else {
             Entity nextWorm = entity.getFrontEntity();
@@ -55,8 +55,8 @@ public class GumWormSegmentRenderer extends EntityRenderer<GumWormSegmentEntity>
         float xRotLerp = Mth.lerp(partialTicks, entity.xRotO, entity.getXRot());
         poseStack.pushPose();
         poseStack.translate(0.0D, (double) 1F, 0.0D);
-        poseStack.rotate(Axis.YN.rotationDegrees(yRotLerp));
-        poseStack.rotate(Axis.XP.rotationDegrees(xRotLerp + 180));
+        poseStack.mulPose(Axis.YN.rotationDegrees(yRotLerp));
+        poseStack.mulPose(Axis.XP.rotationDegrees(xRotLerp + 180));
         poseStack.translate(0.0D, (double) -0.5F, 0.0D);
         MODEL.setGumVisible(frontAttachedEntity != null, backAttachedEntity != null);
         MODEL.setupAnim(entity, 0.0F, 0.0F, entity.tickCount + partialTicks, 0.0F, 0.0F);
@@ -92,8 +92,8 @@ public class GumWormSegmentRenderer extends EntityRenderer<GumWormSegmentEntity>
         float rotX = (float) (-(Mth.atan2(to.y, d) * (double) (180F / (float) Math.PI))) - 90.0F;
         float length = (float) to.length();
         poseStack.pushPose();
-        poseStack.rotate(Axis.YP.rotationDegrees(rotY));
-        poseStack.rotate(Axis.XP.rotationDegrees(rotX));
+        poseStack.mulPose(Axis.YP.rotationDegrees(rotY));
+        poseStack.mulPose(Axis.XP.rotationDegrees(rotX));
         poseStack.translate(0, -length, 0);
         PoseStack.Pose posestack$pose = poseStack.last();
         Matrix4f matrix4f = posestack$pose.pose();
@@ -114,7 +114,7 @@ public class GumWormSegmentRenderer extends EntityRenderer<GumWormSegmentEntity>
     }
 
     @Override
-    protected AABB getBoundingBoxForCulling(GumWormSegmentEntity entity, float partialTicks) {
+    protected AABB getBoundingBoxForCulling(GumWormSegmentEntity entity) {
         return entity.getBoundingBoxForCulling();
     }
 

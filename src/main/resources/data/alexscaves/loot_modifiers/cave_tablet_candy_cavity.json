@@ -4,16 +4,16 @@
   "replace": false,
   "conditions": [
     {
-      "type": "neoforge:loot_table_id",
-      "loot_table_id": "alexscaves:chests/witch_hut"
+      "loot_table_id": "alexscaves:chests/witch_hut",
+      "condition": "neoforge:loot_table_id"
     },
     {
-      "type": "neoforge:loot_table_id",
-      "loot_table_id": "betterwitchhuts:chests/hut_0"
+      "loot_table_id": "betterwitchhuts:chests/hut_0",
+      "condition": "neoforge:loot_table_id"
     },
     {
-      "type": "neoforge:loot_table_id",
-      "loot_table_id": "nova_structures:chests/mangrove_witchhud"
+      "loot_table_id": "nova_structures:chests/mangrove_witchhud",
+      "condition": "neoforge:loot_table_id"
     }
   ]
 }

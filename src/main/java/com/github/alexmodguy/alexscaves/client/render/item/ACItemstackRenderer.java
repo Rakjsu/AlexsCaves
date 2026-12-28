@@ -212,8 +212,8 @@ public class ACItemstackRenderer implements SpecialModelRenderer<ACItemstackRend
         if (itemStackIn.is(ACItemRegistry.GALENA_GAUNTLET.get())) {
             poseStack.pushPose();
             poseStack.translate(0, 0F, 0);
-            poseStack.rotate(Axis.XP.rotationDegrees(-90));
-            poseStack.rotate(Axis.YP.rotationDegrees(-180));
+            poseStack.mulPose(Axis.XP.rotationDegrees(-90));
+            poseStack.mulPose(Axis.YP.rotationDegrees(-180));
             float openAmount = GalenaGauntletItem.getLerpedUseTime(itemStackIn, partialTick) / 5F;
             float closeAmount = 1F - openAmount;
             float ageInTicks = Minecraft.getInstance().player == null ? 0F : Minecraft.getInstance().player.tickCount + partialTick;
@@ -242,13 +242,13 @@ public class ACItemstackRenderer implements SpecialModelRenderer<ACItemstackRend
             float leftOffset = left ? -1F : 1F;
             if (transformType.firstPerson()) {
                 poseStack.translate(useProgressTurn * 0.2F * leftOffset, useProgressUp, 0);
-                poseStack.rotate(Axis.XP.rotationDegrees(useProgressTurn * -10));
+                poseStack.mulPose(Axis.XP.rotationDegrees(useProgressTurn * -10));
             } else if (heldIn3d) {
                 poseStack.translate(useProgressTurn * 0.4F * leftOffset, useProgress * -0.1F, useProgressTurn * -0.2F);
-                poseStack.rotate(Axis.ZP.rotationDegrees(useProgressTurn * 10 * leftOffset));
-                poseStack.rotate(Axis.YP.rotationDegrees(useProgressTurn * 80 * leftOffset));
+                poseStack.mulPose(Axis.ZP.rotationDegrees(useProgressTurn * 10 * leftOffset));
+                poseStack.mulPose(Axis.YP.rotationDegrees(useProgressTurn * 80 * leftOffset));
             }
-            poseStack.rotate(Axis.XP.rotationDegrees(-180));
+            poseStack.mulPose(Axis.XP.rotationDegrees(-180));
             RESISTOR_SHIELD_MODEL.setupAnim(null, useProgress, switchProgress, 0, 0, 0);
             RESISTOR_SHIELD_MODEL.renderToBuffer(poseStack, getVertexConsumerFoil(bufferIn, RenderTypes.entityCutout(RESISTOR_SHIELD_TEXTURE), RESISTOR_SHIELD_TEXTURE, itemStackIn.hasFoil()), combinedLightIn, combinedOverlayIn, -1);
             RESISTOR_SHIELD_MODEL.renderToBuffer(poseStack, getVertexConsumer(bufferIn, ACRenderTypes.getEyesAlphaEnabled(RESISTOR_SHIELD_RED_TEXTURE), RESISTOR_SHIELD_RED_TEXTURE), combinedLightIn, combinedOverlayIn, ColorUtil.packColor(1.0F, 1.0F, 1.0F, switchProgress));
@@ -261,7 +261,7 @@ public class ACItemstackRenderer implements SpecialModelRenderer<ACItemstackRend
             ItemStack spriteItem = createSprite(itemStackIn, ACItemRegistry.PRIMITIVE_CLUB_SPRITE.get());
             if (heldIn3d) {
                 poseStack.pushPose();
-                poseStack.rotate(Axis.XP.rotationDegrees(-180));
+                poseStack.mulPose(Axis.XP.rotationDegrees(-180));
                 poseStack.translate(0, -1.15F, -0.1F);
                 if (transformType.firstPerson()) {
                     poseStack.translate(0, 0.1F, 0);
@@ -280,7 +280,7 @@ public class ACItemstackRenderer implements SpecialModelRenderer<ACItemstackRend
             ItemStack spriteItem = createSprite(itemStackIn, ACItemRegistry.LIMESTONE_SPEAR_SPRITE.get());
             if (heldIn3d) {
                 poseStack.pushPose();
-                poseStack.rotate(Axis.XP.rotationDegrees(-180));
+                poseStack.mulPose(Axis.XP.rotationDegrees(-180));
                 poseStack.translate(0, -0.85F, -0.1F);
                 if (transformType.firstPerson()) {
                     poseStack.translate(0, 0.5F, 0F);
@@ -299,7 +299,7 @@ public class ACItemstackRenderer implements SpecialModelRenderer<ACItemstackRend
             ItemStack spriteItem = createSprite(itemStackIn, ACItemRegistry.EXTINCTION_SPEAR_SPRITE.get());
             if (heldIn3d) {
                 poseStack.pushPose();
-                poseStack.rotate(Axis.XP.rotationDegrees(-180));
+                poseStack.mulPose(Axis.XP.rotationDegrees(-180));
                 poseStack.translate(0, -0.85F, -0.1F);
                 if (transformType.firstPerson()) {
                     poseStack.translate(0, 0.5F, 0F);
@@ -319,7 +319,7 @@ public class ACItemstackRenderer implements SpecialModelRenderer<ACItemstackRend
         if (itemStackIn.is(ACBlockRegistry.SIREN_LIGHT.get().asItem())) {
             poseStack.pushPose();
             poseStack.translate(0.5F, 1.5F, 0.5F);
-            poseStack.rotate(Axis.XP.rotationDegrees(-180));
+            poseStack.mulPose(Axis.XP.rotationDegrees(-180));
             SIREN_LIGHT_MODEL.resetToDefaultPose();
             SIREN_LIGHT_MODEL.renderToBuffer(poseStack, getVertexConsumer(bufferIn, RenderTypes.entityCutout(SIREN_LIGHT_TEXTURE), SIREN_LIGHT_TEXTURE), combinedLightIn, combinedOverlayIn, -1);
             SIREN_LIGHT_MODEL.renderToBuffer(poseStack, getVertexConsumer(bufferIn, RenderTypes.entityTranslucent(SIREN_LIGHT_COLOR_TEXTURE), SIREN_LIGHT_COLOR_TEXTURE), combinedLightIn, combinedOverlayIn, ColorUtil.packColor(1.0F, 0.0F, 1.0F, 0.0F));
@@ -332,8 +332,8 @@ public class ACItemstackRenderer implements SpecialModelRenderer<ACItemstackRend
             float pulseAlpha = useAmount * (0.25F + 0.25F * (float) (1F + Math.sin(ageInTicks * 0.8F)));
             poseStack.pushPose();
             poseStack.translate(0.5F, 1.5F, 0.5F);
-            poseStack.rotate(Axis.XP.rotationDegrees(-180));
-            poseStack.rotate(Axis.YP.rotationDegrees(180));
+            poseStack.mulPose(Axis.XP.rotationDegrees(-180));
+            poseStack.mulPose(Axis.YP.rotationDegrees(180));
             poseStack.pushPose();
             poseStack.scale(0.9F, 0.9F, 0.9F);
             RAYGUN_MODEL.setupAnim(null, useAmount, ageInTicks,  0, 0, 0);
@@ -360,7 +360,7 @@ public class ACItemstackRenderer implements SpecialModelRenderer<ACItemstackRend
             ItemStack spriteItem = createSprite(itemStackIn, ACItemRegistry.SEA_STAFF_SPRITE.get());
             if (heldIn3d) {
                 poseStack.pushPose();
-                poseStack.rotate(Axis.XP.rotationDegrees(-180));
+                poseStack.mulPose(Axis.XP.rotationDegrees(-180));
                 poseStack.translate(0, -0.5F, 0);
                 if (transformType.firstPerson()) {
                     poseStack.scale(0.6F, 0.6F, 0.6F);
@@ -378,7 +378,7 @@ public class ACItemstackRenderer implements SpecialModelRenderer<ACItemstackRend
             ItemStack spriteItem = createSprite(itemStackIn, ACItemRegistry.ORTHOLANCE_SPRITE.get());
             if (heldIn3d) {
                 poseStack.pushPose();
-                poseStack.rotate(Axis.XP.rotationDegrees(-180));
+                poseStack.mulPose(Axis.XP.rotationDegrees(-180));
                 poseStack.translate(0, -1.1F, 0);
                 if (transformType.firstPerson()) {
                     poseStack.scale(0.6F, 1F, 0.6F);
@@ -394,7 +394,7 @@ public class ACItemstackRenderer implements SpecialModelRenderer<ACItemstackRend
         if (itemStackIn.is(ACBlockRegistry.COPPER_VALVE.get().asItem())) {
             poseStack.pushPose();
             poseStack.translate(0.5F, 1.5F, 0.5F);
-            poseStack.rotate(Axis.XP.rotationDegrees(-180));
+            poseStack.mulPose(Axis.XP.rotationDegrees(-180));
             COPPER_VALVE_MODEL.resetToDefaultPose();
             COPPER_VALVE_MODEL.renderToBuffer(poseStack, getVertexConsumer(bufferIn, RenderTypes.entityCutout(COPPER_VALVE_TEXTURE), COPPER_VALVE_TEXTURE), combinedLightIn, combinedOverlayIn, -1);
             poseStack.popPose();
@@ -404,7 +404,7 @@ public class ACItemstackRenderer implements SpecialModelRenderer<ACItemstackRend
             float ageInTicks = Minecraft.getInstance().player == null ? 0F : Minecraft.getInstance().player.tickCount + partialTick;
             poseStack.pushPose();
             poseStack.translate(0.5F, 1.5F, 0.5F);
-            poseStack.rotate(Axis.XP.rotationDegrees(-180));
+            poseStack.mulPose(Axis.XP.rotationDegrees(-180));
             BEHOLDER_MODEL.setupAnim(null, 0.0F, 45F, ageInTicks, 0, 0);
             BEHOLDER_MODEL.renderToBuffer(poseStack, getVertexConsumer(bufferIn, RenderTypes.entityCutout(BEHOLDER_TEXTURE),BEHOLDER_TEXTURE), combinedLightIn, combinedOverlayIn, -1);
             BEHOLDER_MODEL.renderToBuffer(poseStack, getVertexConsumer(bufferIn, RenderTypes.eyes(BEHOLDER_TEXTURE_EYE), BEHOLDER_TEXTURE_EYE), combinedLightIn, combinedOverlayIn, -1);
@@ -427,10 +427,10 @@ public class ACItemstackRenderer implements SpecialModelRenderer<ACItemstackRend
                 if (transformType.firstPerson()) {
                     poseStack.translate(left ? -0.1F : 0.1F, 0.1F, -0.1F);
                     poseStack.scale(0.5F, 0.5F, 0.5F);
-                    poseStack.rotate(Axis.XP.rotationDegrees(15));
+                    poseStack.mulPose(Axis.XP.rotationDegrees(15));
                 }else{
                     poseStack.translate(left ? 0.1F : -0.1F, -0.45F, 0.35F - pullAmount * 0.3F);
-                    poseStack.rotate(Axis.YP.rotationDegrees(left ? 7 : -7));
+                    poseStack.mulPose(Axis.YP.rotationDegrees(left ? 7 : -7));
                 }
                 EntityType type = DreadbowItem.getTypeOfArrow(itemStackIn);
                 DREADBOW_MODEL.setupAnim(null, pullAmount, ageInTicks,  0, 0, 0);
@@ -441,8 +441,8 @@ public class ACItemstackRenderer implements SpecialModelRenderer<ACItemstackRend
                     }
                     poseStack.pushPose();
                     DREADBOW_MODEL.translateToBowString(poseStack);
-                    poseStack.rotate(Axis.XP.rotationDegrees(180));
-                    poseStack.rotate(Axis.YP.rotationDegrees(left ? 7 : -7));
+                    poseStack.mulPose(Axis.XP.rotationDegrees(180));
+                    poseStack.mulPose(Axis.YP.rotationDegrees(left ? 7 : -7));
                     poseStack.translate(0, 0.0F, 0.75F);
                     ClassicEntities.render(renderedDreadbowArrow, 1.0F, poseStack, bufferIn, DreadbowItem.isConvertibleArrow (renderedDreadbowArrow) ? (int) (Math.round(240 * (1F - pullAmount))) : combinedLightIn);
                     poseStack.popPose();
@@ -460,7 +460,7 @@ public class ACItemstackRenderer implements SpecialModelRenderer<ACItemstackRend
         if (itemStackIn.is(ACBlockRegistry.GOBTHUMPER.get().asItem())) {
             poseStack.pushPose();
             poseStack.translate(0.5F, 1.5F, 0.5F);
-            poseStack.rotate(Axis.XP.rotationDegrees(-180));
+            poseStack.mulPose(Axis.XP.rotationDegrees(-180));
             GOBTHUMPER_MODEL.setupAnim(null, 0.0F, 0.0F, 0.0F, 0, 0);
             GOBTHUMPER_MODEL.renderToBuffer(poseStack, getVertexConsumer(bufferIn, RenderTypes.entityCutout(GOBTHUMPER_TEXTURE),GOBTHUMPER_TEXTURE), combinedLightIn, combinedOverlayIn, -1);
             GOBTHUMPER_MODEL.renderToBuffer(poseStack, getVertexConsumer(bufferIn, RenderTypes.entityTranslucent(GOBTHUMPER_JELLY_TEXTURE), GOBTHUMPER_JELLY_TEXTURE), combinedLightIn, combinedOverlayIn, -1);
@@ -471,8 +471,8 @@ public class ACItemstackRenderer implements SpecialModelRenderer<ACItemstackRend
             float shootProgress = ShotGumItem.getLerpedShootTime(itemStackIn, partialTick) / 5F;
             poseStack.pushPose();
             poseStack.translate(0.5F, 1.5F, 0.5F);
-            poseStack.rotate(Axis.XP.rotationDegrees(-180));
-            poseStack.rotate(Axis.YP.rotationDegrees(180));
+            poseStack.mulPose(Axis.XP.rotationDegrees(-180));
+            poseStack.mulPose(Axis.YP.rotationDegrees(180));
             poseStack.pushPose();
             poseStack.scale(0.8F, 0.8F, 0.8F);
 
@@ -489,7 +489,7 @@ public class ACItemstackRenderer implements SpecialModelRenderer<ACItemstackRend
             ItemStack spriteItem = createSprite(itemStackIn, ACItemRegistry.SUGAR_STAFF_SPRITE.get());
             if (heldIn3d) {
                 poseStack.pushPose();
-                poseStack.rotate(Axis.XP.rotationDegrees(-180));
+                poseStack.mulPose(Axis.XP.rotationDegrees(-180));
                 poseStack.translate(0, -1.0F, 0);
                 if (transformType.firstPerson()) {
                     poseStack.translate(0, 0.4F, 0);
@@ -509,7 +509,7 @@ public class ACItemstackRenderer implements SpecialModelRenderer<ACItemstackRend
             ItemStack spriteItem = createSprite(itemStackIn, ACItemRegistry.FROSTMINT_SPEAR_SPRITE.get());
             if (heldIn3d) {
                 poseStack.pushPose();
-                poseStack.rotate(Axis.XP.rotationDegrees(-180));
+                poseStack.mulPose(Axis.XP.rotationDegrees(-180));
                 poseStack.translate(0, -0.85F, -0.1F);
                 if (transformType.firstPerson()) {
                     poseStack.translate(0, 0.5F, 0F);
@@ -555,7 +555,7 @@ public class ACItemstackRenderer implements SpecialModelRenderer<ACItemstackRend
         if(!foil){
             return bufferIn.getBuffer(_default);
         }
-        return bufferIn.getBuffer(_default.hasBlending() ? RenderTypes.itemTranslucentGlint(texture) : RenderTypes.armorCutoutNoCullGlint(texture));
+        return ((SubmittingBufferSource) bufferIn).getBufferWithGlint(_default, _default.hasBlending() ? RenderTypes.glintTranslucent() : RenderTypes.glint());
     }
 
     private static VertexConsumer getVertexConsumerFoil(MultiBufferSource bufferIn, RenderType _default, Identifier resourceLocation, boolean foil){

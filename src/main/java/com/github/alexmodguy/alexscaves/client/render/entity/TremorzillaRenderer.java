@@ -72,7 +72,7 @@ public class TremorzillaRenderer extends MobRenderer<TremorzillaEntity, Tremorzi
     }
 
     @Override
-    protected AABB getBoundingBoxForCulling(TremorzillaEntity entity, float partialTicks) {
+    protected AABB getBoundingBoxForCulling(TremorzillaEntity entity) {
         return entity.getBoundingBoxForCulling();
     }
 
@@ -101,9 +101,9 @@ public class TremorzillaRenderer extends MobRenderer<TremorzillaEntity, Tremorzi
             float width = beamProgress * 1.5F;
             poseStack.pushPose();
             poseStack.translate(modelOffset.x + shakeByX, modelOffset.y + shakeByY, modelOffset.z + shakeByZ);
-            poseStack.rotate(Axis.YP.rotationDegrees(((Mth.PI / 2F) - yRot) * Mth.RAD_TO_DEG));
-            poseStack.rotate(Axis.XP.rotationDegrees((-(Mth.PI / 2F) + xRot) * Mth.RAD_TO_DEG));
-            poseStack.rotate(Axis.ZP.rotationDegrees(45));
+            poseStack.mulPose(Axis.YP.rotationDegrees(((Mth.PI / 2F) - yRot) * Mth.RAD_TO_DEG));
+            poseStack.mulPose(Axis.XP.rotationDegrees((-(Mth.PI / 2F) + xRot) * Mth.RAD_TO_DEG));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(45));
             renderBeam(entity, poseStack, source, partialTicks, width, length, true, false);
             if(AlexsCaves.CLIENT_CONFIG.radiationGlowEffect.get()){
                 renderBeam(entity, poseStack, source, partialTicks, width, length, true, true);
@@ -122,7 +122,7 @@ public class TremorzillaRenderer extends MobRenderer<TremorzillaEntity, Tremorzi
     protected RenderType getRenderType(TremorzillaEntity mob, boolean normal, boolean translucent, boolean outline) {
         Identifier resourcelocation = this.getTextureLocation(mob);
         if (translucent) {
-            return RenderTypes.entityTranslucentCull(resourcelocation);
+            return ACRenderTypes.entityTranslucentCull(resourcelocation);
         } else if (normal) {
             return sepia ? ACRenderTypes.getBookWidget(resourcelocation, true) : RenderTypes.entityTranslucent(resourcelocation);
         } else {
@@ -192,8 +192,8 @@ public class TremorzillaRenderer extends MobRenderer<TremorzillaEntity, Tremorzi
             }
             poseStack.pushPose();
             poseStack.translate(0, 0, length - 1.5F);
-            poseStack.rotate(Axis.ZP.rotationDegrees(45));
-            poseStack.rotate(Axis.XP.rotationDegrees(90));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(45));
+            poseStack.mulPose(Axis.XP.rotationDegrees(90));
             poseStack.scale(width, width, width);
             BEAM_END_MODEL.resetToDefaultPose();
             BEAM_END_MODEL.renderToBuffer(poseStack, endVertexConsumer, 240, OverlayTexture.NO_OVERLAY, -1);
@@ -215,8 +215,8 @@ public class TremorzillaRenderer extends MobRenderer<TremorzillaEntity, Tremorzi
         return entity.getAltSkin() == 2 ? TEXTURE_TECTONIC_BEAM_END_0 : entity.getAltSkin() == 1 ? TEXTURE_RETRO_BEAM_END_0 : TEXTURE_BEAM_END_0;
     }
 
-    public boolean shouldRender(TremorzillaEntity entity, Frustum camera, double x, double y, double z, float partialTicks) {
-        if (super.shouldRender(entity, camera, x, y, z, partialTicks)) {
+    public boolean shouldRender(TremorzillaEntity entity, Frustum camera, double x, double y, double z) {
+        if (super.shouldRender(entity, camera, x, y, z)) {
             return true;
         } else {
             for (PartEntity part : entity.getParts()) {

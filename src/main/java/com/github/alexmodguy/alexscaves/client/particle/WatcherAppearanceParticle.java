@@ -46,8 +46,8 @@ public class WatcherAppearanceParticle extends CustomParticle {
         
         PoseStack posestack = new PoseStack();
         posestack.pushPose();
-        posestack.rotate(camera.rotation());
-        posestack.rotate(Axis.YP.rotationDegrees(180F));
+        posestack.mulPose(camera.rotation());
+        posestack.mulPose(Axis.YP.rotationDegrees(180F));
         posestack.translate(0.0D, 0F, -1.2F);
         posestack.scale(-scale, -scale, scale);
         posestack.translate(0.0D, 0.5F, 2 + (1F - initalFlip));

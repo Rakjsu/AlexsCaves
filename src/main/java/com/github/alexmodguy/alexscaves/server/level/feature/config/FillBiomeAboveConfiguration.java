@@ -4,7 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.biome.Biome;
-import com.github.alexmodguy.alexscaves.lib.server.generation.feature.FeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 
 public class FillBiomeAboveConfiguration implements FeatureConfiguration {
     public static final Codec<FillBiomeAboveConfiguration> CODEC = RecordCodecBuilder.create((config) -> {

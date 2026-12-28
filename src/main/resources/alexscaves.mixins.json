@@ -14,7 +14,10 @@
     "EnchantRandomlyFunctionMixin",
     "EntityMixin",
     "FallingBlockEntityMixin",
-    "FeaturePlacerMixin",
+    "CoralFeatureMixin",
+    "KelpFeatureMixin",
+    "SeagrassFeatureMixin",
+    "DecoratedPotPatternsMixin",
     "FlowingFluidMixin",
     "FoodDataMixin",
     "FrogMixin",
@@ -76,7 +79,7 @@
     "client.SoundEngineMixin",
     "client.SoundManagerAccessor",
     "client.SplashManagerMixin",
-    "client.UnderLiquidAmbientSoundInstanceMixin",
+    "client.UnderwaterAmbientSoundInstancesMixin",
     "client.UnderwaterAmbientSoundHandlerMixin"
   ],
   "injectors": {

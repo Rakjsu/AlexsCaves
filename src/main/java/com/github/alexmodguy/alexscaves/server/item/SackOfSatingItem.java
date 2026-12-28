@@ -5,7 +5,6 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Item;
-import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.EntitySpawnReason;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.item.NuclearExplosionEntity;
@@ -30,7 +29,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 
 import java.util.Optional;
 
-public class SackOfSatingItem extends Item {
+public class SackOfSatingItem extends Item implements ClientTickingItem {
 
     public SackOfSatingItem(Item.Properties properties) {
         super(properties.stacksTo(1).rarity(ACItemRegistry.getRaritySweet()));
@@ -101,13 +100,13 @@ public class SackOfSatingItem extends Item {
                 ItemStack containerItem = remainder != null ? new ItemStack(remainder.item(), foodStack.getCount()) : ItemStack.EMPTY;
                 if(!containerItem.isEmpty() && containerItem.is(Items.BOWL)){
                     if(!player.addItem(containerItem)){
-                        player.drop(containerItem, false, Prediction.PREDICTED);
+                        player.drop(containerItem, false);
                     }
                 }
                 if(foodStack.is(Items.HONEY_BOTTLE) || foodStack.getItem() instanceof DrinkableBottledItem){
                     ItemStack bowlStack = new ItemStack(Items.GLASS_BOTTLE, foodStack.getCount());
                     if(!player.addItem(bowlStack)){
-                        player.drop(bowlStack, false, Prediction.PREDICTED);
+                        player.drop(bowlStack, false);
                     }
                 }
                 foodStack.setCount(0);

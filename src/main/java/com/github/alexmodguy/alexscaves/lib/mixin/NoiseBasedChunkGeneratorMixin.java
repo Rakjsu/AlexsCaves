@@ -1,19 +1,20 @@
 package com.github.alexmodguy.alexscaves.lib.mixin;
 
 import com.github.alexmodguy.alexscaves.lib.server.generation.SurfaceRulesManager;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import net.minecraft.world.level.levelgen.SurfaceRules;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-
-import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
-import net.minecraft.world.level.levelgen.material.rule.MaterialRule;
 
 @Mixin(NoiseBasedChunkGenerator.class)
 public class NoiseBasedChunkGeneratorMixin {
 
-    // the rule is read inside a lambda, these are the two methods it is handed to
-    @ModifyVariable(method = {"buildSurface(Lnet/minecraft/world/level/chunk/ChunkAccess;Lnet/minecraft/world/level/levelgen/NoiseChunk;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/biome/BiomeManager;Ljava/util/Set;Lnet/minecraft/world/level/levelgen/material/rule/MaterialRule;)V", "generateCarvers"}, at = @At("HEAD"), argsOnly = true)
-    private MaterialRule cavelib$mergeMaterialRules(MaterialRule original) {
+    @ModifyExpressionValue(
+            method = {"buildSurface(Lnet/minecraft/world/level/chunk/ChunkAccess;Lnet/minecraft/world/level/levelgen/WorldGenerationContext;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/world/level/biome/BiomeManager;Lnet/minecraft/world/level/levelgen/blending/Blender;Ljava/util/Set;)V", "applyCarvers"},
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/levelgen/NoiseGeneratorSettings;surfaceRule()Lnet/minecraft/world/level/levelgen/SurfaceRules$RuleSource;")
+    )
+    private SurfaceRules.RuleSource cavelib$mergeSurfaceRules(SurfaceRules.RuleSource original) {
         return SurfaceRulesManager.mergeOverworldRules(original);
     }
 }

@@ -22,91 +22,6 @@
         "sound": "alexscaves:primordial_caves_music"
       }
     },
-    "minecraft:gameplay/creature_world_gen_spawn_probability": 0.2,
-    "minecraft:gameplay/natural_mob_spawns": {
-      "argument": {
-        "spawn_costs": {},
-        "spawns_by_category": {
-          "ambient": [],
-          "axolotls": [],
-          "creature": [
-            {
-              "type": "minecraft:frog",
-              "count": {
-                "type": "minecraft:uniform",
-                "max_inclusive": 2,
-                "min_inclusive": 1
-              },
-              "weight": 7
-            }
-          ],
-          "misc": [],
-          "monster": [],
-          "underground_water_creature": [],
-          "water_ambient": [
-            {
-              "type": "alexscaves:trilocaris",
-              "count": {
-                "type": "minecraft:uniform",
-                "max_inclusive": 2,
-                "min_inclusive": 1
-              },
-              "weight": 15
-            }
-          ],
-          "water_creature": [],
-          "alexscaves:cave_creature": [
-            {
-              "type": "alexscaves:subterranodon",
-              "count": {
-                "type": "minecraft:uniform",
-                "max_inclusive": 5,
-                "min_inclusive": 3
-              },
-              "weight": 6
-            },
-            {
-              "type": "alexscaves:vallumraptor",
-              "count": {
-                "type": "minecraft:uniform",
-                "max_inclusive": 7,
-                "min_inclusive": 6
-              },
-              "weight": 6
-            },
-            {
-              "type": "alexscaves:grottoceratops",
-              "count": {
-                "type": "minecraft:uniform",
-                "max_inclusive": 4,
-                "min_inclusive": 2
-              },
-              "weight": 27
-            },
-            {
-              "type": "alexscaves:tremorsaurus",
-              "count": 1,
-              "weight": 5
-            },
-            {
-              "type": "alexscaves:relicheirus",
-              "count": 1,
-              "weight": 13
-            },
-            {
-              "type": "alexscaves:atlatitan",
-              "count": {
-                "type": "minecraft:uniform",
-                "max_inclusive": 3,
-                "min_inclusive": 2
-              },
-              "weight": 10
-            }
-          ]
-        }
-      },
-      "modifier": "overlay"
-    },
     "minecraft:visual/fog_color": "#f2d860",
     "minecraft:visual/sky_color": "#f1c973",
     "minecraft:visual/water_fog_color": "#05a599"
@@ -195,5 +110,69 @@
     ]
   ],
   "has_precipitation": true,
-  "temperature": 0.95
+  "temperature": 0.95,
+  "spawners": {
+    "ambient": [],
+    "axolotls": [],
+    "creature": [
+      {
+        "type": "minecraft:frog",
+        "weight": 7,
+        "minCount": 1,
+        "maxCount": 2
+      }
+    ],
+    "misc": [],
+    "monster": [],
+    "underground_water_creature": [],
+    "water_ambient": [
+      {
+        "type": "alexscaves:trilocaris",
+        "weight": 15,
+        "minCount": 1,
+        "maxCount": 2
+      }
+    ],
+    "water_creature": [],
+    "alexscaves:cave_creature": [
+      {
+        "type": "alexscaves:subterranodon",
+        "weight": 6,
+        "minCount": 3,
+        "maxCount": 5
+      },
+      {
+        "type": "alexscaves:vallumraptor",
+        "weight": 6,
+        "minCount": 6,
+        "maxCount": 7
+      },
+      {
+        "type": "alexscaves:grottoceratops",
+        "weight": 27,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "alexscaves:tremorsaurus",
+        "weight": 5,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "alexscaves:relicheirus",
+        "weight": 13,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "alexscaves:atlatitan",
+        "weight": 10,
+        "minCount": 2,
+        "maxCount": 3
+      }
+    ]
+  },
+  "spawn_costs": {},
+  "creature_spawn_probability": 0.2
 }

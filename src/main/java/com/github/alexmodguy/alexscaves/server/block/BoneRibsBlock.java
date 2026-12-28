@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.LevelReader;
@@ -29,6 +30,11 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class BoneRibsBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock {
+
+    @Override
+    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
+        return MapCodec.unit(this);
+    }
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final BooleanProperty UNDER = BooleanProperty.create("under");
 
@@ -120,6 +126,6 @@ public class BoneRibsBlock extends HorizontalDirectionalBlock implements SimpleW
     }
 
     public PushReaction getPistonPushReaction(BlockState blockState) {
-        return PushReaction.POPPED;
+        return PushReaction.DESTROY;
     }
 }

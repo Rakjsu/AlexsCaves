@@ -89,7 +89,7 @@ public class GingerbreadManRenderer extends MobRenderer<GingerbreadManEntity, Gi
             yawIn += (float) (Math.cos((double) entity.tickCount * 3.25D) * Math.PI * (double) 0.4F);
         }
         if (!entity.hasPose(Pose.SLEEPING)) {
-            poseStack.rotate(Axis.YP.rotationDegrees(180.0F - yawIn));
+            poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - yawIn));
         }
         if (entity.deathTime > 0) {
             float f = ((float) entity.deathTime + partialTicks - 1.0F) / 20.0F * 1.6F;
@@ -97,19 +97,19 @@ public class GingerbreadManRenderer extends MobRenderer<GingerbreadManEntity, Gi
             if (f > 1.0F) {
                 f = 1.0F;
             }
-            poseStack.rotate(Axis.XP.rotationDegrees(f * this.getFlipDegrees(entity)));
+            poseStack.mulPose(Axis.XP.rotationDegrees(f * this.getFlipDegrees(entity)));
         } else if (entity.isAutoSpinAttack()) {
-            poseStack.rotate(Axis.XP.rotationDegrees(-90.0F - entity.getXRot()));
-            poseStack.rotate(Axis.YP.rotationDegrees(((float) entity.tickCount + partialTicks) * -75.0F));
+            poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F - entity.getXRot()));
+            poseStack.mulPose(Axis.YP.rotationDegrees(((float) entity.tickCount + partialTicks) * -75.0F));
         } else if (entity.hasPose(Pose.SLEEPING)) {
             Direction direction = entity.getBedOrientation();
             float f1 = direction != null ? sleepDirectionToRotation(direction) : yawIn;
-            poseStack.rotate(Axis.YP.rotationDegrees(f1));
-            poseStack.rotate(Axis.ZP.rotationDegrees(this.getFlipDegrees(entity)));
-            poseStack.rotate(Axis.YP.rotationDegrees(270.0F));
+            poseStack.mulPose(Axis.YP.rotationDegrees(f1));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(this.getFlipDegrees(entity)));
+            poseStack.mulPose(Axis.YP.rotationDegrees(270.0F));
         } else if (isEntityUpsideDown(entity)) {
             poseStack.translate(0.0F, entity.getBbHeight() + 0.1F, 0.0F);
-            poseStack.rotate(Axis.ZP.rotationDegrees(180.0F));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
         }
     }
 
@@ -162,10 +162,10 @@ public class GingerbreadManRenderer extends MobRenderer<GingerbreadManEntity, Gi
                 poseStack.pushPose();
                 this.getParentModel().translateToHand(humanoidArm, poseStack);
                 poseStack.translate(0.2F * (flag ? 1F : -1F), -0.05F + 0.1F * carryItemProgress, -0.15F);
-                poseStack.rotate(Axis.XP.rotationDegrees(-160.0F));
-                poseStack.rotate(Axis.XP.rotationDegrees(20.0F * carryItemProgress * (flag ? 1F : -1F)));
-                poseStack.rotate(Axis.YP.rotationDegrees(180.0F));
-                poseStack.rotate(Axis.YP.rotationDegrees(carryItemProgress * 90F));
+                poseStack.mulPose(Axis.XP.rotationDegrees(-160.0F));
+                poseStack.mulPose(Axis.XP.rotationDegrees(20.0F * carryItemProgress * (flag ? 1F : -1F)));
+                poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+                poseStack.mulPose(Axis.YP.rotationDegrees(carryItemProgress * 90F));
                 poseStack.translate(0, 0, -0.1F * carryItemProgress);
                 ClassicModels.renderHeldItem(livingEntity, itemStack, displayContext, poseStack, multiBufferSource, packedLight);
                 poseStack.popPose();

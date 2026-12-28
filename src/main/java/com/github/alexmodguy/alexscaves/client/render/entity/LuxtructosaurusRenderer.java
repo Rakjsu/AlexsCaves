@@ -43,7 +43,7 @@ public class LuxtructosaurusRenderer extends MobRenderer<LuxtructosaurusEntity, 
     }
 
     @Override
-    protected AABB getBoundingBoxForCulling(LuxtructosaurusEntity entity, float partialTicks) {
+    protected AABB getBoundingBoxForCulling(LuxtructosaurusEntity entity) {
         return entity.getBoundingBoxForCulling();
     }
 
@@ -55,7 +55,7 @@ public class LuxtructosaurusRenderer extends MobRenderer<LuxtructosaurusEntity, 
     protected RenderType getRenderType(LuxtructosaurusEntity mob, boolean normal, boolean translucent, boolean outline) {
         Identifier resourcelocation = this.getTextureLocation(mob);
         if (translucent) {
-            return RenderTypes.entityTranslucentCull(resourcelocation);
+            return ACRenderTypes.entityTranslucentCull(resourcelocation);
         } else if (normal) {
             return sepia ? ACRenderTypes.getBookWidget(resourcelocation, true) : RenderTypes.entityCutout(resourcelocation);
         } else {
@@ -78,8 +78,8 @@ public class LuxtructosaurusRenderer extends MobRenderer<LuxtructosaurusEntity, 
         return mouthParticlePositions.get(entityId);
     }
 
-    public boolean shouldRender(LuxtructosaurusEntity entity, Frustum camera, double x, double y, double z, float partialTicks) {
-        if (super.shouldRender(entity, camera, x, y, z, partialTicks)) {
+    public boolean shouldRender(LuxtructosaurusEntity entity, Frustum camera, double x, double y, double z) {
+        if (super.shouldRender(entity, camera, x, y, z)) {
             return true;
         } else {
             for (PartEntity part : entity.getParts()) {

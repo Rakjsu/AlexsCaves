@@ -39,7 +39,7 @@
         }
       },
       "__comment": "Center post",
-      "shade_direction_override": "up"
+      "shade": false
     }
   ]
 }

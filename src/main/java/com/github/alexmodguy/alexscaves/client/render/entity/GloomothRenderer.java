@@ -28,7 +28,7 @@ public class GloomothRenderer extends MobRenderer<GloomothEntity, GloomothModel>
     }
 
     @Override
-    protected AABB getBoundingBoxForCulling(GloomothEntity entity, float partialTicks) {
+    protected AABB getBoundingBoxForCulling(GloomothEntity entity) {
         return entity.getBoundingBoxForCulling();
     }
 

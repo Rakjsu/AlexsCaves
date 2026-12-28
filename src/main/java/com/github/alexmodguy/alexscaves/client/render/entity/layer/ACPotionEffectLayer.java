@@ -140,7 +140,7 @@ public class ACPotionEffectLayer extends RenderLayer {
             poseStack.pushPose();
             float size = (float) Math.ceil(Math.max(living.getBbHeight(), living.getBbWidth()));
             poseStack.translate(0, 1.4 - size * 0.5F, 0);
-            poseStack.rotate(Axis.YP.rotationDegrees(180 - bodyYaw));
+            poseStack.mulPose(Axis.YP.rotationDegrees(180 - bodyYaw));
             poseStack.scale(1.1F, 1.1F, 1.1F);
             float waterAnimOffset = (float) (Math.round(ageInTicks * 0.4)) % 16.0F;
             renderBubble(living, partialTicks, poseStack,
@@ -225,7 +225,7 @@ public class ACPotionEffectLayer extends RenderLayer {
                 float alpha = level >= IrradiatedEffect.BLUE_LEVEL ? 0.9F : Math.min(level * 0.33F, 1F);
                 collector.order(1).submitModel(this.getParentModel(), state, poseStack, level >= IrradiatedEffect.BLUE_LEVEL
                         ? ACRenderTypes.getBlueRadiationGlow(glowTexture)
-                        : ACRenderTypes.getRadiationGlow(glowTexture), lightCoords, overlay, ColorUtil.packColor(1.0F, 1.0F, 1.0F, alpha), null, state.outlineColor);
+                        : ACRenderTypes.getRadiationGlow(glowTexture), lightCoords, overlay, ColorUtil.packColor(1.0F, 1.0F, 1.0F, alpha), null, state.outlineColor, null);
             }
             try (SubmittingBufferSource source = new SubmittingBufferSource(collector)) {
                 renderBubbled(living, partialTicks, state.ageInTicks, poseStack, source, lightCoords);
@@ -233,10 +233,10 @@ public class ACPotionEffectLayer extends RenderLayer {
             if (living.hasEffect(ACEffectRegistry.DARKNESS_INCARNATE)
                     && AlexsCaves.CLIENT_CONFIG.radiationGlowEffect.get() && living.isAlive()) {
                 float alpha = DarknessIncarnateEffect.getIntensity(living, partialTicks, 25F);
-                collector.order(1).submitModel(this.getParentModel(), state, poseStack, RenderTypes.entityTranslucent(this.renderer.getTextureLocation(state)), 0, overlay, ColorUtil.packColor(0.0F, 0.0F, 0.0F, alpha), null, state.outlineColor);
+                collector.order(1).submitModel(this.getParentModel(), state, poseStack, RenderTypes.entityTranslucent(this.renderer.getTextureLocation(state)), 0, overlay, ColorUtil.packColor(0.0F, 0.0F, 0.0F, alpha), null, state.outlineColor, null);
             }
             if (living.hasEffect(ACEffectRegistry.SUGAR_RUSH) && this.getParentModel() instanceof HumanoidModel<?>) {
-                collector.order(1).submitModel(this.getParentModel(), state, poseStack, RenderTypes.entityCutout(TEXTURE_SUGAR_RUSH), lightCoords, overlay, ColorUtil.packColor(1.0F, 1.0F, 1.0F, 1.0F), null, state.outlineColor);
+                collector.order(1).submitModel(this.getParentModel(), state, poseStack, RenderTypes.entityCutout(TEXTURE_SUGAR_RUSH), lightCoords, overlay, ColorUtil.packColor(1.0F, 1.0F, 1.0F, 1.0F), null, state.outlineColor, null);
             }
         }
     }

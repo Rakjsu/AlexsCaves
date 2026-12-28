@@ -1,7 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.util.Prediction;
 import java.util.function.Consumer;
 import net.minecraft.world.item.component.TooltipDisplay;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
@@ -152,7 +151,7 @@ public class OccultGemItem extends Item {
                 }
 
                 if (!player.getInventory().add(itemstack1)) {
-                    player.drop(itemstack1, false, Prediction.PREDICTED);
+                    player.drop(itemstack1, false);
                 }
             }
 

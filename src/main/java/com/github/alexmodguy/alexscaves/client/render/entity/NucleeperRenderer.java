@@ -70,9 +70,9 @@ public class NucleeperRenderer extends MobRenderer<NucleeperEntity, NucleeperMod
             Vec3 modelOffset = model.getSirenPosition(new Vec3(0, -0.5F, 0));
             poseStack.pushPose();
             poseStack.translate(modelOffset.x, modelOffset.y, modelOffset.z);
-            poseStack.rotate(Axis.YP.rotationDegrees(entityIn.getSirenAngle(partialTicks)));
+            poseStack.mulPose(Axis.YP.rotationDegrees(entityIn.getSirenAngle(partialTicks)));
             poseStack.pushPose();
-            poseStack.rotate(Axis.ZN.rotationDegrees(90));
+            poseStack.mulPose(Axis.ZN.rotationDegrees(90));
             PoseStack.Pose posestack$pose = poseStack.last();
             Matrix4f matrix4f1 = posestack$pose.pose();
             VertexConsumer lightConsumer = bufferIn.getBuffer(ACRenderTypes.getNucleeperLights());
@@ -81,7 +81,7 @@ public class NucleeperRenderer extends MobRenderer<NucleeperEntity, NucleeperMod
             shineRightCornerVertex(lightConsumer, matrix4f1, length, width, 0, 0);
             shineLeftCornerVertex(lightConsumer, matrix4f1, length, width, 0, 0);
             Matrix4f matrix4f2 = posestack$pose.pose();
-            poseStack.rotate(Axis.ZN.rotationDegrees(180));
+            poseStack.mulPose(Axis.ZN.rotationDegrees(180));
             shineOriginVertex(lightConsumer, matrix4f2, 0, 0);
             shineLeftCornerVertex(lightConsumer, matrix4f2, length, width, 0, 0);
             shineRightCornerVertex(lightConsumer, matrix4f2, length, width, 0, 0);

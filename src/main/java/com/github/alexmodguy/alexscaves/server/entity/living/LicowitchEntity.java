@@ -125,7 +125,7 @@ public class LicowitchEntity extends Monster implements IAnimatedEntity {
         Structure structure = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue(structureKey);
         if (structure != null) {
             StructureStart structureStart = level.getLevel().structureManager().getStructureAt(pos, structure);
-            if (structureStart != null) {
+            if (structureStart.isValid()) {
                 //stop spawning on the roof and floor
                 return pos.getY() < structureStart.getBoundingBox().maxY() - 9 && pos.getY() > structureStart.getBoundingBox().minY() + 2;
             }

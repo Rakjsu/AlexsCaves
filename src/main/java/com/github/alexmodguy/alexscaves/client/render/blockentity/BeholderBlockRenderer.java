@@ -30,7 +30,7 @@ public class BeholderBlockRenderer<T extends BeholderBlockEntity> implements Blo
     public void render(T beholder, float partialTicks, PoseStack poseStack, MultiBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn) {
         poseStack.pushPose();
         poseStack.translate(0.5F, 1.5F, 0.5F);
-        poseStack.rotate(Axis.XP.rotationDegrees(-180));
+        poseStack.mulPose(Axis.XP.rotationDegrees(-180));
         MODEL.hideEye(beholder.isFirstPersonView(Minecraft.getInstance().getCameraEntity()));
         MODEL.setupAnim(null, beholder.getEyeXRot(partialTicks), beholder.getEyeYRot(partialTicks), beholder.age + partialTicks, 0, 0);
         MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(RenderTypes.entityCutout(TEXTURE)), combinedLightIn, combinedOverlayIn, ColorUtil.packColor(1.0F, 1.0F, 1.0F, 1.0F));

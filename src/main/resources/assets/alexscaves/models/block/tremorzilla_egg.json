@@ -163,7 +163,7 @@
           "texture": "#bottom_glow"
         }
       },
-      "shade_direction_override": "up"
+      "shade": false
     }
   ]
 }

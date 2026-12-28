@@ -1,16 +1,15 @@
 #version 330
-#extension GL_ARB_separate_shader_objects : require
 
-#include <minecraft:fog.glsl>
-#include <minecraft:dynamictransforms.glsl>
-#include <minecraft:projection.glsl>
+#moj_import <minecraft:fog.glsl>
+#moj_import <minecraft:dynamictransforms.glsl>
+#moj_import <minecraft:projection.glsl>
 
-layout(location = 0) in vec3 Position;
-layout(location = 2) in vec2 UV0;
+in vec3 Position;
+in vec2 UV0;
 
-layout(location = 0) out float sphericalVertexDistance;
-layout(location = 1) out float cylindricalVertexDistance;
-layout(location = 2) out vec2 texCoord0;
+out float sphericalVertexDistance;
+out float cylindricalVertexDistance;
+out vec2 texCoord0;
 
 void main() {
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);

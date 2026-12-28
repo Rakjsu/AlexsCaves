@@ -90,9 +90,9 @@ public class EntityWidget extends BookWidget {
         poseStack.pushPose();
         poseStack.translate(getX(), getY(), 120);
         poseStack.scale(entityScale, entityScale, entityScale);
-        poseStack.rotate(Axis.XP.rotationDegrees(rotX));
-        poseStack.rotate(Axis.YP.rotationDegrees(rotY));
-        poseStack.rotate(Axis.ZP.rotationDegrees(rotZ));
+        poseStack.mulPose(Axis.XP.rotationDegrees(rotX));
+        poseStack.mulPose(Axis.YP.rotationDegrees(rotY));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(rotZ));
         renderEntityInSepia(actualRenderEntity, 0, partialTicks, poseStack, bufferSource, 240);
         poseStack.popPose();
     }
@@ -113,8 +113,8 @@ public class EntityWidget extends BookWidget {
                     if(sepia){
                         customBookEntityRenderer.setSepiaFlag(true);
                     }
-                    matrixStack.rotate(Axis.YP.rotationDegrees(180));
-                    matrixStack.rotate(Axis.ZP.rotationDegrees(180));
+                    matrixStack.mulPose(Axis.YP.rotationDegrees(180));
+                    matrixStack.mulPose(Axis.ZP.rotationDegrees(180));
                     ClassicEntities.render(entityIn, 0.0F, matrixStack, bufferIn, packedLight);
                     if(sepia) {
                         customBookEntityRenderer.setSepiaFlag(false);

@@ -73,7 +73,7 @@ public class AdvancementTabMixin {
             int i = Mth.floor(this.scrollX);
             int j = Mth.floor(this.scrollY);
             ACAdvancementTabs.setDimensions(width, height);
-            ACAdvancementTabs.renderTabBackground(guiGraphics, topX, topY, this.root.getDisplay(), this.scrollX, this.scrollY);
+            ACAdvancementTabs.renderTabBackground(guiGraphics, topX, topY, ((AdvancementWidgetAccessor) root).getAdvancementNode().advancement().display().orElseThrow(), this.scrollX, this.scrollY);
             this.root.extractConnectivity(guiGraphics, i, j, true);
             this.root.extractConnectivity(guiGraphics, i, j, false);
             this.root.extractRenderState(guiGraphics, i, j);

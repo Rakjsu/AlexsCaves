@@ -1,18 +1,17 @@
 package com.github.alexmodguy.alexscaves.client.render;
 
-import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.blaze3d.GpuFormat;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
-import com.mojang.renderpearl.api.pipeline.BlendFactor;
-import com.mojang.renderpearl.api.pipeline.BlendFunction;
-import com.mojang.renderpearl.api.pipeline.ColorTargetState;
-import com.mojang.renderpearl.api.pipeline.CompareOp;
-import com.mojang.renderpearl.api.pipeline.DepthStencilState;
-import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.platform.BlendFactor;
+import com.mojang.blaze3d.pipeline.BlendFunction;
+import com.mojang.blaze3d.pipeline.ColorTargetState;
+import com.mojang.blaze3d.platform.CompareOp;
+import com.mojang.blaze3d.pipeline.DepthStencilState;
+import com.mojang.blaze3d.PrimitiveTopology;
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.oit.OitPipelineSet;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
@@ -59,19 +58,19 @@ public class ACInternalShaders {
     static final Pipeline CAVE_MAP_BACKGROUND_CULL = new Pipeline("cave_map_background_cull", BlendFunction.TRANSLUCENT, TEST_AND_WRITE, ACInternalShaders::text);
     static final Pipeline CAVE_MAP_BACKGROUND_NO_CULL = new Pipeline("cave_map_background_no_cull", BlendFunction.TRANSLUCENT, TEST_AND_WRITE, builder -> text(builder).withCull(false));
 
-    // only ever drawn into the target of a post effect, which improved transparency does not reach
-    static final Pipeline HOLOGRAM_LIGHTS = new Pipeline("hologram_lights", BlendFunction.TRANSLUCENT, TEST_ONLY, builder -> shader(builder, "rendertype_hologram", DefaultVertexFormat.POSITION_COLOR)).withoutOit();
-    static final Pipeline HOLOGRAM = new Pipeline("hologram", BlendFunction.TRANSLUCENT, TEST_AND_WRITE, ACInternalShaders::gameEntity, ACInternalShaders::lightmapAndOverlay).withoutOit();
-    static final Pipeline IRRADIATED = new Pipeline("irradiated", BlendFunction.TRANSLUCENT, TEST_AND_WRITE, builder -> entity(builder, "rendertype_irradiated").withCull(false)).withoutOit();
-    static final Pipeline BLUE_IRRADIATED = new Pipeline("blue_irradiated", BlendFunction.TRANSLUCENT, TEST_AND_WRITE, builder -> entity(builder, "rendertype_blue_irradiated").withCull(false)).withoutOit();
-    static final Pipeline PURPLE_WITCH = new Pipeline("purple_witch", BlendFunction.LIGHTNING, TEST_AND_WRITE, builder -> shader(builder, "rendertype_purple_witch", DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP).withBindGroupLayout(BindGroupLayouts.SAMPLER0).withCull(false)).withoutOit();
+    // only ever drawn into the target of a post effect
+    static final Pipeline HOLOGRAM_LIGHTS = new Pipeline("hologram_lights", BlendFunction.TRANSLUCENT, TEST_ONLY, builder -> shader(builder, "rendertype_hologram", DefaultVertexFormat.POSITION_COLOR));
+    static final Pipeline HOLOGRAM = new Pipeline("hologram", BlendFunction.TRANSLUCENT, TEST_AND_WRITE, ACInternalShaders::gameEntity, ACInternalShaders::lightmapAndOverlay);
+    static final Pipeline IRRADIATED = new Pipeline("irradiated", BlendFunction.TRANSLUCENT, TEST_AND_WRITE, builder -> entity(builder, "rendertype_irradiated").withCull(false));
+    static final Pipeline BLUE_IRRADIATED = new Pipeline("blue_irradiated", BlendFunction.TRANSLUCENT, TEST_AND_WRITE, builder -> entity(builder, "rendertype_blue_irradiated").withCull(false));
+    static final Pipeline PURPLE_WITCH = new Pipeline("purple_witch", BlendFunction.LIGHTNING, TEST_AND_WRITE, builder -> shader(builder, "rendertype_purple_witch", DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP).withBindGroupLayout(BindGroupLayouts.SAMPLER0).withCull(false));
 
     // writes depth and no color
     static final Pipeline SUBMARINE_MASK = new Pipeline("submarine_mask", null, TEST_AND_WRITE, builder -> builder
             .withVertexShader("core/rendertype_water_mask")
             .withFragmentShader("core/rendertype_water_mask")
             .withVertexBinding(0, DefaultVertexFormat.POSITION)
-            .withCull(false)).withoutOit();
+            .withCull(false));
 
     private static RenderPipeline.Builder shader(RenderPipeline.Builder builder, String name, VertexFormat format) {
         Identifier shader = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "core/" + name);
@@ -119,13 +118,10 @@ public class ACInternalShaders {
     static void registerPipelines(RegisterRenderPipelinesEvent event) {
         for (Pipeline pipeline : PIPELINES) {
             event.registerPipeline(pipeline.pipeline());
-            if (pipeline.oitPipelines() != null) {
-                event.registerOitPipelineSet(pipeline.oitPipelines());
-            }
         }
     }
 
-    /** A pipeline and its variants for each stage of improved transparency, which replaces the blending and the depth test. */
+    /** A pipeline of the mod, built when the game asks for them. */
     static class Pipeline {
         private final Identifier id;
         @Nullable
@@ -133,10 +129,7 @@ public class ACInternalShaders {
         private final DepthStencilState depth;
         private final Consumer<RenderPipeline.Builder> setup;
         private final Consumer<RenderPipeline.Builder> colorSetup;
-        private boolean oit = true;
         private RenderPipeline pipeline;
-        @Nullable
-        private OitPipelineSet oitPipelines;
 
         private Pipeline(String name, @Nullable BlendFunction blend, DepthStencilState depth, Consumer<RenderPipeline.Builder> setup) {
             this(name, blend, depth, setup, builder -> {
@@ -151,11 +144,6 @@ public class ACInternalShaders {
             this.setup = setup;
             this.colorSetup = colorSetup;
             PIPELINES.add(this);
-        }
-
-        private Pipeline withoutOit() {
-            this.oit = false;
-            return this;
         }
 
         private RenderPipeline.Builder builder() {
@@ -174,18 +162,6 @@ public class ACInternalShaders {
                         .build();
             }
             return this.pipeline;
-        }
-
-        @Nullable
-        OitPipelineSet oitPipelines() {
-            if (this.oit && this.oitPipelines == null) {
-                RenderPipeline.Builder builder = builder().withDepthStencilState(TEST_ONLY);
-                if (this.blend == EYES_ALPHA) {
-                    builder.withShaderDefine("OIT_ADDITIVE");
-                }
-                this.oitPipelines = OitPipelineSet.builder(this.id, builder).withAccumulateModifier(this.colorSetup).build();
-            }
-            return this.oitPipelines;
         }
     }
 }

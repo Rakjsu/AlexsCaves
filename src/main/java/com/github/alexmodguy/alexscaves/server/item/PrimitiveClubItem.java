@@ -31,7 +31,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
-public class PrimitiveClubItem extends Item {
+public class PrimitiveClubItem extends Item implements ClientTickingItem {
 
     public PrimitiveClubItem(Item.Properties properties) {
         super(properties.enchantable(1).repairable(TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "repairs_primitive_club"))));
@@ -123,16 +123,16 @@ public class PrimitiveClubItem extends Item {
 
     @Override
     public boolean onLeftClickEntity(ItemStack stack, Player player, Entity entity) {
-        return player.getAttackStrengthScale(0) < 0.95 || player.getSwingAnimation(1.0F) != 0;
+        return player.getAttackStrengthScale(0) < 0.95 || player.getAttackAnim(1.0F) != 0;
     }
 
     @Override
     public boolean onEntitySwing(ItemStack stack, LivingEntity entity, InteractionHand hand) {
         if (entity instanceof Player player) {
-            if (player.getAttackStrengthScale(0) < 1 && player.getSwingAnimation(1.0F) > 0) {
+            if (player.getAttackStrengthScale(0) < 1 && player.getAttackAnim(1.0F) > 0) {
                 return true;
             } else {
-                player.swingState.ticks = 0;
+                player.swingTime = 0;
             }
         }
         return false;
@@ -155,8 +155,8 @@ public class PrimitiveClubItem extends Item {
 
     private static void tickSwing(Entity entity, boolean held) {
         if (entity instanceof Player player && held) {
-            if (player.getAttackStrengthScale(0) < 0.95 && player.getSwingAnimation(1.0F) > 0) {
-                player.swingState.ticks = Math.max(0, player.swingState.ticks - 1);
+            if (player.getAttackStrengthScale(0) < 0.95 && player.getAttackAnim(1.0F) > 0) {
+                player.swingTime = Math.max(0, player.swingTime - 1);
             }
         }
     }

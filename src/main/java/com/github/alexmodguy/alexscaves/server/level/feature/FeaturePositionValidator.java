@@ -5,7 +5,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.Heightmap;
-import com.github.alexmodguy.alexscaves.lib.server.generation.feature.FeaturePlaceContext;
+import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 
 /**
  * Validates feature placement positions to prevent unwanted generation in AlexsCaves biomes.

@@ -1,29 +1,26 @@
 #version 330
-#extension GL_ARB_separate_shader_objects : require
 
-#include <minecraft:light.glsl>
-#include <minecraft:fog.glsl>
-#include <minecraft:globals.glsl>
-#include <minecraft:dynamictransforms.glsl>
-#include <minecraft:projection.glsl>
-#include <minecraft:sample_lightmap.glsl>
+#moj_import <minecraft:light.glsl>
+#moj_import <minecraft:fog.glsl>
+#moj_import <minecraft:globals.glsl>
+#moj_import <minecraft:dynamictransforms.glsl>
+#moj_import <minecraft:projection.glsl>
+#moj_import <minecraft:sample_lightmap.glsl>
 
-layout(location = 0) in vec3 Position;
-layout(location = 1) in vec4 Color;
-layout(location = 2) in vec2 UV0;
-layout(location = 3) in ivec2 UV1;
-layout(location = 4) in ivec2 UV2;
-layout(location = 5) in vec3 Normal;
+in vec3 Position;
+in vec4 Color;
+in vec2 UV0;
+in ivec2 UV1;
+in ivec2 UV2;
+in vec3 Normal;
 
-#ifndef OIT_ALPHA_ONLY
 uniform sampler2D Sampler2;
-#endif
 
-layout(location = 0) out float sphericalVertexDistance;
-layout(location = 1) out float cylindricalVertexDistance;
-layout(location = 2) out vec4 vertexColor;
-layout(location = 3) out vec4 lightMapColor;
-layout(location = 5) out vec2 texCoord0;
+out float sphericalVertexDistance;
+out float cylindricalVertexDistance;
+out vec4 vertexColor;
+out vec4 lightMapColor;
+out vec2 texCoord0;
 
 void main() {
     float animation = GameTime * 3000.0;
@@ -35,8 +32,6 @@ void main() {
     sphericalVertexDistance = fog_spherical_distance(animatedPos.xyz);
     cylindricalVertexDistance = fog_cylindrical_distance(animatedPos.xyz);
     vertexColor = minecraft_mix_light(Light0_Direction, Light1_Direction, Normal, Color);
-#ifndef OIT_ALPHA_ONLY
     lightMapColor = sample_lightmap(Sampler2, UV2);
-#endif
     texCoord0 = UV0;
 }

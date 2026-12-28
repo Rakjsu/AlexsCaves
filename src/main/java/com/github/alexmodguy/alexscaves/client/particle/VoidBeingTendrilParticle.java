@@ -112,7 +112,7 @@ public class VoidBeingTendrilParticle extends CustomParticle {
         Quaternionf quaternion = new Quaternionf(camera.rotation());
         cameraOffset.rotate(quaternion);
         float width = targetId == -1 ? 1.5F : 1.5F + (age / (float) lifetime);
-        VertexConsumer vertexconsumer = source.getBuffer(RenderTypes.entityTranslucentCull(TENDRIL_TEXTURE));
+        VertexConsumer vertexconsumer = source.getBuffer(ACRenderTypes.entityTranslucentCull(TENDRIL_TEXTURE));
         PoseStack posestack = new PoseStack();
         posestack.pushPose();
         posestack.translate(-cameraPos.x + x + cameraOffset.x, -cameraPos.y + y + cameraOffset.y + 0.2F * (float) Math.sin((age + partialTick + animationOffset) * 0.1F), -cameraPos.z + z + cameraOffset.z);

@@ -11,7 +11,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeResolver;
+import com.github.alexmodguy.alexscaves.server.misc.CaveBiomeSampler;
 import net.minecraft.world.level.levelgen.*;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
@@ -52,12 +52,12 @@ public class ForlornBridgeStructure extends Structure {
         int j = context.chunkPos().getMinBlockZ();
         int k = context.chunkGenerator().getSeaLevel();
         BlockPos xzCoords = new BlockPos(i, ForlornCanyonStructure.BOWL_Y_CENTER, j);
-        int biomeUp = biomeContinuesInDirectionFor(context.biomeResolver(), Direction.UP, xzCoords, 32);
-        int biomeDown = biomeContinuesInDirectionFor(context.biomeResolver(), Direction.DOWN, xzCoords, 32);
+        int biomeUp = biomeContinuesInDirectionFor(CaveBiomeSampler.of(context), Direction.UP, xzCoords, 32);
+        int biomeDown = biomeContinuesInDirectionFor(CaveBiomeSampler.of(context), Direction.DOWN, xzCoords, 32);
         BlockPos center = xzCoords.below(biomeDown).above(worldgenrandom.nextInt(Math.max(biomeUp, 10)));
         Direction bridgeDirection = Util.getRandom(ACMath.HORIZONTAL_DIRECTIONS, worldgenrandom);
-        int biomeForwards = biomeContinuesInDirectionFor(context.biomeResolver(), bridgeDirection, center, 32 + worldgenrandom.nextInt(6) * 16);
-        int biomeBackwards = biomeContinuesInDirectionFor(context.biomeResolver(), bridgeDirection.getOpposite(), center, 32 + worldgenrandom.nextInt(6) * 16);
+        int biomeForwards = biomeContinuesInDirectionFor(CaveBiomeSampler.of(context), bridgeDirection, center, 32 + worldgenrandom.nextInt(6) * 16);
+        int biomeBackwards = biomeContinuesInDirectionFor(CaveBiomeSampler.of(context), bridgeDirection.getOpposite(), center, 32 + worldgenrandom.nextInt(6) * 16);
         int maxSections = (int) Math.ceil((biomeBackwards + biomeForwards) / BRIDGE_SECTION_LENGTH);
         for (int section = 0; section <= maxSections; section++) {
             BlockPos at = center.relative(bridgeDirection, section * BRIDGE_SECTION_LENGTH - BRIDGE_SECTION_LENGTH / 2 - biomeBackwards);
@@ -65,15 +65,15 @@ public class ForlornBridgeStructure extends Structure {
         }
     }
 
-    private static Holder<Biome> getBiomeHolder(BiomeResolver biomeResolver, BlockPos pos) {
-        return biomeResolver.getNoiseBiome(QuartPos.fromBlock(pos.getX()), QuartPos.fromBlock(pos.getY()), QuartPos.fromBlock(pos.getZ()));
+    private static Holder<Biome> getBiomeHolder(CaveBiomeSampler biomes, BlockPos pos) {
+        return biomes.getNoiseBiome(QuartPos.fromBlock(pos.getX()), QuartPos.fromBlock(pos.getY()), QuartPos.fromBlock(pos.getZ()));
     }
 
-    protected int biomeContinuesInDirectionFor(BiomeResolver biomeResolver, Direction direction, BlockPos start, int cutoff) {
+    protected int biomeContinuesInDirectionFor(CaveBiomeSampler biomes, Direction direction, BlockPos start, int cutoff) {
         int i = 0;
         while (i < cutoff) {
             BlockPos check = start.relative(direction, i);
-            Holder<Biome> biomeHolder = getBiomeHolder(biomeResolver, check);
+            Holder<Biome> biomeHolder = getBiomeHolder(biomes, check);
             if (!biomeHolder.is(ACBiomeRegistry.FORLORN_HOLLOWS)) {
                 break;
             }

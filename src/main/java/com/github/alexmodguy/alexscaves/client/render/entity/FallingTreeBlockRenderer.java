@@ -46,16 +46,16 @@ public class FallingTreeBlockRenderer extends EntityRenderer<FallingTreeBlockEnt
     private void rotateBasedOnDirection(PoseStack poseStack, Direction fallDirection, float f) {
         switch (fallDirection) {
             case NORTH:
-                poseStack.rotate(Axis.XN.rotationDegrees(f));
+                poseStack.mulPose(Axis.XN.rotationDegrees(f));
                 break;
             case SOUTH:
-                poseStack.rotate(Axis.XP.rotationDegrees(f));
+                poseStack.mulPose(Axis.XP.rotationDegrees(f));
                 break;
             case EAST:
-                poseStack.rotate(Axis.ZN.rotationDegrees(f));
+                poseStack.mulPose(Axis.ZN.rotationDegrees(f));
                 break;
             case WEST:
-                poseStack.rotate(Axis.ZP.rotationDegrees(f));
+                poseStack.mulPose(Axis.ZP.rotationDegrees(f));
                 break;
         }
     }

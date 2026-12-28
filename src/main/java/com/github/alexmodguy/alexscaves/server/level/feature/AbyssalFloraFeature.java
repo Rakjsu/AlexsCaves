@@ -7,8 +7,8 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
-import com.github.alexmodguy.alexscaves.lib.server.generation.feature.Feature;
-import com.github.alexmodguy.alexscaves.lib.server.generation.feature.FeaturePlaceContext;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 
 public class AbyssalFloraFeature extends Feature<AbyssalFloraFeatureConfiguration> {
 
@@ -30,7 +30,7 @@ public class AbyssalFloraFeature extends Feature<AbyssalFloraFeatureConfiguratio
         }
         BlockPos above = trenchBottom.above();
         if (canReplace(level.getBlockState(above))) {
-            level.setBlock(above, context.config().floraBlock.value().getState(level, randomsource, above), 2);
+            level.setBlock(above, context.config().floraBlock.getState(level, randomsource, above), 2);
         }
         return true;
     }

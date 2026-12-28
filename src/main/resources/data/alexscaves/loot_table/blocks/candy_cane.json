@@ -11,62 +11,78 @@
               "children": [
                 {
                   "type": "minecraft:item",
-                  "condition": {
-                    "type": "minecraft:match_block",
-                    "blocks": "alexscaves:candy_cane",
-                    "state": {
-                      "amount": "1"
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "alexscaves:candy_cane",
+                      "properties": {
+                        "amount": "1"
+                      }
                     }
-                  },
-                  "modifier": {
-                    "type": "minecraft:set_count",
-                    "count": 1
-                  },
+                  ],
+                  "functions": [
+                    {
+                      "function": "minecraft:set_count",
+                      "count": 1
+                    }
+                  ],
                   "name": "alexscaves:candy_cane"
                 },
                 {
                   "type": "minecraft:item",
-                  "condition": {
-                    "type": "minecraft:match_block",
-                    "blocks": "alexscaves:candy_cane",
-                    "state": {
-                      "amount": "2"
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "alexscaves:candy_cane",
+                      "properties": {
+                        "amount": "2"
+                      }
                     }
-                  },
-                  "modifier": {
-                    "type": "minecraft:set_count",
-                    "count": 2
-                  },
+                  ],
+                  "functions": [
+                    {
+                      "function": "minecraft:set_count",
+                      "count": 2
+                    }
+                  ],
                   "name": "alexscaves:candy_cane"
                 },
                 {
                   "type": "minecraft:item",
-                  "condition": {
-                    "type": "minecraft:match_block",
-                    "blocks": "alexscaves:candy_cane",
-                    "state": {
-                      "amount": "3"
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "alexscaves:candy_cane",
+                      "properties": {
+                        "amount": "3"
+                      }
                     }
-                  },
-                  "modifier": {
-                    "type": "minecraft:set_count",
-                    "count": 3
-                  },
+                  ],
+                  "functions": [
+                    {
+                      "function": "minecraft:set_count",
+                      "count": 3
+                    }
+                  ],
                   "name": "alexscaves:candy_cane"
                 },
                 {
                   "type": "minecraft:item",
-                  "condition": {
-                    "type": "minecraft:match_block",
-                    "blocks": "alexscaves:candy_cane",
-                    "state": {
-                      "amount": "4"
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "alexscaves:candy_cane",
+                      "properties": {
+                        "amount": "4"
+                      }
                     }
-                  },
-                  "modifier": {
-                    "type": "minecraft:set_count",
-                    "count": 4
-                  },
+                  ],
+                  "functions": [
+                    {
+                      "function": "minecraft:set_count",
+                      "count": 4
+                    }
+                  ],
                   "name": "alexscaves:candy_cane"
                 }
               ]

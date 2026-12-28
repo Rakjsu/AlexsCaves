@@ -22,70 +22,6 @@
         "sound": "alexscaves:forlorn_hollows_music"
       }
     },
-    "minecraft:gameplay/natural_mob_spawns": {
-      "argument": {
-        "spawn_costs": {
-          "alexscaves:underzealot": {
-            "charge": 0.4,
-            "energy_budget": 0.1
-          },
-          "alexscaves:corrodent": {
-            "charge": 0.4,
-            "energy_budget": 0.1
-          },
-          "alexscaves:vesper": {
-            "charge": 0.25,
-            "energy_budget": 0.1
-          }
-        },
-        "spawns_by_category": {
-          "ambient": [
-            {
-              "type": "alexscaves:gloomoth",
-              "count": 4,
-              "weight": 20
-            },
-            {
-              "type": "minecraft:bat",
-              "count": 8,
-              "weight": 10
-            }
-          ],
-          "axolotls": [],
-          "creature": [],
-          "misc": [],
-          "monster": [
-            {
-              "type": "alexscaves:underzealot",
-              "count": 1,
-              "weight": 100
-            },
-            {
-              "type": "alexscaves:corrodent",
-              "count": {
-                "type": "minecraft:uniform",
-                "max_inclusive": 4,
-                "min_inclusive": 3
-              },
-              "weight": 90
-            },
-            {
-              "type": "alexscaves:vesper",
-              "count": {
-                "type": "minecraft:uniform",
-                "max_inclusive": 3,
-                "min_inclusive": 2
-              },
-              "weight": 60
-            }
-          ],
-          "underground_water_creature": [],
-          "water_ambient": [],
-          "water_creature": []
-        }
-      },
-      "modifier": "overlay"
-    },
     "minecraft:visual/ambient_particles": [
       {
         "particle": {
@@ -185,5 +121,61 @@
     ]
   ],
   "has_precipitation": true,
-  "temperature": 0.7
+  "temperature": 0.7,
+  "spawners": {
+    "ambient": [
+      {
+        "type": "alexscaves:gloomoth",
+        "weight": 20,
+        "minCount": 4,
+        "maxCount": 4
+      },
+      {
+        "type": "minecraft:bat",
+        "weight": 10,
+        "minCount": 8,
+        "maxCount": 8
+      }
+    ],
+    "axolotls": [],
+    "creature": [],
+    "misc": [],
+    "monster": [
+      {
+        "type": "alexscaves:underzealot",
+        "weight": 100,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "alexscaves:corrodent",
+        "weight": 90,
+        "minCount": 3,
+        "maxCount": 4
+      },
+      {
+        "type": "alexscaves:vesper",
+        "weight": 60,
+        "minCount": 2,
+        "maxCount": 3
+      }
+    ],
+    "underground_water_creature": [],
+    "water_ambient": [],
+    "water_creature": []
+  },
+  "spawn_costs": {
+    "alexscaves:underzealot": {
+      "charge": 0.4,
+      "energy_budget": 0.1
+    },
+    "alexscaves:corrodent": {
+      "charge": 0.4,
+      "energy_budget": 0.1
+    },
+    "alexscaves:vesper": {
+      "charge": 0.25,
+      "energy_budget": 0.1
+    }
+  }
 }

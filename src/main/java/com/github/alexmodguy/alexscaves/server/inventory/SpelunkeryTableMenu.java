@@ -1,6 +1,5 @@
 package com.github.alexmodguy.alexscaves.server.inventory;
 
-import net.minecraft.util.Prediction;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
@@ -141,7 +140,7 @@ public class SpelunkeryTableMenu extends AbstractContainerMenu {
                 itemInFinalSlot.setCount(itemInFinalSlot.getCount() + itemstack.getCount());
                 this.resultContainer.setItem(2, itemInFinalSlot);
             } else {
-                player.drop(itemstack, true, Prediction.SERVER_ONLY);
+                player.drop(itemstack, true);
             }
             this.broadcastChanges();
         });

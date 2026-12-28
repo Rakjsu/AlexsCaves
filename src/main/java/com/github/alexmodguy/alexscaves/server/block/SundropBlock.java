@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.material.MapColor;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
@@ -32,6 +33,13 @@ import java.util.Optional;
 import java.util.function.Predicate;
 
 public class SundropBlock extends DirectionalBlock {
+
+    public static final MapCodec<SundropBlock> CODEC = simpleCodec((properties) -> new SundropBlock());
+
+    @Override
+    protected MapCodec<? extends DirectionalBlock> codec() {
+        return CODEC;
+    }
 
     public SundropBlock() {
         super(Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.COLOR_YELLOW).strength(2.0F, 5.0F).sound(ACSoundTypes.SQUISHY_CANDY).lightLevel((i) -> 15).emissiveRendering(state -> true).randomTicks().noOcclusion().bounceRestitution(1.0F));

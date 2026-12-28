@@ -36,7 +36,7 @@ import net.minecraft.world.phys.Vec3;
 import javax.annotation.Nullable;
 import java.util.List;
 
-public class ResistorShieldItem extends ShieldItem {
+public class ResistorShieldItem extends ShieldItem implements ClientTickingItem {
 
     public ResistorShieldItem(Item.Properties properties) {
         super(properties.stacksTo(1).durability(1000).rarity(Rarity.UNCOMMON).enchantable(1)

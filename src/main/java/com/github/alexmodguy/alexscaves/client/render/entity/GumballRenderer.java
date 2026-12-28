@@ -42,8 +42,8 @@ public class GumballRenderer extends EntityRenderer<GumballEntity> {
         float explodeAmount = entity.getExplodeProgress(partialTicks);
         float scale = entity.isExplosive() ? 0.5F + explodeAmount * 0.2F : 0.25F;
         poseStack.scale(scale, scale, scale);
-        poseStack.rotate(this.entityRenderDispatcher.camera.rotation());
-        poseStack.rotate(Axis.YP.rotationDegrees(180.0F));
+        poseStack.mulPose(this.entityRenderDispatcher.camera.rotation());
+        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
         PoseStack.Pose posestack$pose = poseStack.last();
         Matrix4f matrix4f = posestack$pose.pose();
         Matrix3f matrix3f = posestack$pose.normal();

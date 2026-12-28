@@ -320,9 +320,11 @@ public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, K
         lastStepZ = this.zo;
     }
 
+    private final InterpolationHandler interpolation = new LegacyInterpolation(this, this::lerpTo);
+
     @Override
-    protected InterpolationHandler createInterpolationHandler() {
-        return new LegacyInterpolation(this, this::lerpTo);
+    public InterpolationHandler getInterpolation() {
+        return this.interpolation;
     }
 
     public void lerpTo(double x, double y, double z, float yr, float xr, int steps) {

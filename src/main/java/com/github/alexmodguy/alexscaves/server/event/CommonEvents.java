@@ -52,7 +52,6 @@ import net.minecraft.stats.Stats;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
-import net.minecraft.util.Prediction;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -74,7 +73,6 @@ import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.BlocksAttacks;
-import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.ClipContext;
@@ -214,9 +212,9 @@ public class CommonEvents {
             stack.shrink(1);
             // In 1.21, use DataComponents.CUSTOM_DATA instead of setTag
             stackReplacement.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-            event.getEntity().swing(event.getHand(), SwingAnimation.DEFAULT, false);
+            event.getEntity().swing(event.getHand());
             if (!event.getEntity().addItem(stackReplacement)) {
-                ItemEntity itementity = event.getEntity().drop(stackReplacement, false, Prediction.PREDICTED);
+                ItemEntity itementity = event.getEntity().drop(stackReplacement, false);
                 if (itementity != null) {
                     itementity.setNoPickUpDelay();
                     // In 1.21, setThrower takes Entity, not UUID
@@ -536,7 +534,7 @@ public class CommonEvents {
                 if (itemTagContainsAC(tag, "BiomeKey", false) || itemTagContainsAC(tag, "Structure", true) || itemTagContainsAC(tag, "structurecompass:structureName", true) || itemTagContainsAC(tag, "StructureKey", true)) {
                     itemInHand.shrink(1);
                     // In 1.21, broadcastBreakEvent is replaced with onEquippedItemBroken
-                    player.onEquippedItemBroken(itemInHand, slot);
+                    player.onEquippedItemBroken(itemInHand.getItem(), slot);
                     player.playSound(ACSoundRegistry.DISAPPOINTMENT.get());
                     if (!player.level().isClientSide()) {
                         player.sendOverlayMessage(Component.translatable("item.alexscaves.natures_compass_warning"));
@@ -561,7 +559,7 @@ public class CommonEvents {
                         if (!player.addItem(new ItemStack(ACItemRegistry.PURPLE_SODA_BOTTLE.get())) && event.getLevel() instanceof ServerLevel serverLevel) {
                             player.spawnAtLocation(serverLevel, new ItemStack(ACItemRegistry.PURPLE_SODA_BOTTLE.get()));
                         }
-                        player.swing(event.getHand(), SwingAnimation.DEFAULT, false);
+                        player.swing(event.getHand());
                         if (!player.isCreative()) {
                             event.getItemStack().shrink(1);
                         }
