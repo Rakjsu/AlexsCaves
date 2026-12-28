@@ -1,0 +1,7 @@
+{
+  "break_sound": "alexscaves:hard_candy_break",
+  "step_sound": "alexscaves:hard_candy_step",
+  "place_sound": "alexscaves:hard_candy_place",
+  "hit_sound": "alexscaves:hard_candy_breaking",
+  "fall_sound": "alexscaves:hard_candy_step"
+}

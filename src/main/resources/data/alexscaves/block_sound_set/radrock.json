@@ -1,0 +1,7 @@
+{
+  "break_sound": "alexscaves:radrock_break",
+  "step_sound": "alexscaves:radrock_step",
+  "place_sound": "alexscaves:radrock_place",
+  "hit_sound": "alexscaves:radrock_breaking",
+  "fall_sound": "alexscaves:radrock_step"
+}

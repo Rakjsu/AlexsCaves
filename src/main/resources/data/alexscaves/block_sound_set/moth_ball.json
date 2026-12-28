@@ -1,0 +1,7 @@
+{
+  "break_sound": "alexscaves:moth_ball_place",
+  "step_sound": "minecraft:block.wool.step",
+  "place_sound": "alexscaves:moth_ball_place",
+  "hit_sound": "minecraft:block.wool.hit",
+  "fall_sound": "minecraft:block.wool.step"
+}

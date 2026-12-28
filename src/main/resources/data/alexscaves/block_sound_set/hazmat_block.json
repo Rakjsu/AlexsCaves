@@ -1,0 +1,7 @@
+{
+  "break_sound": "alexscaves:hazmat_block_break",
+  "step_sound": "alexscaves:hazmat_block_step",
+  "place_sound": "alexscaves:hazmat_block_place",
+  "hit_sound": "alexscaves:hazmat_block_breaking",
+  "fall_sound": "alexscaves:hazmat_block_step"
+}

@@ -1,0 +1,7 @@
+{
+  "break_sound": "alexscaves:tube_worm_break",
+  "step_sound": "alexscaves:tube_worm_step",
+  "place_sound": "alexscaves:tube_worm_place",
+  "hit_sound": "alexscaves:tube_worm_breaking",
+  "fall_sound": "alexscaves:tube_worm_step"
+}

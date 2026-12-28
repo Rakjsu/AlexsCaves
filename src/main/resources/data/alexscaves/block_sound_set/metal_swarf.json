@@ -1,0 +1,7 @@
+{
+  "break_sound": "alexscaves:metal_swarf_break",
+  "step_sound": "alexscaves:metal_swarf_step",
+  "place_sound": "alexscaves:metal_swarf_place",
+  "hit_sound": "alexscaves:metal_swarf_breaking",
+  "fall_sound": "alexscaves:metal_swarf_step"
+}

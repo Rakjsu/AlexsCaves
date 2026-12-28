@@ -1,0 +1,7 @@
+{
+  "break_sound": "alexscaves:nuclear_bomb_break",
+  "step_sound": "alexscaves:nuclear_bomb_step",
+  "place_sound": "alexscaves:nuclear_bomb_place",
+  "hit_sound": "alexscaves:nuclear_bomb_breaking",
+  "fall_sound": "alexscaves:nuclear_bomb_step"
+}
