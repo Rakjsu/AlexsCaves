@@ -40,7 +40,7 @@ public class ACSurfaceRules {
         SurfaceRules.RuleSource grass = SurfaceRules.state(Blocks.GRASS_BLOCK.defaultBlockState());
         SurfaceRules.RuleSource dirt = SurfaceRules.state(Blocks.DIRT.defaultBlockState());
         SurfaceRules.RuleSource packedMud = SurfaceRules.state(Blocks.PACKED_MUD.defaultBlockState());
-        SurfaceRules.RuleSource dirtOrPackedMud = SurfaceRules.sequence(SurfaceRules.ifTrue(SurfaceRules.noiseCondition2d(Noises.GRAVEL, -0.12D, 0.2D), packedMud), dirt);
+        SurfaceRules.RuleSource dirtOrPackedMud = SurfaceRules.sequence(SurfaceRules.ifTrue(SurfaceRules.noiseCondition(Noises.GRAVEL, -0.12D, 0.2D), packedMud), dirt);
         SurfaceRules.ConditionSource isUnderwater = SurfaceRules.waterBlockCheck(0, 0);
         SurfaceRules.RuleSource grassWaterChecked = SurfaceRules.sequence(SurfaceRules.ifTrue(isUnderwater, grass), dirtOrPackedMud);
         SurfaceRules.RuleSource floorRules = SurfaceRules.sequence(SurfaceRules.ifTrue(ON_FLOOR, grassWaterChecked), SurfaceRules.ifTrue(UNDER_FLOOR, dirtOrPackedMud));
@@ -93,7 +93,7 @@ public class ACSurfaceRules {
             int extra = i % 3 == 0 ? 1 : 0;
             SurfaceRules.ConditionSource layer1 = SurfaceRules.yBlockCheck(VerticalAnchor.absolute(62 - yDown), 0);
             SurfaceRules.ConditionSource layer2 = SurfaceRules.yBlockCheck(VerticalAnchor.absolute(62 + extra + layerThickness - yDown), 0);
-            ruleSources[i - 1] = SurfaceRules.ifTrue(layer1, SurfaceRules.ifTrue(SurfaceRules.not(layer2), SurfaceRules.ifTrue(SurfaceRules.noiseCondition2d(Noises.ICE, -0.7D, 0.8D), sandstone)));
+            ruleSources[i - 1] = SurfaceRules.ifTrue(layer1, SurfaceRules.ifTrue(SurfaceRules.not(layer2), SurfaceRules.ifTrue(SurfaceRules.noiseCondition(Noises.ICE, -0.7D, 0.8D), sandstone)));
         }
         return SurfaceRules.sequence(ruleSources);
     }

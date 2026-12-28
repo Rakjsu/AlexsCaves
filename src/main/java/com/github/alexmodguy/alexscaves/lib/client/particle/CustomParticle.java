@@ -21,7 +21,7 @@ import java.util.List;
 /** A particle that draws its own geometry: trails, lightning, models. Vertices are relative to the camera. */
 public abstract class CustomParticle extends Particle {
 
-    public static final ParticleRenderType GROUP = new ParticleRenderType(CaveLib.MOD_ID + ":custom", "AC");
+    public static final ParticleRenderType GROUP = new ParticleRenderType(CaveLib.MOD_ID + ":custom");
 
     protected float rCol = 1.0F;
     protected float gCol = 1.0F;

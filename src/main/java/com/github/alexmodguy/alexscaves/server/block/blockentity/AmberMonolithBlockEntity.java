@@ -1,6 +1,5 @@
 package com.github.alexmodguy.alexscaves.server.block.blockentity;
 
-import net.minecraft.world.entity.EntitySpawnRequest;
 import com.github.alexmodguy.alexscaves.server.entity.util.ACMultipartEntity;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.core.HolderGetter;
@@ -299,7 +298,7 @@ public class AmberMonolithBlockEntity extends BlockEntity {
 
     public Entity getDisplayEntity(Level level) {
         if (displayEntity == null && spawnType != null || displayEntity != null && displayEntity.getType() != spawnType) {
-            displayEntity = spawnType.create(level, new EntitySpawnRequest(EntitySpawnReason.LOAD, true));
+            displayEntity = spawnType.create(level, EntitySpawnReason.LOAD);
             ACMultipartEntity.assignClientId(displayEntity);
         }
         return displayEntity;

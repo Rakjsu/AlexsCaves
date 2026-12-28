@@ -129,7 +129,7 @@ public class RaygunRenderHelper {
         int i = left ? -1 : 1;
         if(firstPerson){
             double d7 = 1000.0D / (double) Minecraft.getInstance().options.fov().get().intValue();
-            Vec3 vec3 = Minecraft.getInstance().gameRenderer.mainCamera().getNearPlane(Minecraft.getInstance().options.fov().get().intValue()).getPointOnPlane((float)i * 0.35F, -0.25F);
+            Vec3 vec3 = Minecraft.getInstance().gameRenderer.getMainCamera().getNearPlane(Minecraft.getInstance().options.fov().get().intValue()).getPointOnPlane((float)i * 0.35F, -0.25F);
             float f = entity.getAttackAnim(partialTicks);
             float f1 = Mth.sin(Mth.sqrt(f) * (float) Math.PI);
             vec3 = vec3.scale(d7);

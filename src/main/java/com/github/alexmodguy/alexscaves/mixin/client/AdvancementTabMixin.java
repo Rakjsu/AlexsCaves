@@ -83,11 +83,11 @@ public class AdvancementTabMixin {
     }
 
     @Inject(
-            method = {"Lnet/minecraft/client/gui/screens/advancements/AdvancementTab;tick(II)V"},
+            method = {"Lnet/minecraft/client/gui/screens/advancements/AdvancementTab;extractTooltips(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIII)V"},
             remap = true,
             at = @At(value = "HEAD")
     )
-    private void ac_tick(int mouseX, int mouseY, CallbackInfo ci) {
+    private void ac_extractTooltips(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, int topX, int topY, CallbackInfo ci) {
         if (ACAdvancementTabs.isAlexsCavesWidget(((AdvancementWidgetAccessor)root).getAdvancementNode().holder())) {
             int i = Mth.floor(this.scrollX);
             int j = Mth.floor(this.scrollY);

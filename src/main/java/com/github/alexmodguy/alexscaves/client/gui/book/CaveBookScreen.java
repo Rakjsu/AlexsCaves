@@ -217,7 +217,7 @@ public class CaveBookScreen extends Screen {
         // drawn twice, it has always been this dark
         this.extractTransparentBackground(guiGraphics);
         this.extractTransparentBackground(guiGraphics);
-        Minecraft.getInstance().gui.hud.extractDeferredSubtitles();
+        Minecraft.getInstance().gui.extractDeferredSubtitles();
     }
 
     @Override

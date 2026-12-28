@@ -638,7 +638,7 @@ public class GumWormEntity extends Monster implements ICustomCollisions, KaijuMo
         for (LivingEntity living : level().getEntitiesOfClass(LivingEntity.class, hurtBox, EntitySelector.NO_CREATIVE_OR_SPECTATOR)) {
             if (living != this && !living.isAlliedTo(this) && !isRidingPlayer(living) && living.getType() != this.getType()) {
                 if (living.hurtOrSimulate(damageSource, damageAmount)) {
-                    living.knockback(knockbackAmount, this.getX() - living.getX(), this.getZ() - living.getZ(), damageSource, damageAmount);
+                    living.knockback(knockbackAmount, this.getX() - living.getX(), this.getZ() - living.getZ());
                 }
                 if (target != null && living == target) {
                     attackedMainTarget = true;

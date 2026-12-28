@@ -27,7 +27,7 @@ public class AmbersolBlock extends BaseEntityBlock {
     }
 
     public AmbersolBlock() {
-        super(Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.COLOR_YELLOW).requiresCorrectToolForDrops().strength(3F, 10.0F).randomTicks().sound(ACSoundTypes.AMBER).lightLevel((i) -> 15).emissiveRendering(state -> true));
+        super(Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.COLOR_YELLOW).requiresCorrectToolForDrops().strength(3F, 10.0F).randomTicks().sound(ACSoundTypes.AMBER).lightLevel((i) -> 15).emissiveRendering((state, level, pos) -> true));
     }
 
     public static BlockPos fillWithLights(BlockPos current, LevelAccessor level) {

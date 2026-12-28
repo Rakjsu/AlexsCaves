@@ -332,7 +332,7 @@ public class GummyBearEntity extends Animal implements IDancesToJukebox, IAnimat
             if (potionContents != null) {
                 boolean any = false;
                 for (MobEffectInstance effect : potionContents.getAllEffects()) {
-                    if (effect.getEffect().value().isInstantaneous()) {
+                    if (effect.getEffect().value().isInstantenous()) {
                         return false;
                     }
                     any = true;

@@ -33,10 +33,6 @@ public abstract class GameRendererMixin {
 
     @Shadow
     @Final
-    private RenderTarget mainRenderTarget;
-
-    @Shadow
-    @Final
     private GameRenderState gameRenderState;
 
     @Shadow
@@ -45,7 +41,7 @@ public abstract class GameRendererMixin {
 
     @Shadow
     @Final
-    private SubmitNodeStorage handAndScreenSubmitNodeStorage;
+    private SubmitNodeStorage submitNodeStorage;
 
     @Inject(
             method = {"Lnet/minecraft/client/renderer/GameRenderer;tick()V"},
@@ -68,15 +64,16 @@ public abstract class GameRendererMixin {
         Entity player = Minecraft.getInstance().getCameraEntity();
         if (player != null && player.isPassenger() && player.getVehicle() instanceof SubmarineEntity submarine && SubmarineRenderer.isFirstPersonFloodlightsMode(submarine)) {
             Vec3 offset = submarine.getPosition(partialTicks).subtract(player.getEyePosition(partialTicks));
-            RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(this.mainRenderTarget.getDepthTexture(), 0.0);
+            RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(Minecraft.getInstance().getMainRenderTarget().getDepthTexture(), 1.0);
             PoseStack poseStack = new PoseStack();
             poseStack.translate(offset.x, offset.y, offset.z);
             Matrix4fStack modelViewStack = RenderSystem.getModelViewStack();
             modelViewStack.pushMatrix().mul(this.gameRenderState.levelRenderState.cameraRenderState.viewRotationMatrix);
-            try (SubmittingBufferSource source = new SubmittingBufferSource(this.handAndScreenSubmitNodeStorage)) {
+            try (SubmittingBufferSource source = new SubmittingBufferSource(this.submitNodeStorage)) {
                 SubmarineRenderer.renderSubFirstPerson(submarine, partialTicks, poseStack, source);
             }
-            this.featureRenderDispatcher.renderAllFeatures(this.handAndScreenSubmitNodeStorage);
+            this.featureRenderDispatcher.renderAllFeatures();
+            Minecraft.getInstance().renderBuffers().bufferSource().endBatch();
             modelViewStack.popMatrix();
         }
     }

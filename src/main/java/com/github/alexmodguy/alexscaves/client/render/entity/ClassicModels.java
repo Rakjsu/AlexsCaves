@@ -121,7 +121,6 @@ public final class ClassicModels {
         if (blockState.getRenderShape() != RenderShape.INVISIBLE) {
             BlockModelRenderState state = new BlockModelRenderState();
             Minecraft.getInstance().getBlockModelResolver().update(state, blockState, BLOCK_DISPLAY_CONTEXT);
-            state.blockLightCoords = 0;
             state.submitMultiLayer(poseStack, SubmittingBufferSource.collector(source), light, overlay, outlineColor(source));
         }
     }

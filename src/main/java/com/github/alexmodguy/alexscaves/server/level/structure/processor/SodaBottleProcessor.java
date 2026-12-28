@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.level.structure.processor;
 
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
@@ -15,7 +16,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 
 import javax.annotation.Nullable;
 
-public class SodaBottleProcessor implements StructureProcessor {
+public class SodaBottleProcessor extends StructureProcessor {
 
     public static final SodaBottleProcessor INSTANCE = new SodaBottleProcessor();
 
@@ -30,16 +31,16 @@ public class SodaBottleProcessor implements StructureProcessor {
     @Override
     public StructureTemplate.StructureBlockInfo process(LevelReader levelReader, BlockPos blockPosUnused, BlockPos pos, StructureTemplate.StructureBlockInfo relativeInfo, StructureTemplate.StructureBlockInfo info, StructurePlaceSettings settings, @Nullable StructureTemplate template) {
         BlockState in = info.state();
-        if(in.is(Blocks.CONCRETE.purple())){
+        if(in.is(Blocks.PURPLE_CONCRETE)){
             return new StructureTemplate.StructureBlockInfo(info.pos(), ACBlockRegistry.PURPLE_SODA.get().defaultBlockState(), info.nbt());
-        }else if(in.is(Blocks.CONCRETE.orange())){
+        }else if(in.is(Blocks.ORANGE_CONCRETE)){
             return new StructureTemplate.StructureBlockInfo(info.pos(), ACBlockRegistry.PURPLE_SODA.get().defaultBlockState(), info.nbt());
         }
         return info;
     }
 
     @Override
-    public MapCodec<SodaBottleProcessor> codec() {
-        return CODEC;
+    protected StructureProcessorType<?> getType() {
+        return ACStructureProcessorRegistry.SODA_BOTTLE.get();
     }
 }

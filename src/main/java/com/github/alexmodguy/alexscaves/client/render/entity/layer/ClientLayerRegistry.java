@@ -1,13 +1,12 @@
 package com.github.alexmodguy.alexscaves.client.render.entity.layer;
 
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.google.common.collect.ImmutableList;
 import net.minecraft.client.player.AbstractClientPlayer;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.LivingEntityRenderer;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
@@ -41,7 +40,7 @@ public class ClientLayerRegistry {
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static void addLayerIfApplicable(EntityType<? extends LivingEntity> entityType, EntityRenderersEvent.AddLayers event) {
-        if (entityType != EntityTypes.ENDER_DRAGON) {
+        if (entityType != EntityType.ENDER_DRAGON) {
             Object renderer = null;
             try {
                 renderer = event.getRenderer((EntityType) entityType);

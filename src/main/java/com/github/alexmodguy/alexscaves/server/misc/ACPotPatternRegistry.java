@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.entity.DecoratedPotPattern;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-import java.util.function.BiConsumer;
+import javax.annotation.Nullable;
 
 public class ACPotPatternRegistry {
 
@@ -25,10 +25,17 @@ public class ACPotPatternRegistry {
         return DEF_REG.register(name, () -> new DecoratedPotPattern(Identifier.fromNamespaceAndPath(AlexsCaves.MODID, name)));
     }
 
-    public static void itemToPatternMappings(BiConsumer<ResourceKey<Item>, ResourceKey<DecoratedPotPattern>> itemToPattern) {
-        itemToPattern.accept(ACItemRegistry.DINOSAUR_POTTERY_SHERD.getKey(), DINOSAUR.getKey());
-        itemToPattern.accept(ACItemRegistry.FOOTPRINT_POTTERY_SHERD.getKey(), FOOTPRINT.getKey());
-        itemToPattern.accept(ACItemRegistry.GUARDIAN_POTTERY_SHERD.getKey(), GUARDIAN.getKey());
-        itemToPattern.accept(ACItemRegistry.HERO_POTTERY_SHERD.getKey(), HERO.getKey());
+    @Nullable
+    public static ResourceKey<DecoratedPotPattern> getPatternForSherd(Item item) {
+        if (item == ACItemRegistry.DINOSAUR_POTTERY_SHERD.get()) {
+            return DINOSAUR.getKey();
+        } else if (item == ACItemRegistry.FOOTPRINT_POTTERY_SHERD.get()) {
+            return FOOTPRINT.getKey();
+        } else if (item == ACItemRegistry.GUARDIAN_POTTERY_SHERD.get()) {
+            return GUARDIAN.getKey();
+        } else if (item == ACItemRegistry.HERO_POTTERY_SHERD.get()) {
+            return HERO.getKey();
+        }
+        return null;
     }
 }

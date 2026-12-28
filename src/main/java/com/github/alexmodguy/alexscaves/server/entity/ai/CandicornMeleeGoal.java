@@ -58,7 +58,7 @@ public class CandicornMeleeGoal extends Goal {
                 candicorn.getNavigation().stop();
                 if(candicorn.getAnimationTick() > 8 && candicorn.getAnimationTick() <= 12){
                     if(target.hurtOrSimulate(target.damageSources().mobAttack(candicorn), (float) candicorn.getAttribute(Attributes.ATTACK_DAMAGE).getValue())){
-                        target.knockback(0.6F, candicorn.getX() - target.getX(), candicorn.getZ() - target.getZ(), target.damageSources().mobAttack(candicorn), 0.0F);
+                        target.knockback(0.6F, candicorn.getX() - target.getX(), candicorn.getZ() - target.getZ());
                     }
                 }
             } else {

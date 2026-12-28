@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.lib.client.shader;
 
+import java.util.OptionalInt;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import java.util.OptionalDouble;
 import com.github.alexmodguy.alexscaves.lib.CaveLib;
@@ -8,23 +11,13 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.resource.CrossFrameResourcePool;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.pipeline.ColorTargetState;
-import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.textures.FilterMode;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.LevelTargetBundle;
 import net.minecraft.client.renderer.PostChain;
-import net.minecraft.client.renderer.feature.CustomFeatureRenderer;
-import net.minecraft.client.renderer.feature.FeatureFrameContext;
-import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
-import net.minecraft.client.renderer.feature.FeatureRenderer;
-import net.minecraft.client.renderer.feature.FeatureRendererMap;
-import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.feature.submit.SubmitNode;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
@@ -34,7 +27,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import org.joml.Vector4f;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -61,19 +53,16 @@ public class PostEffectRegistry {
     private static final Map<RenderType, Identifier> EFFECT_BY_RENDER_TYPE = new ConcurrentHashMap<>();
     private static final Set<Identifier> LEVEL_EFFECTS = new LinkedHashSet<>();
     private static final CrossFrameResourcePool RESOURCES = new CrossFrameResourcePool(3);
-    private static final Vector4f TRANSPARENT = new Vector4f();
 
     private static final RenderPipeline BLIT = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
             .withLocation(CaveLib.id("pipeline/post_effect_blit"))
             .withVertexShader("core/screenquad")
             .withFragmentShader("core/blit_screen")
-            .withBindGroupLayout(BindGroupLayouts.IN_SAMPLER)
-            .withColorTargetState(new ColorTargetState(Optional.of(BlendFunction.OVERLAY), GpuFormat.RGBA8_UNORM, ColorTargetState.WRITE_COLOR))
-            .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+            .withSampler("InSampler")
+            .withColorTargetState(new ColorTargetState(Optional.of(BlendFunction.OVERLAY), ColorTargetState.WRITE_COLOR))
+            .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES)
             .build();
 
-    @Nullable
-    private static FeatureRenderDispatcher wrappedDispatcher;
     @Nullable
     private static RenderTarget sceneDepth;
     private static boolean sceneDepthCaptured;
@@ -112,12 +101,12 @@ public class PostEffectRegistry {
      */
     @SubscribeEvent
     static void captureSceneDepth(RenderLevelStageEvent.AfterOpaqueFeatures event) {
-        if (EFFECTS.values().stream().noneMatch(effect -> effect.pending)) {
+        if (EFFECTS.values().stream().noneMatch(effect -> effect.enabled)) {
             return;
         }
-        RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
+        RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
         if (sceneDepth == null) {
-            sceneDepth = new TextureTarget("Post effect scene depth", main.width, main.height, true, GpuFormat.RGBA8_UNORM);
+            sceneDepth = new TextureTarget("Post effect scene depth", main.width, main.height, true);
         } else if (sceneDepth.width != main.width || sceneDepth.height != main.height) {
             sceneDepth.resize(main.width, main.height);
         }
@@ -133,18 +122,11 @@ public class PostEffectRegistry {
     @SubscribeEvent
     static void beforeFrame(RenderFrameEvent.Pre event) {
         renderingLevel = true;
-        FeatureRenderDispatcher dispatcher = Minecraft.getInstance().gameRenderer.featureRenderDispatcher();
-        if (dispatcher != wrappedDispatcher) {
-            wrappedDispatcher = dispatcher;
-            FeatureRendererMap renderers = dispatcher.featureRenderers;
-            renderers.put(CustomFeatureRenderer.TYPE, new EffectFeatureRenderer<>(renderers.getOrThrow(CustomFeatureRenderer.TYPE), new CustomFeatureRenderer(), CustomFeatureRenderer.Submit::renderType));
-            renderers.put(ModelFeatureRenderer.TYPE, new EffectFeatureRenderer<>(renderers.getOrThrow(ModelFeatureRenderer.TYPE), new ModelFeatureRenderer(), ModelFeatureRenderer.Submit::renderType));
-        }
     }
 
     @SubscribeEvent
     static void afterLevel(RenderLevelStageEvent.AfterLevel event) {
-        RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
+        RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
         for (PostEffect effect : EFFECTS.values()) {
             if (effect.drawn) {
                 PostChain chain = getChain(effect.id);
@@ -154,7 +136,6 @@ public class PostEffectRegistry {
                 }
             }
             effect.enabled = false;
-            effect.pending = false;
             effect.drawn = false;
         }
         for (Identifier id : LEVEL_EFFECTS) {
@@ -179,7 +160,6 @@ public class PostEffectRegistry {
         @Nullable
         private RenderTarget target;
         private boolean enabled;
-        private boolean pending;
         private boolean drawn;
 
         private PostEffect(Identifier id) {
@@ -188,115 +168,53 @@ public class PostEffectRegistry {
 
         /** Every batch is hidden by the world only and not by the batches before it, so the depth is copied for each. */
         private void beginBatch() {
-            RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
+            RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
             if (this.target == null) {
-                this.target = new TextureTarget(this.id.toString(), main.width, main.height, true, GpuFormat.RGBA8_UNORM);
+                this.target = new TextureTarget(this.id.toString(), main.width, main.height, true);
             } else if (this.target.width != main.width || this.target.height != main.height) {
                 this.target.resize(main.width, main.height);
             }
             if (!this.drawn) {
-                RenderSystem.getDevice().createCommandEncoder().clearColorTexture(this.target.getColorTexture(), TRANSPARENT);
+                RenderSystem.getDevice().createCommandEncoder().clearColorTexture(this.target.getColorTexture(), 0);
                 this.drawn = true;
             }
             this.target.copyDepthFrom(sceneDepthCaptured ? sceneDepth : main);
         }
 
         private void blitTo(RenderTarget main) {
-            try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Blit " + this.id, main.getColorTextureView(), Optional.empty())) {
+            try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Blit " + this.id, main.getColorTextureView(), OptionalInt.empty())) {
                 renderPass.setPipeline(BLIT);
                 RenderSystem.bindDefaultUniforms(renderPass);
                 renderPass.bindTexture("InSampler", this.target.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
-                renderPass.draw(3, 1, 0, 0);
+                renderPass.draw(0, 3);
             }
         }
     }
 
-    /** Takes the draws of the effects out of the ones the game does, and does them once the world is finished. */
-    private static class EffectFeatureRenderer<S extends SubmitNode> implements FeatureRenderer<S> {
-        private final FeatureRenderer<S> normal;
-        private final FeatureRenderer<S> effects;
-        private final Function<S, RenderType> renderType;
-        private final List<PostEffect> effectGroups = new ArrayList<>();
+    /**
+     * Whether what is drawn with the render type goes to an effect instead of the world.
+     */
+    public static boolean isEffect(RenderType renderType) {
+        return EFFECT_BY_RENDER_TYPE.containsKey(renderType);
+    }
 
-        private EffectFeatureRenderer(FeatureRenderer<S> normal, FeatureRenderer<S> effects, Function<S, RenderType> renderType) {
-            this.normal = normal;
-            this.effects = effects;
-            this.renderType = renderType;
+    /** @return false when the effect is not shown now and nothing was drawn */
+    public static boolean drawIntoEffect(RenderType renderType, Runnable draw) {
+        PostEffect effect = EFFECTS.get(EFFECT_BY_RENDER_TYPE.get(renderType));
+        if (!renderingLevel || effect == null || !effect.enabled) {
+            return false;
         }
-
-        @Override
-        public void beginPrepare(FeatureFrameContext context) {
-            this.normal.beginPrepare(context);
-            this.effects.beginPrepare(context);
+        effect.beginBatch();
+        GpuTextureView color = RenderSystem.outputColorTextureOverride;
+        GpuTextureView depth = RenderSystem.outputDepthTextureOverride;
+        RenderSystem.outputColorTextureOverride = effect.target.getColorTextureView();
+        RenderSystem.outputDepthTextureOverride = effect.target.getDepthTextureView();
+        try {
+            draw.run();
+        } finally {
+            RenderSystem.outputColorTextureOverride = color;
+            RenderSystem.outputDepthTextureOverride = depth;
         }
-
-        @Override
-        public void prepareGroup(FeatureFrameContext context, List<S> submits, boolean strictlyOrdered) {
-            List<S> kept = submits;
-            Map<RenderType, List<S>> taken = Map.of();
-            for (int i = 0; i < submits.size(); i++) {
-                S submit = submits.get(i);
-                RenderType type = this.renderType.apply(submit);
-                if (EFFECT_BY_RENDER_TYPE.containsKey(type)) {
-                    if (kept == submits) {
-                        kept = new ArrayList<>(submits.subList(0, i));
-                        taken = new LinkedHashMap<>();
-                    }
-                    taken.computeIfAbsent(type, unused -> new ArrayList<>()).add(submit);
-                } else if (kept != submits) {
-                    kept.add(submit);
-                }
-            }
-            // even when empty: groups are numbered
-            this.normal.prepareGroup(context, kept, strictlyOrdered);
-            if (renderingLevel) {
-                taken.forEach((type, list) -> {
-                    PostEffect effect = EFFECTS.get(EFFECT_BY_RENDER_TYPE.get(type));
-                    if (effect != null && effect.enabled) {
-                        this.effects.prepareGroup(context, list, strictlyOrdered);
-                        this.effectGroups.add(effect);
-                        effect.pending = true;
-                    }
-                });
-            }
-        }
-
-        @Override
-        public void finishPrepare(FeatureFrameContext context) {
-            this.normal.finishPrepare(context);
-            this.effects.finishPrepare(context);
-        }
-
-        @Override
-        public void executeGroup(FeatureFrameContext context, int groupIndex, List<S> submits, boolean strictlyOrdered) {
-            this.normal.executeGroup(context, groupIndex, submits, strictlyOrdered);
-        }
-
-        @Override
-        public void finishExecute(FeatureFrameContext context) {
-            for (int i = 0; i < this.effectGroups.size(); i++) {
-                PostEffect effect = this.effectGroups.get(i);
-                effect.beginBatch();
-                GpuTextureView color = RenderSystem.outputColorTextureOverride;
-                GpuTextureView depth = RenderSystem.outputDepthTextureOverride;
-                RenderSystem.outputColorTextureOverride = effect.target.getColorTextureView();
-                RenderSystem.outputDepthTextureOverride = effect.target.getDepthTextureView();
-                try {
-                    this.effects.executeGroup(context, i, List.of(), false);
-                } finally {
-                    RenderSystem.outputColorTextureOverride = color;
-                    RenderSystem.outputDepthTextureOverride = depth;
-                }
-            }
-            this.effectGroups.clear();
-            this.effects.finishExecute(context);
-            this.normal.finishExecute(context);
-        }
-
-        @Override
-        public void close() {
-            this.normal.close();
-            this.effects.close();
-        }
+        return true;
     }
 }

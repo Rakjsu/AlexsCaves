@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block.blockentity;
 
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
@@ -78,8 +79,8 @@ public class GobthumperBlockEntity extends BlockEntity {
                     }
                     if(flag){
                         GumWormEntity summonedWorm = ACEntityRegistry.GUM_WORM.get().create(level, EntitySpawnReason.TRIGGERED);
-                        if (summonedWorm == null) {
-                            // the game creates no monsters in peaceful
+                        if (summonedWorm == null || level.getDifficulty() == Difficulty.PEACEFUL) {
+                            // monsters would vanish at once in peaceful
                             return;
                         }
                         summonedWorm.setPos(Vec3.atCenterOf(summonPos));

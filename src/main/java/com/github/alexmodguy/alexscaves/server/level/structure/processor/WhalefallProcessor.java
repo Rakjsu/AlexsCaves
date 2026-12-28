@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.level.structure.processor;
 
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.block.BaleenBoneBlock;
 import com.github.alexmodguy.alexscaves.server.block.ThinBoneBlock;
@@ -16,7 +17,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 
 import javax.annotation.Nullable;
 
-public class WhalefallProcessor implements StructureProcessor {
+public class WhalefallProcessor extends StructureProcessor {
 
     public static final MapCodec<WhalefallProcessor> CODEC = MapCodec.unit(() -> {
         return WhalefallProcessor.INSTANCE_GRAVITY;
@@ -61,7 +62,7 @@ public class WhalefallProcessor implements StructureProcessor {
     }
 
     @Override
-    public MapCodec<WhalefallProcessor> codec() {
-        return gravity ? CODEC : CODEC_SKULL;
+    protected StructureProcessorType<?> getType() {
+        return gravity ? ACStructureProcessorRegistry.WHALEFALL.get() : ACStructureProcessorRegistry.WHALEFALL_SKULL.get();
     }
 }

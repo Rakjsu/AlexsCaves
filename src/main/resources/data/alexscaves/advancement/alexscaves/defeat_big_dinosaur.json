@@ -20,7 +20,7 @@
             "condition": "minecraft:entity_properties",
             "entity": "this",
             "predicate": {
-              "minecraft:entity_type": "alexscaves:grottoceratops"
+              "type": "alexscaves:grottoceratops"
             }
           }
         ]
@@ -34,7 +34,7 @@
             "condition": "minecraft:entity_properties",
             "entity": "this",
             "predicate": {
-              "minecraft:entity_type": "alexscaves:tremorsaurus"
+              "type": "alexscaves:tremorsaurus"
             }
           }
         ]
@@ -48,7 +48,7 @@
             "condition": "minecraft:entity_properties",
             "entity": "this",
             "predicate": {
-              "minecraft:entity_type": "alexscaves:relicheirus"
+              "type": "alexscaves:relicheirus"
             }
           }
         ]
@@ -62,7 +62,7 @@
             "condition": "minecraft:entity_properties",
             "entity": "this",
             "predicate": {
-              "minecraft:entity_type": "alexscaves:luxtructosaurus"
+              "type": "alexscaves:luxtructosaurus"
             }
           }
         ]
@@ -76,7 +76,7 @@
             "condition": "minecraft:entity_properties",
             "entity": "this",
             "predicate": {
-              "minecraft:entity_type": "alexscaves:atlatitan"
+              "type": "alexscaves:atlatitan"
             }
           }
         ]

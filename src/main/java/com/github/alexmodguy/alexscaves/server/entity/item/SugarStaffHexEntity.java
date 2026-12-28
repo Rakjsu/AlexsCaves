@@ -135,7 +135,7 @@ public class SugarStaffHexEntity extends Entity {
             if (!isAlliedTo(entity) && entity.distanceTo(this) <= 4.0F && (owner != null && !ACMultipartEntity.isSameOrPartOf(entity, owner) && (!(owner instanceof LicowitchEntity) && !entity.isAlliedTo(owner) || owner instanceof LicowitchEntity licowitch && !licowitch.isFriendlyFire(entity)))) {
                 entity.hurt(this.damageSources().indirectMagic(this, owner), finalExplosion ? 6.0F : 1.0F);
                 if(finalExplosion){
-                    entity.knockback(0.9F, this.getX() - entity.getX(), this.getZ() - entity.getZ(), damageSources().mobAttack(owner instanceof LivingEntity livingOwner ? livingOwner : null), 0.0F);
+                    entity.knockback(0.9F, this.getX() - entity.getX(), this.getZ() - entity.getZ());
                 }
             }
         }

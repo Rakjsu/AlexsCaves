@@ -2,9 +2,9 @@
 
 <div align="center">
 
-![Minecraft 26.2](https://img.shields.io/badge/Minecraft-26.2-5b8731?style=flat-square) ![NeoForge](https://img.shields.io/badge/NeoForge-26.2.0.95-d7742f?style=flat-square) ![Beta](https://img.shields.io/badge/status-beta-c43c3c?style=flat-square) ![License LGPL](https://img.shields.io/badge/license-LGPL-7c3cc4?style=flat-square)
+![Minecraft 26.1.2](https://img.shields.io/badge/Minecraft-26.1.2-5b8731?style=flat-square) ![NeoForge](https://img.shields.io/badge/NeoForge-26.1.2.130-d7742f?style=flat-square) ![Beta](https://img.shields.io/badge/status-beta-c43c3c?style=flat-square) ![License LGPL](https://img.shields.io/badge/license-LGPL-7c3cc4?style=flat-square)
 
-**Six rare cave biomes, back on the surface for Minecraft 26.2.**
+**Six rare cave biomes, back on the surface for Minecraft 26.1.2.**
 
 </div>
 
@@ -12,7 +12,7 @@
 > This is an **unofficial fork** of [Alex's Caves](https://github.com/AlexModGuy/AlexsCaves). It is not made or supported by the authors of the original mod. Please report problems of this version [here](https://github.com/Rakjsu/AlexsCaves/issues), never to them.
 
 > [!WARNING]
-> This is the **beta for Minecraft 26.2**. **Back up your world first.** The stable version is the one for [1.21.1](https://github.com/Rakjsu/AlexsCaves/tree/correcoes-1.21.1).
+> This is the **beta for Minecraft 26.1.2**. **Back up your world first.** The stable version is the one for [1.21.1](https://github.com/Rakjsu/AlexsCaves/tree/correcoes-1.21.1).
 
 ## The caves
 
@@ -40,11 +40,11 @@
 - **Better multiplayer:** you see the raygun beam, the shield and the radiation of the other players.
 - **Books:** the whole cave compendium in Brazilian Portuguese and Spanish, with no drawing over the text.
 
-Every change is in the [commit history](https://github.com/Rakjsu/AlexsCaves/commits/26.2).
+Every change is in the [commit history](https://github.com/Rakjsu/AlexsCaves/commits/26.1).
 
 ## Install
 
-1. Minecraft **26.2** with **NeoForge** 26.2.0.95 or newer.
+1. Minecraft **26.1.2** with **NeoForge** 26.1.2.130 or newer.
 2. Put the jar from the [releases](https://github.com/Rakjsu/AlexsCaves/releases) in your `mods` folder. **Citadel is not needed:** what the mod used from it is now inside the mod.
 3. Remove the original Alex's Caves: both use the `alexscaves` id.
 

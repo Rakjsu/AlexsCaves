@@ -570,7 +570,7 @@ public abstract class SauropodBaseEntity extends DinosaurEntity implements Shake
                     if(setsOnFire){
                         living.igniteForSeconds(10);
                     }
-                    living.knockback(knockbackAmount, center.x - living.getX(), center.z - living.getZ(), damageSource, damageAmount);
+                    living.knockback(knockbackAmount, center.x - living.getX(), center.z - living.getZ());
                 }
             }
         }

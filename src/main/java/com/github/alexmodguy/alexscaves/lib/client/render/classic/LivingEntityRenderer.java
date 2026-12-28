@@ -213,12 +213,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Bas
                 case HIDE_FOR_OWN_TEAM -> playerTeam == null ? visible : !team.isAlliedTo(playerTeam) && visible;
             };
         }
-        return !minecraft.gui.hud.isHidden() && entity != minecraft.getCameraEntity() && visible && !entity.isVehicle();
-    }
-
-    @Override
-    protected void extractNameTags(T entity, ClassicRenderState<T> state, float partialTicks) {
-        this.extractNameTags(entity, state, partialTicks, entity.getAttributeValue(Attributes.NAME_TAG_DISTANCE), entity.getAttributeValue(Attributes.BELOW_NAME_DISTANCE));
+        return !minecraft.options.hideGui && entity != minecraft.getCameraEntity() && visible && !entity.isVehicle();
     }
 
     @Override

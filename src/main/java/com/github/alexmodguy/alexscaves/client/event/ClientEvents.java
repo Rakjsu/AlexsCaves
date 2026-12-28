@@ -87,7 +87,7 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.*;
-import net.minecraft.client.gui.Hud;
+import net.minecraft.client.gui.Gui;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
 // NeoForge 1.21 tick events are now in net.neoforged.neoforge.event.tick.*
@@ -289,7 +289,7 @@ public class ClientEvents {
     @SubscribeEvent
     public void submitLevelGeometry(SubmitCustomGeometryEvent event) {
         Entity player = Minecraft.getInstance().getCameraEntity();
-        Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
+        Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
         SubmitNodeCollector collector = event.getSubmitNodeCollector();
         PoseStack poseStack = event.getPoseStack();
         float partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
@@ -680,7 +680,7 @@ public class ClientEvents {
     @SubscribeEvent
     public void onPostRenderGuiOverlay(RenderGuiLayerEvent.Post event) {
         // with F1 and a screen open the layers are skipped, but this event still fires
-        if (Minecraft.getInstance().gui.hud.isHidden()) {
+        if (Minecraft.getInstance().options.hideGui) {
             return;
         }
         Player player = AlexsCaves.PROXY.getClientSidePlayer();
@@ -689,7 +689,7 @@ public class ClientEvents {
                 && mount.hasRidingMeter()) {
             int screenWidth = Minecraft.getInstance().getWindow().getGuiScaledWidth();
             int screenHeight = Minecraft.getInstance().getWindow().getGuiScaledHeight();
-            Hud gui = Minecraft.getInstance().gui.hud;
+            Gui gui = Minecraft.getInstance().gui;
             int forgeGuiY = Math.max(gui.leftHeight, gui.rightHeight);
             if (player.getArmorValue() > 0 && mount instanceof SubterranodonEntity) {
                 forgeGuiY += 25;
@@ -741,7 +741,7 @@ public class ClientEvents {
             ItemStack stack = player.getItemBySlot(EquipmentSlot.CHEST);
             int screenWidth = Minecraft.getInstance().getWindow().getGuiScaledWidth();
             int screenHeight = Minecraft.getInstance().getWindow().getGuiScaledHeight();
-            int forgeGuiY = Math.max(Minecraft.getInstance().gui.hud.leftHeight, Minecraft.getInstance().gui.hud.rightHeight);
+            int forgeGuiY = Math.max(Minecraft.getInstance().gui.leftHeight, Minecraft.getInstance().gui.rightHeight);
             if (forgeGuiY < 53) {
                 forgeGuiY = 53;
             }
@@ -761,7 +761,7 @@ public class ClientEvents {
             int width = Minecraft.getInstance().getWindow().getGuiScaledWidth();
             int height = Minecraft.getInstance().getWindow().getGuiScaledHeight();
             int health = Mth.ceil(player.getHealth());
-            int forgeGuiTick = ((HudAccessor) Minecraft.getInstance().gui.hud).getTickCount();
+            int forgeGuiTick = ((HudAccessor) Minecraft.getInstance().gui).getTickCount();
             AttributeInstance attrMaxHealth = player.getAttribute(Attributes.MAX_HEALTH);
             float healthMax = (float) attrMaxHealth.getValue();
             float absorb = Mth.ceil(player.getAbsorptionAmount());
@@ -1224,7 +1224,7 @@ public class ClientEvents {
         } else if (ClientProxy.possessionStrengthAmount > 0F) {
             ClientProxy.possessionStrengthAmount = Math.max(ClientProxy.possessionStrengthAmount - 0.05F, 0F);
         }
-        if (Minecraft.getInstance().gui.screen() instanceof AdvancementsScreen advancementsScreen) {
+        if (Minecraft.getInstance().screen instanceof AdvancementsScreen advancementsScreen) {
             AdvancementTab selectedTab = ((AdvancementsScreenAccessor) advancementsScreen).getSelectedTab();
             if (selectedTab != null) {
                 AdvancementWidget rootWidget = ((AdvancementTabAccessor) selectedTab).getRootWidget();

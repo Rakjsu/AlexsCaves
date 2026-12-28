@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.level.structure.processor;
 
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
@@ -14,7 +15,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 
 import javax.annotation.Nullable;
 
-public class UndergroundCabinProcessor implements StructureProcessor {
+public class UndergroundCabinProcessor extends StructureProcessor {
 
     private static final UndergroundCabinProcessor INSTANCE = new UndergroundCabinProcessor();
 
@@ -68,7 +69,7 @@ public class UndergroundCabinProcessor implements StructureProcessor {
     }
 
     @Override
-    public MapCodec<UndergroundCabinProcessor> codec() {
-        return CODEC;
+    protected StructureProcessorType<?> getType() {
+        return ACStructureProcessorRegistry.UNDERGROUND_CABIN.get();
     }
 }

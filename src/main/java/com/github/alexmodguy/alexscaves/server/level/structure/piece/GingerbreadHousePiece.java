@@ -86,7 +86,7 @@ public class GingerbreadHousePiece extends UndergroundTemplateStructurePiece {
         for(Direction neighborDir : ACMath.HORIZONTAL_DIRECTIONS){
             BlockPos offset = pos.relative(neighborDir);
             if(accessor.getBlockState(offset).is(BlockTags.WALLS)){
-                accessor.getChunk(offset).markPosForPostProcessing(offset);
+                accessor.getChunk(offset).markPosForPostprocessing(offset);
             }
         }
         accessor.updateNeighborsAt(pos, accessor.getBlockState(pos).getBlock());

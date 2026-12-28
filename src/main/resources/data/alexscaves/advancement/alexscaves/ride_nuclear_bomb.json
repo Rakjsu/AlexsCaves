@@ -21,8 +21,8 @@
             "condition": "minecraft:entity_properties",
             "entity": "this",
             "predicate": {
-              "minecraft:vehicle": {
-                "minecraft:entity_type": "alexscaves:nuclear_bomb"
+              "vehicle": {
+                "type": "alexscaves:nuclear_bomb"
               }
             }
           }

@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.level.structure.processor;
 
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -17,7 +18,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.*;
 
 import javax.annotation.Nullable;
 
-public class LollipopProcessor implements StructureProcessor {
+public class LollipopProcessor extends StructureProcessor {
 
     private static Block[][] BLOCK_COLOR_PALETTES = new Block[][]{
             {ACBlockRegistry.LIGHT_BLUE_ROCK_CANDY.get(), ACBlockRegistry.GREEN_ROCK_CANDY.get(), ACBlockRegistry.ORANGE_ROCK_CANDY.get(), ACBlockRegistry.RED_ROCK_CANDY.get()},
@@ -69,7 +70,7 @@ public class LollipopProcessor implements StructureProcessor {
     }
 
     @Override
-    public MapCodec<LollipopProcessor> codec() {
-        return CODEC;
+    protected StructureProcessorType<?> getType() {
+        return ACStructureProcessorRegistry.LOLLIPOP.get();
     }
 }

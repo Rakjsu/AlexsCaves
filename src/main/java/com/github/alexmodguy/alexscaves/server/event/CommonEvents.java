@@ -138,7 +138,7 @@ public class CommonEvents {
 
     @SubscribeEvent
     public void livingDie(LivingDeathEvent event) {
-        if (event.getEntity().getType() == EntityTypes.MAGMA_CUBE && event.getSource() != null && event.getSource().getEntity() instanceof Frog frog) {
+        if (event.getEntity().getType() == EntityType.MAGMA_CUBE && event.getSource() != null && event.getSource().getEntity() instanceof Frog frog) {
             // In 1.21, getVariant() returns Holder<FrogVariant>, use is() to compare
             if (frog.getVariant().is(ACFrogRegistry.PRIMORDIAL) && event.getEntity().level() instanceof ServerLevel serverLevel) {
                 event.getEntity().spawnAtLocation(serverLevel, new ItemStack(ACBlockRegistry.CARMINE_FROGLIGHT.get()));
@@ -147,10 +147,10 @@ public class CommonEvents {
         if (!event.getEntity().level().isClientSide() && event.getEntity() instanceof Mob mob && event.getSource() != null && event.getSource().getDirectEntity() instanceof LivingEntity directSource && directSource.getItemInHand(InteractionHand.MAIN_HAND).is(ACItemRegistry.PRIMITIVE_CLUB.get())) {
             // In 1.21, use helper method for enchantment check with data-driven enchantments
             if (hasEnchantment(directSource.getItemInHand(InteractionHand.MAIN_HAND), event.getEntity().level(), ACEnchantmentRegistry.BONKING) && event.getEntity().level().getRandom().nextFloat() < 0.33F) {
-                Creeper fakeCreeperForSkullDrop = EntityTypes.CREEPER.create(mob.level(), EntitySpawnReason.EVENT);
+                Creeper fakeCreeperForSkullDrop = EntityType.CREEPER.create(mob.level(), EntitySpawnReason.EVENT);
                 if (fakeCreeperForSkullDrop != null) {
                     if (event.getEntity().level() instanceof ServerLevel serverLevel) {
-                        LightningBolt fakeThunder = EntityTypes.LIGHTNING_BOLT.create(serverLevel, EntitySpawnReason.EVENT);
+                        LightningBolt fakeThunder = EntityType.LIGHTNING_BOLT.create(serverLevel, EntitySpawnReason.EVENT);
                         if (fakeThunder != null) {
                             fakeThunder.setVisualOnly(true);
                             fakeCreeperForSkullDrop.thunderHit(serverLevel, fakeThunder);

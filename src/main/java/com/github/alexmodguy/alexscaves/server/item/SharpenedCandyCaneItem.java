@@ -35,7 +35,7 @@ public class SharpenedCandyCaneItem extends Item {
             stack.shrink(1);
             player1.playSound(SoundEvents.ITEM_BREAK.value());
         }
-        hurtEntity.knockback(0.15F, hurtEntity.getX() - player.getX(), hurtEntity.getZ() - player.getZ(), player.damageSources().mobAttack(player), 0.0F);
+        hurtEntity.knockback(0.15F, hurtEntity.getX() - player.getX(), hurtEntity.getZ() - player.getZ());
         if(!hurtEntity.level().isClientSide() && hurtEntity.level() instanceof ServerLevel serverLevel){
             ItemParticleOption itemParticleOption = new ItemParticleOption(ParticleTypes.ITEM, ACItemRegistry.SHARPENED_CANDY_CANE.get());
             Vec3 hurtCenter = hurtEntity.position().add(0, hurtEntity.getBbHeight() * 0.5F, 0);

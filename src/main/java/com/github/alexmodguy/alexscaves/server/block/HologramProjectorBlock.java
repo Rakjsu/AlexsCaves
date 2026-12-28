@@ -4,7 +4,7 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.storage.TagValueInput;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ScheduledTickAccess;
@@ -20,7 +20,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
@@ -95,7 +94,7 @@ public class HologramProjectorBlock extends BaseEntityBlock implements SimpleWat
                 }
             }
             if (!flag) {
-                entityType = EntityTypes.PLAYER;
+                entityType = EntityType.PLAYER;
                 CompoundTag playerTag = new CompoundTag();
                 playerTag.store("UUID", UUIDUtil.CODEC, player.getUUID());
                 String s = player.getEncodeId();

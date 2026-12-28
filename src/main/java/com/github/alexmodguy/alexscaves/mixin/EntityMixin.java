@@ -300,12 +300,11 @@ public abstract class EntityMixin implements MagneticEntityAccessor {
             cancellable = true,
             at = {@At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/world/entity/Entity;restituteMovementAfterCollisions(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;ZZLnet/minecraft/world/phys/Vec3;)V",
+                    target = "Lnet/minecraft/world/level/block/Block;updateEntityMovementAfterFallOn(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/world/entity/Entity;)V",
                     shift = At.Shift.AFTER
             )}
     )
     public void ac_move(MoverType moverType, Vec3 vec3, CallbackInfo ci) {
-        // sideways collisions get here too
         if (vec3.y != 0.0D && this.verticalCollision && (Object) this instanceof LivingEntity living && living.getItemBySlot(EquipmentSlot.FEET).is(ACItemRegistry.RAINBOUNCE_BOOTS.get())) {
             RainbounceBootsItem.onEntityLand(living, vec3);
         }

@@ -81,11 +81,8 @@ public class CorrodentRenderer extends MobRenderer<CorrodentEntity, CorrodentMod
                     poseStack.translate((double) pos.getX(), (double) pos.getY(), (double) pos.getZ());
                     BlockState state = Minecraft.getInstance().level.getBlockState(pos);
                     if (state.getRenderShape() == RenderShape.MODEL) {
-                        RandomSource random = RandomSource.create(state.getSeed(pos));
-                        List<BlockStateModelPart> parts = new ArrayList<>();
                         BlockStateModel model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state);
-                        model.collectParts(Minecraft.getInstance().level, pos, state, random, parts);
-                        collector.submitBreakingBlockModel(poseStack, parts, progress);
+                        collector.submitBreakingBlockModel(poseStack, model, state.getSeed(pos), progress);
                     }
                     poseStack.popPose();
                 }

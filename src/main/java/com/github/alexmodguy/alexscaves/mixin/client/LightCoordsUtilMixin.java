@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.mixin.client;
 
+import net.minecraft.client.renderer.LevelRenderer;
 import com.github.alexmodguy.alexscaves.server.block.EnergizedGalenaBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.LightCoordsUtil;
@@ -11,11 +12,11 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(LightCoordsUtil.class)
+@Mixin(LevelRenderer.class)
 public abstract class LightCoordsUtilMixin {
 
-    @Inject(method = "getLightCoords(Lnet/minecraft/util/LightCoordsUtil$BrightnessGetter;Lnet/minecraft/world/level/BlockAndLightGetter;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)I", at = @At("HEAD"), cancellable = true)
-    private static void ac_getLightColor(LightCoordsUtil.BrightnessGetter brightnessGetter, BlockAndLightGetter level, BlockState state, BlockPos pos,
+    @Inject(method = "getLightCoords(Lnet/minecraft/client/renderer/LevelRenderer$BrightnessGetter;Lnet/minecraft/world/level/BlockAndLightGetter;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)I", at = @At("HEAD"), cancellable = true)
+    private static void ac_getLightColor(LevelRenderer.BrightnessGetter brightnessGetter, BlockAndLightGetter level, BlockState state, BlockPos pos,
             CallbackInfoReturnable<Integer> cir) {
         if (state.getBlock() instanceof EnergizedGalenaBlock) {
             int i = level.getBrightness(LightLayer.SKY, pos);

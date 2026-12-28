@@ -424,16 +424,16 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
                 this.level().addParticle(ParticleTypes.WAX_OFF, this.getRandomX(0.9D), this.getRandomY(), this.getRandomZ(0.9D), (random.nextFloat() - 0.5F) * 0.1F, random.nextFloat() * 0.15F, (random.nextFloat() - 0.5F) * 0.1F);
             }
         } else if (b == 47) {
-            Block particleState = Blocks.COPPER_BLOCK.weathering().unaffected();
+            Block particleState = Blocks.COPPER_BLOCK;
             switch (this.getOxidizationLevel()) {
                 case 1:
-                    particleState = Blocks.COPPER_BLOCK.weathering().exposed();
+                    particleState = Blocks.EXPOSED_COPPER;
                     break;
                 case 2:
-                    particleState = Blocks.COPPER_BLOCK.weathering().weathered();
+                    particleState = Blocks.WEATHERED_COPPER;
                     break;
                 case 3:
-                    particleState = Blocks.COPPER_BLOCK.weathering().oxidized();
+                    particleState = Blocks.OXIDIZED_COPPER;
                     break;
             }
             for (int i = 0; i < 10; i++) {

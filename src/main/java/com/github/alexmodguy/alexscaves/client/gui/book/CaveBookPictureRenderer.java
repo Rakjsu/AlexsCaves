@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.client.gui.book;
 
+import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
+import net.minecraft.client.renderer.MultiBufferSource;
 import com.mojang.blaze3d.buffers.Std140Builder;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -20,18 +22,24 @@ public class CaveBookPictureRenderer extends PictureInPictureRenderer<CaveBookRe
     @Nullable
     private GpuBuffer lightBuffer;
 
+    public CaveBookPictureRenderer(MultiBufferSource.BufferSource bufferSource) {
+        super(bufferSource);
+    }
+
     @Override
     public Class<CaveBookRenderState> getRenderStateClass() {
         return CaveBookRenderState.class;
     }
 
     @Override
-    protected void renderToTexture(CaveBookRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    protected void renderToTexture(CaveBookRenderState state, PoseStack poseStack) {
+        FeatureRenderDispatcher dispatcher = Minecraft.getInstance().gameRenderer.getFeatureRenderDispatcher();
         this.setupLighting();
         poseStack.scale(1.0F, 1.0F, -1.0F);
         // keeps the pages that turn towards the viewer in front of the near plane on big gui scales, without touching the normals
         poseStack.last().pose().scale(1.0F, 1.0F, 1.0F / Minecraft.getInstance().getWindow().getGuiScale());
-        state.screen().renderBook(poseStack, submitNodeCollector, state.mouseX(), state.mouseY(), state.partialTick());
+        state.screen().renderBook(poseStack, dispatcher.getSubmitNodeStorage(), state.mouseX(), state.mouseY(), state.partialTick());
+        dispatcher.renderAllFeatures();
     }
 
     private void setupLighting() {

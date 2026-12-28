@@ -26,7 +26,7 @@ public class MagneticLevitationRailBlock extends BaseRailBlock {
     public static final EnumProperty<RailShape> SHAPE = BlockStateProperties.RAIL_SHAPE_STRAIGHT;
 
     public MagneticLevitationRailBlock() {
-        super(true, BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).noCollision().strength(0.7F).sound(SoundType.METAL).lightLevel((i) -> 3).emissiveRendering(state -> true));
+        super(true, BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).noCollision().strength(0.7F).sound(SoundType.METAL).lightLevel((i) -> 3).emissiveRendering((state, level, pos) -> true));
         this.registerDefaultState(this.defaultBlockState().setValue(SHAPE, RailShape.NORTH_SOUTH).setValue(WATERLOGGED, Boolean.valueOf(false)));
     }
 

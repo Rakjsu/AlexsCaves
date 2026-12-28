@@ -56,7 +56,7 @@ public class FissurePrimalMagmaBlock extends Block {
             return 5;
         }).strength(0.5F).isValidSpawn((state, getter, pos, entityType) -> {
             return entityType.fireImmune();
-        }).postProcess((state, getter, pos) -> pos).emissiveRendering(state -> true).sound(ACSoundTypes.FLOOD_BASALT).randomTicks());
+        }).postProcess((state, getter, pos) -> pos).emissiveRendering((state, level, pos) -> true).sound(ACSoundTypes.FLOOD_BASALT).randomTicks());
         this.registerDefaultState(this.defaultBlockState().setValue(REGEN_HEIGHT, 0));
     }
 

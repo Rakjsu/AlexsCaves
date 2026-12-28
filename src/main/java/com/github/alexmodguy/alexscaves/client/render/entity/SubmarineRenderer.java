@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client.render.entity;
 
+import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.util.LightCoordsUtil;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.ClassicEntities;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -64,7 +65,7 @@ public class SubmarineRenderer extends EntityRenderer<SubmarineEntity> {
     }
 
     public static void renderSubFirstPerson(SubmarineEntity entity, float partialTicks, PoseStack poseStack, MultiBufferSource source) {
-        renderSubmarine(entity, partialTicks, poseStack, source, LightCoordsUtil.getLightCoords(entity.level(), entity.blockPosition()), false);
+        renderSubmarine(entity, partialTicks, poseStack, source, LevelRenderer.getLightCoords(entity.level(), entity.blockPosition()), false);
     }
 
     public static void renderSubmarine(SubmarineEntity entity, float partialTicks, PoseStack poseStack, MultiBufferSource source, int lightIn, boolean maskWater) {

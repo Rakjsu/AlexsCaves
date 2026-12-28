@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block.blockentity;
 
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
@@ -99,8 +100,8 @@ public class ConfectionOvenBlockEntity extends BlockEntity {
     private void makeGingerbreadMen() {
         if(cooldown % spawnIteratesBy == 0 && gingerbreadSpawns > 0){
             GingerbreadManEntity gingerbreadMan = ACEntityRegistry.GINGERBREAD_MAN.get().create(level, EntitySpawnReason.TRIGGERED);
-            if (gingerbreadMan == null) {
-                // the game creates no monsters in peaceful
+            if (gingerbreadMan == null || level.getDifficulty() == Difficulty.PEACEFUL) {
+                // monsters would vanish at once in peaceful
                 gingerbreadSpawns--;
                 return;
             }

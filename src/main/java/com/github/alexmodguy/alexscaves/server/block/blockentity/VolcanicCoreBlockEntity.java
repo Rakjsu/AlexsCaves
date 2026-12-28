@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block.blockentity;
 
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
@@ -103,8 +104,8 @@ public class VolcanicCoreBlockEntity extends BlockEntity {
                 }
             }
             LuxtructosaurusEntity luxtructosaurus = ACEntityRegistry.LUXTRUCTOSAURUS.get().create(level, EntitySpawnReason.TRIGGERED);
-            if (luxtructosaurus == null) {
-                // the game creates no monsters in peaceful
+            if (luxtructosaurus == null || level.getDifficulty() == Difficulty.PEACEFUL) {
+                // monsters would vanish at once in peaceful
                 return false;
             }
             luxtructosaurus.setPos(Vec3.upFromBottomCenterOf(volcanoTop, 2.0F));

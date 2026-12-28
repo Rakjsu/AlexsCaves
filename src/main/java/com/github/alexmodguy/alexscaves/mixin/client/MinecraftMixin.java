@@ -83,7 +83,7 @@ public abstract class MinecraftMixin {
             cancellable = true)
     private void ac_getSituationalMusic(CallbackInfoReturnable<Music> cir) {
         if(this.player != null){
-            if(this.gui.hud.getBossOverlay() != null && this.gui.hud.getBossOverlay().shouldPlayMusic() && ClientProxy.primordialBossActive){
+            if(this.gui.getBossOverlay() != null && this.gui.getBossOverlay().shouldPlayMusic() && ClientProxy.primordialBossActive){
                 cir.setReturnValue(ACMusics.LUXTRUCTOSAURUS_BOSS_MUSIC);
             }else{
                 Holder<Biome> holder = this.player.level().getBiome(this.player.blockPosition());

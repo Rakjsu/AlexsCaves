@@ -1,6 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
@@ -19,7 +19,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -77,7 +76,7 @@ public class DreadbowItem extends ProjectileWeaponItem implements ClientTickingI
         boolean flag = player.isCreative();
         if(flag || !ammo.isEmpty()){
             AbstractArrow lastArrow = createArrow(player, itemstack, ItemStack.EMPTY);
-            EntityType lastArrowType = lastArrow == null ? EntityTypes.ARROW : lastArrow.getType();
+            EntityType lastArrowType = lastArrow == null ? EntityType.ARROW : lastArrow.getType();
             CompoundTag tag = getCustomData(itemstack);
             tag.putString("LastUsedArrowType", BuiltInRegistries.ENTITY_TYPE.getKey(lastArrowType).toString());
             setCustomData(itemstack, tag);

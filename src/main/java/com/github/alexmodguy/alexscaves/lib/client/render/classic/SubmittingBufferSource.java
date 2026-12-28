@@ -1,6 +1,6 @@
 package com.github.alexmodguy.alexscaves.lib.client.render.classic;
 
-import com.mojang.blaze3d.PrimitiveTopology;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -66,7 +66,7 @@ public class SubmittingBufferSource implements MultiBufferSource, AutoCloseable 
     /** Call before closing, see {@link RecordedGeometry#keepLightOnBackFaces()}. */
     public void keepLightOnBackFaces() {
         for (int i = 0; i < types.size(); i++) {
-            if (types.get(i).primitiveTopology() == PrimitiveTopology.QUADS) {
+            if (types.get(i).mode() == VertexFormat.Mode.QUADS) {
                 geometries.get(i).keepLightOnBackFaces();
             }
         }

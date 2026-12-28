@@ -2,7 +2,7 @@ package com.github.alexmodguy.alexscaves.server.entity.item;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.enchantment.ACEnchantmentRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
@@ -19,7 +19,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
@@ -142,7 +141,7 @@ public class ExtinctionSpearEntity extends AbstractArrow {
         SoundEvent soundevent = ACSoundRegistry.EXTINCTION_SPEAR_HIT.get();
         entity.igniteForSeconds(5);
         if (entity.hurtOrSimulate(damagesource, f)) {
-            if (entity.getType() == EntityTypes.ENDERMAN) {
+            if (entity.getType() == EntityType.ENDERMAN) {
                 return;
             }
             if (entity instanceof LivingEntity) {

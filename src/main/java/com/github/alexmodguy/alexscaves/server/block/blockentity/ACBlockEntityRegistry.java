@@ -1,6 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block.blockentity;
 
-import net.minecraft.world.level.block.entity.BlockEntityTypes;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import javax.annotation.Nullable;
 import net.neoforged.neoforge.transfer.item.WorldlyContainerWrapper;
 import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
@@ -15,7 +15,6 @@ import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.google.common.collect.ImmutableSet;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -63,23 +62,23 @@ public class ACBlockEntityRegistry {
         return side == null ? VanillaContainerWrapper.of(container) : new WorldlyContainerWrapper(container, side);
     }
 
-    // Custom sign blocks are added to vanilla BlockEntityTypes.SIGN and BlockEntityTypes.HANGING_SIGN
+    // Custom sign blocks are added to vanilla BlockEntityType.SIGN and BlockEntityType.HANGING_SIGN
     // using access transformers to make validBlocks accessible (public-f in accesstransformer.cfg)
     public static void expandVanillaDefinitions() {
         ImmutableSet.Builder<Block> validSignBlocks = new ImmutableSet.Builder<>();
-        validSignBlocks.addAll(BlockEntityTypes.SIGN.validBlocks);
+        validSignBlocks.addAll(BlockEntityType.SIGN.validBlocks);
         validSignBlocks.add(ACBlockRegistry.PEWEN_SIGN.get());
         validSignBlocks.add(ACBlockRegistry.PEWEN_WALL_SIGN.get());
         validSignBlocks.add(ACBlockRegistry.THORNWOOD_SIGN.get());
         validSignBlocks.add(ACBlockRegistry.THORNWOOD_WALL_SIGN.get());
-        BlockEntityTypes.SIGN.validBlocks = validSignBlocks.build();
+        BlockEntityType.SIGN.validBlocks = validSignBlocks.build();
         
         ImmutableSet.Builder<Block> validHangingSignBlocks = new ImmutableSet.Builder<>();
-        validHangingSignBlocks.addAll(BlockEntityTypes.HANGING_SIGN.validBlocks);
+        validHangingSignBlocks.addAll(BlockEntityType.HANGING_SIGN.validBlocks);
         validHangingSignBlocks.add(ACBlockRegistry.PEWEN_HANGING_SIGN.get());
         validHangingSignBlocks.add(ACBlockRegistry.PEWEN_WALL_HANGING_SIGN.get());
         validHangingSignBlocks.add(ACBlockRegistry.THORNWOOD_HANGING_SIGN.get());
         validHangingSignBlocks.add(ACBlockRegistry.THORNWOOD_WALL_HANGING_SIGN.get());
-        BlockEntityTypes.HANGING_SIGN.validBlocks = validHangingSignBlocks.build();
+        BlockEntityType.HANGING_SIGN.validBlocks = validHangingSignBlocks.build();
     }
 }

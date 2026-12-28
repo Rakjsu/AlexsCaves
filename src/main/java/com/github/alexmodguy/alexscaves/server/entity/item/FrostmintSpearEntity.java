@@ -1,6 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.util.FrostmintExplosion;
 import com.github.alexmodguy.alexscaves.server.entity.util.FrostmintFreezableAccessor;
@@ -14,7 +14,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
@@ -91,7 +90,7 @@ public class FrostmintSpearEntity extends AbstractArrow {
         this.dealtDamage = true;
         SoundEvent soundevent = ACSoundRegistry.FROSTMINT_SPEAR_HIT.get();
         if (entity.hurtOrSimulate(damagesource, f)) {
-            if (entity.getType() == EntityTypes.ENDERMAN) {
+            if (entity.getType() == EntityType.ENDERMAN) {
                 return;
             }
 

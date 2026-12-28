@@ -596,7 +596,7 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
         if (this.hasLineOfSight(target) && this.distanceTo(target) < this.getBbWidth() + target.getBbWidth() + 5.0D) {
             float f = (float) this.getAttribute(Attributes.ATTACK_DAMAGE).getValue() * multiplier;
             target.hurt(damageSources().mobAttack(this), f);
-            target.knockback(knockback * multiplier, this.getX() - target.getX(), this.getZ() - target.getZ(), damageSources().mobAttack(this), f);
+            target.knockback(knockback * multiplier, this.getX() - target.getX(), this.getZ() - target.getZ());
             Entity entity = target.getVehicle();
             if (entity != null) {
                 entity.setDeltaMovement(target.getDeltaMovement());

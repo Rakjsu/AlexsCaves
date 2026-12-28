@@ -8,15 +8,21 @@ import net.minecraft.world.level.block.entity.DecoratedPotPatterns;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import java.util.function.BiConsumer;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(DecoratedPotPatterns.class)
 public class DecoratedPotPatternsMixin {
 
-    @Inject(method = "itemToPatternMappings", at = @At("TAIL"))
-    private static void ac_itemToPatternMappings(BiConsumer<ResourceKey<Item>, ResourceKey<DecoratedPotPattern>> itemToPattern, CallbackInfo ci) {
-        ACPotPatternRegistry.itemToPatternMappings(itemToPattern);
+    @Inject(
+            method = "getPatternFromItem(Lnet/minecraft/world/item/Item;)Lnet/minecraft/resources/ResourceKey;",
+            at = @At(value = "HEAD"),
+            cancellable = true,
+            remap = true
+    )
+    private static void ac_getPatternFromItem(Item item, CallbackInfoReturnable<ResourceKey<DecoratedPotPattern>> cir) {
+        ResourceKey<DecoratedPotPattern> pattern = ACPotPatternRegistry.getPatternForSherd(item);
+        if (pattern != null) {
+            cir.setReturnValue(pattern);
+        }
     }
 }

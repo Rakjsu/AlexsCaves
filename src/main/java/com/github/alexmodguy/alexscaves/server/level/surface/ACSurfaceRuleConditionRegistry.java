@@ -1,6 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.level.surface;
 
 
+import net.minecraft.util.KeyDispatchDataCodec;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.misc.ACMath;
 import com.mojang.serialization.Codec;
@@ -36,20 +37,16 @@ public class ACSurfaceRuleConditionRegistry {
         private static final MapCodec<BiomeKeyConditionSource> CODEC = ResourceKey.codec(Registries.BIOME).fieldOf("biome_is").xmap(BiomeKeyConditionSource::new, BiomeKeyConditionSource::biome);
 
         @Override
-        public MapCodec<BiomeKeyConditionSource> codec() {
-            return CODEC;
+        public KeyDispatchDataCodec<BiomeKeyConditionSource> codec() {
+            return KeyDispatchDataCodec.of(CODEC);
         }
 
         @Override
         public SurfaceRules.Condition apply(SurfaceRules.Context contextIn) {
-            Set<Holder<Biome>> possibleBiomes = contextIn.possibleBiomes;
-            if (possibleBiomes != null && possibleBiomes.stream().noneMatch(holder -> holder.is(biome))) {
-                return () -> false;
-            }
             return new SurfaceRules.LazyYCondition(contextIn) {
                 @Override
                 protected boolean compute() {
-                    return this.context.getBiome().is(biome);
+                    return this.context.biome.get().is(biome);
                 }
             };
         }
@@ -62,8 +59,8 @@ public class ACSurfaceRuleConditionRegistry {
         });
 
         @Override
-        public MapCodec<SimplexConditionSource> codec() {
-            return CODEC;
+        public KeyDispatchDataCodec<SimplexConditionSource> codec() {
+            return KeyDispatchDataCodec.of(CODEC);
         }
 
         @Override

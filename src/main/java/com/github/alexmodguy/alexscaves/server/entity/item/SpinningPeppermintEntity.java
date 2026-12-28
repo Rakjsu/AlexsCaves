@@ -285,7 +285,7 @@ public class SpinningPeppermintEntity extends Entity {
             if (!isAlliedTo(entity) && (owner != null && !ACMultipartEntity.isSameOrPartOf(entity, owner) && (!(owner instanceof LicowitchEntity) && !entity.isAlliedTo(owner) || owner instanceof LicowitchEntity licowitch && !licowitch.isFriendlyFire(entity)))) {
                 if (entity.hurtOrSimulate(source, 3.0F)) {
                     flag = true;
-                    entity.knockback(0.3F, this.getX() - entity.getX(), this.getZ() - entity.getZ(), source, 3.0F);
+                    entity.knockback(0.3F, this.getX() - entity.getX(), this.getZ() - entity.getZ());
                 }
             }
         }

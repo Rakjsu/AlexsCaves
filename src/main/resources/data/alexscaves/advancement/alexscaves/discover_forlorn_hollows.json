@@ -23,7 +23,7 @@
             "condition": "minecraft:entity_properties",
             "entity": "this",
             "predicate": {
-              "minecraft:location": {
+              "location": {
                 "biomes": "alexscaves:forlorn_hollows"
               }
             }

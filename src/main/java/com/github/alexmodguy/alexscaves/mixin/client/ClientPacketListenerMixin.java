@@ -35,17 +35,17 @@ public class ClientPacketListenerMixin {
         Entity entity = this.level.getEntity(packet.getVehicle());
         if (entity instanceof SubmarineEntity) {
             Component componentBoard = Component.translatable("entity.alexscaves.submarine.mount_message", Minecraft.getInstance().options.keyJump.getTranslatedKeyMessage(), Minecraft.getInstance().options.keySprint.getTranslatedKeyMessage(), ACKeybindRegistry.KEY_SPECIAL_ABILITY.getTranslatedKeyMessage(), Minecraft.getInstance().options.keyShift.getTranslatedKeyMessage());
-            Minecraft.getInstance().gui.hud.setOverlayMessage(componentBoard, false);
+            Minecraft.getInstance().gui.setOverlayMessage(componentBoard, false);
             Minecraft.getInstance().getNarrator().saySystemNow(componentBoard);
         }
         if (entity instanceof SubterranodonEntity) {
             Component componentBoard = Component.translatable("entity.alexscaves.subterranodon.mount_message", Minecraft.getInstance().options.keyJump.getTranslatedKeyMessage(), Minecraft.getInstance().options.keySprint.getTranslatedKeyMessage(), Minecraft.getInstance().options.keyShift.getTranslatedKeyMessage());
-            Minecraft.getInstance().gui.hud.setOverlayMessage(componentBoard, false);
+            Minecraft.getInstance().gui.setOverlayMessage(componentBoard, false);
             Minecraft.getInstance().getNarrator().saySystemNow(componentBoard);
         }
         if (entity instanceof TremorsaurusEntity) {
             Component componentBoard = Component.translatable("entity.alexscaves.tremorsaurus.mount_message", ACKeybindRegistry.KEY_SPECIAL_ABILITY.getTranslatedKeyMessage(), Minecraft.getInstance().options.keyShift.getTranslatedKeyMessage());
-            Minecraft.getInstance().gui.hud.setOverlayMessage(componentBoard, false);
+            Minecraft.getInstance().gui.setOverlayMessage(componentBoard, false);
             Minecraft.getInstance().getNarrator().saySystemNow(componentBoard);
         }
     }

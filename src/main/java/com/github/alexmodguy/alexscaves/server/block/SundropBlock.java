@@ -42,7 +42,7 @@ public class SundropBlock extends DirectionalBlock {
     }
 
     public SundropBlock() {
-        super(Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.COLOR_YELLOW).strength(2.0F, 5.0F).sound(ACSoundTypes.SQUISHY_CANDY).lightLevel((i) -> 15).emissiveRendering(state -> true).randomTicks().noOcclusion().bounceRestitution(1.0F));
+        super(Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.COLOR_YELLOW).strength(2.0F, 5.0F).sound(ACSoundTypes.SQUISHY_CANDY).lightLevel((i) -> 15).emissiveRendering((state, level, pos) -> true).randomTicks().noOcclusion());
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.UP));
     }
 
@@ -75,6 +75,16 @@ public class SundropBlock extends DirectionalBlock {
             super.fallOn(level, blockState, blockPos, entity, fallAmount);
         } else {
             entity.causeFallDamage(fallAmount, 0.0F, level.damageSources().fall());
+        }
+    }
+
+    @Override
+    public void updateEntityMovementAfterFallOn(BlockGetter getter, Entity entity) {
+        Vec3 movement = entity.getDeltaMovement();
+        if (entity.isSuppressingBounce()) {
+            super.updateEntityMovementAfterFallOn(getter, entity);
+        } else if (movement.y < 0.0D) {
+            entity.setDeltaMovement(movement.x, -movement.y * (entity instanceof LivingEntity ? 1.0D : 0.8D), movement.z);
         }
     }
 

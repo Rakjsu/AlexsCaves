@@ -22,7 +22,7 @@
             "condition": "minecraft:entity_properties",
             "entity": "this",
             "predicate": {
-              "minecraft:location": {
+              "location": {
                 "structures": "alexscaves:underground_cabin"
               }
             }

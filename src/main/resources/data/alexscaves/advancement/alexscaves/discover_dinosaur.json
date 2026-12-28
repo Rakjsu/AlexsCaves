@@ -23,7 +23,7 @@
             "condition": "minecraft:entity_properties",
             "entity": "this",
             "predicate": {
-              "minecraft:entity_type": "alexscaves:grottoceratops"
+              "type": "alexscaves:grottoceratops"
             }
           }
         ]
@@ -37,7 +37,7 @@
             "condition": "minecraft:entity_properties",
             "entity": "this",
             "predicate": {
-              "minecraft:entity_type": "alexscaves:grottoceratops"
+              "type": "alexscaves:grottoceratops"
             }
           }
         ]
@@ -51,7 +51,7 @@
             "condition": "minecraft:entity_properties",
             "entity": "this",
             "predicate": {
-              "minecraft:entity_type": "alexscaves:grottoceratops"
+              "type": "alexscaves:grottoceratops"
             }
           }
         ]
@@ -65,7 +65,7 @@
             "condition": "minecraft:entity_properties",
             "entity": "this",
             "predicate": {
-              "minecraft:entity_type": "alexscaves:vallumraptor"
+              "type": "alexscaves:vallumraptor"
             }
           }
         ]
@@ -79,7 +79,7 @@
             "condition": "minecraft:entity_properties",
             "entity": "this",
             "predicate": {
-              "minecraft:entity_type": "alexscaves:vallumraptor"
+              "type": "alexscaves:vallumraptor"
             }
           }
         ]
@@ -93,7 +93,7 @@
             "condition": "minecraft:entity_properties",
             "entity": "this",
             "predicate": {
-              "minecraft:entity_type": "alexscaves:vallumraptor"
+              "type": "alexscaves:vallumraptor"
             }
           }
         ]
@@ -107,7 +107,7 @@
             "condition": "minecraft:entity_properties",
             "entity": "this",
             "predicate": {
-              "minecraft:entity_type": "alexscaves:tremorsaurus"
+              "type": "alexscaves:tremorsaurus"
             }
           }
         ]
@@ -121,7 +121,7 @@
             "condition": "minecraft:entity_properties",
             "entity": "this",
             "predicate": {
-              "minecraft:entity_type": "alexscaves:tremorsaurus"
+              "type": "alexscaves:tremorsaurus"
             }
           }
         ]
@@ -135,7 +135,7 @@
             "condition": "minecraft:entity_properties",
             "entity": "this",
             "predicate": {
-              "minecraft:entity_type": "alexscaves:tremorsaurus"
+              "type": "alexscaves:tremorsaurus"
             }
           }
         ]
@@ -149,7 +149,7 @@
             "condition": "minecraft:entity_properties",
             "entity": "this",
             "predicate": {
-              "minecraft:entity_type": "alexscaves:relicheirus"
+              "type": "alexscaves:relicheirus"
             }
           }
         ]
@@ -163,7 +163,7 @@
             "condition": "minecraft:entity_properties",
             "entity": "this",
             "predicate": {
-              "minecraft:entity_type": "alexscaves:relicheirus"
+              "type": "alexscaves:relicheirus"
             }
           }
         ]
@@ -177,7 +177,7 @@
             "condition": "minecraft:entity_properties",
             "entity": "this",
             "predicate": {
-              "minecraft:entity_type": "alexscaves:relicheirus"
+              "type": "alexscaves:relicheirus"
             }
           }
         ]
@@ -191,7 +191,7 @@
             "condition": "minecraft:entity_properties",
             "entity": "this",
             "predicate": {
-              "minecraft:entity_type": "alexscaves:subterranodon"
+              "type": "alexscaves:subterranodon"
             }
           }
         ]
@@ -205,7 +205,7 @@
             "condition": "minecraft:entity_properties",
             "entity": "this",
             "predicate": {
-              "minecraft:entity_type": "alexscaves:subterranodon"
+              "type": "alexscaves:subterranodon"
             }
           }
         ]
@@ -219,7 +219,7 @@
             "condition": "minecraft:entity_properties",
             "entity": "this",
             "predicate": {
-              "minecraft:entity_type": "alexscaves:subterranodon"
+              "type": "alexscaves:subterranodon"
             }
           }
         ]

@@ -2,10 +2,9 @@ package com.github.alexmodguy.alexscaves.server.block.blockentity;
 
 import com.github.alexmodguy.alexscaves.server.entity.util.ACMultipartEntity;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntitySpawnRequest;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import java.util.Objects;
@@ -18,7 +17,6 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -165,7 +163,7 @@ public class HologramProjectorBlockEntity extends BlockEntity {
     }
 
     public boolean isPlayerRender() {
-        return entityType == EntityTypes.PLAYER;
+        return entityType == EntityType.PLAYER;
     }
 
     public UUID getLastPlayerUUID() {
@@ -177,7 +175,7 @@ public class HologramProjectorBlockEntity extends BlockEntity {
             return null;
         }
         if (displayEntity == null && entityType != null) {
-            displayEntity = EntityType.loadEntityRecursive(entityTag, level, new EntitySpawnRequest(EntitySpawnReason.LOAD, true), loaded -> loaded);
+            displayEntity = EntityType.loadEntityRecursive(entityTag, level, EntitySpawnReason.LOAD, loaded -> loaded);
             ACMultipartEntity.assignClientId(displayEntity);
         }
         if (displayEntity == null && prevDisplayEntity != null) {

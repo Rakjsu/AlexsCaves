@@ -13,6 +13,7 @@
   "client": [
     "client.EntityRendererMixin",
     "client.HumanoidModelMixin",
+    "client.RenderTypeMixin",
     "client.SoundEngineMixin"
   ],
   "injectors": {

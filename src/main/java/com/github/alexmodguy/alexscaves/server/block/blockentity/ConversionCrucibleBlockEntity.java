@@ -272,26 +272,26 @@ public class ConversionCrucibleBlockEntity extends BlockEntity {
                 Holder<Biome> fixedBiome = biomeHolder.get();
                 Function<BlockPos, Holder<Biome>> biomeRef = blockPos -> fixedBiome;
                 WorldGenerationContext worldGenerationContext = new WorldGenerationContext(noiseGenerator, serverLevel);
-                SurfaceRules.Context surfacerulesContext = new SurfaceRules.Context(randomState.surfaceSystem(), randomState, chunkaccess, noiseChunk, biomeRef, worldGenerationContext, null);
+                SurfaceRules.Context surfacerulesContext = new SurfaceRules.Context(randomState.surfaceSystem(), randomState, chunkaccess, noiseChunk, biomeRef, serverLevel.registryAccess().lookupOrThrow(Registries.BIOME), worldGenerationContext);
                 SurfaceRules.SurfaceRule rule = ruleSource.apply(surfacerulesContext);
                 int x = this.getBlockPos().getX();
                 int z = this.getBlockPos().getZ();
                 //one over the top (grass condition)
                 int topHeight = serverLevel.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z) + 1;
                 surfacerulesContext.updateXZ(x, z);
-                surfacerulesContext.updateY(1, 1, topHeight, topHeight);
+                surfacerulesContext.updateY(1, 1, topHeight, x, topHeight, z);
                 BlockState grass = rule.tryApply(x, topHeight, z);
                 if (grass != null && !grass.is(Blocks.BEDROCK)) {
                     topBlockForBiome = grass;
                 }
                 //tell it that there is a block about the top position
-                surfacerulesContext.updateY(1, 1, topHeight + 1, topHeight);
+                surfacerulesContext.updateY(1, 1, topHeight + 1, x, topHeight, z);
                 BlockState dirt = rule.tryApply(x, topHeight, z);
                 if (dirt != null && !dirt.is(Blocks.BEDROCK)) {
                     middleBlockForBiome = dirt;
                 }
                 //tell it that there is many blocks about the top position
-                surfacerulesContext.updateY(1, 1, topHeight + 20, topHeight);
+                surfacerulesContext.updateY(1, 1, topHeight + 20, x, topHeight, z);
                 BlockState stone = rule.tryApply(x, topHeight, z);
                 if (stone != null && !stone.is(Blocks.BEDROCK)) {
                     bottomBlockForBiome = stone;

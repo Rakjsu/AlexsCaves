@@ -98,9 +98,9 @@ public class ResistorShieldItem extends ShieldItem implements ClientTickingItem 
                 if (canShock(living, entity) && !entity.equals(living) && entity.distanceTo(living) <= range) {
                     entity.hurt(living.damageSources().mobAttack(living), firstHit ? 6 + (slamEnchantAmount * 3) : 2);
                     if (scarlet) {
-                        entity.knockback(firstHit ? 0.5D : 0.2D, entity.getX() - living.getX(), entity.getZ() - living.getZ(), living.damageSources().mobAttack(living), firstHit ? 6 + (slamEnchantAmount * 3) : 2);
+                        entity.knockback(firstHit ? 0.5D : 0.2D, entity.getX() - living.getX(), entity.getZ() - living.getZ());
                     } else {
-                        entity.knockback(firstHit ? 0.5D : 0.2D, living.getX() - entity.getX(), living.getZ() - entity.getZ(), living.damageSources().mobAttack(living), firstHit ? 6 + (slamEnchantAmount * 3) : 2);
+                        entity.knockback(firstHit ? 0.5D : 0.2D, living.getX() - entity.getX(), living.getZ() - entity.getZ());
                     }
                 }
             }

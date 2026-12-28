@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.world.entity.animal.FlyingAnimal;
 import com.github.alexmodguy.alexscaves.server.entity.util.LegacyInterpolation;
 import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -58,7 +59,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, KeybindUsingMount, FlyingMount {
+public class SubterranodonEntity extends DinosaurEntity implements FlyingAnimal, PackAnimal, KeybindUsingMount, FlyingMount {
 
     private static final EntityDataAccessor<Boolean> FLYING = SynchedEntityData.defineId(SubterranodonEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> HOVERING = SynchedEntityData.defineId(SubterranodonEntity.class, EntityDataSerializers.BOOLEAN);
@@ -705,9 +706,4 @@ public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, K
         }
     }
 
-    // replaces the FlyingAnimal interface: air drag and walk animation include the vertical axis
-    @Override
-    protected boolean omnidirectionalAirMover() {
-        return true;
-    }
 }

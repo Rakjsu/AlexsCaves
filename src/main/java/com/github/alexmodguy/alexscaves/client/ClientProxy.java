@@ -601,7 +601,7 @@ public class ClientProxy extends CommonProxy {
             return minecraft.options.keySprint.isDown();
         }
         InputConstants.Key key = minecraft.options.keySprint.getKey();
-        if (minecraft.gui.screen() != null || key.equals(InputConstants.UNKNOWN)) {
+        if (minecraft.screen != null || key.equals(InputConstants.UNKNOWN)) {
             return false;
         }
         return key.getType() == InputConstants.Type.MOUSE ? GLFW.glfwGetMouseButton(minecraft.getWindow().handle(), key.getValue()) == GLFW.GLFW_PRESS : InputConstants.isKeyDown(minecraft.getWindow(), key.getValue());
@@ -637,7 +637,7 @@ public class ClientProxy extends CommonProxy {
             Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
         }
         if (lastCameraEntity != Minecraft.getInstance().getCameraEntity()) {
-            Minecraft.getInstance().levelExtractor.allChanged();
+            Minecraft.getInstance().levelRenderer.allChanged();
             lastCameraEntity = Minecraft.getInstance().getCameraEntity();
         }
     }
@@ -649,7 +649,7 @@ public class ClientProxy extends CommonProxy {
             Minecraft.getInstance().options.setCameraType(lastPOV);
         }
         if (lastCameraEntity != Minecraft.getInstance().getCameraEntity()) {
-            Minecraft.getInstance().levelExtractor.allChanged();
+            Minecraft.getInstance().levelRenderer.allChanged();
             lastCameraEntity = Minecraft.getInstance().getCameraEntity();
         }
     }
@@ -1174,7 +1174,7 @@ public class ClientProxy extends CommonProxy {
     }
 
     public void openBookGUI(ItemStack itemStackIn) {
-        Minecraft.getInstance().gui.setScreen(new CaveBookScreen());
+        Minecraft.getInstance().setScreen(new CaveBookScreen());
     }
 
     @Override
@@ -1220,7 +1220,7 @@ public class ClientProxy extends CommonProxy {
 
     @Override
     public boolean isFarFromCamera(double x, double y, double z) {
-        return Minecraft.getInstance().gameRenderer.mainCamera().position().distanceToSqr(x, y, z) >= 256.0D;
+        return Minecraft.getInstance().gameRenderer.getMainCamera().position().distanceToSqr(x, y, z) >= 256.0D;
     }
 
     public void renderVanillaMapDecoration(MapDecoration mapDecoration, int index) {
