@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.world.entity.item.ItemEntity;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.living.SweetishFishEntity;
 import com.github.alexmodguy.alexscaves.server.entity.util.FrostmintExplosion;
@@ -52,6 +53,9 @@ public class PurpleSodaBlock extends LiquidBlock {
             if (f1 > 0.1F) {
                 entity.playSound(ACSoundRegistry.PURPLE_SODA_SWIM.get(), f1, 1.0F + (level.random.nextFloat() - level.random.nextFloat()) * 0.4F);
             }
+        } else if (entity instanceof ItemEntity && pos.equals(entity.blockPosition())
+                && level.getFluidState(BlockPos.containing(entity.xo, entity.yo, entity.zo)).getFluidType() != blockState.getFluidState().getFluidType()) {
+            entity.playSound(ACSoundRegistry.PURPLE_SODA_SWIM.get(), 0.5F, 1.0F + (level.random.nextFloat() - level.random.nextFloat()) * 0.4F);
         }
     }
 

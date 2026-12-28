@@ -4,6 +4,7 @@ import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
@@ -35,11 +36,12 @@ public class ACFluidRegistry {
         return new BaseFlowingFluid.Properties(PURPLE_SODA_FLUID_TYPE, PURPLE_SODA_FLUID_SOURCE, PURPLE_SODA_FLUID_FLOWING).bucket(ACItemRegistry.PURPLE_SODA_BUCKET).block(() -> (LiquidBlock) ACBlockRegistry.PURPLE_SODA.get());
     }
 
-    public static final DeferredHolder<FluidType, FluidType> ACID_FLUID_TYPE = FLUID_TYPE_DEF_REG.register("acid", () -> new AcidFluidType(FluidType.Properties.create().lightLevel(5).density(1024).viscosity(1024).pathType(PathType.LAVA).adjacentPathType(PathType.DANGER_OTHER).sound(SoundActions.BUCKET_EMPTY, ACSoundRegistry.ACID_UNSUBMERGE.get()).sound(SoundActions.BUCKET_FILL, ACSoundRegistry.ACID_SUBMERGE.get())));
+    // dripstone below them never fills a cauldron (chance 0) and does not drip water: nothing for acid, purple drops for soda
+    public static final DeferredHolder<FluidType, FluidType> ACID_FLUID_TYPE = FLUID_TYPE_DEF_REG.register("acid", () -> new AcidFluidType(FluidType.Properties.create().lightLevel(5).density(1024).viscosity(1024).pathType(PathType.LAVA).adjacentPathType(PathType.DANGER_OTHER).sound(SoundActions.BUCKET_EMPTY, ACSoundRegistry.ACID_UNSUBMERGE.get()).sound(SoundActions.BUCKET_FILL, ACSoundRegistry.ACID_SUBMERGE.get()).addDripstoneDripping(0.0F, null, Blocks.CAULDRON, null)));
     public static final DeferredHolder<Fluid, FlowingFluid> ACID_FLUID_SOURCE = FLUID_DEF_REG.register("acid", () -> new BaseFlowingFluid.Source(acidProperties()));
     public static final DeferredHolder<Fluid, FlowingFluid> ACID_FLUID_FLOWING = FLUID_DEF_REG.register("acid_flowing", () -> new BaseFlowingFluid.Flowing(acidProperties()));
 
-    public static final DeferredHolder<FluidType, FluidType> PURPLE_SODA_FLUID_TYPE = FLUID_TYPE_DEF_REG.register("purple_soda", () -> new PurpleSodaFluidType(FluidType.Properties.create().density(1000).viscosity(1000).pathType(PathType.WATER).adjacentPathType(PathType.WATER_BORDER).sound(SoundActions.BUCKET_EMPTY, ACSoundRegistry.PURPLE_SODA_UNSUBMERGE.get()).sound(SoundActions.BUCKET_FILL, ACSoundRegistry.PURPLE_SODA_SUBMERGE.get())));
+    public static final DeferredHolder<FluidType, FluidType> PURPLE_SODA_FLUID_TYPE = FLUID_TYPE_DEF_REG.register("purple_soda", () -> new PurpleSodaFluidType(FluidType.Properties.create().density(1000).viscosity(1000).pathType(PathType.WATER).adjacentPathType(PathType.WATER_BORDER).sound(SoundActions.BUCKET_EMPTY, ACSoundRegistry.PURPLE_SODA_UNSUBMERGE.get()).sound(SoundActions.BUCKET_FILL, ACSoundRegistry.PURPLE_SODA_SUBMERGE.get()).addDripstoneDripping(0.0F, ParticleTypes.DRIPPING_OBSIDIAN_TEAR, Blocks.CAULDRON, null)));
     public static final DeferredHolder<Fluid, FlowingFluid> PURPLE_SODA_FLUID_SOURCE = FLUID_DEF_REG.register("purple_soda", () -> new BaseFlowingFluid.Source(purpleSodaProperties()));
     public static final DeferredHolder<Fluid, FlowingFluid> PURPLE_SODA_FLUID_FLOWING = FLUID_DEF_REG.register("purple_soda_flowing", () -> new BaseFlowingFluid.Flowing(purpleSodaProperties()));
 

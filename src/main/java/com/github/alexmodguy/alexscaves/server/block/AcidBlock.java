@@ -43,7 +43,7 @@ public class AcidBlock extends LiquidBlock {
     }
 
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource randomSource) {
-        if (randomSource.nextInt(400) == 0) {
+        if (randomSource.nextInt(400) == 0 && !level.getBlockState(pos.above()).blocksMotion()) {
             level.playLocalSound((double) pos.getX() + 0.5D, (double) pos.getY() + 0.5D, (double) pos.getZ() + 0.5D, ACSoundRegistry.ACID_IDLE.get(), SoundSource.BLOCKS, 0.5F, randomSource.nextFloat() * 0.4F + 0.8F, false);
         }
         boolean top = level.getFluidState(pos.above()).isEmpty();
