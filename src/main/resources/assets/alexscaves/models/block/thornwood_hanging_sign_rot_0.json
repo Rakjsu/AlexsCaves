@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_hanging_sign_rot_0",
+  "textures": {
+    "all": "alexscaves:block/thornwood_hanging_sign",
+    "particle": "alexscaves:block/thornwood/stripped_thornwood_log"
+  }
+}
