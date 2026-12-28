@@ -134,3 +134,8 @@ publishing {
         }
     }
 }
+
+// the license has to travel with the jar
+jar {
+    from(['COPYING', 'COPYING.LESSER']) { into 'META-INF' }
+}

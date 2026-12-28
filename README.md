@@ -51,4 +51,4 @@ There is no release yet. To build it, put a compiled Citadel in `../Citadel/buil
 
 Alex's Caves, its art and its sounds are the work of **Alexthe668**, **Noonyeyz** and its contributors. All the love for these caves belongs to them.
 
-GNU Lesser General Public License, the same as the original mod.
+[GNU Lesser General Public License 3.0](COPYING.LESSER), the same as the original mod.
