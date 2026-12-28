@@ -34,7 +34,7 @@ public class ACPlayerCapes {
     );
 
     public static void setup() {
-        // PORTE: the library has no cape selection, so the two cape textures are not offered to anyone
+        // TODO 26.4: the library has no cape selection, so the two cape textures are not offered to anyone
         List<UUID> contributorCapes = new ArrayList<>();
         contributorCapes.addAll(DEVS);
         contributorCapes.addAll(CONTRIBUTORS);

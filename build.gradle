@@ -144,12 +144,7 @@ jar {
     from(['COPYING', 'COPYING.LESSER']) { into 'META-INF' }
 }
 
-// porte: -PsoLib compila só a biblioteca interna
-if (project.hasProperty('soLib')) {
-    sourceSets.main.java.include 'com/github/alexmodguy/alexscaves/lib/**'
-}
-
-// porte: grava o caminho de classes para compilar direto com o javac
+// writes the class path to a file, to compile with javac alone
 tasks.register('gravaCaminho') {
     dependsOn 'createMinecraftArtifacts'
     def cp = sourceSets.main.compileClasspath

@@ -20,7 +20,7 @@ public record WaterBubbleCarver(float probability, HeightProvider y, FloatProvid
             FloatProviders.CODEC.fieldOf("yScale").forGetter(WaterBubbleCarver::yScale)
     ).apply(instance, WaterBubbleCarver::new));
 
-    // PORTE: a carver can only tell the game where to dig, the fluid comes from the aquifer; the old one filled its bubbles with water
+    // TODO 26.4: a carver can only tell the game where to dig, the fluid comes from the aquifer; the old one filled its bubbles with water
     @Override
     public boolean carve(VerticalAnchor.Context context, RandomSource random, ChunkPos chunkPos, ChunkPos sourceChunkPos, CarverOutput output) {
         int j = random.nextInt(random.nextInt(random.nextInt(15) + 1) + 1);

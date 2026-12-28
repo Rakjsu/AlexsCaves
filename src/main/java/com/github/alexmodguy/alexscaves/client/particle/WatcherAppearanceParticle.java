@@ -36,7 +36,7 @@ public class WatcherAppearanceParticle extends CustomParticle {
 
 
     public void render(MultiBufferSource source, Camera camera, float partialTick) {
-        // PORTE: the fog end was pushed to 40 while this drew, shader fog can no longer be set from here
+        // TODO 26.4: the fog end was pushed to 40 while this drew, shader fog can no longer be set from here
         float age = this.age + partialTick;
         float f = (age - 5) / (float) (this.lifetime - 5);
         float initalFlip = Math.min(f, 0.1F) / 0.1F;
