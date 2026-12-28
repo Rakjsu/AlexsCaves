@@ -477,7 +477,7 @@ public class GumWormEntity extends Monster implements ICustomCollisions, KaijuMo
             // Only bounce off what cannot be dug: air is not diggable either, and bouncing on it sends the worm to the ceiling
             this.setDeltaMovement(random.nextFloat() - 0.5F, 0.8F, random.nextFloat() - 0.5F);
             flag = true;
-        } else if (!forcingReturnToGobthumper && !this.isLeaping() && !isRidingMode() && (surfaceY < this.getEyeY() || centralStateBelow.isAir() || this.isInLiquid())) {
+        } else if (!forcingReturnToGobthumper && !this.isLeaping() && !isRidingMode() && (surfaceY < this.getEyeY() || centralStateBelow.isAir() || this.isInFluidType())) {
             if(outOfGroundTime++ > 10){
                 this.setDeltaMovement(this.getDeltaMovement().add(0, -0.5, 0));
             }

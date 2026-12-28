@@ -30,7 +30,7 @@ import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
-import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.fluids.FluidType;
 
 import java.util.List;
 import java.util.Queue;
@@ -103,7 +103,7 @@ public class DrainBlock extends TransparentBlock {
                 boolean flag = false;
                 for (int i = 0; i < count; i++) {
                     List<BlockPos> ignoredPoses = Lists.newArrayList();
-                    BlockPos setPos = getFirstEmptyNeighborPosition(worldIn, lowest, copyState.getType(), 0, ignoredPoses);
+                    BlockPos setPos = getFirstEmptyNeighborPosition(worldIn, lowest, copyState.getFluidType(), 0, ignoredPoses);
                     if (setPos == null) {
                         lowest = lowest.above();
                         if (lowest.getY() >= pos.getY()) {
@@ -163,7 +163,7 @@ public class DrainBlock extends TransparentBlock {
         return highest;
     }
 
-    private BlockPos getFirstEmptyNeighborPosition(Level level, BlockPos pos, Fluid ourType, int tries, List<BlockPos> ignoredPoses) {
+    private BlockPos getFirstEmptyNeighborPosition(Level level, BlockPos pos, FluidType ourType, int tries, List<BlockPos> ignoredPoses) {
         if (tries < 20 && !ignoredPoses.contains(pos)) {
             ignoredPoses.add(pos);
             if (canMergeWith(level, pos)) {
@@ -173,7 +173,7 @@ public class DrainBlock extends TransparentBlock {
                 BlockPos pos1 = pos.relative(direction);
                 if (canMergeWith(level, pos1)) {
                     return pos1;
-                } else if (level.getFluidState(pos1).getType() == ourType) {
+                } else if (level.getFluidState(pos1).getFluidType() == ourType) {
                     BlockPos pos2 = getFirstEmptyNeighborPosition(level, pos1, ourType, tries + 1, ignoredPoses);
                     if (pos2 != null) {
                         return pos2;
@@ -196,7 +196,7 @@ public class DrainBlock extends TransparentBlock {
         Set<BlockPos> visited = Sets.newHashSet(pos);
         int i = 0;
         int sources = 0;
-        Fluid fluidType = level.getFluidState(pos).getType();
+        FluidType fluidType = level.getFluidState(pos).getFluidType();
         while (!queue.isEmpty()) {
             Pair<BlockPos, Integer> tuple = queue.poll();
             BlockPos blockpos = tuple.getFirst();
@@ -210,7 +210,7 @@ public class DrainBlock extends TransparentBlock {
                 BlockPos blockpos1 = blockpos.relative(direction);
                 BlockState blockstate = level.getBlockState(blockpos1);
                 FluidState fluidstate = level.getFluidState(blockpos1);
-                if (!fluidstate.isEmpty() && fluidstate.getType() != fluidType) {
+                if (!fluidstate.isEmpty() && fluidstate.getFluidType() != fluidType) {
                     continue;
                 }
                 boolean breaks = blockstate.is(ACTagRegistry.DRAIN_BREAKS);

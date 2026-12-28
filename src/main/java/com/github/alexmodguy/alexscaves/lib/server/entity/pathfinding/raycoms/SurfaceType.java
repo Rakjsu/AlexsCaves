@@ -57,7 +57,7 @@ public enum SurfaceType {
         }
 
         final FluidState fluid = world.getFluidState(pos);
-        if (blockState.getBlock() == Blocks.LAVA || !fluid.isEmpty() && (fluid.getType() == Fluids.LAVA || fluid.getType() == Fluids.LAVA))
+        if (blockState.getBlock() == Blocks.LAVA || !fluid.isEmpty() && (fluid.getType() == Fluids.LAVA || fluid.getType() == Fluids.FLOWING_LAVA))
         {
             return SurfaceType.NOT_PASSABLE;
         }
@@ -131,6 +131,6 @@ public enum SurfaceType {
         }
 
         final Fluid fluid = fluidState.getType();
-        return fluid == Fluids.WATER || fluid == Fluids.WATER;
+        return fluid == Fluids.WATER || fluid == Fluids.FLOWING_WATER;
     }
 }

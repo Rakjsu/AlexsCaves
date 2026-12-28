@@ -56,7 +56,7 @@ public class PurpleSodaBlock extends LiquidBlock {
                 entity.playSound(ACSoundRegistry.PURPLE_SODA_SWIM.get(), f1, 1.0F + (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.4F);
             }
         } else if (entity instanceof ItemEntity && pos.equals(entity.blockPosition())
-                && level.getFluidState(BlockPos.containing(entity.xo, entity.yo, entity.zo)).getType() != blockState.getFluidState().getType()) {
+                && level.getFluidState(BlockPos.containing(entity.xo, entity.yo, entity.zo)).getFluidType() != blockState.getFluidState().getFluidType()) {
             entity.playSound(ACSoundRegistry.PURPLE_SODA_SWIM.get(), 0.5F, 1.0F + (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.4F);
         }
     }

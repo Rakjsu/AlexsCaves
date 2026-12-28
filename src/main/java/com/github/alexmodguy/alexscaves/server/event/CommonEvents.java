@@ -327,7 +327,7 @@ public class CommonEvents {
         if (!(event.getEntity() instanceof LivingEntity livingEntity)) {
             return;
         }
-        if (livingEntity.hasEffect(ACEffectRegistry.BUBBLED) && livingEntity.isInLiquid()) {
+        if (livingEntity.hasEffect(ACEffectRegistry.BUBBLED) && livingEntity.isInFluidType()) {
             livingEntity.removeEffect(ACEffectRegistry.BUBBLED);
         }
         if (livingEntity.hasEffect(ACEffectRegistry.DARKNESS_INCARNATE) && livingEntity.tickCount % 5 == 0 && DarknessIncarnateEffect.isInLight(livingEntity, 11)) {
