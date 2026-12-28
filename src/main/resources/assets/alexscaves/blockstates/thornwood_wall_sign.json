@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
-      "model": "alexscaves:block/thornwood_sign"
+    "facing=east": {
+      "model": "alexscaves:block/thornwood_wall_sign",
+      "y": 270
+    },
+    "facing=north": {
+      "model": "alexscaves:block/thornwood_wall_sign",
+      "y": 180
+    },
+    "facing=south": {
+      "model": "alexscaves:block/thornwood_wall_sign"
+    },
+    "facing=west": {
+      "model": "alexscaves:block/thornwood_wall_sign",
+      "y": 90
     }
   }
 }

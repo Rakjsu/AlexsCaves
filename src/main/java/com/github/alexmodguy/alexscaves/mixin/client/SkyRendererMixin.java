@@ -19,6 +19,10 @@ public abstract class SkyRendererMixin {
 
     @Inject(method = "Lnet/minecraft/client/renderer/SkyRenderer;extractRenderState(Lnet/minecraft/client/multiplayer/ClientLevel;FLnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/state/level/SkyRenderState;)V", at = @At(value = "TAIL"))
     private void ac_extractRenderState(ClientLevel level, float partialTicks, Camera camera, SkyRenderState state, CallbackInfo ci) {
+        if (AlexsCaves.CLIENT_CONFIG.biomeSkyOverrides.get()) {
+            // the black under the horizon would show through the caves
+            state.shouldRenderDarkDisc = false;
+        }
         float override = ClientProxy.acSkyOverrideAmount;
         float primordialBoss = AlexsCaves.PROXY.getPrimordialBossActiveAmount(partialTicks);
         if (state.skybox != DimensionType.Skybox.OVERWORLD || !AlexsCaves.CLIENT_CONFIG.biomeSkyOverrides.get() || override <= 0.0F && primordialBoss <= 0.0F) {
