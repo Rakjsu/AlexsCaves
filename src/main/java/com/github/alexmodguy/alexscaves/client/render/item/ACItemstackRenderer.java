@@ -335,9 +335,10 @@ public class ACItemstackRenderer extends BlockEntityWithoutLevelRenderer {
         if (itemStackIn.is(ACItemRegistry.DREADBOW.get())) {
             float ageInTicks = Minecraft.getInstance().player == null ? 0F : Minecraft.getInstance().player.tickCount + partialTick;
             float pullAmount = DreadbowItem.getPullingAmount(Minecraft.getInstance().level, itemStackIn, partialTick);
-            // Only show pulled state when player is actively using a dreadbow
+            // Only show pulled state when player is actively using a dreadbow, other players only appear in third person
             boolean isPlayerUsingDreadbow = Minecraft.getInstance().player != null && Minecraft.getInstance().player.isUsingItem() && Minecraft.getInstance().player.getUseItem().is(ACItemRegistry.DREADBOW.get());
-            if (!isPlayerUsingDreadbow) {
+            boolean thirdPerson = transformType == ItemDisplayContext.THIRD_PERSON_LEFT_HAND || transformType == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND;
+            if (!isPlayerUsingDreadbow && !thirdPerson) {
                 pullAmount = 0;
             }
             poseStack.translate(0.5F, 0.5F, 0.5F);

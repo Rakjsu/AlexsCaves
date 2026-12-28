@@ -161,7 +161,7 @@ public class RaygunItem extends Item implements UpdatesStackTags, AlwaysCombinab
         Vec3 vec3 = xRay ? xRayVec : blockOnlyHitResult.getLocation();
         Vec3 vec31 = xRay ? xRayVec : blockOnlyHitResult.getLocation();
         if (!hasCharge(stack)) {
-            if (level.isClientSide) {
+            if (level.isClientSide && living == AlexsCaves.PROXY.getClientSidePlayer()) {
                 AlexsCaves.sendMSGToServer(new UpdateItemTagMessage(living.getId(), stack));
             }
             living.stopUsingItem();

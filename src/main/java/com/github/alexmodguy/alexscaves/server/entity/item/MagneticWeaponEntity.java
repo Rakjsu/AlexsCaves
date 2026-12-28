@@ -149,6 +149,10 @@ public class MagneticWeaponEntity extends Entity {
             float speed = 0.1F;
             boolean haste = false;
             if (isOwnerWearingGauntlet()) {
+                // picked up again on its way back: the spark returns to the color of a controlled weapon
+                if (returnProgress > 0F) {
+                    returnProgress = Math.max(0F, returnProgress - 0.2F);
+                }
                 float maxDist = 30F;
                 if(getController() instanceof LivingEntity living && living.getUseItem().is(ACItemRegistry.GALENA_GAUNTLET.get())){
                     ItemStack useItem = living.getUseItem();

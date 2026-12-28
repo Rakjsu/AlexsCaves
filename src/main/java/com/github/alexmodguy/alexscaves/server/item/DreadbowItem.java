@@ -109,7 +109,7 @@ public class DreadbowItem extends ProjectileWeaponItem implements UpdatesStackTa
 
             if (using && getPerfectShotTicks(stack) > 0) {
                 setPerfectShotTicks(stack, getPerfectShotTicks(stack) - 1);
-                AlexsCaves.sendMSGToServer(new UpdateItemTagMessage(entity.getId(), stack));
+                sendOwnTag(entity, stack);
             }
             boolean relentless = ACEnchantmentHelper.hasEnchantment(level, ACEnchantmentRegistry.RELENTLESS_DARKNESS, stack);
             int twilightPerfection = ACEnchantmentHelper.getEnchantmentLevel(level, ACEnchantmentRegistry.TWILIGHT_PERFECTION, stack);
@@ -120,10 +120,10 @@ public class DreadbowItem extends ProjectileWeaponItem implements UpdatesStackTa
                 if(twilightPerfection > 0){
                     if(set >= maxLoadTime && useTime <= maxLoadTime){
                         setPerfectShotTicks(stack, 4 + (twilightPerfection - 1) * 3);
-                        AlexsCaves.sendMSGToServer(new UpdateItemTagMessage(entity.getId(), stack));
+                        sendOwnTag(entity, stack);
                     }else{
                         setPerfectShotTicks(stack, 0);
-                        AlexsCaves.sendMSGToServer(new UpdateItemTagMessage(entity.getId(), stack));
+                        sendOwnTag(entity, stack);
                     }
                 }
             }
@@ -143,11 +143,18 @@ public class DreadbowItem extends ProjectileWeaponItem implements UpdatesStackTa
         }
     }
 
+    // the bow is also ticked for the other players a client sees, only its holder may write it on the server
+    private static void sendOwnTag(Entity entity, ItemStack stack) {
+        if (entity == AlexsCaves.PROXY.getClientSidePlayer()) {
+            AlexsCaves.sendMSGToServer(new UpdateItemTagMessage(entity.getId(), stack));
+        }
+    }
+
     private static int getMaxLoadTime(Level level, ItemStack stack) {
         if(ACEnchantmentHelper.hasEnchantment(level, ACEnchantmentRegistry.RELENTLESS_DARKNESS, stack)){
             return 5;
         }else{
-            return 40 - 8 * ACEnchantmentHelper.getEnchantmentLevel(level, ACEnchantmentRegistry.DARK_NOCK, stack);
+            return Math.max(1, 40 - 8 * ACEnchantmentHelper.getEnchantmentLevel(level, ACEnchantmentRegistry.DARK_NOCK, stack));
         }
     }
 

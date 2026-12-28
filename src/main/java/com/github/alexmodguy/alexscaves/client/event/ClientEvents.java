@@ -143,6 +143,21 @@ public class ClientEvents {
         }
     }
 
+    /** Hidden players are cancelled here already, or listeners of the player event still draw what they attach to them. */
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public void preRenderPlayer(RenderPlayerEvent.Pre event) {
+        Player player = event.getEntity();
+        if (ClientProxy.blockedEntityRenders.contains(player.getUUID()) && !AlexsCaves.PROXY.isFirstPersonPlayer(player)) {
+            if (player instanceof HeadRotationEntityAccessor magnetic) {
+                magnetic.setMagnetHeadRotation();
+            }
+            NeoForge.EVENT_BUS.post(new RenderLivingEvent.Post(player, event.getRenderer(), event.getPartialTick(),
+                    event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight()));
+            ClientProxy.blockedEntityRenders.remove(player.getUUID());
+            event.setCanceled(true);
+        }
+    }
+
     @SubscribeEvent
     public void preRenderLiving(RenderLivingEvent.Pre event) {
         if (event.getEntity() instanceof HeadRotationEntityAccessor magnetic) {
@@ -167,7 +182,7 @@ public class ClientEvents {
         if (entity instanceof HeadRotationEntityAccessor magnetic) {
             magnetic.resetMagnetHeadRotation();
         }
-        if (!Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
+        if (entity != Minecraft.getInstance().getCameraEntity() || !Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
             RaygunRenderHelper.renderRaysFor(entity, entity.getPosition(partialTick), event.getPoseStack(),
                     event.getMultiBufferSource(), partialTick, false, 0);
         }
@@ -675,6 +690,10 @@ public class ClientEvents {
 
     @SubscribeEvent
     public void onPostRenderGuiOverlay(RenderGuiLayerEvent.Post event) {
+        // with F1 and a screen open the layers are skipped, but this event still fires
+        if (Minecraft.getInstance().options.hideGui) {
+            return;
+        }
         Player player = AlexsCaves.PROXY.getClientSidePlayer();
         int hudY = 0;
         if (event.getName().equals(VanillaGuiLayers.HOTBAR) && player.getVehicle() instanceof RidingMeterMount mount
@@ -1129,12 +1148,33 @@ public class ClientEvents {
         return minecraft.level.getChunkSource().getChunk(SectionPos.posToSectionCoord(x), SectionPos.posToSectionCoord(z), ChunkStatus.FULL, false) == null;
     }
 
+    /** The client only ticks the inventory of its own player, so the use animation of these items never ran for the others. */
+    private static void tickItemsOfOtherPlayers() {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null || minecraft.isPaused()) {
+            return;
+        }
+        for (Player player : minecraft.level.players()) {
+            if (player == minecraft.player) {
+                continue;
+            }
+            for (InteractionHand hand : InteractionHand.values()) {
+                ItemStack stack = player.getItemInHand(hand);
+                if (stack.getItem() instanceof RaygunItem || stack.getItem() instanceof ResistorShieldItem
+                        || stack.getItem() instanceof GalenaGauntletItem || stack.getItem() instanceof DreadbowItem) {
+                    stack.getItem().inventoryTick(stack, minecraft.level, player, 0, hand == InteractionHand.MAIN_HAND);
+                }
+            }
+        }
+    }
+
     @SubscribeEvent
     public void onClientTick(ClientTickEvent.Post event) {
         Entity cameraEntity = Minecraft.getInstance().cameraEntity;
         float partialTicks = AlexsCaves.PROXY.getPartialTicks();
         // Tick down bubbled effect visual timers
         ClientProxy.tickBubbledEffects();
+        tickItemsOfOtherPlayers();
         if (ClientProxy.shaderLoadAttemptCooldown > 0) {
             ClientProxy.shaderLoadAttemptCooldown--;
         }
