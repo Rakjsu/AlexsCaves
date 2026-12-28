@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.entity;
 
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.LivingEntity;
+import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.block.fluid.ACFluidRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.item.*;
@@ -115,6 +118,16 @@ public class ACEntityRegistry {
     public static final DeferredHolder<EntityType<?>, EntityType<CandyCaneHookEntity>> CANDY_CANE_HOOK = DEF_REG.register("candy_cane_hook", () -> (EntityType) EntityType.Builder.of(CandyCaneHookEntity::new, MobCategory.MISC).sized(0.6F, 0.6F).updateInterval(1).updateInterval(10).clientTrackingRange(20).build(key("candy_cane_hook")));
     public static final DeferredHolder<EntityType<?>, EntityType<SodaBottleRocketEntity>> SODA_BOTTLE_ROCKET = DEF_REG.register("soda_bottle_rocket", () -> (EntityType) EntityType.Builder.of(SodaBottleRocketEntity::new, MobCategory.MISC).sized(0.5F, 0.5F).updateInterval(1).build(key("soda_bottle_rocket")));
     public static final DeferredHolder<EntityType<?>, EntityType<FrostmintSpearEntity>> FROSTMINT_SPEAR = DEF_REG.register("frostmint_spear", () -> (EntityType) EntityType.Builder.of(FrostmintSpearEntity::new, MobCategory.MISC).sized(0.5F, 0.5F).updateInterval(1).build(key("frostmint_spear")));
+
+    /** The goals and sensors that follow food ask for it, and only the animals of the game come with it. */
+    @SubscribeEvent
+    public static void addTemptRange(EntityAttributeModificationEvent event) {
+        for (EntityType<? extends LivingEntity> type : event.getTypes()) {
+            if (EntityType.getKey(type).getNamespace().equals(AlexsCaves.MODID) && !event.has(type, Attributes.TEMPT_RANGE)) {
+                event.add(type, Attributes.TEMPT_RANGE);
+            }
+        }
+    }
 
     @SubscribeEvent
     public static void initializeAttributes(EntityAttributeCreationEvent event) {
