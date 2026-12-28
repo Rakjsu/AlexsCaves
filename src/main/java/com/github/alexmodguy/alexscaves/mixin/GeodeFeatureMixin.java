@@ -50,7 +50,7 @@ public class GeodeFeatureMixin {
             
             if (structureManager != null) {
                 StructureStart structureStart = structureManager.getStructureWithPieceAt(pos, ACTagRegistry.ORE_PROTECTED);
-                return structureStart != null;
+                return structureStart.isValid();
             }
         } catch (Exception e) {
             // Fail safely - if we can't check, allow geode generation

@@ -51,7 +51,7 @@ public class MobWanderThroughStructureGoal extends RandomStrollGoal {
     @Nullable
     protected Vec3 getPosition() {
         StructureStart start = getNearestStructure(mob.blockPosition());
-        if (start != null) {
+        if (start != null && start.isValid()) {
             List<BlockPos> validPieceCenters = new ArrayList<>();
             for (StructurePiece piece : start.getPieces()) {
                 BoundingBox boundingbox = piece.getBoundingBox();
@@ -84,7 +84,7 @@ public class MobWanderThroughStructureGoal extends RandomStrollGoal {
         ServerLevel serverlevel = (ServerLevel) this.mob.level();
         try {
             StructureStart start = serverlevel.structureManager().getStructureWithPieceAt(pos, structureTagKey);
-            if (start != null) {
+            if (start != null && start.isValid()) {
                 return start;
             } else {
                 BlockPos nearestOf = serverlevel.findNearestMapStructure(structureTagKey, pos, (int) (this.maximumDistance / 16), false);
