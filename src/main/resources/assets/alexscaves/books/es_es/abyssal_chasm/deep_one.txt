@@ -13,12 +13,14 @@
     • 30.0 ♥
     • 3.0 🗡
 
-    The Deep Ones are some of the most mysterious and poorly-understood beings in all the Overworld.
-    There are three species of Deep One, and they all live in a harmonious balance with each other, forming a single syncretic society.
-    Initially, all Deep Ones will be wary of outsiders. They will follow and stalk any intruders to their abyssal domain from the shadows, and attempt to flee if spotted or chased.
-    If a Deep One is cornered, it will toss an Ink Bomb and then disappear from sight. If hurt, the opinion of the attacker for all Deep Ones will decrease permanently, and they will eventually become outright hostile to the intruder.
-    However, improving one's standing with the Deep Ones is not too difficult. Placing a Pearl on an Abyssal Altar near them can initiate an exchange of goods, which will gradually improve their opinion.
-    Eventually, Deep Ones may gain such a favorable opinion of an adventurer that they will no longer flee their gaze and even assist in combat.
-    In battle, Deep Ones will use their sharp claws and fast swim speed to brutally chase down and tear their prey, along with their sharp teeth-filled maws.
+    Los profundos son unos de los seres más misteriosos y peor comprendidos de todo el mundo superior.
+    Hay tres especies de profundos, que conviven en armonioso equilibrio y forman una única sociedad sincrética.
+    Al principio, todos desconfían de los
+forasteros. Siguen y acechan desde las sombras a cualquier intruso en sus dominios abisales, e intentan huir si se les descubre o persigue.
+    Si se acorrala a un profundo, lanzará una bomba de tinta y desaparecerá de la vista. Si se le hace daño, la opinión de todos los profundos sobre el agresor
+empeorará para siempre, y acabarán siendo abiertamente hostiles con él.
+    Con todo, ganarse a los profundos no es demasiado difícil. Colocar una perla en un altar abisal cercano puede dar pie a un intercambio de bienes, que irá mejorando su opinión.
+    Con el tiempo, los profundos pueden llegar a tener a un aventurero en tan alta estima que ya no huirán de su mirada e incluso le ayudarán en combate.
+    En la batalla, los profundos persiguen y desgarran brutalmente a sus presas valiéndose de sus afiladas garras, su veloz nado y sus fauces repletas de dientes punzantes.
 
-    Deep Ones can offer a variety of items to exchange at an altar, including sponges, Sea Glass Shards, and even a §lGazing §lPearl§r...
+    A cambio en un altar, los profundos pueden ofrecer objetos muy variados, como esponjas, fragmentos de vidrio marino e incluso una §lperla §lobservante§r...

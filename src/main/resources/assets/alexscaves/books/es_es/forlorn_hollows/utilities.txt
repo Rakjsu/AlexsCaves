@@ -1,6 +1,6 @@
 
 
-    The Moth Dust dropped by Gloomoths can be held down to throw over a short distance. Any creature it hits will become scent-marked as a moth, and will be attacked by most of the nearby Forlorn Hollows mobs. It can also be crafted into §lMoth §lBalls§r, which can keep Gloomoths away from light sources when placed.
+    El polvo de oscurolilla que sueltan las oscurolillas se puede lanzar a corta distancia manteniendo pulsado. A quien alcance le quedará el olor a oscurolilla y lo atacarán casi todas las criaturas cercanas de la depresión desolada. Con él se pueden fabricar además §lbolas §lantioscurolillas§r, que, colocadas, alejan a las oscurolillas de las luces.
 
 
 
@@ -8,44 +8,17 @@
 
 
 
-    The Desolate Dagger dropped by Underzealots may seem weak based on its low attack damage, but after every hit, a red, ghostly version of the dagger will dangle above the target. This red blade deals an additional, delayed attack.
-    The Occult Gem has multiple uses. It can be turned into a §lTotem §lof §lPossession§r, which can be bound to any creature by hitting it.
-
-
-
-
-    Once bound, the creature can then be controlled by holding down the totem and looking where it should move. Note that the creature should be visible for this dark magic to work. The totem only has limited durability, but any other creature the possessed one collides with will trigger it to attack.
-    The Occult Gem can also be made into a §lBeholder§r.
+    La daga desolada de los infrazelotas parece débil por su escaso daño, pero tras cada golpe una versión roja y fantasmal de ella pende sobre el objetivo. Esa hoja roja vuelve a atacar con retraso.
+    La gema oculta tiene varios usos. Uno es el §ltótem §lde §lposesión§r, que se liga a una criatura al golpearla.
 
 
 
 
 
 
-    Another Occult Gem can be bound to this block, and using it anywhere else in the world will allow one to see through the eye of the beholder. Note that it cannot be used across dimensions.
-    The teeth of the Corrodent can be brewed into a Haste potion, which allows for faster digging. But they can also be crafted into §lBurrowing §lArrows§r.
-
-
-
-
-
-
-    Burrowing Arrows will chew through and mine up to 5 blocks when they land. They also pierce targets.
-    Vesper wings can be made into §lVesper §lStew§r, one of the few sources of food in the depths of the Forlorn Hollows.
-
-
-
-
-
-    The Pure Darkness dropped by Forsaken can be fashioned into some Shadow Silk, a new crafting ingredient.
-
-
-
-
-
-
-    This silk can be used to create the §lDreadbow§r. Dreadbows load arrows slower than normal bows, but when fired, a volley of multitudes of arrows will fall from above the target. If normal arrows are loaded, these will be transformed into shadowy arrows that deal multiple attacks and appear in a far greater number.
-    Shadow Silk can also be used to create the §lHood §lof §lDarkness§r and §lCloak §lof §lDarkness§r.
+    Una vez vinculada, la criatura se controla manteniendo pulsado el tótem y mirando adonde deba ir. Ojo: tienes que verla para que esta magia oscura funcione. El tótem tiene una
+durabilidad limitada, pero la criatura poseída atacará a cualquier otra con la que choque.
+    La gema oculta también puede convertirse en un §lcontemplador§r.
 
 
 
@@ -54,9 +27,46 @@
 
 
 
+    Se puede vincular otra gema oculta a este bloque y, al usarla en cualquier otro lugar del mundo, verás por el ojo del contemplador. Eso sí, no funciona entre dimensiones.
+    Con los dientes de corroedor se elabora una poción de prisa minera, para excavar más rápido. Pero también sirven para fabricar §lflechas §lagujereadoras§r.
 
 
 
 
-    When both of these armor pieces are worn together, a meter appears showing the current darkness power, which is increased by staying within areas devoid of light. Once this meter is full, the wearer can enter shadow mode, which will grant them extremely fast flight for ten seconds - but this ability only works if they stay within the darkness.
-    To increase the length of this effect unnaturally, a §lDarkened §lApple§r can be eaten while in shadow mode.
+
+
+    Al caer, las flechas agujereadoras roen y extraen hasta 5 bloques. Además, atraviesan a los objetivos.
+    Con las alas de visperador se prepara §lestofado §lde
+§lvisperador§r, uno de los pocos alimentos de estas profundidades.
+
+
+
+
+
+    La oscuridad pura de los olvidademonios se convierte en seda de las sombras, un nuevo ingrediente.
+
+
+
+
+
+
+    Con esta seda se crea el §larco
+§lhorripilante§r. Carga las flechas más despacio que un arco normal, pero al disparar hace caer sobre el objetivo una lluvia de muchísimas flechas. Las flechas normales se transforman en flechas sombrías, que atacan varias veces y son mucho más
+numerosas.
+    La seda de las sombras también permite crear la §lcapucha §lde §lla §lOscuridad§r y la §lcaperuza §lde §lla §lOscuridad§r.
+
+
+
+
+
+
+
+
+
+
+
+
+
+    Al llevar ambas piezas juntas, aparece un medidor con el poder de oscuridad actual, que aumenta al permanecer en zonas sin luz. Con el medidor lleno se puede entrar en el modo sombra, que permite volar a toda velocidad durante diez segundos, pero solo mientras se siga en la oscuridad.
+    Para alargar el efecto de forma
+antinatural, come una §lmanzana §loscurecida§r en el modo sombra.

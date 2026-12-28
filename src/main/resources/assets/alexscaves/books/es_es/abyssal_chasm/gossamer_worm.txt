@@ -13,5 +13,5 @@
     • 10.0 ♥
 
 
-    Gossamer Worms are large polychaete worms found swimming around the waters of the Abyssal Chasm. These drifting glowing worms are a favorite treat of the Hullbreaker.
-    Gossamer Worms can be captured with a bucket of water. If slain, they can drop §lBioluminessence§r, the source of their blue glow...
+    Los gusanos gasa son grandes gusanos poliquetos que nadan por las aguas de la fosa abisal. Estos brillantes gusanos a la deriva son uno de los bocados favoritos del rompecascos.
+    Se pueden capturar con un cubo con agua. Si se les mata, pueden soltar §lbioluminiscencia§r, la fuente de su brillo azul...

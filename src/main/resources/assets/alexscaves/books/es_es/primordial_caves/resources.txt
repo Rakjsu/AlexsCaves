@@ -1,13 +1,6 @@
 
 
-    Limestone makes up a majority of the stone of this cave biome. It can be worked into spears that deal low ranged and melee damage, yet are stackable.
-
-
-
-
-
-
-    Limestone can also be smelted into Smooth Limestone. If Charcoal is used on Smooth Limestone, a Cave Painting can be created.
+    La caliza forma casi toda la roca de aquí. Con ella se hacen lanzas débiles, arrojadizas o de mano, pero apilables.
 
 
 
@@ -16,4 +9,15 @@
 
 
 
-    Of the two species of tree native to this biome, Pewens are the most common. They also produce Pine Nuts, which can be eaten. The Ancient Jungle Tree produces Tree Stars, which are a favorite food of many of this biome's prehistoric denizens...
+    Fundida, da caliza lisa. Usa carbón vegetal en ella para crear una pintura rupestre.
+
+
+
+
+
+
+
+
+
+
+    De las dos especies de árbol propias de este bioma, el pehuén es la más común. Además, da piñones, que se pueden comer. El árbol antiguo de la jungla da estrellas arbóreas, uno de los manjares preferidos de muchos habitantes prehistóricos de este bioma...

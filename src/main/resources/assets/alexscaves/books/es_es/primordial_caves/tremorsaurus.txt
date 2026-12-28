@@ -13,10 +13,14 @@
     • 150.0 ♥
     • 14.0 🗡
     • 8.0 ⛨
-    The Tremorsaurus is the king of all dinosaurs in the Primordial Caves, where it regularly hunts large prey such as Grottoceratops and Relicheirus.
-    The presence of one of these monstrous dinosaurs is indicated by the very earth shaking for every footstep it takes. Water in lakes and cauldrons will also ripple in response.
-    When hunting, the Tremorsaurus will unleash its roar, which will shake every nearby creature and send most of them running. Tremorsaurus can use its deadly bite force to quickly dispatch prey, but can also pick up smaller prey in its jaws and violently shake them for even more damage.
-    Despite its hostile personality, even the Tremorsaurus can be tamed through a difficult process. It must be repeatedly hit with a Primitive Club in order to stun the beast, then fed Serene Salad right afterwards. This will wake it up and make it angry, but after enough attempts the Tremorsaurus will be tamed.
-    Tamed Tremorsaurus can be made to follow, stay or wander, and can also be ridden. When ridden, they are not quick, yet will attack anything aimed at by their rider. A mounted Tremorsaurus can also be made to occasionally roar, which can force entire crowds of enemies to flee in fear.
-    They can be bred once tamed by feeding them Dinosaur Chops, and will lay a single egg. Baby Tremorsaurus that hatch nearby will imprint on their parent's owners.
-    If slain, a Tremorsaurus will drop some of its meat in the form of Dinosaur Chops, along with some §lHeavy §lBones§r...
+    El temblorsaurio es el rey de todos los dinosaurios de las cuevas primordiales, donde suele cazar presas grandes como grutacerátops y
+reliqueiros.
+    La presencia de uno de estos monstruosos dinosaurios se anuncia porque la tierra misma tiembla a cada paso que da. El agua de lagos y calderos también se ondula.
+    Cuando caza, el temblorsaurio suelta un rugido que estremece a todas las criaturas cercanas y hace huir a la mayoría. Puede usar su mordisco letal para acabar pronto con la presa, pero también atrapar a las más pequeñas entre sus fauces y sacudirlas con violencia para causar aún más daño.
+    Pese a su carácter hostil, hasta el
+temblorsaurio se puede domesticar, aunque es difícil. Hay que golpearlo repetidas veces con una cachiporra primitiva para aturdir a la bestia y, justo después, darle ensalada serena. Esto lo despertará y
+enfurecerá, pero tras bastantes intentos quedará domesticado.
+    A los temblorsaurios domesticados puedes ordenarles que te sigan, se queden o deambulen, y también montarlos. Montados no son rápidos, pero atacan aquello a lo que apunte su jinete. Además, un temblorsaurio montado puede rugir de vez en cuando y poner en fuga, presas del miedo, a multitudes enteras de enemigos.
+    Ya domesticados, se crían dándoles chuletas de dinosaurio, y pondrán un solo huevo. Las crías que nazcan cerca se apegarán a los dueños de sus padres.
+    Si muere, un
+temblorsaurio suelta parte de su carne en forma de chuletas de dinosaurio, además de algunos §lhuesos §lpesados§r...

@@ -1,0 +1,29 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    Bienvenido a la cavidad dulce...
+    • {Introducción|candy_cavity/general.json}
+    • {Recursos|candy_cavity/resources.json}
+    • Habitantes
+        • {Pez de gominola|candy_cavity/sweetish_fish.json}
+        • {Caníaco|candy_cavity/caniac.json}
+        • {Chicleper|candy_cavity/gumbeeper.json}
+        • {Dulcecornio|candy_cavity/candicorn.json}
+        • {Gusano de chicle|candy_cavity/gum_worm.json}
+        • {Cubo de caramelo|candy_cavity/caramel_cube.json}
+        • {Oso de gominola|candy_cavity/gummy_bear.json}
+        • {Regabruja|candy_cavity/licowitch.json}
+        • {Hombre de jengibre|candy_cavity/gingerbread_man.json}
+    • {Utilidades|candy_cavity/utilities.json}

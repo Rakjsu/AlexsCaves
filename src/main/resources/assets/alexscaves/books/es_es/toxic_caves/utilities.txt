@@ -1,13 +1,6 @@
 
 
-    The various resources of the Toxic Caves can be combined into a Polymer Plate, a highly resistant material.
-
-
-
-
-
-
-    These Polymer Plates can be assembled into §lHazmat §lArmor§r, which lowers the damage and effects of Irradiated and Acid.
+    Los recursos de aquí dan la placa de polímero, muy resistente.
 
 
 
@@ -16,7 +9,7 @@
 
 
 
-
+    Con las placas se monta la §larmadura §lMP§r, contra Radiación y ácido.
 
 
 
@@ -32,15 +25,6 @@
 
 
 
-    Polymer Plates can also be made into a §lRemote §lDetonator§r, which can activate marked explosives from elsewhere in the world.
-
-
-
-
-
-
-    Together with a Fissile Core and some Uranium Rods, it can also be crafted into the §lRaygun§r. This ranged weapon shoots a beam of radioactive energy that damages all entities in its path extremely quickly. While each attack may only deal one damage, it attacks four times as fast as a usual weapon can.
-    Rayguns will also inflict Irradiated to their targets. They require Uranium Rods as fuel.
 
 
 
@@ -49,7 +33,9 @@
 
 
 
-    The Charred Remnants dropped by Brainiacs can be used to make Nuclear Sirens, which produce a loud sound when a nuclear explosion is imminent in the area.
+
+
+    Las placas sirven también para un §ldetonador §lremoto§r, que activa de lejos explosivos marcados.
 
 
 
@@ -57,21 +43,57 @@
 
 
 
-    These remnants can also be used to create a §lNuclear §lFurnace §lComponent§r.
 
-
-
-
-
-    To assemble a Nuclear Furnace, place eight components in a cube. Nuclear Furnaces can smelt any items a blast furnace can, 5 times as fast. Instead of burning coal, they use Uranium Rods as fuel. A Uranium Rod can smelt an entire stack of items - however, it produces some Unrefined Waste as a byproduct.
-    To avoid the Nuclear Furnace entering criticality and exploding violently, this waste must be removed by placing Metal Barrels in the Nuclear Furnace, which will produce Waste Drums.
-    Destroying these Waste Drums may prove to be difficult, as they can explode and leave lingering radiation. Perhaps it is best to just store them for an indefinite period instead...
-
-    The most dangerous use of the Toxic Caves resources is the §lNuclear §lBomb§r.
+    Con un núcleo físil y varas de uranio, permiten fabricar la §lpistola §lde §lrayos§r. Su haz de energía radiactiva daña a toda velocidad cuanto encuentra a su paso. Cada golpe quizá solo cause 1 de daño, pero ataca cuatro veces más deprisa que un arma corriente.
+    También provoca Radiación. Usa varas de uranio como combustible.
 
 
 
 
 
 
-    This powerful weapon will create a truly massive explosion that destroys almost all blocks in a nearby area, and deals thousands of damage and inflicting Irradiated III. This kind of destruction may be the very cause of the Toxic Caves itself...
+
+
+
+
+
+    Con los remanentes carbonizados de los cerebracos se hacen sirenas nucleares, que suenan fuerte si se avecina una explosión nuclear.
+
+
+
+
+
+
+
+
+    También dan el
+§lcomponente §lde §lhorno §lnuclear§r.
+
+
+
+
+
+
+    Para montar un horno nuclear, coloca ocho componentes formando un cubo. Funde todo lo que funde un alto horno, 5 veces más rápido, con varas de uranio en vez de carbón. Una vara funde una pila entera, pero genera residuo sin refinar.
+    Para que el horno no alcance el estado crítico y estalle, retira el residuo metiendo en él barriles metálicos, que salen como barriles residuales.
+    Destruirlos es difícil: pueden explotar y dejar radiación
+persistente. Quizá sea mejor guardarlos
+indefinidamente...
+
+    El uso más peligroso de estos recursos es la §lbomba §lnuclear§r.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    Provoca una explosión gigantesca que destruye casi todos los bloques cercanos, causa miles de puntos de daño e inflige Radiación III. Quizá una destrucción así originara las propias cuevas tóxicas...

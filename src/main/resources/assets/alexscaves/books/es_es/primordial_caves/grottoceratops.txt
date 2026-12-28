@@ -13,7 +13,7 @@
     • 50.0 ♥
     • 10.0 🗡
 
-    Grottoceratops are large, herbivorous dinosaurs that seem to think only ever of eating more plants. These voracious reptiles will gladly ignore almost anything else in their way, as long as it does noy attack them first.
-    Grottoceratops is the only source of §lFiddleheads§r, which appear after they pick up and eat a Curly Fern.
-    If attacked, they will defend themselves by using their large horn to fling attackers in the air, or by swinging their spiked tail into their target.
-    Grottoceratops can be bred with a Tree Star, and will lay a single egg afterwards. When slain, Grottoceratops can drop a §lDinosaur §lChop§r and some of its §lTough §lHide§r.
+    Los grutacerátops son grandes dinosaurios herbívoros que parecen pensar solo en comer más plantas. Estos voraces reptiles ignoran de buen grado casi todo lo que se cruce en su camino, siempre que no los ataque primero.
+    Los grutacerátops son la única fuente de §lbrotes §lde §lhelecho§r, que aparecen después de que recojan y se coman un helecho ondulado.
+    Si los atacan, se defienden lanzando por los aires a sus agresores con su gran cuerno, o golpeándolos con la cola de púas.
+    Se pueden criar con una estrella arbórea, y después pondrán un solo huevo. Al morir, pueden soltar una §lchuleta §lde §ldinosaurio§r y algo de su §lcuero §ltenaz§r.

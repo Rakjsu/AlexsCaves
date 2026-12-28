@@ -13,9 +13,11 @@
     • 40.0 ♥
     • 5.0 🗡
     • 8.0 ⛨
-    The Brainiac is a monstrous mutant made of several zombies and other unknown monsters. Brainiacs are fast, aggressive, strong, and in possession of a large tongue that can whip targets from a distance.
-    Usually, Brainiacs can be found carrying around a Waste Drum on their backs. When in combat, they can either drink this to heal quickly, or use it as a range attack to spread acid near their targets.
-    Once nearby, Brainiacs will either smash their target with their arms, or use their jaw-hand to snap at them. All Brainiac attacks have a chance to inflict the Irradiated effect.
+    El cerebraco es un monstruoso mutante formado por varios zombis y otros monstruos desconocidos. Los
+cerebracos son rápidos, agresivos y fuertes, y tienen una enorme lengua con la que azotan a distancia.
+    Suelen cargar a la espalda un barril residual. En combate, pueden beber de él para curarse deprisa o usarlo como ataque a distancia para esparcir ácido junto a sus víctimas.
+    Ya de cerca, las aplastan con los brazos o les lanzan dentelladas con su mano-mandíbula. Todos sus ataques pueden provocar el efecto Radiación.
 
 
-    If slain, a Braniac can drop rotten flesh and §lSoylent §lGreen§r, a new food item that can be drank when inflicted with Irradiated to heal. They can also drop a §lCharred §lRemnant§r, a mysteriously radioactive item...
+    Al morir, puede soltar carne podrida y §lsojalent §lverde§r, un nuevo alimento que se bebe para curarse bajo el efecto Radiación. También puede soltar un §lremanente
+§lcarbonizado§r, un objeto misteriosamente radiactivo...

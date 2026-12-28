@@ -13,6 +13,10 @@
     • 80.0 ♥
     • 4.0 🗡
 
-    The Deep One Mage is the third species of Deep One, and distantly related to the others. Yet they still fulfill an invaluable role in the Deep One society - Mages have control over powerful water magic. Like all Deep Ones, they share the same opinion of outsiders.
-    Channeling the Heart of the Sea buried in their heads, these Deep Ones can summon bolts of water to pummel enemies from afar with. To voyage out of water they can summon a bubble full of water to allow them to levitate. They can also bring forth a barrage of waves to damage multiple attackers at once. Some of the Deep One Mage's attacks will trap foes in a giant bubble of water, which can drown land dwellers.
-    Like all Deep Ones, Mages have their own unique set of items they can exchange at an Abyssal Altar. These range from common ocean items to rarer and magical ones, such as nautilus shells, bottles of enchanting and even the §lSea §lStaff§r itself.
+    El mago profundo es la tercera especie de profundo, pariente lejano de las otras. Aun así, cumple un papel inestimable en su sociedad: los magos dominan una poderosa magia del agua. Como todos los profundos, comparten la misma opinión sobre los forasteros.
+    Canalizando el corazón del mar enterrado en su cabeza, estos profundos invocan chorros de agua para castigar a los enemigos desde lejos. Para
+aventurarse fuera del agua pueden crear una burbuja llena de agua que les permite levitar. También pueden desatar una andanada de olas para dañar a varios atacantes a la vez. Algunos ataques del mago profundo atrapan al rival en una burbuja gigante de agua, capaz de ahogar a los habitantes de tierra firme.
+    Como todos los
+profundos, los magos tienen su propia colección de objetos para
+intercambiar en un altar abisal. Van desde objetos marinos comunes hasta otros más raros y mágicos, como
+caparazones de nautilo, frascos con experiencia e incluso el mismísimo §lbastón §ldel §lmar§r.

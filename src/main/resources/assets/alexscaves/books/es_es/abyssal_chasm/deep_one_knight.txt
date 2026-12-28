@@ -13,6 +13,12 @@
     • 60.0 ♥
     • 5.0 🗡 (Base)
 
-    The Deep One Knight is an even stronger species of Deep One. Like the other Deep Ones, they all share the same society and opinion of outsiders, and their approval and disapproval is all gained in the same way.
-    Deep One Knights usually carry with them a trident or §lOrthrolance§r, which they will use as a weapon during melee combat with opponents.
-    Exchanging items is done in the same manner as with other Deep One species, except that Deep One Knights offer different items, usually those revolving around melee combat. This includes their signature Orthrolance, along with tridents, armor, prismarine and even a §lMagic§r §lConch§r...
+    El caballero profundo es una especie de
+profundo aún más fuerte. Como los demás profundos, comparte la misma sociedad y opinión sobre los forasteros, y su
+aprobación y
+desaprobación se ganan de igual modo.
+    Los caballeros
+profundos suelen llevar un tridente o una
+§lortolanza§r, que usan como arma en el combate cuerpo a cuerpo.
+    El intercambio de objetos se hace igual que con las otras especies, salvo que los caballeros profundos ofrecen objetos distintos,
+normalmente relacionados con el combate cuerpo a cuerpo. Entre ellos están su característica ortolanza, tridentes, armaduras, prismarina e incluso una §lcaracola§r §lmágica§r...

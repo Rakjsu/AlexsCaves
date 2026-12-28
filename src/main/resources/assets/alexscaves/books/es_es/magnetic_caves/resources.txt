@@ -1,35 +1,6 @@
 
 
-    Galena is a type of stone with a significant iron composition. It can be crafted into numerous kinds of bricks, pillars, and other blocks, and Packed Galena.
-
-
-
-
-
-
-    Packed Galena can then be smelted to produce a single nugget of iron.
-
-
-
-
-
-    Although this requires a great deal of Galena to create a single ingot of iron, it exists in such vast quantities in this cave biome that make it a good alternative to seeking out iron ore.
-    Far more valuable of a resource than Galena is Neodymium though. The raw form of both Scarlet and Azure Neodymium can be obtained by breaking both pillars and nodes that make up the giant crystals of this biome.
-    These can be crafted back into the nodes or used to make Neodymium Ingots.
-
-
-
-
-
-
-    Neodymium Ingots have many uses. The Azure Neodymium Ingot can be used to create Magnetic Levitation Rails, which lift any minecart that rolls over them into the air - and moves it faster than any normal rail.
-
-
-
-
-
-
-    The Scarlet Neodymium Ingot crafted into create Seeking Arrows, which will curve towards any nearby entity they fly past.
+    La galena es una piedra con bastante hierro. Con ella se hacen muchos ladrillos, pilares y otros bloques, y galena comprimida.
 
 
 
@@ -37,4 +8,40 @@
 
 
 
-    Neodymium has other powerful uses, but most of these require the remains of powerful beings...
+
+    Fundida, la galena comprimida da una pepita de hierro.
+
+
+
+
+
+
+    Aunque hace falta muchísima galena para conseguir un solo lingote de hierro, abunda tanto en este bioma que es una buena alternativa a buscar mena de hierro.
+    El neodimio es, sin embargo, mucho más valioso que la galena. El neodimio en bruto, tanto escarlata como azur, se obtiene rompiendo los pilares y nodos que forman los cristales gigantes de este bioma.
+    Con él se pueden volver a fabricar los nodos o crear lingotes de neodimio.
+
+
+
+
+
+
+
+
+    Los lingotes de neodimio tienen muchos usos. El azur sirve para hacer raíles de levitación magnética, que elevan las vagonetas y las mueven más rápido que un raíl normal.
+
+
+
+
+
+
+
+
+    El lingote escarlata permite hacer flechas rastreadoras, que se curvan hacia las entidades cercanas.
+
+
+
+
+
+
+
+    El neodimio tiene otros usos poderosos, pero la mayoría requiere los restos de seres poderosos...

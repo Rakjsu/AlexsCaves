@@ -1,51 +1,23 @@
 
 
-    §lESCONDIDO §lBAJO §lEL §lSUBSUELO §lDE §lLA §lTIERRA §rhay muchos biomas únicos, todos raros en la naturaleza.
+    §lOCULTOS §lBAJO §lLA §lSUPERFICIE §lDEL §lMUNDO §lSUPERIOR §rhay muchos biomas de cueva únicos, todos raros en la naturaleza.
 
-    estos biomas de cuuevas son buscados no solo por ser raros, sino tambien por los contenidos legendarios que hay en cada una de ellas.
-    de estos biomas, solo se conocen cinco:
+    Se buscan no solo por su rareza, sino también por los poderosos y legendarios contenidos de cada uno.
+    Se sabe que existen seis:
 
-    • {Cuevas Mangnéticas|magnetic_caves/chapter.json}
+    • {Cuevas Magnéticas|magnetic_caves/chapter.json}
     • {Cuevas Primordiales|primordial_caves/chapter.json}
     • {Cuevas Tóxicas|toxic_caves/chapter.json}
-    • {Fosas Abisales|abyssal_chasm/chapter.json}
-    • {Criptas Desamparadas|forlorn_hollows/chapter.json}
-    • {Cavidad Dulce|candy_cavity/chapter.json}
+    • {Fosa abisal|abyssal_chasm/chapter.json}
+    • {Depresión desolada|forlorn_hollows/chapter.json}
+    • {Cavidad dulce|candy_cavity/chapter.json}
 
+    Para saber más de ellas, busca una §lcabina §lsubterránea§r...
+    A veces hay cabinas subterráneas en las cuevas del mundo superior.
 
-    para descubrir más de estas cuevas, busca una §lCabina §lSubterránea§r...
-    las Cabina subterránea pueden ser comunmente encontradas en las cuevas del mundo superior.
+    Los cartógrafos a veces venden mapas que llevan a ellas; también los hay en los cofres de las minas abandonadas.
 
-    los cartografos pueden vender mapas a estas estructuras, que tambien pueden ser encontrados en cofres de minas abandonadas.
-
-    Aparte de botín normal, las Cabinas  Subterráneas contienen §lTabletas §lde §lEspeología§r.
-
-
-
-
-
-
-
-    Las Tabletas de Espeología pueden ser colocadas con papel en una §lMesa §lde §lEspeologíar, otro objeto que solo se encuentra en las Cabinas Subterráneas.
-
-    Entonces, ya podras traducir las Tabletas de Espeología...
-    Cuando el papel y la tableta estan en la mesa, las runas de la tableta seran visibles.
-
-    Interactuando con una runa la revelara. la traducción de una runa se puede ver colocando la lente sobre la palabra. Solo tienes cinco intentos si fallas la tableta se rompera.
-
-
-
-
-    Usar el conocimiento de las runas que representan letras puedenla palabra que buscas. Si este proceso ha sido realizado tres veces, la tableta y el papel se convertiran en un §lCódice §lde §llas §lCuevas §r.
-
-    Estos códices tienen muchos usos. pueden ser usados para ganar conocimiento sobre las cuevas que corresponde con el códice.
-
-
-
-
-
-
-    Adicionalmente, se pueden fabricar códices extras para fabricas  §lMapas §lde §Exploración §lde §lCuevas§r.
+    Además del botín corriente, las cabinas guardan §ltablillas §lde §llas §lcuevas§r.
 
 
 
@@ -54,4 +26,44 @@
 
 
 
-    Los Mapas de Exploración de Cuevas pueden llevarte al bioma mas cercano detallado por el códice. El proceso de crear un Códice de las Cuevas parece dotar a este mapa de un alcance y una capacidad de respuesta asombrosas.
+
+
+
+    La tablilla se coloca, junto con un papel, en una §lmesa §lde
+§lespeleología§r, otro hallazgo propio de las cabinas.
+
+    Entonces se puede empezar a traducirla...
+    Con la tablilla y el papel en la mesa, se ven varias runas en la tablilla.
+
+    Al interactuar con una runa, se revela. Pasa la lente sobre una palabra revelada para ver su traducción. Solo hay cinco intentos antes de que la tablilla se destruya.
+
+
+
+
+
+
+
+
+
+    Saber qué runa representa cada letra ayuda a dar con la palabra buscada. Si completas el proceso tres veces, la tablilla y el papel se convertirán en un §lcódice §lde §llas §lcuevas§r.
+
+
+
+
+
+
+
+
+    Los códices tienen varios usos. Permiten aprender más sobre el bioma de cueva al que se refieren.
+
+
+
+
+
+
+
+
+    Además, con más códices y papel se puede fabricar un §lmapa §lde §lbioma §lde §llas §lcuevas§r.
+
+    Estos mapas señalan el bioma de cueva más cercano que describe el códice. Crear el códice parece dotar al mapa de un alcance y una precisión
+asombrosos.

@@ -1,17 +1,21 @@
 
 
-    The §lForlorn §lHollows§r is an underground cavern system engulfed with pure darkness. Almost no light shines here, as the biome is unnaturally shrouded with a thick shadow.
-    The large subterranean mammals native to the Forlorn Hollows have deposited enough Guano over time for it to petrify into a kind of rock, Guanostone. Some of this has also turned into another rock, Coprolith.
+    La §ldepresión
+§ldesolada§r es un sistema de cavernas sumido en la más pura oscuridad. Aquí apenas brilla luz alguna, pues una densa sombra envuelve el bioma de forma antinatural.
+    Los grandes mamíferos subterráneos del lugar han depositado tanto guano que, con el tiempo, se ha petrificado en una especie de roca, la guanopiedra. Parte se ha convertido además en otra roca, el coprolito.
 
 
 
 
 
-    Poking through this terrain is the occasional Peering Coprolith, an ever-present reminder that the many eyes in the dark are always watching. Strangling through the floor and the roof of the Forlorn Hollows are Thornwood Trees, or at least what remains of them.
+    Aquí y allá asoma algún coprolito ojeante, recordatorio de que los muchos ojos de la oscuridad siempre vigilan. Los pinchoárboles, o lo que queda de ellos, se abren paso, retorcidos, por el suelo y el techo.
 
 
 
 
 
-    Although it may seem enticing to light up this gloomy place, care must be taken when placing light sources, as they can attract unwanted attention.
-    All animals that live in the Forlorn Hollows have been twisted by dark influences, but some have been subjected to even darker powers. Even now, some beings there call forth even darker brethren from otherwordly shadows...
+
+
+
+    Aunque resulte tentador iluminar este lúgubre lugar, cuidado al colocar fuentes de luz, pues pueden atraer atención no deseada.
+    Todos los animales de la depresión desolada han sido retorcidos por influencias oscuras, pero algunos han sufrido poderes aún más siniestros. Todavía hoy, ciertos seres de aquí invocan desde sombras de otro mundo a congéneres aún más oscuros...

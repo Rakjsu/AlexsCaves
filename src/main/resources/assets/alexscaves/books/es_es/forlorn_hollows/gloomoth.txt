@@ -13,6 +13,6 @@
     • 4.0 ♥
 
 
-    Gloomoths are large, passive insects found fluttering through the darkness of the Forlorn Hollows. These bugs are prey to many of the large mammals here, and like their predators they have also been twisted by the darkness - though nowhere near as much.
-    Gloomoths naturally seek out light sources, as it is part of how they navigate. This leads them to cluster around light-emitting blocks such as torches. Naturally, this brings them both close to the ground and brings in plenty of nearby predators that would usually stay lurking in the dark.
-    Although they are no threat in themselves, Gloomoths represent far greater danger because of the predators they can bring. If slain, they can drop §lMoth §lDust§r.
+    Las oscurolillas son insectos grandes y pacíficos que revolotean en la oscuridad de la depresión desolada. Son presa de muchos de los grandes mamíferos del lugar y, como sus depredadores, también han sido retorcidas por la oscuridad, aunque ni de lejos tanto.
+    Buscan las fuentes de luz por naturaleza, pues les sirven para orientarse. Por eso se arremolinan en torno a los bloques que emiten luz, como las antorchas. Esto las acerca al suelo y, de paso, atrae a muchos depredadores cercanos que normalmente acecharían en la oscuridad.
+    Aunque no suponen ninguna amenaza por sí mismas, las oscurolillas entrañan un peligro mucho mayor por los depredadores que pueden atraer. Si se las mata, pueden soltar §lpolvo §lde §loscurolilla§r.

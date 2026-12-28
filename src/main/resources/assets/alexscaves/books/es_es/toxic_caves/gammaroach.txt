@@ -13,7 +13,10 @@
     • 14.0 ♥
     • 2.0 🗡
 
-    The Gammaroach is a gigantic, radioactive cockroach found scuttling around the Toxic Caves. Although these arthropods are initially neutral, they will attack anything that is Irradiated within their sights.
-    When injured, the Gammaroach can release a cloud of radioactive gas as a defense. Although they are not strong fighters, Gammaroaches can flee battle to find a stronger monster. Once they find a monster, they can pick it up and drop it off at their initial target.
-    This makes them a constant threat whenever the Irradiated Effect is active.
-    If slain, Gammaroaches can drop some of their innards in the form of §lToxic §lPaste§r...
+    La atomicucaracha es una gigantesca
+cucaracha radiactiva que corretea por las cuevas tóxicas. Aunque al principio estos
+artrópodos son neutrales, atacan a todo ser afectado por Radiación que tengan a la vista.
+    Al ser herida, puede soltar una nube de gas radiactivo para defenderse. No es buena luchadora, pero puede huir en busca de un monstruo más fuerte. Cuando lo
+encuentra, lo coge y lo suelta sobre su primer objetivo.
+    Por eso es una amenaza constante mientras tengas Radiación.
+    Al morir, puede soltar parte de sus entrañas en forma de §lpasta §ltóxica§r...

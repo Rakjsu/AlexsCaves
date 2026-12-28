@@ -13,15 +13,15 @@
 
 
 
-    Welcome to the Toxic Caves...
+    Bienvenido a las cuevas tóxicas...
 
-    • {Introduction|toxic_caves/general.json}
-    • {Resources|toxic_caves/resources.json}
-    • Inhabitants
+    • {Introducción|toxic_caves/general.json}
+    • {Recursos|toxic_caves/resources.json}
+    • Habitantes
         • {Nucleeper|toxic_caves/nucleeper.json}
-        • {Radgill|toxic_caves/radgill.json}
-        • {Brainiac|toxic_caves/brainiac.json}
-        • {Gammaroach|toxic_caves/gammaroach.json}
-        • {Raycat|toxic_caves/raycat.json}
+        • {Branquiadiactiva|toxic_caves/radgill.json}
+        • {Cerebraco|toxic_caves/brainiac.json}
+        • {Atomicucaracha|toxic_caves/gammaroach.json}
+        • {Gatómico|toxic_caves/raycat.json}
         • {Temblorzilla|toxic_caves/tremorzilla.json}
-    • {Utilities|toxic_caves/utilities.json}
+    • {Utilidades|toxic_caves/utilities.json}

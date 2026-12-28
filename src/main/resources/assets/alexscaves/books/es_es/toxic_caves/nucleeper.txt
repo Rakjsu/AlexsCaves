@@ -12,7 +12,7 @@
 
     • 40.0 ♥
     • 100.0 🗡
-
-    The Nucleeper is some form of highly modified creeper with mechanical and atomic enhancements. This poor creature seems to be in a state of constant anguish, just like its normal creeper ancestors.
-    Nucleepers are slow, and take much longer to charge up their explosive ability than normal creepers. This begins with the core of the creeper beginning to close, emitting a warning siren sound and bright flashing lights from its glowing green head. Once the core of the creeper has completely closed, an atomic explosion will appear and devistate the nearby area.
-    For this reason, Nucleepers must be destroyed before they close completely and create an atomic fireball. If slain before it reaches criticality, it can drop some gunpowder and occasionally a §lFissile §lCore§r...
+    • 4.0 ⛨
+    El nucleeper es una especie de creeper muy modificado con mejoras mecánicas y atómicas. La pobre criatura parece vivir en una angustia constante, como sus antepasados creeper.
+    Es lento y tarda mucho más que un creeper normal en cargar su explosión. Primero su núcleo empieza a cerrarse, suena una sirena de alarma y su brillante cabeza verde lanza destellos. Cuando el núcleo se cierra del todo, una explosión atómica arrasa los alrededores.
+    Por eso hay que destruirlo antes de que se cierre y genere una bola de fuego atómica. Si muere antes de volverse crítico, puede soltar pólvora y, a veces, un §lnúcleo §lfísil§r...

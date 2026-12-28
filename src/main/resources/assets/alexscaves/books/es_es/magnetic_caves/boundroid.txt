@@ -13,8 +13,8 @@
     • 20.0 ♥
     • 5.0 🗡
     • 20.0 ⛨
-    What appears to be one creature is actually a mechanical being composed of two separate parts - a head and a walking winch, bound by a chain. This composite creature is known as the Boundroid.
-    Of all the denizens of the Magnetic Caves, the Boundroid is the one most likely to sneak up on its hapless prey. This being is usually found clinging to the ceiling of the subterranean biome, with its head dragging below on a chain.
-    If a target is spotted, the Boundroid will attempt to clamber to above the target's position and quickly slam down to the ground to deal damage. This attack is strong; but does leave the Boundroid open to attack.
-    If the winch of the Boundroid is shot at while it is on the ceiling, the whole composite creature will fall to the ground, shaking in fear. However, it will quickly attempt to leap pack up onto the ceiling.
-    When slain, the Boundroid drops a few of its chains and a §lHeavyweight§r...
+    Lo que parece una sola criatura es en realidad un ser mecánico formado por dos partes separadas, una cabeza y un cabrestante andante, unidas por una cadena. Este ser compuesto se conoce como atadroide.
+    De todos los habitantes de las cuevas magnéticas, el atadroide es el que más fácilmente puede acercarse a hurtadillas a su desventurada presa. Suele hallárselo aferrado al techo del bioma subterráneo, con la cabeza arrastrando por debajo, sujeta a una cadena.
+    Si localiza un objetivo, el atadroide intentará trepar hasta situarse encima de él y se estrellará de golpe contra el suelo para hacer daño. Este ataque es potente, pero deja al atadroide expuesto.
+    Si se dispara al cabrestante mientras está en el techo, toda la criatura caerá al suelo temblando de miedo. Sin embargo, enseguida intentará volver a saltar al techo.
+    Al morir, el atadroide suelta algunas de sus cadenas y un §lpeso §lpesado§r...

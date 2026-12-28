@@ -10,13 +10,16 @@
 
 
 
-    • 28.0 to 32.0 ♥
+    • 28.0 a 32.0 ♥
     • 3.0 🗡
 
-    Vallumraptors are pack-hunting dinosaurs found commonly within the Primordial Caves. Ever on the prowl, these beasts will attempt to take down prey big and small - from local golden frogs to even a Grottoceratops, and even the occasional explorer.
-    Attacking in tandem, these fearsome reptiles will leap great distances at their prey, all while others from their pack slash and bite, quickly dealing a large amount of damage in total.
-    All Vallumraptor packs are usually led by an Elder, denoted by their orange markings and larger stature. Elders are stronger and have decent armor protection as well. If a Vallumraptor pack loses its Elder in combat, they usually will disperse from battle. Vallumraptors communicate with their pack through their calls.
-    Vallumraptors can also open doors and chests using their crafty hands. They will steal any meat items from chests they can find. If a Dinosaur Nugget is taken from a chest by a Vallumraptor, it may enter a relaxed state after consuming it.
-    During this relaxed state, the Vallumraptor can be approached and fed a Serene Salad in order to tame it. Tamed Vallumraptors can be made to follow, stay or wander, and are indispensable in combat due to their sneaky abilities.
-    If a tamed Vallumraptor loses a lot of its health in battle, it will enter a stealth mode and rapidly begin to heal, only to re-enter combat once safely recovered.
-    Tamed Vallumraptors can be bred with a Dinosaur Nugget, and will lay a clutch of eggs afterwards. Baby Vallumraptors that hatch nearby will imprint on their parent's owners.
+    Los vallumráptores son dinosaurios que cazan en manada y abundan en las cuevas primordiales. Siempre al acecho, estas fieras intentan abatir presas grandes y pequeñas: desde las ranas doradas de la zona hasta un grutacerátops, e incluso algún que otro explorador.
+    Atacando a una, estos temibles reptiles saltan grandes distancias sobre su presa mientras otros de la manada dan zarpazos y mordiscos, causando en total mucho daño en poco tiempo.
+    Cada manada suele estar liderada por un anciano, reconocible por sus marcas naranjas y su mayor estatura. Los ancianos son más fuertes y tienen además una protección de
+armadura decente. Si una manada pierde a su anciano en combate, suele dispersarse. Entre ellos se comunican mediante llamadas.
+    Con sus hábiles manos, también pueden abrir puertas y cofres. Roban toda la carne que encuentren en los cofres. Si un
+vallumráptor saca de un cofre un nugget de dinosaurio, puede que se relaje tras comérselo.
+    Mientras está relajado, puedes acercarte y darle una ensalada serena para domesticarlo. A los vallumráptores domesticados puedes ordenarles que te sigan, se queden o deambulen, y son
+indispensables en combate por sus dotes para el sigilo.
+    Si un vallumráptor domesticado pierde mucha salud en combate, entra en modo sigilo y empieza a curarse deprisa, y solo vuelve a la lucha una vez recuperado.
+    Los domesticados se pueden criar con un nugget de dinosaurio, y después pondrán una nidada de huevos. Las crías que nazcan cerca se apegarán a los dueños de sus padres.

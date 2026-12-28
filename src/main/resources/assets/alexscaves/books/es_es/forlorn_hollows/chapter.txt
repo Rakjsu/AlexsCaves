@@ -13,15 +13,16 @@
 
 
 
-    Welcome to the Forlorn Hollows...
+    Bienvenido a la
+depresión desolada...
 
-    • {Introduction|forlorn_hollows/general.json}
-    • {Resources|forlorn_hollows/resources.json}
-    • Inhabitants
-        • {Gloomoth|forlorn_hollows/gloomoth.json}
-        • {Underzealot|forlorn_hollows/underzealot.json}
-        • {Watcher|forlorn_hollows/watcher.json}
-        • {Corrodent|forlorn_hollows/corrodent.json}
-        • {Vesper|forlorn_hollows/vesper.json}
-        • {Forsaken|forlorn_hollows/forsaken.json}
-    • {Utilities|forlorn_hollows/utilities.json}
+    • {Introducción|forlorn_hollows/general.json}
+    • {Recursos|forlorn_hollows/resources.json}
+    • Habitantes
+        • {Oscurolilla|forlorn_hollows/gloomoth.json}
+        • {Infrazelota|forlorn_hollows/underzealot.json}
+        • {Ojeademonio|forlorn_hollows/watcher.json}
+        • {Corroedor|forlorn_hollows/corrodent.json}
+        • {Visperador|forlorn_hollows/vesper.json}
+        • {Olvidademonio|forlorn_hollows/forsaken.json}
+    • {Utilidades|forlorn_hollows/utilities.json}

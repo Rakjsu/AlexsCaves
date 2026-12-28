@@ -13,14 +13,14 @@
 
 
 
-    Welcome to the Magnetic Caves...
+    Bienvenido a las cuevas magnéticas...
 
-    • {Introduction|magnetic_caves/general.json}
-    • {Resources|magnetic_caves/resources.json}
-    • Inhabitants
-        • {Teletor|magnetic_caves/teletor.json}
-        • {Magnetron|magnetic_caves/magnetron.json}
-        • {Boundroid|magnetic_caves/boundroid.json}
-        • {Ferrouslime|magnetic_caves/ferrouslime.json}
-        • {Notor|magnetic_caves/notor.json}
-    • {Utilities|magnetic_caves/utilities.json}
+    • {Introducción|magnetic_caves/general.json}
+    • {Recursos|magnetic_caves/resources.json}
+    • Habitantes
+        • {Telétor|magnetic_caves/teletor.json}
+        • {Magnetrón|magnetic_caves/magnetron.json}
+        • {Atadroide|magnetic_caves/boundroid.json}
+        • {Ferroslime|magnetic_caves/ferrouslime.json}
+        • {Notificador|magnetic_caves/notor.json}
+    • {Utilidades|magnetic_caves/utilities.json}

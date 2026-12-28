@@ -1,14 +1,6 @@
 
 
-    Although individually most of the fish that swim these deep seas are not very palettable, they can be combined into a Deep Sea Sushi Roll.
-
-
-
-
-
-
-    The Marine Snow produced by Sea Pigs can be used on dead corals to bring them back to life. It can also grow sponges and other kinds of sea life.
-    Bioluminessence, dropped by Gossamer Worms, can be brewed into a potion of glowing. It can also be crafted into a §lFloater§r, a device that allows one to reach the surface of the sea in mere seconds.
+    Por separado, casi ningún pez de estos mares es muy sabroso, pero juntos forman un rollo de sushi abisal.
 
 
 
@@ -17,32 +9,46 @@
 
 
 
-
-    Or it can be turned into some §lBioluminescent §lTorches§r that glow even underwater.
-
-
-
-
-
-
-    Any Drowned that appear in the Abyssal Chasm may be wearing parts of the §lDiving §lSuit§r Armor. These can also appear in chests in Abyssal Ruins.
-
-
-    The Diving Helmet grants forty seconds of water breathing when worn out of water, vastly extending the period in which explorers can stay in the Abyssal Chasm. The chestplate has additional toughness, and the leggings grant extra swim speed. The boots allow faster speed on Muck blocks.
-    The Abyssal Ruins can also occasionally hold a §lSubmarine§r. Submarines in disrepair can be fixed by using copper ingots on them, and any oxidization can be removed with an axe. Once repaired, a Submarine can be piloted and even sports floodlights to improve visibility of the depths. When piloted, Submarines provide a constant amount of air, making them one of the safest ways to get around in the Abyssal Chasm.
-    To create an entirely new submarine will require multiple copper blocks, an Enigmatic Engine and a few Depth Glass blocks. Simply surround the Enigmatic Engine with a copper cube, and make sure to use six depth glass to mark the front of the vehicle.
-
-    Abyssal ruins also make use of §lDrain§r blocks, which can be crafted with Depth Charges.
+    La nieve marina que producen los cerdos de mar devuelve la vida a los corales muertos. También hace crecer esponjas y otras formas de vida marina.
+    La bioluminiscencia que sueltan los gusanos gasa sirve para elaborar una poción de luminiscencia. También se puede fabricar con ella un §lflotador§r, que permite subir a la superficie del mar en segundos.
 
 
 
 
 
 
-    Provided there is liquid above and empty space below when activated with redstone, this block will move all the fluids above it below it, making it convenient for aquatic construction.
-    Deep Ones can exchange a large variety of items - some unique to only them. A common one is the §lInk §lBomb§r and §lGlow §lInk §lBomb§r, which create a pool of ink when thrown that can inflict blindness and glowing, respectively. The glowing variant can be useful to gain the attention of a nearby Hullbreaker.
-    The Gazing Pearl can be a helpful novelty to keep track of the opinion held by the Deep Ones. It changes color depending on their mood towards the outsider gazing upon it.
-    The Orthrolance is a melee weapon that can be held down to gain a powerful charge attack. This charge will leave a trail of waves behind it, which deal additional damage.
-    The Magic Conch can be blown in order to summon multiple deep ones to aid in combat, anywhere in the world. They will only linger for a short period of time, so it is best to save this for large battles.
-    The Sea Staff is a weapon that fires magical bolts of water rapidly, which can arc towards nearby monsters. 
 
+
+
+    Con ella también se hacen §lantorchas §lbioluminiscentes§r, que brillan incluso bajo el agua.
+
+
+
+
+
+
+    Los ahogados de la fosa abisal pueden llevar piezas del §ltraje §lde §lbuzo§r. También las hay en cofres de las ruinas abisales.
+
+
+
+    El casco de buzo da cuarenta segundos de respiración acuática al llevarlo fuera del agua, lo que alarga muchísimo el tiempo que se puede pasar en la fosa abisal. El peto tiene más dureza, las grebas permiten nadar más rápido y las botas, andar más deprisa sobre el lodo abisal.
+    En las ruinas abisales a veces hay también un §lsubmarino§r. Si está averiado, se repara con lingotes de cobre, y la oxidación se quita con un hacha. Una vez reparado se puede pilotar, e incluso tiene focos para ver mejor en las profundidades. Mientras se pilota
+suministra aire sin cesar, por lo que es una de las formas más seguras de moverse por la fosa abisal.
+    Para construir un submarino nuevo hacen falta varios bloques de cobre, un motor enigmático y unos pocos bloques de cristal abisal. Basta con rodear el motor enigmático con un cubo de cobre y usar seis cristales abisales para marcar la parte delantera del vehículo.
+
+    Las ruinas abisales también usan §lsumideros§r, hechos con cargas profundas.
+
+
+
+
+
+
+    Si al activarlo con redstone tiene líquido encima y un hueco vacío debajo, este bloque trasladará abajo todos los fluidos que tenga encima, algo muy cómodo para construir bajo el agua.
+    Los profundos
+intercambian objetos muy variados, algunos exclusivos suyos. Son comunes la §lbomba §lde §ltinta§r y la §lbomba §lde §ltinta §lluminosa§r, que al lanzarlas crean charcos de tinta que causan ceguera y
+luminiscencia,
+respectivamente. La luminosa sirve para llamar la atención de un rompecascos cercano.
+    La perla observante es una curiosidad útil para conocer la opinión de los profundos: cambia de color según lo que sientan hacia el forastero que la contempla.
+    La ortolanza es un arma cuerpo a cuerpo que se puede mantener pulsada para lanzar una potente embestida. Esta deja tras de sí un rastro de olas que causan daño adicional.
+    Al soplar la caracola mágica, acuden varios profundos a ayudarte en combate, estés donde estés. Solo se quedan un rato, así que resérvala para las grandes batallas.
+    El bastón del mar es un arma que dispara rápidamente chorros mágicos de agua, que pueden curvarse hacia los monstruos cercanos.

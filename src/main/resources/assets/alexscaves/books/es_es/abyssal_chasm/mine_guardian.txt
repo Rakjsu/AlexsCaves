@@ -13,6 +13,6 @@
     • 20.0 ♥
     • 15.0 🗡
 
-    Mine Guardians are often difficult to see in the Abyssal Chasm, as they are always chained to an anchor on the seafloor around Abyssal Ruins. These mechanical beings were left there long ago, likely to keep deep ones away.
-    Every so often, Mine Guardians will open their single eye to scan for targets - including any nearby adventurers. If a target is detected in close range, the Mine Guardian will begin to float towards the detected target, then suddenly explode once in range.
-    If slain before this happens, Mine Guardians can drop a §lDepth §lCharge§r, which can be thrown to create a small explosion that can destroy blocks, even underwater.
+    Los guardianes mina suelen ser difíciles de ver en la fosa abisal, pues están siempre encadenados a un ancla en el fondo marino, alrededor de las ruinas abisales. Alguien dejó allí estos seres mecánicos hace mucho, seguramente para ahuyentar a los profundos.
+    De vez en cuando, abren su único ojo en busca de objetivos, incluidos los aventureros cercanos. Si detecta uno a corta distancia, el guardián mina empieza a flotar hacia él y, cuando lo tiene a su alcance, explota de repente.
+    Si se le destruye antes, un guardián mina puede soltar una §lcarga §lprofunda§r, que al lanzarla provoca una pequeña explosión capaz de destruir bloques, incluso bajo el agua.

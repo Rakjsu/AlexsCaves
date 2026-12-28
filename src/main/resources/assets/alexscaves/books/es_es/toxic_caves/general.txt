@@ -1,20 +1,33 @@
 
 
-    The §lToxic §lCaves§r is a massive, underground wasteland that must have been created by the excesses of scientific hubris in ages long past. All that remains of this is an extremely hostile environment, home to some equally dangerous hazards and monsters.
+    Las §lcuevas §ltóxicas§r son un inmenso páramo subterráneo que debió de nacer de la soberbia científica en eras remotas. Solo queda un lugar muy hostil, lleno de peligros y monstruos temibles.
 
 
 
 
 
 
-    Most of the terrain of the Toxic Caves consists of Radrock, an irradiated variant of stone. This Radrock occasionally bears Uranium Ore inside it as well, which is also exclusive to this biome in such quantities.
-    Dividing the open spaces of the Toxic Caves are large pits full of Acid, a dangerous liquid that can corrode the armor of anything that enters it - before corroding the creature itself. Acid can also create Rusty versions of Scrap Metal blocks when it flows over it.
-    Geothermal Vents can be seen rising from these acidic pits, constantly bubbling and spewing out gas. The Toxic Caves also feature the occasional Sulfur Stack, which can grow in size provided there is a block of Acidic Radrock dripping onto it.
+
+
+
+    El terreno es sobre todo de radiaroca, una piedra irradiada. A veces contiene mena de uranio, que en tal cantidad solo se da aquí.
+    Grandes fosos de ácido dividen los espacios abiertos. Este líquido corroe primero la armadura de quien entra y luego a la propia criatura. Si fluye sobre bloques de chatarra, los deja corroídos.
 
 
 
 
 
 
-    Within the Toxic Caves, numerous ruins of past industrial and atomic progress can be spotted. These often contain loot of some kind, but venturing near them could also expose any adventurer to radiation by picking up any radioactive items - such as a Waste Drum or Uranium Rod.
-    Irradiated is a nasty effect that stops all natural healing from occurring while active. Higher levels of this effect also inflict damage at a constant rate - making it a death sentence if not dealt with quickly.
+
+
+
+    De los fosos se alzan respiraderos geotérmicos que burbujean y escupen gas sin cesar. También hay columnas de azufre, que crecen si les gotea radiaroca acídica.
+
+
+
+
+
+
+
+    Abundan las ruinas del antiguo progreso industrial y atómico. Suelen guardar botín, pero quien recoja allí objetos radiactivos, como un barril residual o una vara de uranio, quedará expuesto a la radiación.
+    Radiación es un efecto terrible que impide toda curación natural. Sus niveles altos causan además daño constante: una sentencia de muerte si no se remedia pronto.

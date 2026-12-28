@@ -13,6 +13,9 @@
     • 6.0 ♥
 
 
-    The Notor is a strange, hovering passive creature found in the Magnetic Caves. Although it cannot attack, they are definitely nuisances in their own right, as Notors will attempt to scan any foreign beings nearby.
-    Notors will use these scans to build a hologram, in order to report back to monsters in this biome about possible invaders. Any monster witnessing these holograms will instantly know where to focus its aggressive energy on.
-    When killed, Notors can drop a §lNotor §lGizmo§r, the source of their holographic abilities...
+    El notificador es una extraña criatura pasiva que flota por las cuevas magnéticas. Aunque no puede atacar, es sin duda una molestia por derecho propio, ya que los notificadores intentan escanear a cualquier ser extraño que tengan cerca.
+    Con esos escaneos construyen un holograma para avisar a los
+monstruos del bioma de posibles invasores. Cualquier monstruo que vea uno de estos hologramas sabrá al instante contra quién dirigir su agresividad.
+    Al morir, los
+notificadores pueden soltar un §lartilugio §lnotificador§r, la fuente de sus facultades
+holográficas...

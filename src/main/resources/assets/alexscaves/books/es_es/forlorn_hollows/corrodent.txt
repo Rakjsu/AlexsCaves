@@ -13,6 +13,7 @@
     • 16.0 ♥
     • 3.0 🗡
     • 2.0 ⛨
-    Corrodents are fossorial rodents found tunneling through the walls and floors of the Forlorn Hollows. These hostile beasts will emerge when they detect prey near them, and attempt to bite with their sharp front teeth.
-    They can be difficult to fight, due to their ability to easily move through almost any block. But Corrodents are deathly afraid of all light, and simply placing a bright light like a torch near them will shock and scare them. During this attempt to flee, they can easily be slain.
-    If slain, Corrodents can drop some of the coarse dirt they have dug up, and possibly some §lCorrodent §lTeeth§r.
+    Los corroedores son roedores excavadores que abren túneles por las paredes y el suelo de la depresión desolada. Estas bestias hostiles salen cuando detectan presas cerca e intentan morderlas con sus afilados dientes delanteros.
+    Pueden ser difíciles de combatir, porque atraviesan con facilidad casi cualquier bloque. Pero los corroedores tienen pánico a toda clase de luz, y basta con colocar a su lado una luz intensa, como una antorcha, para sobresaltarlos y
+asustarlos. Mientras intentan huir, es fácil acabar con ellos.
+    Si se les mata, pueden soltar parte de la tierra estéril que han excavado y, quizá, §ldientes §lde §lcorroedor§r.

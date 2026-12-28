@@ -13,17 +13,17 @@
 
 
 
-    Welcome to the Primordial Caves...
+    Bienvenido a las cuevas primordiales...
 
-    • {Introduction|primordial_caves/general.json}
-    • {Resources|primordial_caves/resources.json}
-    • Inhabitants
-        • {Subterranodon|primordial_caves/subterranodon.json}
-        • {Vallumraptor|primordial_caves/vallumraptor.json}
-        • {Grottoceratops|primordial_caves/grottoceratops.json}
-        • {Trilocaris|primordial_caves/trilocaris.json}
-        • {Tremorsaurus|primordial_caves/tremorsaurus.json}
-        • {Relicheirus|primordial_caves/relicheirus.json}
+    • {Introducción|primordial_caves/general.json}
+    • {Recursos|primordial_caves/resources.json}
+    • Habitantes
+        • {Subterraneodonte|primordial_caves/subterranodon.json}
+        • {Vallumráptor|primordial_caves/vallumraptor.json}
+        • {Grutacerátops|primordial_caves/grottoceratops.json}
+        • {Trilocárido|primordial_caves/trilocaris.json}
+        • {Temblorsaurio|primordial_caves/tremorsaurus.json}
+        • {Reliqueiro|primordial_caves/relicheirus.json}
         • {Luxtruyesaurio|primordial_caves/luxtructosaurus.json}
         • {Atlatitán|primordial_caves/atlatitan.json}
-    • {Utilities|primordial_caves/utilities.json}
+    • {Utilidades|primordial_caves/utilities.json}

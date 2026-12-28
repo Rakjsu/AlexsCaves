@@ -13,7 +13,10 @@
     • 16.0 ♥
     • 3.0 🗡
 
-    Vespers are gigantic bats twisted by the darkness of the Forlorn Hollows. They can either be found in pursuit of Gloomoths, their favorite prey, or roosting, hanging the ceiling.
-    These hostile bats will attack any adventurer that wanders beneath them while roosting, and will continuously swoop in and out of the darkness to deal a nasty bite. If blocked with a shield, they will be temporarily grounded, making them easier to defeat.
-    If slain, they can drop a §lVesper §lWing§r and some Guano.
-    Vespers can also be grabbed by the resident Underzealots to be used in their rituals, to create a very powerful monster...
+    Los visperadores son murciélagos gigantes retorcidos por la
+oscuridad de la depresión desolada. Se les puede encontrar persiguiendo oscurolillas, su presa favorita, o reposando colgados del techo.
+    Estos murciélagos hostiles atacan a cualquier aventurero que pase por debajo mientras reposan, y se lanzan en picado una y otra vez desde la oscuridad para asestar un feroz mordisco. Si los bloqueas con un escudo, se
+quedarán un rato en el suelo y será más fácil vencerlos.
+    Si se les mata, pueden soltar un §lala §lde
+§lvisperador§r y algo de guano.
+    Los infrazelotas del lugar también pueden capturar visperadores para usarlos en sus rituales y crear así un monstruo muy poderoso...

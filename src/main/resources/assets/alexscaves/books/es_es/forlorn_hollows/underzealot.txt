@@ -13,9 +13,13 @@
     • 20.0 ♥
     • 4.0 🗡
 
-    Underzealots are intelligent, mole-like cultists found wandering the Forlorn Hollows. These hostile creatures have poor vision, so they have a naturally low detection range. However, fighting them is not easy as after every slash from their claws, they will burrow underground and appear somewhere else nearby.
-    Underzealots almost always appear in groups, making combat with them even more difficult. Fearing light, Underzealots will regularly break any many light sources they can - including torches. But there are worse reasons to fear these stout cultists - their rituals.
-    When they find a Gloomoth, presumably one fluttering around a low-laying torch, they will attempt to run after it and catch it. If they do, then a ritual will start if three or more other Underzealots take notice.
-    During this ritual, an eminence of a dark, otherworldly power will breifly appear in this realm. It will focus all of its dark energy on the hapless sacrifice, warping it into a new kind of monster. For Gloomoths, this new monster is the Watcher.
-    But as mentioned prior, the Underzealots do have poor vision, and often they will attempt to pick up another flying creature that makes its home in the Forlorn Hollows. When the sacrifice is complete for this creature, an extremely powerful monster is created - one that even the Underzealots have no control of.
-    If an Underzealot is slain, it will drop some of its §lDark §lTatters§r that make up its robes. They can also very rarely drop a §lDesolate §lDagger§r...
+    Los infrazelotas son unos sectarios inteligentes con aspecto de topo que vagan por la depresión desolada. Estas criaturas hostiles ven mal, así que su alcance de detección es corto por naturaleza. Sin embargo, combatirlas no es fácil: tras cada zarpazo se entierran y reaparecen cerca.
+    Casi siempre aparecen en grupo, lo que complica aún más la lucha. Como temen la luz, suelen romper todas las fuentes de luz que pueden, antorchas incluidas. Pero hay razones peores para temer a estos sectarios rechonchos: sus rituales.
+    Cuando encuentran una oscurolilla,
+probablemente una que revolotea junto a una antorcha baja, corren tras ella para atraparla. Si lo consiguen, comenzará un ritual siempre que otros tres o más infrazelotas se percaten.
+    Durante el ritual, una presencia de un poder oscuro y de otro mundo aparece brevemente en este plano. Concentra toda su energía oscura en la desdichada víctima y la deforma hasta convertirla en un nuevo tipo de monstruo. En el caso de las oscurolillas, ese monstruo es el ojeademonio.
+    Pero, como ya se ha dicho, los infrazelotas ven mal, y a menudo intentan llevarse a otra criatura voladora que habita en la depresión desolada. Cuando se completa el sacrificio de esta criatura, nace un monstruo
+extremadamente poderoso, uno que ni los propios infrazelotas pueden controlar.
+    Si se mata a un
+infrazelota, soltará algunos de los §landrajos §loscuros§r que forman su túnica. Muy rara vez, también puede soltar una §ldaga
+§ldesolada§r...

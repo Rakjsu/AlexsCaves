@@ -1,13 +1,14 @@
 
 
-    Mussels can often be found growing on any solid surface in the Abyssal Chasm. Over time, they can increase in number and spread to nearby blocks. Mussels grow faster on logs than any other block.
-    Mussels can be cooked into a decent food option, too.
+    Los mejillones suelen crecer en cualquier superficie sólida de la fosa abisal. Con el tiempo se multiplican y se extienden a los bloques cercanos. En los troncos crecen más rápido que en ningún otro bloque.
+    Además, cocinados son un alimento bastante decente.
 
 
 
 
 
-    When broken, there is a chance for a mussel to drop one of its precious Pearls, which can be made into an Abyssal Altar, presumably to offer something to the strange beings that call the Abyssal Chasm home.
+    Al romperlo, un mejillón puede soltar una de sus preciadas perlas, con las que se fabrica un altar abisal,
+supuestamente para ofrecer algo a los extraños seres que habitan la fosa abisal.
 
 
 
@@ -15,4 +16,15 @@
 
 
 
-    Occasionally, Sea Glass Shards can be obtained when breaking muck. These shards can be reassembled into normal glass, or used to create Depth Glass, which allows better visibility when placed next to water.
+    A veces, al romper lodo abisal se obtienen fragmentos de vidrio marino. Con ellos se puede rehacer cristal normal o crear cristal abisal, que permite ver mejor al colocarlo junto al agua.
+
+
+
+
+
+
+
+
+
+
+
