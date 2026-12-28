@@ -11,7 +11,7 @@ displayURL="https://github.com/Rakjsu/AlexsCaves"
 enumExtensions="META-INF/enumextensions.json"
 
 authors="${mod_authors}"
-credits="Alex's Caves was created by Alexthe668 and Noonyeyz. Thanks to everyone who contributed code and translations to it."
+credits="Alex's Caves was created by Alexthe668 and Noonyeyz. The internal library is adapted from Citadel, by Alexthe666, and its 26.4 port by FerikHelix; its pathfinding comes from Raycoms. Thanks to everyone who contributed code and translations to it."
 description='''${mod_description}'''
 bannerFile="mod_logo.png"
 iconFile="mod_icon.png"
