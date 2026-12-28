@@ -9,6 +9,7 @@
     "AbstractMinecartMixin",
     "AbstractPathJobMixin",
     "BiomeSourceMixin",
+    "ChunkMapTrackedEntityMixin",
     "ChunkStatusMixin",
     "CoralFeatureMixin",
     "CorrodentCollisionMixin",

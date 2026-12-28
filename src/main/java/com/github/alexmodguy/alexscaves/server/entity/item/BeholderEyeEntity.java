@@ -11,6 +11,7 @@ import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -26,8 +27,10 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.world.chunk.TicketController;
 
 import java.util.BitSet;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class BeholderEyeEntity extends Entity implements PossessesCamera {
 
@@ -39,9 +42,13 @@ public class BeholderEyeEntity extends Entity implements PossessesCamera {
     private static final EntityDataAccessor<Float> Y_ROT = SynchedEntityData.defineId(BeholderEyeEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> X_ROT = SynchedEntityData.defineId(BeholderEyeEntity.class, EntityDataSerializers.FLOAT);
 
+    /** What each player looking through an eye sees, by the entity id of the player. */
+    private static final Map<Integer, WatchedArea> WATCHED_AREAS = new ConcurrentHashMap<>();
+
     private final TransientChunkTickets chunkTickets = new TransientChunkTickets();
     private boolean stopPossession;
     private boolean prevStopPossession = true;
+    private ServerPlayer watcher;
 
     private float prevEyeXRot;
     private float prevEyeYRot;
@@ -88,6 +95,10 @@ public class BeholderEyeEntity extends Entity implements PossessesCamera {
                 }
 
             } else {
+                // a player that respawned keeps its id and uuid, but no longer looks through the eye
+                if (!usingPlayer.isAlive() || usingPlayer.level() != this.level() || watcher != null && watcher != usingPlayer) {
+                    stopPossession = true;
+                }
                 if (prevStopPossession != stopPossession) {
                     handleCameraServerSide(usingPlayer, !stopPossession);
                     prevStopPossession = stopPossession;
@@ -127,6 +138,7 @@ public class BeholderEyeEntity extends Entity implements PossessesCamera {
                 this.level().broadcastEntityEvent(this, (byte) 77);
             } else {
                 this.level().broadcastEntityEvent(this, (byte) 78);
+                stopShowingEntities();
                 if (usingPlayer instanceof ServerPlayer serverPlayer) {
                     resendChunksAround(serverPlayer);
                 }
@@ -142,6 +154,7 @@ public class BeholderEyeEntity extends Entity implements PossessesCamera {
     public void remove(Entity.RemovalReason removalReason) {
         if (level() instanceof ServerLevel serverLevel) {
             chunkTickets.release(serverLevel, getUUID());
+            stopShowingEntities();
         }
         this.level().broadcastEntityEvent(this, (byte) 78);
         super.remove(removalReason);
@@ -257,6 +270,35 @@ public class BeholderEyeEntity extends Entity implements PossessesCamera {
                 player.connection.send(new ClientboundLevelChunkWithLightPacket(
                         level.getChunk(chunk.x, chunk.z), level.getLightEngine(), null, null));
             }
+        }
+        watcher = player;
+        WATCHED_AREAS.put(player.getId(), new WatchedArea(level.dimension(), chunkPos, dist));
+        level.getChunkSource().move(player);
+    }
+
+    private void stopShowingEntities() {
+        if (watcher != null) {
+            WATCHED_AREAS.remove(watcher.getId());
+            watcher = null;
+            if (getUsingPlayer() instanceof ServerPlayer player && player.level() instanceof ServerLevel playerLevel) {
+                playerLevel.getChunkSource().move(player);
+            }
+        }
+    }
+
+    /** Entities are tracked around the body of the player, this adds the ones around the eye it looks through. */
+    public static boolean isShowingEntity(ServerPlayer player, Entity entity) {
+        // the eye itself is created on the client by BeholderSyncMessage
+        if (WATCHED_AREAS.isEmpty() || entity instanceof BeholderEyeEntity) {
+            return false;
+        }
+        WatchedArea area = WATCHED_AREAS.get(player.getId());
+        return area != null && area.contains(entity) && entity.broadcastToPlayer(player);
+    }
+
+    private record WatchedArea(ResourceKey<Level> dimension, ChunkPos center, int distance) {
+        private boolean contains(Entity entity) {
+            return entity.level().dimension() == dimension && center.getChessboardDistance(entity.chunkPosition()) <= distance;
         }
     }
 
