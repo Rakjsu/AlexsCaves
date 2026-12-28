@@ -1,0 +1,47 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 5
+  },
+  "additional_wants": {
+    "id": "minecraft:compass"
+  },
+  "gives": {
+    "id": "minecraft:filled_map"
+  },
+  "merchant_predicate": {
+    "type": "alexscaves:sells_cabin_maps",
+    "wandering_trader": false
+  },
+  "given_item_modifier": [
+    {
+      "type": "minecraft:exploration_map",
+      "destination": "#alexscaves:on_underground_cabin_maps",
+      "decoration": "minecraft:mansion",
+      "zoom": 2,
+      "search_radius": 100,
+      "skip_existing_chunks": true
+    },
+    {
+      "type": "minecraft:filtered",
+      "item_filter": {
+        "predicates": {
+          "minecraft:map_id": {}
+        }
+      },
+      "on_fail": {
+        "type": "minecraft:discard"
+      }
+    },
+    {
+      "type": "minecraft:set_name",
+      "target": "custom_name",
+      "name": {
+        "translate": "item.alexscaves.underground_cabin_explorer_map"
+      }
+    }
+  ],
+  "max_uses": 10,
+  "xp": 6,
+  "reputation_discount": 0.2
+}
