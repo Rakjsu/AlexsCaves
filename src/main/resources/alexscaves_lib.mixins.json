@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "package": "com.github.alexmodguy.alexscaves.lib.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "mixins": [
+    "BlockBehaviourAccessor",
+    "LevelMixin",
+    "LivingEntityMixin",
+    "MinecraftServerMixin",
+    "NoiseBasedChunkGeneratorMixin"
+  ],
+  "client": [
+    "client.EntityRendererMixin",
+    "client.HumanoidModelMixin",
+    "client.SoundEngineMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,7 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.config;
 
 import com.github.alexmodguy.alexscaves.server.level.biome.ACBiomeRegistry;
-import com.github.alexthe666.citadel.Citadel;
+import com.github.alexmodguy.alexscaves.lib.CaveLib;
 import com.google.common.reflect.TypeToken;
 import com.google.gson.FieldNamingPolicy;
 import com.google.gson.Gson;
@@ -64,23 +64,23 @@ public class BiomeGenerationConfig {
             try {
                 FileUtils.write(configFile, GSON.toJson(defaults));
             } catch (IOException e) {
-                Citadel.LOGGER.error("Biome Generation Config: Could not write " + configFile, e);
+                CaveLib.LOGGER.error("Biome Generation Config: Could not write " + configFile, e);
             }
         }
         try {
             T found = GSON.fromJson(FileUtils.readFileToString(configFile), type);
             if (isInvalid.test(found)) {
-                Citadel.LOGGER.warn("Old Biome Generation Config format found for " + configName + ", replacing with new one.");
+                CaveLib.LOGGER.warn("Old Biome Generation Config format found for " + configName + ", replacing with new one.");
                 try {
                     FileUtils.write(configFile, GSON.toJson(defaults));
                 } catch (IOException e) {
-                    Citadel.LOGGER.error("Biome Generation Config: Could not write " + configFile, e);
+                    CaveLib.LOGGER.error("Biome Generation Config: Could not write " + configFile, e);
                 }
             } else {
                 return found;
             }
         } catch (Exception e) {
-            Citadel.LOGGER.error("Biome Generation Config: Could not load " + configFile, e);
+            CaveLib.LOGGER.error("Biome Generation Config: Could not load " + configFile, e);
         }
 
         return defaults;

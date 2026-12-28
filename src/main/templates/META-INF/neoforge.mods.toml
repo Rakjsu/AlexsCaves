@@ -19,6 +19,9 @@ logoBlur=false
 [[mixins]]
 config = "${mod_id}.mixins.json"
 
+[[mixins]]
+config = "${mod_id}_lib.mixins.json"
+
 [[dependencies.${mod_id}]]
     modId="neoforge"
     type="required"
@@ -31,13 +34,6 @@ config = "${mod_id}.mixins.json"
     type="required"
     versionRange="${minecraft_version_range}"
     ordering="NONE"
-    side="BOTH"
-
-[[dependencies.${mod_id}]]
-    modId="citadel"
-    type="required"
-    versionRange="${citadel_version_range}"
-    ordering="AFTER"
     side="BOTH"
 
 [modproperties.${mod_id}]

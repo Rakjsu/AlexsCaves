@@ -1,9 +1,9 @@
 package com.github.alexmodguy.alexscaves.mixin;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
-import com.github.alexthe666.citadel.server.entity.pathfinding.raycoms.MNode;
-import com.github.alexthe666.citadel.server.entity.pathfinding.raycoms.PathResult;
-import com.github.alexthe666.citadel.server.entity.pathfinding.raycoms.pathjobs.AbstractPathJob;
+import com.github.alexmodguy.alexscaves.lib.server.entity.pathfinding.raycoms.MNode;
+import com.github.alexmodguy.alexscaves.lib.server.entity.pathfinding.raycoms.PathResult;
+import com.github.alexmodguy.alexscaves.lib.server.entity.pathfinding.raycoms.pathjobs.AbstractPathJob;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.LivingEntity;

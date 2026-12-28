@@ -2,9 +2,9 @@ package com.github.alexmodguy.alexscaves.server.misc;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.level.biome.ACBiomeRegistry;
-import com.github.alexthe666.citadel.Citadel;
-import com.github.alexthe666.citadel.server.entity.CitadelEntityData;
-import com.github.alexthe666.citadel.server.message.PropertiesMessage;
+import com.github.alexmodguy.alexscaves.lib.CaveLib;
+import com.github.alexmodguy.alexscaves.lib.server.entity.LibEntityData;
+import com.github.alexmodguy.alexscaves.lib.server.message.PropertiesMessage;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceKey;
@@ -35,20 +35,20 @@ public class CaveBookProgress {
     }
 
     public static CaveBookProgress getCaveBookProgress(Player player) {
-        CompoundTag tag = CitadelEntityData.getOrCreateCitadelTag(player);
+        CompoundTag tag = LibEntityData.getOrCreateLibTag(player);
         CompoundTag tag1 = tag.contains(PLAYER_CAVE_BOOK_PROGRESS_TAG) ? tag.getCompound(PLAYER_CAVE_BOOK_PROGRESS_TAG) : new CompoundTag();
         return new CaveBookProgress(tag1);
     }
 
     public static void saveCaveBookProgress(CaveBookProgress caveBookProgress, Player player) {
         CompoundTag savedTag = caveBookProgress.save();
-        CompoundTag tag = CitadelEntityData.getOrCreateCitadelTag(player);
+        CompoundTag tag = LibEntityData.getOrCreateLibTag(player);
         tag.put(PLAYER_CAVE_BOOK_PROGRESS_TAG, savedTag);
-        CitadelEntityData.setCitadelTag(player, tag);
+        LibEntityData.setLibTag(player, tag);
         if (!player.level().isClientSide) {
-            PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new PropertiesMessage("CitadelTagUpdate", tag, player.getId()));
+            PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new PropertiesMessage("LibTagUpdate", tag, player.getId()));
         } else {
-            PacketDistributor.sendToServer(new PropertiesMessage("CitadelTagUpdate", tag, player.getId()));
+            PacketDistributor.sendToServer(new PropertiesMessage("LibTagUpdate", tag, player.getId()));
         }
     }
 

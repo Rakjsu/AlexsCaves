@@ -3,7 +3,6 @@ package com.github.alexmodguy.alexscaves.mixin;
 import com.github.alexmodguy.alexscaves.server.entity.util.FallingBlockEntityAccessor;
 import com.github.alexmodguy.alexscaves.server.entity.util.MagnetUtil;
 import com.github.alexmodguy.alexscaves.server.entity.util.MagneticEntityAccessor;
-import com.github.alexthe666.citadel.CitadelConstants;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -31,7 +30,7 @@ public abstract class FallingBlockEntityMixin extends Entity implements FallingB
         super(entityType, level);
     }
 
-    @Inject(at = @At("TAIL"), remap = CitadelConstants.REMAPREFS, method = "Lnet/minecraft/world/entity/item/FallingBlockEntity;defineSynchedData(Lnet/minecraft/network/syncher/SynchedEntityData$Builder;)V")
+    @Inject(at = @At("TAIL"), method = "Lnet/minecraft/world/entity/item/FallingBlockEntity;defineSynchedData(Lnet/minecraft/network/syncher/SynchedEntityData$Builder;)V")
     private void citadel_registerData(SynchedEntityData.Builder builder, CallbackInfo ci) {
         builder.define(FALL_BLOCK_TIME, 0);
         // Magnetic data is now handled via NeoForge Attachment API in EntityMixin

@@ -3,7 +3,7 @@ plugins {
     id 'eclipse'
     id 'idea'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.42-beta'
+    id 'net.neoforged.moddev' version '2.0.147'
 }
 
 version = project.mod_version
@@ -19,6 +19,13 @@ repositories {
         }
     }
     maven {
+        url "https://maven.blamejared.com/"
+        content {
+            includeGroup "mezz.jei"
+            includeGroup "net.mezzdev.config"
+        }
+    }
+    maven {
         name = "ModMaven"
         url = "https://modmaven.dev"
     }
@@ -28,15 +35,10 @@ base {
     archivesName = 'alexscaves-resurfaced'
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 neoForge {
     version = project.neo_version
-
-    parchment {
-        mappingsVersion = project.parchment_mappings_version
-        minecraftVersion = project.parchment_minecraft_version
-    }
 
     runs {
         client {
@@ -67,11 +69,7 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 dependencies {
     // JEI for recipe viewing
-    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
-    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
-    runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
-    // Citadel dependency - local jar from sibling project
-    implementation files('../Citadel/build/libs/citadel-1.21.1-2.7.1.jar')
+    compileOnly "mezz.jei:jei-${jei_mc_version}:${jei_version}"
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
@@ -81,7 +79,6 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             neo_version            : neo_version,
             neo_version_range      : neo_version_range,
             loader_version_range   : loader_version_range,
-            citadel_version_range  : citadel_version_range,
             mod_id                 : mod_id,
             mod_name               : mod_name,
             mod_license            : mod_license,
@@ -100,6 +97,7 @@ neoForge.ideSyncTask generateModMetadata
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xmaxerrs', '20000', '-Xmaxwarns', '1']
 }
 
 idea {
@@ -138,4 +136,18 @@ publishing {
 // the license has to travel with the jar
 jar {
     from(['COPYING', 'COPYING.LESSER']) { into 'META-INF' }
+}
+
+// porte: -PsoLib compila só a biblioteca interna
+if (project.hasProperty('soLib')) {
+    sourceSets.main.java.include 'com/github/alexmodguy/alexscaves/lib/**'
+}
+
+// porte: grava o caminho de classes para compilar direto com o javac
+tasks.register('gravaCaminho') {
+    dependsOn 'createMinecraftArtifacts'
+    def cp = sourceSets.main.compileClasspath
+    def saida = layout.buildDirectory.file('caminho.txt')
+    inputs.files(cp)
+    doLast { saida.get().asFile.text = cp.files.collect { it.absolutePath }.join(';') }
 }
