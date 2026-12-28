@@ -2,71 +2,59 @@
   "type": "minecraft:block",
   "pools": [
     {
-      "rolls": 1,
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "alexscaves:moth_ball",
-          "functions": [
+          "modifier": [
             {
-              "function": "minecraft:set_count",
-              "count": 2.0,
-              "add": false,
-              "conditions": [
-                {
-                  "condition": "minecraft:block_state_property",
-                  "block": "alexscaves:moth_ball",
-                  "properties": {
-                    "balls": "2"
-                  }
+              "type": "minecraft:set_count",
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "alexscaves:moth_ball",
+                "state": {
+                  "balls": "2"
                 }
-              ]
+              },
+              "count": 2
             },
             {
-              "function": "minecraft:set_count",
-              "count": 3.0,
-              "add": false,
-              "conditions": [
-                {
-                  "condition": "minecraft:block_state_property",
-                  "block": "alexscaves:moth_ball",
-                  "properties": {
-                    "balls": "3"
-                  }
+              "type": "minecraft:set_count",
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "alexscaves:moth_ball",
+                "state": {
+                  "balls": "3"
                 }
-              ]
+              },
+              "count": 3
             },
             {
-              "function": "minecraft:set_count",
-              "count": 4.0,
-              "add": false,
-              "conditions": [
-                {
-                  "condition": "minecraft:block_state_property",
-                  "block": "alexscaves:moth_ball",
-                  "properties": {
-                    "balls": "4"
-                  }
+              "type": "minecraft:set_count",
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "alexscaves:moth_ball",
+                "state": {
+                  "balls": "4"
                 }
-              ]
+              },
+              "count": 4
             },
             {
-              "function": "minecraft:set_count",
-              "count": 5.0,
-              "add": false,
-              "conditions": [
-                {
-                  "condition": "minecraft:block_state_property",
-                  "block": "alexscaves:moth_ball",
-                  "properties": {
-                    "balls": "5"
-                  }
+              "type": "minecraft:set_count",
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "alexscaves:moth_ball",
+                "state": {
+                  "balls": "5"
                 }
-              ]
+              },
+              "count": 5
             }
-          ]
+          ],
+          "name": "alexscaves:moth_ball"
         }
-      ]
+      ],
+      "rolls": 1
     }
   ]
 }

@@ -17,9 +17,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:magic_conch"
-            ]
+            "items": "alexscaves:magic_conch"
           }
         ]
       }
@@ -29,9 +27,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:gazing_pearl"
-            ]
+            "items": "alexscaves:gazing_pearl"
           }
         ]
       }
@@ -41,9 +37,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:sea_staff"
-            ]
+            "items": "alexscaves:sea_staff"
           }
         ]
       }
@@ -53,9 +47,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:ortholance"
-            ]
+            "items": "alexscaves:ortholance"
           }
         ]
       }

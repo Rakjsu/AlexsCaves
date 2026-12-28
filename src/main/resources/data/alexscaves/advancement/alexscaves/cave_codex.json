@@ -22,9 +22,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:cave_codex"
-            ]
+            "items": "alexscaves:cave_codex"
           }
         ]
       }

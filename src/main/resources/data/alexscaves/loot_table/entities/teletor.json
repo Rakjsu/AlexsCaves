@@ -1,82 +1,89 @@
 {
+  "type": "minecraft:generic",
   "pools": [
     {
-      "name": "teletor_neodymium_drops",
-      "rolls": 1,
       "entries": [
         {
-          "type": "item",
-          "name": "alexscaves:raw_azure_neodymium",
-          "weight": 1,
-          "functions": [
+          "type": "minecraft:item",
+          "modifier": [
             {
-              "function": "set_count",
+              "type": "minecraft:set_count",
               "count": {
                 "min": 1,
-                "max": 2
+                "max": 2,
+                "type": "minecraft:uniform"
               }
             },
             {
-              "function": "minecraft:enchanted_count_increase",
+              "type": "minecraft:enchanted_count_increase",
               "enchantment": "minecraft:looting",
               "count": {
                 "min": 0,
-                "max": 1
+                "max": 1,
+                "type": "minecraft:uniform"
               }
             }
-          ]
+          ],
+          "name": "alexscaves:raw_azure_neodymium",
+          "weight": 1
         },
         {
-          "type": "item",
-          "name": "alexscaves:raw_scarlet_neodymium",
-          "weight": 1,
-          "functions": [
+          "type": "minecraft:item",
+          "modifier": [
             {
-              "function": "set_count",
+              "type": "minecraft:set_count",
               "count": {
                 "min": 1,
-                "max": 2
+                "max": 2,
+                "type": "minecraft:uniform"
               }
             },
             {
-              "function": "minecraft:enchanted_count_increase",
+              "type": "minecraft:enchanted_count_increase",
               "enchantment": "minecraft:looting",
               "count": {
                 "min": 0,
-                "max": 1
+                "max": 1,
+                "type": "minecraft:uniform"
               }
             }
-          ]
+          ],
+          "name": "alexscaves:raw_scarlet_neodymium",
+          "weight": 1
         }
-      ]
+      ],
+      "rolls": 1,
+      "name": "teletor_neodymium_drops"
     },
     {
-      "name": "teletor_core",
-      "rolls": 1,
       "entries": [
         {
-          "type": "item",
-          "name": "alexscaves:telecore",
-          "weight": 1,
-          "functions": [
+          "type": "minecraft:item",
+          "modifier": [
             {
-              "function": "set_count",
+              "type": "minecraft:set_count",
               "count": {
                 "min": 0,
-                "max": 1
+                "max": 1,
+                "type": "minecraft:uniform"
               }
             },
             {
-              "function": "minecraft:enchanted_count_increase",
+              "type": "minecraft:enchanted_count_increase",
               "enchantment": "minecraft:looting",
               "count": {
                 "min": 0,
-                "max": 1
+                "max": 1,
+                "type": "minecraft:uniform"
               }
             }
-          ]
+          ],
+          "name": "alexscaves:telecore",
+          "weight": 1
         }
-      ]
+      ],
+      "rolls": 1,
+      "name": "teletor_core"
     }
   ]
 }

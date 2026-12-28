@@ -17,9 +17,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:primitive_club"
-            ]
+            "items": "alexscaves:primitive_club"
           }
         ]
       }

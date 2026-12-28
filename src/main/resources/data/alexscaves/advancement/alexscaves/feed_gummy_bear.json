@@ -1,9 +1,9 @@
 {
   "display": {
     "icon": {
-      "id": "citadel:icon_item",
+      "id": "minecraft:paper",
       "components": {
-        "citadel:icon_location": "alexscaves:textures/misc/advancement/icon/feed_gummy_bear.png"
+        "minecraft:item_model": "alexscaves:advancement/feed_gummy_bear"
       }
     },
     "title": {
@@ -19,12 +19,14 @@
       "trigger": "minecraft:player_interacted_with_entity",
       "conditions": {
         "item": {
-          "items": [
-            "minecraft:potion"
-          ]
+          "items": "minecraft:potion"
         },
         "entity": {
-          "type": "alexscaves:gummy_bear"
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "alexscaves:gummy_bear"
+          }
         }
       }
     }

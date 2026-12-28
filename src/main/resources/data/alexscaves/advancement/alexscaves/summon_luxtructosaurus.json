@@ -1,9 +1,9 @@
 {
   "display": {
     "icon": {
-      "id": "citadel:icon_item",
+      "id": "minecraft:paper",
       "components": {
-        "citadel:icon_location": "alexscaves:textures/misc/advancement/icon/summon_luxtructosaurus.png"
+        "minecraft:item_model": "alexscaves:advancement/summon_luxtructosaurus"
       }
     },
     "title": {

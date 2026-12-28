@@ -18,9 +18,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:azure_magnet"
-            ]
+            "items": "alexscaves:azure_magnet"
           }
         ]
       }
@@ -30,9 +28,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:scarlet_magnet"
-            ]
+            "items": "alexscaves:scarlet_magnet"
           }
         ]
       }

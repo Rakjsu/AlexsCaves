@@ -1,9 +1,9 @@
 {
   "display": {
     "icon": {
-      "id": "citadel:icon_item",
+      "id": "minecraft:paper",
       "components": {
-        "citadel:icon_location": "alexscaves:textures/misc/advancement/icon/deep_one_1.png"
+        "minecraft:item_model": "alexscaves:advancement/deep_one_1"
       }
     },
     "title": {

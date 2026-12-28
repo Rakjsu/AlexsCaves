@@ -17,9 +17,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:confection_oven"
-            ]
+            "items": "alexscaves:confection_oven"
           }
         ]
       }

@@ -17,9 +17,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:moth_ball"
-            ]
+            "items": "alexscaves:moth_ball"
           }
         ]
       }

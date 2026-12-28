@@ -18,9 +18,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:nuclear_bomb"
-            ]
+            "items": "alexscaves:nuclear_bomb"
           }
         ]
       }

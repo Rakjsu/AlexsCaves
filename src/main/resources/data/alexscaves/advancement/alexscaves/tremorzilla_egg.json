@@ -18,9 +18,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:tremorzilla_egg"
-            ]
+            "items": "alexscaves:tremorzilla_egg"
           }
         ]
       }

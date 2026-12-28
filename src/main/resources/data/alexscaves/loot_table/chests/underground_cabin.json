@@ -1,180 +1,167 @@
 {
+  "type": "minecraft:generic",
   "pools": [
     {
-      "name": "underground_cabin",
-      "rolls": {
-        "min": 0,
-        "max": 1
-      },
       "entries": [
         {
-          "type": "item",
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "min": 2,
+              "max": 9,
+              "type": "minecraft:uniform"
+            }
+          },
           "name": "minecraft:paper",
-          "weight": 180,
-          "functions": [
-            {
-              "function": "set_count",
-              "count": {
-                "min": 2,
-                "max": 9
-              }
-            }
-          ]
+          "weight": 180
         },
         {
-          "type": "item",
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "min": 1,
+              "max": 3,
+              "type": "minecraft:uniform"
+            }
+          },
           "name": "minecraft:book",
-          "weight": 20,
-          "functions": [
-            {
-              "function": "set_count",
-              "count": {
-                "min": 1,
-                "max": 3
-              }
-            }
-          ]
+          "weight": 20
         },
         {
-          "type": "item",
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "min": 5,
+              "max": 12,
+              "type": "minecraft:uniform"
+            }
+          },
           "name": "minecraft:torch",
-          "weight": 15,
-          "functions": [
-            {
-              "function": "set_count",
-              "count": {
-                "min": 5,
-                "max": 12
-              }
-            }
-          ]
+          "weight": 15
         },
         {
-          "type": "item",
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "min": 1,
+              "max": 3,
+              "type": "minecraft:uniform"
+            }
+          },
           "name": "minecraft:copper_ingot",
-          "weight": 10,
-          "functions": [
-            {
-              "function": "set_count",
-              "count": {
-                "min": 1,
-                "max": 3
-              }
-            }
-          ]
+          "weight": 10
         },
         {
-          "type": "item",
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "min": 1,
+              "max": 3,
+              "type": "minecraft:uniform"
+            }
+          },
           "name": "minecraft:raw_iron",
-          "weight": 10,
-          "functions": [
-            {
-              "function": "set_count",
-              "count": {
-                "min": 1,
-                "max": 3
-              }
-            }
-          ]
+          "weight": 10
         },
         {
-          "type": "item",
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "min": 1,
+              "max": 2,
+              "type": "minecraft:uniform"
+            }
+          },
           "name": "minecraft:iron_ingot",
-          "weight": 8,
-          "functions": [
-            {
-              "function": "set_count",
-              "count": {
-                "min": 1,
-                "max": 2
-              }
-            }
-          ]
+          "weight": 8
         },
         {
-          "type": "item",
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "min": 1,
+              "max": 2,
+              "type": "minecraft:uniform"
+            }
+          },
           "name": "minecraft:glow_berries",
-          "weight": 8,
-          "functions": [
-            {
-              "function": "set_count",
-              "count": {
-                "min": 1,
-                "max": 2
-              }
-            }
-          ]
+          "weight": 8
         },
         {
-          "type": "item",
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "min": 4,
+              "max": 8,
+              "type": "minecraft:uniform"
+            }
+          },
           "name": "minecraft:cobblestone",
-          "weight": 12,
-          "functions": [
-            {
-              "function": "set_count",
-              "count": {
-                "min": 4,
-                "max": 8
-              }
-            }
-          ]
+          "weight": 12
         },
         {
-          "type": "item",
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "min": 3,
+              "max": 6,
+              "type": "minecraft:uniform"
+            }
+          },
           "name": "minecraft:coal",
-          "weight": 45,
-          "functions": [
-            {
-              "function": "set_count",
-              "count": {
-                "min": 3,
-                "max": 6
-              }
-            }
-          ]
+          "weight": 45
         },
         {
-          "type": "item",
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 10,
+            "options": "#minecraft:on_random_loot"
+          },
           "name": "minecraft:iron_pickaxe",
-          "weight": 2,
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 10,
-              "treasure": true
-            }
-          ]
+          "weight": 2
         },
         {
-          "type": "item",
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 8,
+            "options": "#minecraft:on_random_loot"
+          },
           "name": "minecraft:stone_pickaxe",
-          "weight": 3,
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 8,
-              "treasure": true
-            }
-          ]
+          "weight": 3
         },
         {
-          "type": "item",
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 10,
+            "options": "#minecraft:on_random_loot"
+          },
           "name": "minecraft:iron_helmet",
-          "weight": 2,
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 10,
-              "treasure": true
-            }
-          ]
+          "weight": 2
         },
         {
-          "type": "item",
+          "type": "minecraft:item",
           "name": "minecraft:diamond",
           "weight": 2
         }
-      ]
+      ],
+      "rolls": {
+        "min": 0,
+        "max": 1,
+        "type": "minecraft:uniform"
+      },
+      "name": "underground_cabin"
     }
   ]
 }

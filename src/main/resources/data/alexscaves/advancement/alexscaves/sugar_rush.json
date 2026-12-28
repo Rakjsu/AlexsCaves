@@ -1,9 +1,9 @@
 {
   "display": {
     "icon": {
-      "id": "citadel:effect_item",
+      "id": "minecraft:paper",
       "components": {
-        "citadel:display_effect": "alexscaves:sugar_rush"
+        "minecraft:item_model": "alexscaves:advancement/sugar_rush"
       }
     },
     "title": {

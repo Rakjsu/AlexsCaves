@@ -2,68 +2,54 @@
   "type": "minecraft:block",
   "pools": [
     {
-      "bonus_rolls": 0.0,
-      "conditions": [
-        {
-          "condition": "minecraft:match_tool",
-          "predicate": {
-            "items": [
-              "minecraft:shears"
-            ]
-          }
+      "condition": {
+        "type": "minecraft:match_tool",
+        "predicate": {
+          "items": "minecraft:shears"
         }
-      ],
+      },
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "alexscaves:sprinkles",
-          "functions": [
+          "modifier": [
             {
-              "function": "minecraft:set_count",
-              "count": 2.0,
-              "add": false,
-              "conditions": [
-                {
-                  "condition": "minecraft:block_state_property",
-                  "block": "alexscaves:sprinkles",
-                  "properties": {
-                    "amount": "2"
-                  }
+              "type": "minecraft:set_count",
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "alexscaves:sprinkles",
+                "state": {
+                  "amount": "2"
                 }
-              ]
+              },
+              "count": 2
             },
             {
-              "function": "minecraft:set_count",
-              "count": 3.0,
-              "add": false,
-              "conditions": [
-                {
-                  "condition": "minecraft:block_state_property",
-                  "block": "alexscaves:sprinkles",
-                  "properties": {
-                    "amount": "3"
-                  }
+              "type": "minecraft:set_count",
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "alexscaves:sprinkles",
+                "state": {
+                  "amount": "3"
                 }
-              ]
+              },
+              "count": 3
             },
             {
-              "function": "minecraft:set_count",
-              "count": 4.0,
-              "add": false,
-              "conditions": [
-                {
-                  "condition": "minecraft:block_state_property",
-                  "block": "alexscaves:sprinkles",
-                  "properties": {
-                    "amount": "4"
-                  }
+              "type": "minecraft:set_count",
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "alexscaves:sprinkles",
+                "state": {
+                  "amount": "4"
                 }
-              ]
+              },
+              "count": 4
             }
-          ]
+          ],
+          "name": "alexscaves:sprinkles"
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     }
   ]
 }

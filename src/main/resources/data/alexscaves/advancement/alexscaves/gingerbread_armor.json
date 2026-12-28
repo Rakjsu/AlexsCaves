@@ -18,9 +18,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:gingerbread_helmet"
-            ]
+            "items": "alexscaves:gingerbread_helmet"
           }
         ]
       }
@@ -30,9 +28,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:gingerbread_chestplate"
-            ]
+            "items": "alexscaves:gingerbread_chestplate"
           }
         ]
       }
@@ -42,9 +38,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:gingerbread_leggings"
-            ]
+            "items": "alexscaves:gingerbread_leggings"
           }
         ]
       }
@@ -54,9 +48,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:gingerbread_boots"
-            ]
+            "items": "alexscaves:gingerbread_boots"
           }
         ]
       }

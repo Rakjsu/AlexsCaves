@@ -17,9 +17,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:primordial_helmet"
-            ]
+            "items": "alexscaves:primordial_helmet"
           }
         ]
       }
@@ -29,9 +27,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:primordial_tunic"
-            ]
+            "items": "alexscaves:primordial_tunic"
           }
         ]
       }
@@ -41,9 +37,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:primordial_pants"
-            ]
+            "items": "alexscaves:primordial_pants"
           }
         ]
       }

@@ -1,14 +1,14 @@
 {
-    "type": "minecraft:block",
-    "pools": [
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "entries": [
         {
-            "rolls": 1,
-            "entries": [
-                {
-                    "type": "minecraft:item",
-                    "name": "alexscaves:radon_lamp_black"
-                }
-            ]
+          "type": "minecraft:item",
+          "name": "alexscaves:radon_lamp_black"
         }
-    ]
+      ],
+      "rolls": 1
+    }
+  ]
 }

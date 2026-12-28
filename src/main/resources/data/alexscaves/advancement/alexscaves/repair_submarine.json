@@ -16,12 +16,14 @@
       "trigger": "minecraft:player_interacted_with_entity",
       "conditions": {
         "item": {
-          "items": [
-            "minecraft:copper_ingot"
-          ]
+          "items": "minecraft:copper_ingot"
         },
         "entity": {
-          "type": "alexscaves:submarine"
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "alexscaves:submarine"
+          }
         }
       }
     }

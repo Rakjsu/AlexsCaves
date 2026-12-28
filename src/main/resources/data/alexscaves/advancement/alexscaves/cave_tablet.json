@@ -22,9 +22,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:cave_tablet"
-            ]
+            "items": "alexscaves:cave_tablet"
           }
         ]
       }

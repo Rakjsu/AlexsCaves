@@ -17,9 +17,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:tree_star"
-            ]
+            "items": "alexscaves:tree_star"
           }
         ]
       }

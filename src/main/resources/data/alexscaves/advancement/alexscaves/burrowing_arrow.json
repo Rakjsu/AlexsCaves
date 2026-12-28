@@ -17,9 +17,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:burrowing_arrow"
-            ]
+            "items": "alexscaves:burrowing_arrow"
           }
         ]
       }

@@ -17,9 +17,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:radon_bottle"
-            ]
+            "items": "alexscaves:radon_bottle"
           }
         ]
       }

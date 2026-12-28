@@ -1,9 +1,9 @@
 {
   "display": {
     "icon": {
-      "id": "citadel:icon_item",
+      "id": "minecraft:paper",
       "components": {
-        "citadel:icon_location": "alexscaves:textures/misc/advancement/icon/tremorzilla_beam.png"
+        "minecraft:item_model": "alexscaves:advancement/tremorzilla_beam"
       }
     },
     "title": {

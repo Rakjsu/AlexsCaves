@@ -17,9 +17,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:diving_helmet"
-            ]
+            "items": "alexscaves:diving_helmet"
           }
         ]
       }
@@ -29,9 +27,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:diving_chestplate"
-            ]
+            "items": "alexscaves:diving_chestplate"
           }
         ]
       }
@@ -41,9 +37,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:diving_leggings"
-            ]
+            "items": "alexscaves:diving_leggings"
           }
         ]
       }
@@ -53,9 +47,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:diving_boots"
-            ]
+            "items": "alexscaves:diving_boots"
           }
         ]
       }

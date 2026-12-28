@@ -17,9 +17,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:polymer_plate"
-            ]
+            "items": "alexscaves:polymer_plate"
           }
         ]
       }

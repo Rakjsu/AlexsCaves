@@ -18,9 +18,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:ominous_catalyst"
-            ]
+            "items": "alexscaves:ominous_catalyst"
           }
         ]
       }

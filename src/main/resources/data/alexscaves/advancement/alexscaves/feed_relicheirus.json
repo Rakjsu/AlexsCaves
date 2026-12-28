@@ -16,12 +16,14 @@
       "trigger": "minecraft:player_interacted_with_entity",
       "conditions": {
         "item": {
-          "items": [
-            "alexscaves:primordial_soup"
-          ]
+          "items": "alexscaves:primordial_soup"
         },
         "entity": {
-          "type": "alexscaves:relicheirus"
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "alexscaves:relicheirus"
+          }
         }
       }
     }

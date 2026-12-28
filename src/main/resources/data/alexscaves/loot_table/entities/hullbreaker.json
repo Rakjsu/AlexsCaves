@@ -1,88 +1,84 @@
 {
+  "type": "minecraft:generic",
   "pools": [
     {
-      "name": "hullbreaker_swallowed_engine",
-      "rolls": 1,
       "entries": [
         {
-          "type": "item",
+          "type": "minecraft:item",
           "name": "alexscaves:enigmatic_engine",
-          "weight": 1,
-          "functions": []
+          "weight": 1
         }
-      ]
+      ],
+      "rolls": 1,
+      "name": "hullbreaker_swallowed_engine"
     },
     {
-      "name": "hullbreaker_embryo",
-      "rolls": 1,
       "entries": [
         {
-          "type": "item",
+          "type": "minecraft:item",
           "name": "alexscaves:immortal_embryo",
-          "weight": 1,
-          "functions": []
+          "weight": 1
         }
-      ]
+      ],
+      "rolls": 1,
+      "name": "hullbreaker_embryo"
     },
     {
-      "name": "hullbreaker_sea_glass",
-      "rolls": 1,
       "entries": [
         {
-          "type": "item",
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "min": 2,
+              "max": 5,
+              "type": "minecraft:uniform"
+            }
+          },
           "name": "alexscaves:sea_glass_shards",
-          "weight": 1,
-          "functions": [
-            {
-              "function": "set_count",
-              "count": {
-                "min": 2,
-                "max": 5
-              }
-            }
-          ]
+          "weight": 1
         }
-      ]
+      ],
+      "rolls": 1,
+      "name": "hullbreaker_sea_glass"
     },
     {
-      "name": "hullbreaker_copper",
-      "rolls": 1,
       "entries": [
         {
-          "type": "item",
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "min": 2,
+              "max": 8,
+              "type": "minecraft:uniform"
+            }
+          },
           "name": "minecraft:copper_ingot",
-          "weight": 1,
-          "functions": [
-            {
-              "function": "set_count",
-              "count": {
-                "min": 2,
-                "max": 8
-              }
-            }
-          ]
+          "weight": 1
         }
-      ]
+      ],
+      "rolls": 1,
+      "name": "hullbreaker_copper"
     },
     {
-      "name": "hullbreaker_scrap",
-      "rolls": 1,
       "entries": [
         {
-          "type": "item",
-          "name": "alexscaves:scrap_metal",
-          "weight": 1,
-          "functions": [
-            {
-              "function": "set_count",
-              "count": {
-                "min": 2,
-                "max": 4
-              }
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "min": 2,
+              "max": 4,
+              "type": "minecraft:uniform"
             }
-          ]
+          },
+          "name": "alexscaves:scrap_metal",
+          "weight": 1
         }
-      ]
+      ],
+      "rolls": 1,
+      "name": "hullbreaker_scrap"
     }
   ]
 }

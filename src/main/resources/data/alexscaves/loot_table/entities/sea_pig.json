@@ -1,15 +1,15 @@
 {
+  "type": "minecraft:generic",
   "pools": [
     {
-      "name": "sea_pig",
-      "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",
           "name": "alexscaves:sea_pig"
         }
       ],
-      "rolls": 1.0
+      "rolls": 1,
+      "name": "sea_pig"
     }
   ]
 }

@@ -23,9 +23,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:jelly_bean"
-            ]
+            "items": "alexscaves:jelly_bean"
           }
         ]
       }

@@ -2,13 +2,13 @@
   "type": "minecraft:block",
   "pools": [
     {
-      "rolls": 1,
       "entries": [
         {
           "type": "minecraft:item",
           "name": "alexscaves:forsaken_idol"
         }
-      ]
+      ],
+      "rolls": 1
     }
   ]
 }

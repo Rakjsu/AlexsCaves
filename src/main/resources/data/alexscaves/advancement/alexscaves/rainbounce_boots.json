@@ -17,9 +17,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:rainbounce_boots"
-            ]
+            "items": "alexscaves:rainbounce_boots"
           }
         ]
       }

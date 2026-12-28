@@ -17,9 +17,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:hazmat_mask"
-            ]
+            "items": "alexscaves:hazmat_mask"
           }
         ]
       }
@@ -29,9 +27,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:hazmat_chestplate"
-            ]
+            "items": "alexscaves:hazmat_chestplate"
           }
         ]
       }
@@ -41,9 +37,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:hazmat_leggings"
-            ]
+            "items": "alexscaves:hazmat_leggings"
           }
         ]
       }
@@ -53,9 +47,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:hazmat_boots"
-            ]
+            "items": "alexscaves:hazmat_boots"
           }
         ]
       }

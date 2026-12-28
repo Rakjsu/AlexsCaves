@@ -17,9 +17,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:raw_azure_neodymium"
-            ]
+            "items": "alexscaves:raw_azure_neodymium"
           }
         ]
       }
@@ -29,9 +27,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:raw_scarlet_neodymium"
-            ]
+            "items": "alexscaves:raw_scarlet_neodymium"
           }
         ]
       }

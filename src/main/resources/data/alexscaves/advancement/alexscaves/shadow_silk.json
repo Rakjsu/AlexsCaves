@@ -17,9 +17,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:shadow_silk"
-            ]
+            "items": "alexscaves:shadow_silk"
           }
         ]
       }

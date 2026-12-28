@@ -1,9 +1,9 @@
 {
   "display": {
     "icon": {
-      "id": "citadel:icon_item",
+      "id": "minecraft:paper",
       "components": {
-        "citadel:icon_location": "alexscaves:textures/misc/advancement/icon/discover_underzealot.png"
+        "minecraft:item_model": "alexscaves:advancement/discover_underzealot"
       }
     },
     "title": {
@@ -19,7 +19,11 @@
       "trigger": "minecraft:player_killed_entity",
       "conditions": {
         "entity": {
-          "type": "alexscaves:underzealot"
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "alexscaves:underzealot"
+          }
         }
       }
     },
@@ -27,7 +31,11 @@
       "trigger": "minecraft:player_hurt_entity",
       "conditions": {
         "entity": {
-          "type": "alexscaves:underzealot"
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "alexscaves:underzealot"
+          }
         }
       }
     },
@@ -35,7 +43,11 @@
       "trigger": "minecraft:player_interacted_with_entity",
       "conditions": {
         "entity": {
-          "type": "alexscaves:underzealot"
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "alexscaves:underzealot"
+          }
         }
       }
     }

@@ -17,9 +17,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:totem_of_possession"
-            ]
+            "items": "alexscaves:totem_of_possession"
           }
         ]
       }

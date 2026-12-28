@@ -1,9 +1,9 @@
 {
   "display": {
     "icon": {
-      "id": "citadel:icon_item",
+      "id": "minecraft:paper",
       "components": {
-        "citadel:icon_location": "alexscaves:textures/misc/advancement/icon/primordial_caves.png"
+        "minecraft:item_model": "alexscaves:advancement/primordial_caves"
       }
     },
     "title": {
@@ -18,17 +18,15 @@
   "criteria": {
     "discover": {
       "conditions": {
-        "player": [
-          {
-            "condition": "minecraft:entity_properties",
-            "entity": "this",
-            "predicate": {
-              "location": {
-                "biomes": "alexscaves:primordial_caves"
-              }
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "alexscaves:primordial_caves"
             }
           }
-        ]
+        }
       },
       "trigger": "minecraft:location"
     }

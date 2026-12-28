@@ -1,60 +1,65 @@
 {
+  "type": "minecraft:generic",
   "pools": [
     {
-      "name": "corrodent_teeth",
-      "rolls": 1,
       "entries": [
         {
-          "type": "item",
-          "name": "alexscaves:corrodent_teeth",
-          "weight": 1,
-          "functions": [
+          "type": "minecraft:item",
+          "modifier": [
             {
-              "function": "set_count",
+              "type": "minecraft:set_count",
               "count": {
                 "min": 0,
-                "max": 1
+                "max": 1,
+                "type": "minecraft:uniform"
               }
             },
             {
-              "function": "minecraft:enchanted_count_increase",
+              "type": "minecraft:enchanted_count_increase",
               "enchantment": "minecraft:looting",
               "count": {
                 "min": 0,
-                "max": 1
+                "max": 1,
+                "type": "minecraft:uniform"
               }
             }
-          ]
+          ],
+          "name": "alexscaves:corrodent_teeth",
+          "weight": 1
         }
-      ]
+      ],
+      "rolls": 1,
+      "name": "corrodent_teeth"
     },
     {
-      "name": "corrodent_dirt",
-      "rolls": 1,
       "entries": [
         {
-          "type": "item",
-          "name": "minecraft:coarse_dirt",
-          "weight": 1,
-          "functions": [
+          "type": "minecraft:item",
+          "modifier": [
             {
-              "function": "set_count",
+              "type": "minecraft:set_count",
               "count": {
                 "min": 0,
-                "max": 2
+                "max": 2,
+                "type": "minecraft:uniform"
               }
             },
             {
-              "function": "minecraft:enchanted_count_increase",
+              "type": "minecraft:enchanted_count_increase",
               "enchantment": "minecraft:looting",
               "count": {
                 "min": 0,
-                "max": 1
+                "max": 1,
+                "type": "minecraft:uniform"
               }
             }
-          ]
+          ],
+          "name": "minecraft:coarse_dirt",
+          "weight": 1
         }
-      ]
+      ],
+      "rolls": 1,
+      "name": "corrodent_dirt"
     }
   ]
 }

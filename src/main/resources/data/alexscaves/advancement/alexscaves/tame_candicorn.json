@@ -1,9 +1,9 @@
 {
   "display": {
     "icon": {
-      "id": "citadel:icon_item",
+      "id": "minecraft:paper",
       "components": {
-        "citadel:icon_location": "alexscaves:textures/misc/advancement/icon/tame_candicorn.png"
+        "minecraft:item_model": "alexscaves:advancement/tame_candicorn"
       }
     },
     "title": {
@@ -20,7 +20,11 @@
       "trigger": "minecraft:tame_animal",
       "conditions": {
         "entity": {
-          "type": "alexscaves:candicorn"
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "alexscaves:candicorn"
+          }
         }
       }
     }

@@ -17,9 +17,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:magnetic_levitation_rail"
-            ]
+            "items": "alexscaves:magnetic_levitation_rail"
           }
         ]
       }

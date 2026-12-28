@@ -2,13 +2,13 @@
   "type": "minecraft:block",
   "pools": [
     {
-      "rolls": 1,
       "entries": [
         {
           "type": "minecraft:item",
           "name": "alexscaves:block_of_vanilla_frosting"
         }
-      ]
+      ],
+      "rolls": 1
     }
   ]
 }

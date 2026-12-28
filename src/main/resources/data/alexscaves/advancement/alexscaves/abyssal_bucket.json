@@ -17,9 +17,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:lanternfish_bucket"
-            ]
+            "items": "alexscaves:lanternfish_bucket"
           }
         ]
       }
@@ -29,9 +27,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:sea_pig_bucket"
-            ]
+            "items": "alexscaves:sea_pig_bucket"
           }
         ]
       }
@@ -41,9 +37,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:tripodfish_bucket"
-            ]
+            "items": "alexscaves:tripodfish_bucket"
           }
         ]
       }
@@ -53,9 +47,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:gossamer_worm_bucket"
-            ]
+            "items": "alexscaves:gossamer_worm_bucket"
           }
         ]
       }

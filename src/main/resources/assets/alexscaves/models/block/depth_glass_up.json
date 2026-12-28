@@ -1,6 +1,5 @@
 {
   "parent": "block/cube",
-  "render_type": "cutout_mipped",
   "textures": {
     "particle": "alexscaves:block/depth_glass_all",
     "down": "alexscaves:block/depth_glass_blank",
@@ -11,4 +10,3 @@
     "west": "alexscaves:block/depth_glass_up"
   }
 }
-

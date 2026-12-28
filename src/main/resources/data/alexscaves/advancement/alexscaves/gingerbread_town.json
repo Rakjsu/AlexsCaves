@@ -1,9 +1,9 @@
 {
   "display": {
     "icon": {
-      "id": "citadel:icon_item",
+      "id": "minecraft:paper",
       "components": {
-        "citadel:icon_location": "alexscaves:textures/misc/advancement/icon/gingerbread_town.png"
+        "minecraft:item_model": "alexscaves:advancement/gingerbread_town"
       }
     },
     "title": {
@@ -18,17 +18,15 @@
     "gingerbread_town": {
       "trigger": "minecraft:location",
       "conditions": {
-        "player": [
-          {
-            "condition": "minecraft:entity_properties",
-            "entity": "this",
-            "predicate": {
-              "location": {
-                "structures": "alexscaves:gingerbread_town"
-              }
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "alexscaves:gingerbread_town"
             }
           }
-        ]
+        }
       }
     }
   }

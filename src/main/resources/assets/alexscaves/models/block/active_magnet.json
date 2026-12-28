@@ -1,8 +1,7 @@
 {
-	"parent": "block/block",
-	"render_type": "cutout",
-	"ambientocclusion": false,
-	"textures": {
-		"particle": "block/iron_block"
-	}
+  "parent": "block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "block/iron_block"
+  }
 }

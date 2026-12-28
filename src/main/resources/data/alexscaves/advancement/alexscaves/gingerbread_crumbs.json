@@ -17,9 +17,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:gingerbread_crumbs"
-            ]
+            "items": "alexscaves:gingerbread_crumbs"
           }
         ]
       }

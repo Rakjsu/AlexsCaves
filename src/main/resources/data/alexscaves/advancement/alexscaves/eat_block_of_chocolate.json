@@ -16,9 +16,7 @@
       "trigger": "minecraft:consume_item",
       "conditions": {
         "item": {
-          "items": [
-            "alexscaves:block_of_chocolate"
-          ]
+          "items": "alexscaves:block_of_chocolate"
         }
       }
     }

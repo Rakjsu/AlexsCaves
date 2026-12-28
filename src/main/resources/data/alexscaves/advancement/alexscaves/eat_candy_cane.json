@@ -16,9 +16,7 @@
       "trigger": "minecraft:consume_item",
       "conditions": {
         "item": {
-          "items": [
-            "alexscaves:candy_cane"
-          ]
+          "items": "alexscaves:candy_cane"
         }
       }
     }

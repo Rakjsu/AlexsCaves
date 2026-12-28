@@ -1,9 +1,9 @@
 {
   "display": {
     "icon": {
-      "id": "citadel:effect_item",
+      "id": "minecraft:paper",
       "components": {
-        "citadel:display_effect": "alexscaves:deepsight"
+        "minecraft:item_model": "alexscaves:advancement/deepsight"
       }
     },
     "title": {

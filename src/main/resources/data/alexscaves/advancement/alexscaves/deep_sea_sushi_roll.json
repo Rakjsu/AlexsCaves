@@ -17,9 +17,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:deep_sea_sushi_roll"
-            ]
+            "items": "alexscaves:deep_sea_sushi_roll"
           }
         ]
       }

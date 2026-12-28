@@ -17,9 +17,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:dinosaur_nugget"
-            ]
+            "items": "alexscaves:dinosaur_nugget"
           }
         ]
       }

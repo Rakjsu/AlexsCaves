@@ -17,9 +17,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:hood_of_darkness"
-            ]
+            "items": "alexscaves:hood_of_darkness"
           }
         ]
       }
@@ -29,9 +27,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:cloak_of_darkness"
-            ]
+            "items": "alexscaves:cloak_of_darkness"
           }
         ]
       }

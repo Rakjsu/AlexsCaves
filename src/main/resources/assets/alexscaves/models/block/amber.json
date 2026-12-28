@@ -1,7 +1,9 @@
 {
   "parent": "minecraft:block/cube_all",
-  "render_type": "translucent",
   "textures": {
-    "all": "alexscaves:block/amber"
+    "all": {
+      "sprite": "alexscaves:block/amber",
+      "force_translucent": true
+    }
   }
 }

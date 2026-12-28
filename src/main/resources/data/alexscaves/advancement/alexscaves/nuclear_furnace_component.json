@@ -17,9 +17,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:nuclear_furnace_component"
-            ],
+            "items": "alexscaves:nuclear_furnace_component",
             "count": {
               "min": 8,
               "max": 64

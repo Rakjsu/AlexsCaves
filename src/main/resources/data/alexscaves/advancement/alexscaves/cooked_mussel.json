@@ -17,9 +17,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:cooked_mussel"
-            ]
+            "items": "alexscaves:cooked_mussel"
           }
         ]
       }

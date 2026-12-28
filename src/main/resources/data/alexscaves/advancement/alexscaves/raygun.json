@@ -23,9 +23,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "alexscaves:raygun"
-            ]
+            "items": "alexscaves:raygun"
           }
         ]
       }
