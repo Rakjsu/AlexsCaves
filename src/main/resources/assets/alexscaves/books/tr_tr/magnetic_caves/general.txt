@@ -7,6 +7,7 @@
 
 
 
+
     Kırmızı Neodimyum demir ve netherit ekipman gibi tüm metalik nesneleri çekerken, Mavi bunları iter.
     Bu biyomun nasıl ve neden büyük miktarlarda Neodimyum içerdiği hala bilinmemekle birlikte, yerel bölge üzerinde etkisi yok değildir - çok sayıda varlık bu yere adapte olmuş ve burayı ev olarak adlandırmıştır ve mağaralar, bu yerden mümkün olduğunca çok mineral çıkarmak amacıyla oluşturulmuş garip maden üsleriyle doludur.
     Manyetizmanın demir ve netherit ekipman üzerindeki etkileri nedeniyle, Manyetik Mağaraları manyetik olmayan zırh ve aletler kullanarak keşfetmek en iyisidir - ancak metal bot kullanmanın bazı olumlu yönleri de vardır.

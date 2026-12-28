@@ -11,7 +11,7 @@
 
 
     • 400.0 ♥
-    • 14.0 🗡
+    • 16.0 🗡
 
     O Quebra-Casco é um peixe colossal com mais de quinze blocos de comprimento. Sendo um predador adaptado para caçar exclusivamente em águas escuras, ele caça procurando qualquer entidade que esteja emitindo luz.
     Ele rapidamente faz uma presa usando seus dentes maciços para morder a presa ou sua cabeça como um aríete para esmagá-la. A maneira mais fácil de evitar os olhos errantes de um Quebra-Casco é parar de emitir luz e remover qualquer efeito ou entidade que esteja brilhando.

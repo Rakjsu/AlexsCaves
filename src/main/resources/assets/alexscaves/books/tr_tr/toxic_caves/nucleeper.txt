@@ -10,7 +10,7 @@
 
 
 
-    • 30.0 ♥
+    • 40.0 ♥
     • 100.0 🗡
 
      Nükleeper, mekanik ve atomik geliştirmelerle modifiye edilmiş bir creeper türüdür. Bu zavallı yaratık, tıpkı normal creeper ataları gibi sürekli bir ızdırap içinde görünüyor.

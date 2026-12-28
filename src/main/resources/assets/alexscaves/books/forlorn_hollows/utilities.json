@@ -93,6 +93,15 @@
       "x": 55,
       "y": 60,
       "scale": 1
+    },
+    {
+      "display_page": 12,
+      "type": "crafting_recipe",
+      "recipe_id": "alexscaves:dreadbow",
+      "sepia": true,
+      "x": 55,
+      "y": 118,
+      "scale": 1
     }
   ]
 }

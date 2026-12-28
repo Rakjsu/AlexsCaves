@@ -7,7 +7,7 @@
 
 
 
-    
+
     Deniz Domuzlarının ürettiği Deniz Karı, ölü mercanları hayata döndürmek için kullanılabilir. Ayrıca süngerler ve deniz canlıları da üretebilir.
     İpince Solucanlar tarafından bırakılan biyolüminesans, parlama iksiri haline getirilebilir. Ayrıca, bir kişinin deniz yüzeyine sadece saniyeler içinde ulaşmasını sağlayan bir cihaz olan §lŞamandıra§r üretilebilir.
 
@@ -19,7 +19,7 @@
 
 
 
-    
+
 
     Veya su altında bile ışık saçabilen §lBiyo
 §llüminesan §lMeşaleye§r dönüştürülebilir.
@@ -29,10 +29,10 @@
 
 
 
-    
 
-    
     Dipsiz Körfez'de olan herhangi bir Boğuk, §lDalış §lKıyafeti§r giyiyor olarak bulunabilir. Bunlar, Abisal Kalıntılardaki sandıklarda da görünebilir.
+
+
 
 
     Dalış Kaskı, suya girildiğinde kırk saniyelik suda nefes alma sağlar ve kaşiflerin Dipsiz Körfez'de kalabilecekleri süreyi büyük ölçüde uzatır. Göğüs plakası ek sertliğe sahiptir ve pantolon ekstra yüzme hızı sağlar. Çizmeler, Kir bloklarında daha hızlı yürümeyi sağlar.
@@ -40,13 +40,13 @@
     Tamamen yeni bir denizaltı oluşturmak için birden fazla bakır bloğu, Esrarengiz Motor ve birkaç Derin Cam bloğu gerekecektir. Esrarengiz Motoru bakır bloklarla kuşatın ve aracın önünü ayarlamak için altı Derin Cam kullan
 dığınızdan emin olun.
 
-    
-
-
-
 
 
    Abisal kalıntılar ayrıca Sualtı Bombasılar ile üretilebilen §lKanal§r bloklarına da sahiptir.
+
+
+
+
 
 
 
