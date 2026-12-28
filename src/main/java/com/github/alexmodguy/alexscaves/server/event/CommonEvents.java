@@ -25,6 +25,7 @@ import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
 import com.github.alexmodguy.alexscaves.server.potion.ACEffectRegistry;
 import com.github.alexmodguy.alexscaves.server.potion.DarknessIncarnateEffect;
+import com.github.alexmodguy.alexscaves.server.potion.IrradiatedEffect;
 import com.github.alexmodguy.alexscaves.server.potion.SugarRushEffect;
 import com.github.alexthe666.citadel.server.tick.ServerTickRateTracker;
 import com.google.common.collect.ImmutableSet;
@@ -351,7 +352,7 @@ public class CommonEvents {
             }
         }
         // other players only know about these effects through our own message
-        int visualType = event.getEffect().is(ACEffectRegistry.IRRADIATED) ? 0 : event.getEffect().is(ACEffectRegistry.MAGNETIZING) ? 2 : event.getEffect().is(ACEffectRegistry.STUNNED) ? 3 : -1;
+        int visualType = event.getEffect().is(ACEffectRegistry.IRRADIATED) ? 0 : event.getEffect().is(ACEffectRegistry.BUBBLED) ? 1 : event.getEffect().is(ACEffectRegistry.MAGNETIZING) ? 2 : event.getEffect().is(ACEffectRegistry.STUNNED) ? 3 : -1;
         if (visualType != -1 && !event.getEntity().level().isClientSide) {
             AlexsCaves.sendMSGToAll(new UpdateEffectVisualityEntityMessage(event.getEntity().getId(), event.getEntity().getId(), visualType, 0, true));
         }
@@ -365,6 +366,15 @@ public class CommonEvents {
         }
         if (event.getEffectInstance().getEffect().value() instanceof SugarRushEffect) {
             event.getEntity().level().playSound(null, event.getEntity().getX(), event.getEntity().getY(), event.getEntity().getZ(), ACSoundRegistry.SUGAR_RUSH_ENTER.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+        }
+        // the glow of effects from explosions, clouds and mobs was only sent by a few items
+        if (event.getEffectInstance().is(ACEffectRegistry.IRRADIATED) && !event.getEntity().level().isClientSide) {
+            MobEffectInstance added = event.getEffectInstance();
+            MobEffectInstance old = event.getOldEffectInstance();
+            // things that renew it every tick only need to be sent now and then
+            if (old == null || old.getAmplifier() < added.getAmplifier() || !old.isInfiniteDuration() && old.getDuration() + 20 < added.getDuration() || event.getEntity().tickCount % 20 == 0) {
+                AlexsCaves.sendMSGToAll(new UpdateEffectVisualityEntityMessage(event.getEntity().getId(), event.getEntity().getId(), added.getAmplifier() >= IrradiatedEffect.BLUE_LEVEL ? 4 : 0, added.getDuration()));
+            }
         }
         // In 1.21, isAddedToWorld() is removed - use isAlive() && level() != null
         if (event.getEntity() instanceof Player player && player.isAlive() && player.level() != null && event.getEffectInstance().getEffect().value() instanceof SugarRushEffect && AlexsCaves.COMMON_CONFIG.sugarRushSlowsTime.get()) {
