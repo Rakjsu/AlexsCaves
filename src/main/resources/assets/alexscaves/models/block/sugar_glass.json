@@ -1,7 +1,9 @@
 {
   "parent": "minecraft:block/cube_all",
-  "render_type": "translucent",
   "textures": {
-    "all": "alexscaves:block/sugar_glass"
+    "all": {
+      "sprite": "alexscaves:block/sugar_glass",
+      "force_translucent": true
+    }
   }
 }

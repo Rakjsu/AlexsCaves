@@ -1,7 +1,6 @@
 {
-	"parent": "minecraft:block/cross",
-	"render_type": "cutout",
-	"textures": {
-		"cross": "alexscaves:block/thornwood/thornwood_branch_top"
-	}
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "alexscaves:block/thornwood/thornwood_branch_top"
+  }
 }
