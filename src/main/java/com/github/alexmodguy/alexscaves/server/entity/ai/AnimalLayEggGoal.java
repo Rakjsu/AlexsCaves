@@ -44,6 +44,19 @@ public class AnimalLayEggGoal extends MoveToBlockGoal {
         layEggCounter = 0;
     }
 
+    public void stop() {
+        super.stop();
+        stopBuryingEggs();
+    }
+
+    /** Clients keep playing the animation until they are told that it is over. */
+    private void stopBuryingEggs() {
+        if (layEggCounter > 0) {
+            this.mob.level().broadcastEntityEvent(this.mob, (byte) 78);
+        }
+        layEggCounter = 0;
+    }
+
     public double acceptedDistance() {
         return Math.ceil(this.mob.getBbWidth()) + 0.5D;
     }
@@ -61,13 +74,13 @@ public class AnimalLayEggGoal extends MoveToBlockGoal {
                 level.gameEvent(GameEvent.BLOCK_PLACE, blockpos1, GameEvent.Context.of(this.mob, blockstate));
                 this.laysEggs.setHasEgg(false);
                 this.mob.setInLoveTime(600);
-                this.mob.level().broadcastEntityEvent(this.mob, (byte) 78);
+                stopBuryingEggs();
                 if (this.mob instanceof DinosaurEntity dinosaur && level.getBlockState(this.blockPos).is(BlockTags.DIRT)) {
                     level.setBlockAndUpdate(this.blockPos, dinosaur.createEggBeddingBlockState());
                 }
             }
         } else {
-            layEggCounter = 0;
+            stopBuryingEggs();
         }
 
     }

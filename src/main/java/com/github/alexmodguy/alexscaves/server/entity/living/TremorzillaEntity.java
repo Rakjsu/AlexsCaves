@@ -275,7 +275,8 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
                 this.yBodyRot = Mth.approachDegrees(this.yBodyRotO, lastYawBeforeWhip, 15);
             }
         } else if (this.getAnimation() != ANIMATION_RIGHT_TAIL && this.getAnimation() != ANIMATION_LEFT_TAIL) {
-            this.yBodyRot = Mth.approachDegrees(this.yBodyRotO, this.getYRot(), 4);
+            // babies turn at once like other small mobs and would walk sideways
+            this.yBodyRot = Mth.approachDegrees(this.yBodyRotO, this.getYRot(), this.isBaby() ? 30 : 4);
             this.yHeadRot = Mth.approachDegrees(this.yHeadRotO, this.yHeadRot, 2);
             lastYawBeforeWhip = this.yBodyRot;
         } else {
