@@ -175,7 +175,8 @@ public class MusselBlock extends Block implements SimpleWaterloggedBlock {
     }
 
 
-    public void playerDestroy(ServerLevel worldIn, ServerPlayer player, BlockPos pos, BlockState state, @Nullable BlockEntity te, ItemStack stack) {
+    @Override
+    public void playerDestroy(Level worldIn, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity te, ItemStack stack) {
         // one per hit; the loot table drops the whole cluster when the block is removed any other way
         super.playerDestroy(worldIn, player, pos, state.setValue(MUSSELS, 1), te, stack);
         this.removeOneMussel(worldIn, pos, state);

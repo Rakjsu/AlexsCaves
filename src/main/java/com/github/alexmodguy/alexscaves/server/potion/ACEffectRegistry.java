@@ -1,6 +1,9 @@
 package com.github.alexmodguy.alexscaves.server.potion;
 
 
+import net.minecraft.world.item.crafting.Ingredient;
+import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
+import net.neoforged.neoforge.common.brewing.BrewingRecipe;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
 import net.minecraft.core.Holder;
@@ -44,8 +47,19 @@ public class ACEffectRegistry {
     public static final DeferredHolder<Potion, Potion> LONG_SUGAR_RUSH_POTION = POTION_DEF_REG.register("long_sugar_rush", () -> new Potion("long_sugar_rush", new MobEffectInstance(SUGAR_RUSH, 3600)));
 
 
-    public static void setup() {
-        // Brewing recipes are data now: data/alexscaves/recipe/brewing
+    public static void registerBrewingRecipes(net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent event) {
+        var builder = event.getBuilder();
+        builder.addRecipe(new BrewingRecipe(DataComponentIngredient.of(false, createPotion(Potions.AWKWARD)), Ingredient.of(ACItemRegistry.FERROUSLIME_BALL.get()), createPotion(MAGNETIZING_POTION)));
+        builder.addMix(MAGNETIZING_POTION, Items.REDSTONE, LONG_MAGNETIZING_POTION);
+        builder.addRecipe(new BrewingRecipe(DataComponentIngredient.of(false, createPotion(Potions.AWKWARD)), Ingredient.of(ACItemRegistry.LANTERNFISH.get()), createPotion(DEEPSIGHT_POTION)));
+        builder.addMix(DEEPSIGHT_POTION, Items.REDSTONE, LONG_DEEPSIGHT_POTION);
+        builder.addRecipe(new BrewingRecipe(DataComponentIngredient.of(false, createPotion(Potions.AWKWARD)), Ingredient.of(ACItemRegistry.BIOLUMINESSCENCE.get()), createPotion(GLOWING_POTION)));
+        builder.addMix(GLOWING_POTION, Items.REDSTONE, LONG_GLOWING_POTION);
+        builder.addRecipe(new BrewingRecipe(DataComponentIngredient.of(false, createPotion(Potions.AWKWARD)), Ingredient.of(ACItemRegistry.CORRODENT_TEETH.get()), createPotion(HASTE_POTION)));
+        builder.addMix(HASTE_POTION, Items.REDSTONE, LONG_HASTE_POTION);
+        builder.addMix(HASTE_POTION, Items.GLOWSTONE_DUST, STRONG_HASTE_POTION);
+        builder.addRecipe(new BrewingRecipe(DataComponentIngredient.of(false, createPotion(Potions.STRONG_SWIFTNESS)), Ingredient.of(ACItemRegistry.SWEET_TOOTH.get()), createPotion(SUGAR_RUSH_POTION)));
+        builder.addMix(SUGAR_RUSH_POTION, Items.REDSTONE, LONG_SUGAR_RUSH_POTION);
     }
 
     public static ItemStack createPotion(Holder<Potion> potion) {

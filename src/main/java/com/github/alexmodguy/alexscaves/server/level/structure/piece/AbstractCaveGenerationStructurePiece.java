@@ -141,7 +141,8 @@ public abstract class AbstractCaveGenerationStructurePiece extends StructurePiec
         }
     }
 
-    public void addChildren(StructurePiece piece, StructurePiecesBuilder accessor, RandomSource random) {
+    @Override
+    public void addChildren(StructurePiece piece, net.minecraft.world.level.levelgen.structure.StructurePieceAccessor accessor, RandomSource random) {
 
     }
 }

@@ -109,6 +109,7 @@ public class AlexsCaves {
         modEventBus.addListener(this::registerTicketControllers);
         modEventBus.addListener(ACBlockEntityRegistry::registerCapabilities);
         NeoForge.EVENT_BUS.register(new CommonEvents());
+        NeoForge.EVENT_BUS.addListener(ACEffectRegistry::registerBrewingRecipes);
         CaveLib.init(modEventBus);
         ACBlockRegistry.DEF_REG.register(modEventBus);
         ACBlockEntityRegistry.DEF_REG.register(modEventBus);
@@ -189,7 +190,6 @@ public class AlexsCaves {
         event.enqueueWork(() -> {
             ACSurfaceRules.setup();
             ACPlayerCapes.setup();
-            ACEffectRegistry.setup();
             ACBlockRegistry.setup();
             ACItemRegistry.setup();
             // ACPotPatternRegistry.expandVanillaDefinitions(); // Pot patterns are now data-driven in 1.21

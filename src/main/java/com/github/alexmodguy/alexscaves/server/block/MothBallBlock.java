@@ -92,7 +92,8 @@ public class MothBallBlock extends Block implements SimpleWaterloggedBlock {
 
     }
 
-    public void playerDestroy(ServerLevel worldIn, ServerPlayer player, BlockPos pos, BlockState state, @Nullable BlockEntity te, ItemStack stack) {
+    @Override
+    public void playerDestroy(Level worldIn, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity te, ItemStack stack) {
         // one per hit; the loot table drops the whole pile when the block is removed any other way
         super.playerDestroy(worldIn, player, pos, state.setValue(BALLS, 1), te, stack);
         this.removeOneBall(worldIn, pos, state);
