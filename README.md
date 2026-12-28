@@ -2,7 +2,7 @@
 
 <div align="center">
 
-![Minecraft 26.3](https://img.shields.io/badge/Minecraft-26.3-5b8731?style=flat-square) ![NeoForge](https://img.shields.io/badge/NeoForge-26.3.0.119-d7742f?style=flat-square) ![Beta](https://img.shields.io/badge/status-beta-c43c3c?style=flat-square) ![License LGPL](https://img.shields.io/badge/license-LGPL-7c3cc4?style=flat-square)
+![Minecraft 26.3](https://img.shields.io/badge/Minecraft-26.3-5b8731?style=flat-square) ![NeoForge](https://img.shields.io/badge/NeoForge-26.3.0.119-d7742f?style=flat-square) ![Stable](https://img.shields.io/badge/status-stable-5b8731?style=flat-square) ![License LGPL](https://img.shields.io/badge/license-LGPL-7c3cc4?style=flat-square)
 
 **Six rare cave biomes, back on the surface for Minecraft 26.3.**
 
@@ -12,7 +12,7 @@
 > This is an **unofficial fork** of [Alex's Caves](https://github.com/AlexModGuy/AlexsCaves). It is not made or supported by the authors of the original mod. Please report problems of this version [here](https://github.com/Rakjsu/AlexsCaves/issues), never to them.
 
 > [!WARNING]
-> This is the **beta for Minecraft 26.3**. **Back up your world first.** The stable version is the one for [1.21.1](https://github.com/Rakjsu/AlexsCaves/tree/correcoes-1.21.1).
+> This is the version for **Minecraft 26.3**. **Back up your world first.** Playing on 1.21.1? Use [this one](https://github.com/Rakjsu/AlexsCaves/tree/correcoes-1.21.1).
 
 ## The caves
 
