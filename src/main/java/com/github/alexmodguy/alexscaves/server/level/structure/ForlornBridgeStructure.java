@@ -11,7 +11,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.NoiseBiomeResolver;
+import net.minecraft.world.level.biome.BiomeResolver;
 import net.minecraft.world.level.levelgen.*;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
@@ -52,12 +52,12 @@ public class ForlornBridgeStructure extends Structure {
         int j = context.chunkPos().getMinBlockZ();
         int k = context.chunkGenerator().getSeaLevel();
         BlockPos xzCoords = new BlockPos(i, ForlornCanyonStructure.BOWL_Y_CENTER, j);
-        int biomeUp = biomeContinuesInDirectionFor(context.noiseBiomeResolver(), Direction.UP, xzCoords, 32);
-        int biomeDown = biomeContinuesInDirectionFor(context.noiseBiomeResolver(), Direction.DOWN, xzCoords, 32);
+        int biomeUp = biomeContinuesInDirectionFor(context.biomeResolver(), Direction.UP, xzCoords, 32);
+        int biomeDown = biomeContinuesInDirectionFor(context.biomeResolver(), Direction.DOWN, xzCoords, 32);
         BlockPos center = xzCoords.below(biomeDown).above(worldgenrandom.nextInt(Math.max(biomeUp, 10)));
         Direction bridgeDirection = Util.getRandom(ACMath.HORIZONTAL_DIRECTIONS, worldgenrandom);
-        int biomeForwards = biomeContinuesInDirectionFor(context.noiseBiomeResolver(), bridgeDirection, center, 32 + worldgenrandom.nextInt(6) * 16);
-        int biomeBackwards = biomeContinuesInDirectionFor(context.noiseBiomeResolver(), bridgeDirection.getOpposite(), center, 32 + worldgenrandom.nextInt(6) * 16);
+        int biomeForwards = biomeContinuesInDirectionFor(context.biomeResolver(), bridgeDirection, center, 32 + worldgenrandom.nextInt(6) * 16);
+        int biomeBackwards = biomeContinuesInDirectionFor(context.biomeResolver(), bridgeDirection.getOpposite(), center, 32 + worldgenrandom.nextInt(6) * 16);
         int maxSections = (int) Math.ceil((biomeBackwards + biomeForwards) / BRIDGE_SECTION_LENGTH);
         for (int section = 0; section <= maxSections; section++) {
             BlockPos at = center.relative(bridgeDirection, section * BRIDGE_SECTION_LENGTH - BRIDGE_SECTION_LENGTH / 2 - biomeBackwards);
@@ -65,11 +65,11 @@ public class ForlornBridgeStructure extends Structure {
         }
     }
 
-    private static Holder<Biome> getBiomeHolder(NoiseBiomeResolver biomeResolver, BlockPos pos) {
+    private static Holder<Biome> getBiomeHolder(BiomeResolver biomeResolver, BlockPos pos) {
         return biomeResolver.getNoiseBiome(QuartPos.fromBlock(pos.getX()), QuartPos.fromBlock(pos.getY()), QuartPos.fromBlock(pos.getZ()));
     }
 
-    protected int biomeContinuesInDirectionFor(NoiseBiomeResolver biomeResolver, Direction direction, BlockPos start, int cutoff) {
+    protected int biomeContinuesInDirectionFor(BiomeResolver biomeResolver, Direction direction, BlockPos start, int cutoff) {
         int i = 0;
         while (i < cutoff) {
             BlockPos check = start.relative(direction, i);

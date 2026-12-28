@@ -107,12 +107,12 @@ public class CaveMapRenderHelper {
         if (arm == HumanoidArm.RIGHT) {
             boolean sleeve = player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE);
             if (!ClientHooks.renderSpecificFirstPersonArm(poseStack, collector, light, skin, sleeve, playerState, arm, renderer.getModel().rightArm)) {
-                renderer.submitRightHand(poseStack, collector, light, skin, sleeve);
+                renderer.renderRightHand(poseStack, collector, light, skin, sleeve);
             }
         } else {
             boolean sleeve = player.isModelPartShown(PlayerModelPart.LEFT_SLEEVE);
             if (!ClientHooks.renderSpecificFirstPersonArm(poseStack, collector, light, skin, sleeve, playerState, arm, renderer.getModel().leftArm)) {
-                renderer.submitLeftHand(poseStack, collector, light, skin, sleeve);
+                renderer.renderLeftHand(poseStack, collector, light, skin, sleeve);
             }
         }
     }

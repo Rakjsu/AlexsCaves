@@ -3,7 +3,7 @@ package com.github.alexmodguy.alexscaves.server.block;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ScheduledTickAccess;
-import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.SoundType;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.ACBlockEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.TeslaBulbBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -40,7 +40,7 @@ public class TeslaBulbBlock extends BaseEntityBlock implements SimpleWaterlogged
     public static final VoxelShape SHAPE_UP = Block.box(3, 1, 3, 11, 15, 11);
 
     public TeslaBulbBlock() {
-        super(Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.SNOW).strength(3.0F, 10.0F).sound(BlockSoundSets.GLASS).lightLevel((i) -> 15).emissiveRendering(state -> true));
+        super(Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.SNOW).strength(3.0F, 10.0F).sound(SoundType.GLASS).lightLevel((i) -> 15).emissiveRendering(state -> true));
         this.registerDefaultState(this.defaultBlockState().setValue(WATERLOGGED, Boolean.valueOf(false)).setValue(DOWN, Boolean.valueOf(false)));
     }
 
@@ -104,7 +104,7 @@ public class TeslaBulbBlock extends BaseEntityBlock implements SimpleWaterlogged
     }
 
     public FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> blockStateBuilder) {

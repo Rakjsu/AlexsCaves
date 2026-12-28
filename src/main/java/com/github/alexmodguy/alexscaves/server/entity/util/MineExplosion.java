@@ -240,7 +240,7 @@ public class MineExplosion {
                             lootcontext$builder.withParameter(LootContextParams.EXPLOSION_RADIUS, this.radius);
                         }
 
-                        blockstate.spawnAfterBreak(serverlevel, blockpos, ItemStack.EMPTY, flag1, this.source);
+                        blockstate.spawnAfterBreak(serverlevel, blockpos, ItemStack.EMPTY, flag1);
                         if (blockstate.canDropFromExplosion(level, blockpos, dummyExplosion)) {
                             blockstate.getDrops(lootcontext$builder).forEach((p_46074_) -> {
                                 addBlockDrops(objectarraylist, p_46074_, blockpos1);

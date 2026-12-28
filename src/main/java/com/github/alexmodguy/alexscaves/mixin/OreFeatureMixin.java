@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.mixin;
 
+import net.minecraft.world.level.levelgen.feature.BlockReplacement;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -66,25 +67,27 @@ public class OreFeatureMixin {
     }
 
     /**
-     * Wrap checkAirExposure to check structure protection before allowing ore placement.
+     * Wrap canPlaceOre to check structure protection before allowing ore placement.
      * It is the last check of each potential ore position, called with the actual BlockPos.
      */
     @WrapOperation(
         method = "doPlace",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/world/level/levelgen/feature/OreFeature;checkAirExposure(Ljava/util/function/Function;Lnet/minecraft/util/RandomSource;Lnet/minecraft/core/BlockPos$MutableBlockPos;)Z"
+            target = "Lnet/minecraft/world/level/levelgen/feature/OreFeature;canPlaceOre(Lnet/minecraft/world/level/block/state/BlockState;Ljava/util/function/Function;Lnet/minecraft/util/RandomSource;Lnet/minecraft/world/level/levelgen/feature/BlockReplacement;Lnet/minecraft/core/BlockPos$MutableBlockPos;)Z"
         )
     )
-    private boolean ac_wrapCheckAirExposure(
+    private boolean ac_wrapCanPlaceOre(
         OreFeature feature,
+        BlockState orePosState,
         Function<BlockPos, BlockState> adjacentStateAccessor,
         RandomSource random,
+        BlockReplacement targetState,
         BlockPos.MutableBlockPos orePos,
         Operation<Boolean> original
     ) {
         // First check if the original would allow placement
-        boolean canPlace = original.call(feature, adjacentStateAccessor, random, orePos);
+        boolean canPlace = original.call(feature, orePosState, adjacentStateAccessor, random, targetState, orePos);
         
         if (!canPlace) {
             return false;

@@ -3,9 +3,7 @@ package com.github.alexmodguy.alexscaves.client.render.misc;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.TextureContents;
-import net.minecraft.client.renderer.texture.TextureProvider2d;
-import net.minecraft.client.renderer.texture.TextureResources;
+import net.minecraft.client.renderer.texture.SimpleTexture;
 import net.minecraft.resources.Identifier;
 
 import java.util.HashMap;
@@ -52,10 +50,8 @@ public enum DefaultMapBackgrounds {
         if (TEXTURE_HASH_MAP.containsKey(id)) {
             return TEXTURE_HASH_MAP.get(id);
         } else {
-            MapBackgroundTexture simpleTexture = new MapBackgroundTexture();
-            Minecraft.getInstance().getTextureManager().registerProvider(resourceLocation, simpleTexture);
-            // loads it: registering no longer does
-            Minecraft.getInstance().getTextureManager().getTexture(resourceLocation);
+            MapBackgroundTexture simpleTexture = new MapBackgroundTexture(resourceLocation);
+            Minecraft.getInstance().getTextureManager().registerAndLoad(resourceLocation, simpleTexture);
             TEXTURE_HASH_MAP.put(id, simpleTexture);
             return simpleTexture;
         }
@@ -73,23 +69,27 @@ public enum DefaultMapBackgrounds {
         return nativeImage.getPixel(u % nativeImage.getWidth(), v % nativeImage.getHeight());
     }
 
-    public static class MapBackgroundTexture extends TextureProvider2d {
+    public static class MapBackgroundTexture extends SimpleTexture {
 
         private NativeImage nativeImage;
+
+        public MapBackgroundTexture(Identifier location) {
+            super(location);
+        }
 
         public NativeImage getNativeImage() {
             return nativeImage;
         }
 
         @Override
-        public TextureResources createTexture(TextureContents contents, Identifier identifier) {
+        protected void doLoad(NativeImage image) {
             if (nativeImage != null) {
                 nativeImage.close();
             }
             // the game closes its own image after this
-            nativeImage = new NativeImage(contents.image().getWidth(), contents.image().getHeight(), false);
-            nativeImage.copyFrom(contents.image());
-            return super.createTexture(contents, identifier);
+            nativeImage = new NativeImage(image.getWidth(), image.getHeight(), false);
+            nativeImage.copyFrom(image);
+            super.doLoad(image);
         }
     }
 

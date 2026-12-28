@@ -1,11 +1,10 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
-import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.resources.ResourceKey;
 import java.util.Optional;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.ScheduledTickAccess;
-import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import com.google.common.collect.Maps;
 import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
@@ -60,8 +59,8 @@ public class PewenBranchBlock extends Block implements SimpleWaterloggedBlock {
         this.registerDefaultState(this.stateDefinition.any().setValue(WATERLOGGED, Boolean.valueOf(false)).setValue(ROTATION, Integer.valueOf(0)).setValue(PINES, true));
     }
 
-    public Optional<ResourceKey<BlockSoundSet>> getSounds(BlockState state, LevelReader level, BlockPos pos, @Nullable Entity entity) {
-        return state.getValue(PINES) ? Optional.of(BlockSoundSets.GRASS) : super.getSounds(state, level, pos, entity);
+    public SoundType getSoundType(BlockState state, LevelReader level, BlockPos pos, @Nullable Entity entity) {
+        return state.getValue(PINES) ? SoundType.GRASS : super.getSoundType(state, level, pos, entity);
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter getter, BlockPos pos, CollisionContext context) {
@@ -141,7 +140,7 @@ public class PewenBranchBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     public FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

@@ -244,7 +244,7 @@ public class TephraExplosion {
                             lootcontext$builder.withParameter(LootContextParams.EXPLOSION_RADIUS, this.radius);
                         }
 
-                        blockstate.spawnAfterBreak(serverlevel, blockpos, ItemStack.EMPTY, flag1, this.source);
+                        blockstate.spawnAfterBreak(serverlevel, blockpos, ItemStack.EMPTY, flag1);
                         if (blockstate.is(ACTagRegistry.REGENERATES_AFTER_PRIMORDIAL_BOSS_FIGHT)) {
                             setToAir = false;
                         } else if (blockstate.canDropFromExplosion(level, blockpos, dummyExplosion)) {

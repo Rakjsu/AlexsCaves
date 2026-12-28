@@ -1,5 +1,9 @@
 package com.github.alexmodguy.alexscaves.server.block.blockentity;
 
+import net.minecraft.core.QuartPos;
+import com.github.alexmodguy.alexscaves.server.misc.ACDummyBiomeSource;
+import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import net.minecraft.world.level.levelgen.WorldGenerationContext;
 import org.joml.Vector3fc;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.attribute.EnvironmentAttributes;
@@ -268,8 +272,9 @@ public class ConversionCrucibleBlockEntity extends BlockEntity {
                 //should ideally be merged when we get it, for some reason isn't. Idk why
                 MaterialRule ruleSource = SurfaceRulesManager.mergeOverworldRules(settings.value().materialRule().value());
                 Holder<Biome> fixedBiome = biomeHolder.get();
-                BiomeResolver biomeRef = (biomeX, biomeY, biomeZ) -> fixedBiome;
-                MaterialRuleContext surfacerulesContext = new MaterialRuleContext(randomState.materialSystem(), randomState, volume, randomState.samplersWithContext(SamplerContext.builder().enableCaches().build()), biomeRef, null);
+                Function<BlockPos, Holder<Biome>> biomeRef = blockPos -> fixedBiome;
+                WorldGenerationContext worldGenerationContext = new WorldGenerationContext(new NoiseBasedChunkGenerator(new ACDummyBiomeSource(), settings), serverLevel);
+                MaterialRuleContext surfacerulesContext = new MaterialRuleContext(randomState.surfaceSystem(), randomState, volume, randomState.samplersWithContext(SamplerContext.builder().enableCaches().build()), biomeRef, worldGenerationContext, null);
                 RuleEvaluator rule = ruleSource.compile(surfacerulesContext);
                 int x = this.getBlockPos().getX();
                 int z = this.getBlockPos().getZ();
@@ -353,7 +358,7 @@ public class ConversionCrucibleBlockEntity extends BlockEntity {
             }
             MutableInt mutableint = new MutableInt(0);
             for(ChunkAccess chunkaccess1 : list) {
-                chunkaccess1.fillBiomes(makeResolver(mutableint, chunkaccess1, biomeConversionBox, width, biomeHolder.get()));
+                chunkaccess1.fillBiomesFromNoise(makeResolver(mutableint, chunkaccess1, biomeConversionBox, width, biomeHolder.get()));
                 chunkaccess1.markUnsaved();
             }
             serverLevel.getChunkSource().chunkMap.resendBiomesForChunks(list);
@@ -361,8 +366,11 @@ public class ConversionCrucibleBlockEntity extends BlockEntity {
     }
 
     private static BiomeResolver makeResolver(MutableInt biomeCounter, ChunkAccess chunkAccess, BoundingBox boundingBox, int width, Holder<Biome> biomeHolder) {
-        return (i, j, k) -> {
-            Holder<Biome> holder = chunkAccess.getBiome(i, j, k);
+        return (quartX, quartY, quartZ) -> {
+            int i = QuartPos.toBlock(quartX);
+            int j = QuartPos.toBlock(quartY);
+            int k = QuartPos.toBlock(quartZ);
+            Holder<Biome> holder = chunkAccess.getNoiseBiome(quartX, quartY, quartZ);
             if (boundingBox.isInside(i, j, k)) {
                 biomeCounter.increment();
                 return biomeHolder;
@@ -458,7 +466,7 @@ public class ConversionCrucibleBlockEntity extends BlockEntity {
 
     }
 
-    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         return this.saveWithoutMetadata(registries);
     }
 

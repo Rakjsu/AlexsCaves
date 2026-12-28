@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
+import com.github.alexmodguy.alexscaves.server.item.dispenser.ACItemDispenseBehaviors;
 import com.github.alexmodguy.alexscaves.server.misc.ACPotPatternRegistry;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
@@ -13,7 +14,6 @@ import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import com.github.alexmodguy.alexscaves.lib.server.block.LecternBooks;
 import net.minecraft.core.*;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.resources.ResourceKey;
@@ -323,12 +323,12 @@ public class ACItemRegistry {
     }
 
     private static void spawnEgg(String entityName, Supplier<? extends EntityType<? extends Mob>> type, int color1, int color2, ResourceKey<Biome> biomeTab) {
-        DeferredHolder<Item, Item> item = DEF_REG.registerItem("spawn_egg_" + entityName, p -> new SpawnEggItem(p.spawns(type.get()).dispensed(DispenseBehaviorIds.SPAWN_EGG)));
+        DeferredHolder<Item, Item> item = DEF_REG.registerItem("spawn_egg_" + entityName, p -> new SpawnEggItem(p.spawnEgg(type.get())));
         creativeTabSpawnEggMap.put(item, biomeTab);
     }
 
     public static void setup() {
-        // dispenser behaviors are item components now, see ACItemDispenseBehaviors
+        ACItemDispenseBehaviors.register();
         LecternBooks.BOOKS.put(CAVE_BOOK.getId(), new LecternBooks.BookData(0X81301C, 0XFDF8EC));
         // Compostables are now registered via data map: data/neoforge/data_maps/item/compostables.json
 

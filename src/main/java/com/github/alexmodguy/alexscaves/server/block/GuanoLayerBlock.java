@@ -21,7 +21,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Fallable;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
-import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -34,7 +34,7 @@ import javax.annotation.Nullable;
 public class GuanoLayerBlock extends SnowLayerBlock implements Fallable {
 
     public GuanoLayerBlock() {
-        super(BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.COLOR_BROWN).strength(0.3F).sound(BlockSoundSets.FROGSPAWN).forceSolidOff().randomTicks());
+        super(BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.COLOR_BROWN).strength(0.3F).sound(SoundType.FROGSPAWN).forceSolidOff().randomTicks());
     }
 
     @Override

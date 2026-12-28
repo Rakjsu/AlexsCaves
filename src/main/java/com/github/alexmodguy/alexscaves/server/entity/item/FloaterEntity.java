@@ -1,6 +1,5 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
-import net.minecraft.core.particles.WaterCurrentDownParticleOptions;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -40,7 +39,7 @@ public class FloaterEntity extends Entity {
             this.setDeltaMovement(this.getDeltaMovement().add(0.0D, 0.2D, 0.0D));
             if (this.level().isClientSide()) {
                 Vec3 center = this.position();
-                this.level().addParticle(new WaterCurrentDownParticleOptions(0.6F), center.x, center.y, center.z, 0, 0, 0);
+                this.level().addParticle(ParticleTypes.CURRENT_DOWN, center.x, center.y, center.z, 0, 0, 0);
             }
         } else if (!level().isClientSide() && timeOutOfWater++ > 5) {
             this.level().broadcastEntityEvent(this, (byte) 3);

@@ -3,7 +3,7 @@ package com.github.alexmodguy.alexscaves.server.block;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ScheduledTickAccess;
-import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.DyeColor;
@@ -40,7 +40,7 @@ public class BoneWormsBlock extends Block implements SimpleWaterloggedBlock {
 
 
     public BoneWormsBlock() {
-        super(BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.COLOR_PINK).instabreak().sound(BlockSoundSets.WET_GRASS).noOcclusion().noCollision().dynamicShape().replaceable());
+        super(BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.COLOR_PINK).instabreak().sound(SoundType.WET_GRASS).noOcclusion().noCollision().dynamicShape().replaceable());
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.UP).setValue(WATERLOGGED, Boolean.valueOf(true)));
     }
 
@@ -94,7 +94,7 @@ public class BoneWormsBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     public FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> blockStateBuilder) {

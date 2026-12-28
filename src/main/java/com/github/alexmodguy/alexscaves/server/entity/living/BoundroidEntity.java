@@ -214,7 +214,7 @@ public class BoundroidEntity extends Monster {
         return (prevGroundProgress + (groundProgress - prevGroundProgress) * partialTicks) * 0.2F;
     }
 
-    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
         this.resetFallDistance();
     }
 

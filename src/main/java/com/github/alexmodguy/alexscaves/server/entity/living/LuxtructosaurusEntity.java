@@ -511,7 +511,7 @@ public class LuxtructosaurusEntity extends SauropodBaseEntity implements Enemy {
         return (prevEnragedProgress + (enragedProgress - prevEnragedProgress) * partialTicks) * 0.05F;
     }
 
-    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
         this.resetFallDistance();
     }
 

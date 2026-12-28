@@ -54,7 +54,7 @@ public class LollipopProcessor implements StructureProcessor {
 
     @Nullable
     @Override
-    public StructureTemplate.StructureBlockInfo processBlock(LevelReader levelReader, BlockPos blockPosUnused, BlockPos pos, StructureTemplate.StructureBlockInfo relativeInfo, StructureTemplate.StructureBlockInfo info, StructurePlaceSettings settings, @Nullable StructureTemplate template) {
+    public StructureTemplate.StructureBlockInfo process(LevelReader levelReader, BlockPos blockPosUnused, BlockPos pos, StructureTemplate.StructureBlockInfo relativeInfo, StructureTemplate.StructureBlockInfo info, StructurePlaceSettings settings, @Nullable StructureTemplate template) {
         BlockState in = info.state();
         int clampedPaletteIndex = Math.clamp(paletteIndex, 0, BLOCK_COLOR_PALETTES.length - 1);
         if(in.is(ACBlockRegistry.BLACK_ROCK_CANDY.get())){ // color palette 0

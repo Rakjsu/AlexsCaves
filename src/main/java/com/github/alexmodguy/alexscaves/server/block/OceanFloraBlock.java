@@ -5,7 +5,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
@@ -31,7 +31,7 @@ public class OceanFloraBlock extends BushBlock implements LiquidBlockContainer {
     public static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 12, 15);
 
     public OceanFloraBlock() {
-        super(Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.SNOW).dynamicShape().instabreak().sound(BlockSoundSets.WET_GRASS).offsetType(OffsetType.XZ));
+        super(Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.SNOW).dynamicShape().instabreak().sound(SoundType.WET_GRASS).offsetType(OffsetType.XZ));
     }
 
     public boolean propagatesSkylightDown(BlockState state) {
@@ -83,11 +83,11 @@ public class OceanFloraBlock extends BushBlock implements LiquidBlockContainer {
     }
 
     public FluidState getFluidState(BlockState p_154537_) {
-        return Fluids.WATER.getSource();
+        return Fluids.WATER.getSource(false);
     }
 
     @Override
-    public boolean canPlaceLiquid(@javax.annotation.Nullable LivingEntity player, BlockGetter level, BlockPos pos, BlockState state, FluidState fluidState) {
+    public boolean canPlaceLiquid(@javax.annotation.Nullable LivingEntity player, BlockGetter level, BlockPos pos, BlockState state, net.minecraft.world.level.material.Fluid fluidState) {
         return false;
     }
 

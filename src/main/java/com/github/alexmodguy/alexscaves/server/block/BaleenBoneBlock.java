@@ -11,7 +11,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
-import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -33,7 +33,7 @@ public class BaleenBoneBlock extends Block implements SimpleWaterloggedBlock {
     private static final VoxelShape SHAPE_Z = Block.box(6, 0, 0, 10, 4, 16);
 
     public BaleenBoneBlock() {
-        super(Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.SAND).requiresCorrectToolForDrops().strength(2.0F).sound(BlockSoundSets.BONE_BLOCK).noOcclusion());
+        super(Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.SAND).requiresCorrectToolForDrops().strength(2.0F).sound(SoundType.BONE_BLOCK).noOcclusion());
         this.registerDefaultState(this.defaultBlockState().setValue(WATERLOGGED, Boolean.valueOf(false)).setValue(X, false));
     }
 
@@ -70,7 +70,7 @@ public class BaleenBoneBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     public FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     public BlockState rotate(BlockState state, Rotation rotation) {

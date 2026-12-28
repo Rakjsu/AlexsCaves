@@ -1,7 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
 import net.minecraft.world.level.redstone.Orientation;
-import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.SoundType;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.ACBlockEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.SirenLightBlockEntity;
 import com.github.alexmodguy.alexscaves.server.misc.ACMath;
@@ -72,7 +72,7 @@ public class SirenLightBlock extends BaseEntityBlock {
     );
 
     protected SirenLightBlock() {
-        super(Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(1F, 12.0F).sound(BlockSoundSets.GLASS).noOcclusion().dynamicShape().lightLevel(poweredBlockEmission(10)));
+        super(Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(1F, 12.0F).sound(SoundType.GLASS).noOcclusion().dynamicShape().lightLevel(poweredBlockEmission(10)));
         this.registerDefaultState(this.defaultBlockState().setValue(FACING, Direction.UP).setValue(POWERED, Boolean.valueOf(false)));
     }
 

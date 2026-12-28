@@ -276,7 +276,11 @@ public class ACRenderTypes {
     }
 
     private static RenderType create(String name, ACInternalShaders.Pipeline pipeline, UnaryOperator<RenderSetup.RenderSetupBuilder> setup) {
-        return RenderType.create(name, setup.apply(RenderSetup.builder(pipeline)).createRenderSetup());
+        RenderSetup.RenderSetupBuilder builder = setup.apply(RenderSetup.builder(pipeline.pipeline()));
+        if (pipeline.oitPipelines() != null) {
+            builder.setOitPipelines(pipeline.oitPipelines());
+        }
+        return RenderType.create(name, builder.createRenderSetup());
     }
 
     private static RenderSetup.RenderSetupBuilder outlined(RenderSetup.RenderSetupBuilder setup) {

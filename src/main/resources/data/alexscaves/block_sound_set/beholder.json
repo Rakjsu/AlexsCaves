@@ -1,7 +1,0 @@
-{
-  "break_sound": "alexscaves:beholder_break",
-  "step_sound": "alexscaves:beholder_step",
-  "place_sound": "alexscaves:beholder_place",
-  "hit_sound": "alexscaves:beholder_breaking",
-  "fall_sound": "alexscaves:beholder_step"
-}

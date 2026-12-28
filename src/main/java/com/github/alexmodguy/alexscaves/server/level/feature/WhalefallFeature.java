@@ -58,7 +58,7 @@ public class WhalefallFeature extends Feature<WhalefallFeatureConfiguration> {
     }
 
     private int generateStructurePiece(WorldGenLevel level, StructureTemplateManager structuretemplatemanager, Rotation rotation, RandomSource randomsource, Identifier head, BlockPos blockpos, boolean gravity) {
-        StructureTemplate structuretemplate = structuretemplatemanager.getOrEmpty(head);
+        StructureTemplate structuretemplate = structuretemplatemanager.getOrCreate(head);
         StructurePlaceSettings structureplacesettings = (new StructurePlaceSettings()).setRotation(rotation).setRandom(randomsource).addProcessor(gravity ? WhalefallProcessor.INSTANCE_GRAVITY : WhalefallProcessor.INSTANCE_NO_GRAVITY);
         Vec3i defaultSize = structuretemplate.getSize(Rotation.NONE);
         Vec3i rotatedSize = structuretemplate.getSize(rotation);

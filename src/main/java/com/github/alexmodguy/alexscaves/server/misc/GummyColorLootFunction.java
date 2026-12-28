@@ -116,8 +116,4 @@ public class GummyColorLootFunction extends LootItemConditionalFunction {
     public @NotNull MapCodec<GummyColorLootFunction> codec() {
         return CODEC;
     }
-
-    @Override
-    protected void validateCustom(ValidationContext context) {
-    }
 }

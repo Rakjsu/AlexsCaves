@@ -1,9 +1,9 @@
 package com.github.alexmodguy.alexscaves.server.misc;
 
+import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
 import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.DispenseBehavior;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -14,10 +14,10 @@ import net.minecraft.world.level.block.DispenserBlock;
  * This is needed in 1.21 because AbstractProjectileDispenseBehavior was removed
  * and ProjectileDispenseBehavior now requires ProjectileItem.
  */
-public abstract class ACProjectileDispenseBehavior implements DispenseBehavior {
+public abstract class ACProjectileDispenseBehavior extends DefaultDispenseItemBehavior {
     
     @Override
-    public DispenseBehavior.DispenseResult execute(BlockSource source, ItemStack stack) {
+    protected ItemStack execute(BlockSource source, ItemStack stack) {
         Level level = source.level();
         Position position = DispenserBlock.getDispensePosition(source);
         Direction direction = source.state().getValue(DispenserBlock.FACING);
@@ -25,11 +25,11 @@ public abstract class ACProjectileDispenseBehavior implements DispenseBehavior {
         projectile.shoot(direction.getStepX(), (direction.getStepY() + 0.1F), direction.getStepZ(), this.getPower(), this.getUncertainty());
         level.addFreshEntity(projectile);
         stack.shrink(1);
-        return DispenseBehavior.DispenseResult.success(stack);
+        return stack;
     }
     
     @Override
-    public void playSuccessSound(BlockSource source) {
+    protected void playSound(BlockSource source) {
         source.level().levelEvent(1002, source.pos(), 0);
     }
     

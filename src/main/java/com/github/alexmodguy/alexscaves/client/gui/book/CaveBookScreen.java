@@ -129,7 +129,7 @@ public class CaveBookScreen extends Screen {
         }
         if (isBookOpened()) {
             if(openBookProgress == 0F){
-                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(ACSoundRegistry.CAVE_BOOK_OPEN, 1.0F, 0.25F));
+                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(ACSoundRegistry.CAVE_BOOK_OPEN.get(), 1.0F, 0.25F));
             }
             if(openBookProgress < 1F){
                 openBookProgress += 0.1F;
@@ -213,7 +213,7 @@ public class CaveBookScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
         // drawn twice, it has always been this dark
         this.extractTransparentBackground(guiGraphics);
         this.extractTransparentBackground(guiGraphics);
@@ -221,10 +221,8 @@ public class CaveBookScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
         float partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
-        int mouseX = guiGraphics.mouseX();
-        int mouseY = guiGraphics.mouseY();
         float bookScale = getBookScale(partialTick);
         int i = this.width / 2;
         int j = this.height / 2;
@@ -236,7 +234,7 @@ public class CaveBookScreen extends Screen {
         if(currentEntry != null){
             currentEntry.mouseOver(this, entryPageNumber, mouseLeanX, mouseLeanY);
         }
-        super.extractRenderState(guiGraphics);
+        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
         if(unlockTooltip){
             List<Component> list = new ArrayList<>();
             list.add(Component.translatable("book.alexscaves.page_locked_0").withStyle(ChatFormatting.GRAY));
@@ -376,11 +374,11 @@ public class CaveBookScreen extends Screen {
                 if (!decrementingPage && !incrementingPage) {
                     if (distFromMiddleX < -MOUSE_LEAN_THRESHOLD && canGoLeft()) {
                         decrementingPage = true;
-                        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(ACSoundRegistry.CAVE_BOOK_TURN, 1.0F, 0.25F));
+                        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(ACSoundRegistry.CAVE_BOOK_TURN.get(), 1.0F, 0.25F));
                         return true;
                     } else if (distFromMiddleX > MOUSE_LEAN_THRESHOLD && canGoRight()) {
                         incrementingPage = true;
-                        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(ACSoundRegistry.CAVE_BOOK_TURN, 1.0F, 0.25F));
+                        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(ACSoundRegistry.CAVE_BOOK_TURN.get(), 1.0F, 0.25F));
                         return true;
                     }
                 }
@@ -431,7 +429,7 @@ public class CaveBookScreen extends Screen {
         nextEntryJSON = changePageTo;
         if(goingForwards){
             closeBookForTicks = 10;
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(ACSoundRegistry.CAVE_BOOK_CLOSE, 1.0F, 0.25F));
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(ACSoundRegistry.CAVE_BOOK_CLOSE.get(), 1.0F, 0.25F));
         }
         return  true;
     }

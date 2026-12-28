@@ -25,12 +25,6 @@ public record SellsCabinMapsCondition(boolean wanderingTrader) implements LootIt
     }
 
     @Override
-    @Nullable
-    public Boolean constantValue(LootItemCondition.ConstantConditionEvaluationContext context) {
-        return null;
-    }
-
-    @Override
     public void validate(ValidationContext context) {
     }
 }

@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.lib.client;
 
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import org.jspecify.annotations.Nullable;
 import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
 import net.minecraft.util.context.ContextKey;
@@ -13,7 +14,6 @@ import com.github.alexmodguy.alexscaves.lib.client.render.CaveLecternRenderer;
 import com.github.alexmodguy.alexscaves.lib.client.tick.ClientTickRateTracker;
 import com.github.alexmodguy.alexscaves.lib.server.entity.LibEntityData;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
@@ -30,12 +30,9 @@ public class LibClient extends LibProxy {
 
     private static final ContextKey<Entity> RENDERED_ENTITY = new ContextKey<>(CaveLib.id("rendered_entity"));
 
-    private static final DeferredRegister<BlockEntityRendererProvider<?, ?>> BLOCK_ENTITY_RENDERERS = DeferredRegister.create(ClientRegistries.BLOCK_ENTITY_RENDERER, CaveLib.MOD_ID);
-
     @Override
     public void init(IEventBus modBus) {
-        BLOCK_ENTITY_RENDERERS.register("lectern", () -> (BlockEntityRendererProvider) CaveLecternRenderer::new);
-        BLOCK_ENTITY_RENDERERS.register(modBus);
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerBlockEntityRenderer(CaveLib.LECTERN_BE.get(), CaveLecternRenderer::new));
         modBus.addListener((RegisterParticleGroupsEvent event) -> event.register(CustomParticle.GROUP, CustomParticle.Group::new));
         modBus.addListener(this::registerRenderStateModifiers);
         NeoForge.EVENT_BUS.addListener(this::clientTick);

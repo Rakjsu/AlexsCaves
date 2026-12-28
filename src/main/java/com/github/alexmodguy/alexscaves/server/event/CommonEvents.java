@@ -256,7 +256,7 @@ public class CommonEvents {
         }
         if (event.getEntity() instanceof Player player && player.getUseItem().is(ACItemRegistry.EXTINCTION_SPEAR.get()) && ExtinctionSpearItem.killGrottoGhostsFor(player, true)) {
             event.setNewDamage(0);
-            player.playSound(SoundEvents.SHIELD_BLOCK);
+            player.playSound(SoundEvents.SHIELD_BLOCK.value());
         }
     }
 
@@ -298,7 +298,7 @@ public class CommonEvents {
         Vec3 view = entity.calculateViewVector(0.0F, entity.getYHeadRot());
         Vec3 toSource = source.getSourcePosition().subtract(entity.position());
         toSource = new Vec3(toSource.x, 0.0D, toSource.z).normalize();
-        return blocksAttacks.resolveBlockedDamage(source, 1.0F, Math.acos(toSource.dot(view))).isPresent();
+        return blocksAttacks.resolveBlockedDamage(source, 1.0F, Math.acos(toSource.dot(view))) > 0.0F;
     }
 
     /** Tridents and spears are arrows for the game too, but turning them into a seeking arrow would delete the weapon. */

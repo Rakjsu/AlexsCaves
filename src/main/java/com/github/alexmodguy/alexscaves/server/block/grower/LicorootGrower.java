@@ -15,6 +15,7 @@ public class LicorootGrower {
     public static final ResourceKey<Feature> LICOROOT_TREE = ResourceKey.create(Registries.FEATURE, Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "licoroot_tree"));
 
     public static final TreeGrower GROWER = new TreeGrower(
+            "licoroot",
             WeightedList.of(LICOROOT_TREE),
             WeightedList.of(),
             WeightedList.of(),

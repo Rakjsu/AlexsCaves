@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.entity.ConversionParams;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
@@ -236,7 +237,7 @@ public class GloomothEntity extends PathfinderMob implements UnderzealotSacrific
         return false;
     }
 
-    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
         this.resetFallDistance();
     }
 

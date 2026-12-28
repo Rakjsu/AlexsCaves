@@ -1,5 +1,9 @@
 package com.github.alexmodguy.alexscaves.server.block.fluid;
 
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.neoforged.neoforge.fluids.BaseFlowingFluid;
+import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.common.NeoForgeMod;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
@@ -23,62 +27,40 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 public class ACFluidRegistry {
+    public static final DeferredRegister<FluidType> FLUID_TYPE_DEF_REG = DeferredRegister.create(NeoForgeRegistries.Keys.FLUID_TYPES, AlexsCaves.MODID);
     public static final DeferredRegister<Fluid> FLUID_DEF_REG = DeferredRegister.create(BuiltInRegistries.FLUID, AlexsCaves.MODID);
 
+    private static BaseFlowingFluid.Properties acidProperties() {
+        return new BaseFlowingFluid.Properties(ACID_FLUID_TYPE, ACID_FLUID_SOURCE, ACID_FLUID_FLOWING).bucket(ACItemRegistry.ACID_BUCKET).block(() -> (LiquidBlock) ACBlockRegistry.ACID.get());
+    }
+
+    private static BaseFlowingFluid.Properties purpleSodaProperties() {
+        return new BaseFlowingFluid.Properties(PURPLE_SODA_FLUID_TYPE, PURPLE_SODA_FLUID_SOURCE, PURPLE_SODA_FLUID_FLOWING).bucket(ACItemRegistry.PURPLE_SODA_BUCKET).block(() -> (LiquidBlock) ACBlockRegistry.PURPLE_SODA.get());
+    }
+
     // dripstone below them never fills a cauldron (chance 0) and does not drip water: nothing for acid, purple drops for soda
-    private static Fluid.Properties acidProperties() {
-        return baseProperties()
-                .bucketItem(ResourceKey.create(Registries.ITEM, ACItemRegistry.ACID_BUCKET.getId()))
-                .soundEvent(ACSoundRegistry.ACID_SUBMERGE.get())
-                .lightEmission(5)
-                .pathType(PathType.LAVA)
-                .adjacentPathType(PathType.DAMAGING_IN_NEIGHBOR)
-                .sound(SoundActions.BUCKET_EMPTY, ACSoundRegistry.ACID_UNSUBMERGE.get())
-                .dripstoneTransfer(0.0D, null, () -> Blocks.CAULDRON, null);
-    }
+    public static final DeferredHolder<FluidType, FluidType> ACID_FLUID_TYPE = FLUID_TYPE_DEF_REG.register("acid", () -> new AcidFluidType(FluidType.Properties.create().lightLevel(5).density(1024).viscosity(1024).pathType(PathType.LAVA).adjacentPathType(PathType.DAMAGING_IN_NEIGHBOR).sound(SoundActions.BUCKET_EMPTY, ACSoundRegistry.ACID_UNSUBMERGE.get()).sound(SoundActions.BUCKET_FILL, ACSoundRegistry.ACID_SUBMERGE.get()).addDripstoneDripping(0.0F, null, Blocks.CAULDRON, null)));
+    public static final DeferredHolder<Fluid, FlowingFluid> ACID_FLUID_SOURCE = FLUID_DEF_REG.register("acid", () -> new BaseFlowingFluid.Source(acidProperties()));
+    public static final DeferredHolder<Fluid, FlowingFluid> ACID_FLUID_FLOWING = FLUID_DEF_REG.register("acid_flowing", () -> new BaseFlowingFluid.Flowing(acidProperties()));
 
-    private static Fluid.Properties purpleSodaProperties() {
-        return baseProperties()
-                .bucketItem(ResourceKey.create(Registries.ITEM, ACItemRegistry.PURPLE_SODA_BUCKET.getId()))
-                .soundEvent(ACSoundRegistry.PURPLE_SODA_SUBMERGE.get())
-                .pathType(PathType.WATER)
-                .adjacentPathType(PathType.WATER_BORDER)
-                .sound(SoundActions.BUCKET_EMPTY, ACSoundRegistry.PURPLE_SODA_UNSUBMERGE.get())
-                .dripParticle(ParticleTypes.DRIPPING_OBSIDIAN_TEAR)
-                .dripstoneTransfer(0.0D, ParticleTypes.DRIPPING_OBSIDIAN_TEAR, () -> Blocks.CAULDRON, null);
-    }
-
-    // the vanilla defaults changed: these keep the values modded fluids had before
-    private static Fluid.Properties baseProperties() {
-        return Fluid.Properties.of().explosionResistance(1.0F).fallDistanceMultiplier(0.5F).drag(0.91F).pathfindable();
-    }
-
-    public static final DeferredHolder<Fluid, FlowingFluid> ACID_FLUID_SOURCE = FLUID_DEF_REG.register("acid", () -> new AcidFluidType(acidProperties(), () -> (LiquidBlock) ACBlockRegistry.ACID.get()));
-    // still and flowing are now a single fluid
-    public static final DeferredHolder<Fluid, FlowingFluid> ACID_FLUID_FLOWING = ACID_FLUID_SOURCE;
-
-    public static final DeferredHolder<Fluid, FlowingFluid> PURPLE_SODA_FLUID_SOURCE = FLUID_DEF_REG.register("purple_soda", () -> new PurpleSodaFluidType(purpleSodaProperties(), () -> (LiquidBlock) ACBlockRegistry.PURPLE_SODA.get()));
-    public static final DeferredHolder<Fluid, FlowingFluid> PURPLE_SODA_FLUID_FLOWING = PURPLE_SODA_FLUID_SOURCE;
-
-    static {
-        FLUID_DEF_REG.addAlias(Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "acid_flowing"), Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "acid"));
-        FLUID_DEF_REG.addAlias(Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "purple_soda_flowing"), Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "purple_soda"));
-    }
+    public static final DeferredHolder<FluidType, FluidType> PURPLE_SODA_FLUID_TYPE = FLUID_TYPE_DEF_REG.register("purple_soda", () -> new PurpleSodaFluidType(FluidType.Properties.create().density(1000).viscosity(1000).pathType(PathType.WATER).adjacentPathType(PathType.WATER_BORDER).sound(SoundActions.BUCKET_EMPTY, ACSoundRegistry.PURPLE_SODA_UNSUBMERGE.get()).sound(SoundActions.BUCKET_FILL, ACSoundRegistry.PURPLE_SODA_SUBMERGE.get()).addDripstoneDripping(0.0F, ParticleTypes.DRIPPING_OBSIDIAN_TEAR, Blocks.CAULDRON, null)));
+    public static final DeferredHolder<Fluid, FlowingFluid> PURPLE_SODA_FLUID_SOURCE = FLUID_DEF_REG.register("purple_soda", () -> new BaseFlowingFluid.Source(purpleSodaProperties()));
+    public static final DeferredHolder<Fluid, FlowingFluid> PURPLE_SODA_FLUID_FLOWING = FLUID_DEF_REG.register("purple_soda_flowing", () -> new BaseFlowingFluid.Flowing(purpleSodaProperties()));
 
     public static boolean isAcid(FluidState state) {
-        return state.getType() == ACID_FLUID_SOURCE.get();
+        return state.getFluidType() == ACID_FLUID_TYPE.get();
     }
 
     public static boolean isPurpleSoda(FluidState state) {
-        return state.getType() == PURPLE_SODA_FLUID_SOURCE.get();
+        return state.getFluidType() == PURPLE_SODA_FLUID_TYPE.get();
     }
 
     public static double getAcidHeight(Entity entity) {
-        return entity.getFluidHeight(ACID_FLUID_SOURCE.get());
+        return entity.getFluidHeight(ACID_FLUID_TYPE.get());
     }
 
     public static double getPurpleSodaHeight(Entity entity) {
-        return entity.getFluidHeight(PURPLE_SODA_FLUID_SOURCE.get());
+        return entity.getFluidHeight(PURPLE_SODA_FLUID_TYPE.get());
     }
 
     public static boolean isInAcid(Entity entity) {
@@ -90,54 +72,52 @@ public class ACFluidRegistry {
     }
 
     public static boolean isEyeInAcid(Entity entity) {
-        return entity.isEyeInFluid(ACID_FLUID_SOURCE.get());
+        return entity.isEyeInFluid(ACID_FLUID_TYPE.get());
     }
 
     public static boolean isEyeInPurpleSoda(Entity entity) {
-        return entity.isEyeInFluid(PURPLE_SODA_FLUID_SOURCE.get());
+        return entity.isEyeInFluid(PURPLE_SODA_FLUID_TYPE.get());
     }
 
     public static void postInit() {
-        Fluid acid = ACID_FLUID_SOURCE.get();
-        Fluid soda = PURPLE_SODA_FLUID_SOURCE.get();
-        FluidInteractionRegistry.addInteraction(acid, new FluidInteractionRegistry.InteractionInformation(
-                Fluids.WATER,
+        FluidInteractionRegistry.addInteraction(ACID_FLUID_TYPE.get(), new FluidInteractionRegistry.InteractionInformation(
+                NeoForgeMod.WATER_TYPE.value(),
                 fluidState -> Blocks.MUD.defaultBlockState()
         ));
-        FluidInteractionRegistry.addInteraction(acid, new FluidInteractionRegistry.InteractionInformation(
-                Fluids.LAVA,
+        FluidInteractionRegistry.addInteraction(ACID_FLUID_TYPE.get(), new FluidInteractionRegistry.InteractionInformation(
+                NeoForgeMod.LAVA_TYPE.value(),
                 fluidState -> ACBlockRegistry.RADROCK.get().defaultBlockState()
         ));
-        FluidInteractionRegistry.addInteraction(Fluids.WATER, new FluidInteractionRegistry.InteractionInformation(
-                acid,
+        FluidInteractionRegistry.addInteraction(NeoForgeMod.WATER_TYPE.value(), new FluidInteractionRegistry.InteractionInformation(
+                ACID_FLUID_TYPE.get(),
                 fluidState -> Blocks.MUD.defaultBlockState()
         ));
-        FluidInteractionRegistry.addInteraction(Fluids.LAVA, new FluidInteractionRegistry.InteractionInformation(
-                acid,
+        FluidInteractionRegistry.addInteraction(NeoForgeMod.LAVA_TYPE.value(), new FluidInteractionRegistry.InteractionInformation(
+                ACID_FLUID_TYPE.get(),
                 fluidState -> ACBlockRegistry.RADROCK.get().defaultBlockState()
         ));
-        FluidInteractionRegistry.addInteraction(soda, new FluidInteractionRegistry.InteractionInformation(
-                Fluids.WATER,
+        FluidInteractionRegistry.addInteraction(PURPLE_SODA_FLUID_TYPE.get(), new FluidInteractionRegistry.InteractionInformation(
+                NeoForgeMod.WATER_TYPE.value(),
                 fluidState -> ACBlockRegistry.BLUE_ROCK_CANDY.get().defaultBlockState()
         ));
-        FluidInteractionRegistry.addInteraction(soda, new FluidInteractionRegistry.InteractionInformation(
-                Fluids.LAVA,
+        FluidInteractionRegistry.addInteraction(PURPLE_SODA_FLUID_TYPE.get(), new FluidInteractionRegistry.InteractionInformation(
+                NeoForgeMod.LAVA_TYPE.value(),
                 fluidState -> ACBlockRegistry.ORANGE_ROCK_CANDY.get().defaultBlockState()
         ));
-        FluidInteractionRegistry.addInteraction(soda, new FluidInteractionRegistry.InteractionInformation(
-                acid,
+        FluidInteractionRegistry.addInteraction(PURPLE_SODA_FLUID_TYPE.get(), new FluidInteractionRegistry.InteractionInformation(
+                ACID_FLUID_TYPE.get(),
                 fluidState -> ACBlockRegistry.GREEN_ROCK_CANDY.get().defaultBlockState()
         ));
-        FluidInteractionRegistry.addInteraction(Fluids.WATER, new FluidInteractionRegistry.InteractionInformation(
-                soda,
+        FluidInteractionRegistry.addInteraction(NeoForgeMod.WATER_TYPE.value(), new FluidInteractionRegistry.InteractionInformation(
+                PURPLE_SODA_FLUID_TYPE.get(),
                 fluidState -> ACBlockRegistry.BLUE_ROCK_CANDY.get().defaultBlockState()
         ));
-        FluidInteractionRegistry.addInteraction(Fluids.LAVA, new FluidInteractionRegistry.InteractionInformation(
-                soda,
+        FluidInteractionRegistry.addInteraction(NeoForgeMod.LAVA_TYPE.value(), new FluidInteractionRegistry.InteractionInformation(
+                PURPLE_SODA_FLUID_TYPE.get(),
                 fluidState -> ACBlockRegistry.ORANGE_ROCK_CANDY.get().defaultBlockState()
         ));
-        FluidInteractionRegistry.addInteraction(acid, new FluidInteractionRegistry.InteractionInformation(
-                soda,
+        FluidInteractionRegistry.addInteraction(ACID_FLUID_TYPE.get(), new FluidInteractionRegistry.InteractionInformation(
+                PURPLE_SODA_FLUID_TYPE.get(),
                 fluidState -> ACBlockRegistry.GREEN_ROCK_CANDY.get().defaultBlockState()
         ));
     }

@@ -25,7 +25,7 @@ public class OceanMonumentStructureMixin {
         int i = context.chunkPos().getBlockX(9);
         int j = context.chunkPos().getBlockZ(9);
 
-        for (Holder<Biome> holder : context.noiseBiomeResolver().getBiomesWithin(i, context.chunkGenerator().getSeaLevel() - 80, j, 29)) {
+        for (Holder<Biome> holder : context.biomeResolver().getBiomesWithin(i, context.chunkGenerator().getSeaLevel() - 80, j, 29)) {
             if (holder.is(ACBiomeRegistry.ABYSSAL_CHASM)) {
                 cir.setReturnValue(Optional.empty());
             }

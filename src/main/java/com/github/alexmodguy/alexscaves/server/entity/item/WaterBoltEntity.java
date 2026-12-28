@@ -1,6 +1,5 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
-import net.minecraft.core.particles.BubbleColumnUpParticleOptions;
 import com.github.alexmodguy.alexscaves.server.entity.util.ACMultipartEntity;
 import net.minecraft.world.phys.Vec3;
 import com.github.alexmodguy.alexscaves.server.entity.util.LegacyInterpolation;
@@ -88,7 +87,7 @@ public class WaterBoltEntity extends Projectile {
             }
         } else {
             for (int j = 0; j < 3 + random.nextInt(2); ++j) {
-                this.level().addParticle(this.isInWater() || isBubbling() ? new BubbleColumnUpParticleOptions(0.0F) : ParticleTypes.FALLING_WATER, this.getRandomX(0.5D), this.getRandomY(), this.getRandomZ(0.5D), 0, -0.1F, 0);
+                this.level().addParticle(this.isInWater() || isBubbling() ? ParticleTypes.BUBBLE_COLUMN_UP : ParticleTypes.FALLING_WATER, this.getRandomX(0.5D), this.getRandomY(), this.getRandomZ(0.5D), 0, -0.1F, 0);
             }
         }
         if(wooshSoundTime <= 0){

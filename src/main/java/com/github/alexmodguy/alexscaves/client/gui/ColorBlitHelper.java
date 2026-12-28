@@ -1,7 +1,7 @@
 package com.github.alexmodguy.alexscaves.client.gui;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 
@@ -24,7 +24,7 @@ public class ColorBlitHelper {
     public static void blitWithColor(GuiGraphicsExtractor guiGraphics, Identifier p_282034_, int p_283671_, int p_282377_,
             int p_282058_, int p_281939_, float p_282285_, float p_283199_, int p_282186_, int p_282322_, int p_282481_,
             int p_281887_, float r, float g, float b, float a) {
-        guiGraphics.blit(GuiPipeline.TEXTURED, p_282034_, p_283671_, p_282377_, p_282285_, p_283199_, p_282058_, p_281939_,
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, p_282034_, p_283671_, p_282377_, p_282285_, p_283199_, p_282058_, p_281939_,
                 p_282186_, p_282322_, p_282481_, p_281887_, ARGB.colorFromFloat(a, r, g, b));
     }
 

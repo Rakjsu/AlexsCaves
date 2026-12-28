@@ -25,7 +25,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.NoiseBiomeResolver;
+import net.minecraft.world.level.biome.BiomeResolver;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
@@ -51,7 +51,7 @@ public class CaveBiomeMapWorldWorker implements WorldWorkerManager.IWorker {
     private static final int SAMPLE_INCREMENT = AlexsCaves.COMMON_CONFIG.caveMapSearchWidth.get();
     private int width = 0;
     private int nextWidth = SAMPLE_INCREMENT;
-    private final NoiseBiomeResolver source;
+    private final BiomeResolver source;
     private BlockPos.MutableBlockPos nextPos = new BlockPos.MutableBlockPos();
 
     public CaveBiomeMapWorldWorker(ItemStack map, ServerLevel serverLevel, BlockPos center, Player player, UUID taskUUID) {
@@ -239,7 +239,7 @@ public class CaveBiomeMapWorldWorker implements WorldWorkerManager.IWorker {
         return getNoiseBiomeAtPos(source, centered).is(biomeResourceKey) ? centered : yCentered;
     }
 
-    private Holder<Biome> getNoiseBiomeAtPos(NoiseBiomeResolver source, BlockPos pos){
+    private Holder<Biome> getNoiseBiomeAtPos(BiomeResolver source, BlockPos pos){
        return source.getNoiseBiome(pos.getX() >> 2, pos.getY() >> 2, pos.getZ() >> 2);
     }
 

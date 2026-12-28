@@ -89,8 +89,13 @@ public abstract class AbstractCaveGenerationStructurePiece extends StructurePiec
                         LevelChunkSection section = chunkAccess.getSection(sectionIndex);
                         PalettedContainer<Holder<Biome>> container = section.getBiomes().recreate();
                         if(container != null){
-                            // one biome per block, both ends included
-                            container.fillUnchecked(0, 0, 0, 15, 15, 15, biomeHolder);
+                            for (int biomeX = 0; biomeX < 4; ++biomeX) {
+                                for (int biomeY = 0; biomeY < 4; ++biomeY) {
+                                    for (int biomeZ = 0; biomeZ < 4; ++biomeZ) {
+                                        container.getAndSetUnchecked(biomeX, biomeY, biomeZ, biomeHolder);
+                                    }
+                                }
+                            }
                             try {
                                 Field biomesField = ObfuscationReflectionHelper.findField(LevelChunkSection.class, "biomes");
                                 biomesField.setAccessible(true);

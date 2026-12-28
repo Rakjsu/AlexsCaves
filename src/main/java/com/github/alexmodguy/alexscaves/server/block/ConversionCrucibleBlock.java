@@ -18,7 +18,7 @@ import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -43,7 +43,7 @@ public class ConversionCrucibleBlock extends BaseEntityBlock {
     private static final VoxelShape SUCK = Shapes.or(INSIDE, ABOVE);
 
     public ConversionCrucibleBlock() {
-        super(Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.GOLD).requiresCorrectToolForDrops().strength(5F, 12.0F).sound(BlockSoundSets.METAL));
+        super(Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.GOLD).requiresCorrectToolForDrops().strength(5F, 12.0F).sound(SoundType.METAL));
     }
 
     public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos pos, CollisionContext context) {

@@ -30,7 +30,7 @@ public class NuclearFurnaceMenu extends AbstractContainerMenu {
         this.container = furnaceContainer;
         this.data = dataAccess;
         this.level = inventory.player.level();
-        this.addSlot(new Slot(furnaceContainer, 0, 67, 17, Slot.Section.INPUT));
+        this.addSlot(new Slot(furnaceContainer, 0, 67, 17));
         this.addSlot(new FuelSlot(this, furnaceContainer, 1, 67, 53, false));
         this.addSlot(new FuelSlot(this, furnaceContainer, 2, 37, 53, true));
         this.addSlot(new NuclearFurnaceResultSlot(inventory.player, furnaceContainer, 3, 127, 35));
@@ -38,12 +38,12 @@ public class NuclearFurnaceMenu extends AbstractContainerMenu {
 
         for(int i = 0; i < 3; ++i) {
             for(int j = 0; j < 9; ++j) {
-                this.addSlot(new Slot(inventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18, Slot.Section.INVENTORY));
+                this.addSlot(new Slot(inventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
             }
         }
 
         for(int k = 0; k < 9; ++k) {
-            this.addSlot(new Slot(inventory, k, 8 + k * 18, 142, Slot.Section.HOTBAR));
+            this.addSlot(new Slot(inventory, k, 8 + k * 18, 142));
         }
         this.addDataSlots(dataAccess);
     }
@@ -143,7 +143,7 @@ public class NuclearFurnaceMenu extends AbstractContainerMenu {
         private final boolean barrel;
 
         public FuelSlot(NuclearFurnaceMenu nuclearFurnaceMenu, Container container, int slot, int x, int y, boolean barrel) {
-            super(container, slot, x, y, Slot.Section.FUEL);
+            super(container, slot, x, y);
             this.menu = nuclearFurnaceMenu;
             this.barrel = barrel;
         }

@@ -1,6 +1,8 @@
 package com.github.alexmodguy.alexscaves.mixin.client;
 
 
+import java.util.OptionalDouble;
+import java.util.Optional;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.ClientProxy;
 import com.github.alexmodguy.alexscaves.client.render.entity.SubmarineRenderer;
@@ -12,7 +14,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.state.OptionsRenderState;
@@ -83,7 +84,7 @@ public abstract class GameRendererMixin {
             }
             try (
                     FeatureRenderDispatcher.PreparedFrame frame = this.featureRenderDispatcher.prepareFrame(this.handAndScreenSubmitNodeStorage);
-                    RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Submarine in first person", RenderPassLayouts.COLOR_DEPTH, this.mainRenderTarget.getColorTextureView(), depthTarget.getDepthTextureView())
+                    RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Submarine in first person", this.mainRenderTarget.getColorTextureView(), Optional.empty(), depthTarget.getDepthTextureView(), OptionalDouble.empty())
             ) {
                 RenderSystem.bindDefaultUniforms(renderPass);
                 FeatureRenderDispatcher.renderAllFeatures(renderPass, frame);

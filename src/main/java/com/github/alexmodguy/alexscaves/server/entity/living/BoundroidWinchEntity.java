@@ -182,7 +182,7 @@ public class BoundroidWinchEntity extends Monster {
             if (tickCount - lastStepTimestamp > 6) {
                 lastStepTimestamp = tickCount;
                 BlockState state = level().getBlockState(BlockPos.containing(this.getX(), this.getBoundingBox().maxY + 0.5, this.getZ()));
-                state.getSounds(level(), this.blockPosition(), this).stepSound().ifPresent(sound -> this.playSound(sound.value(), 1F, 0.5F));
+                this.playSound(state.getSoundType(level(), this.blockPosition(), this).getStepSound(), 1F, 0.5F);
             }
         }
         if (!level().isClientSide()) {
@@ -282,7 +282,7 @@ public class BoundroidWinchEntity extends Monster {
         return (prevLatchProgress + (latchProgress - prevLatchProgress) * partialTicks) * 0.2F;
     }
 
-    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
         this.resetFallDistance();
     }
 

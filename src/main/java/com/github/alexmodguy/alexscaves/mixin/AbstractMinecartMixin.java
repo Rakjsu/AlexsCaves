@@ -189,7 +189,7 @@ public abstract class AbstractMinecartMixin extends VehicleEntity implements Min
         }
 
         Vec3 vec31 = this.getDeltaMovement();
-        RailShape railshape = ((BaseRailBlock) railState.getBlock()).getRailShape(railState, this.level(), railPos, ((AbstractMinecart) (Entity) this));
+        RailShape railshape = ((BaseRailBlock) railState.getBlock()).getRailDirection(railState, this.level(), railPos, ((AbstractMinecart) (Entity) this));
         switch (railshape) {
             case ASCENDING_EAST:
                 this.setDeltaMovement(vec31.add(-d3, 0.0D, 0.0D));

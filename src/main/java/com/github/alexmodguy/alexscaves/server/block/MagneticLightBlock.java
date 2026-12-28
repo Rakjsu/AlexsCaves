@@ -2,7 +2,7 @@ package com.github.alexmodguy.alexscaves.server.block;
 
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ScheduledTickAccess;
-import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
@@ -38,7 +38,7 @@ public class MagneticLightBlock extends Block implements SimpleWaterloggedBlock 
     private static final VoxelShape SHAPE_SOUTH = Block.box(6.0D, 6.0D, 0.0D, 10.0D, 10.0D, 10.0D);
 
     public MagneticLightBlock() {
-        super(BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.COLOR_GRAY).requiresCorrectToolForDrops().instabreak().sound(BlockSoundSets.METAL).strength(0.5F).lightLevel((state -> 12)).noOcclusion());
+        super(BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.COLOR_GRAY).requiresCorrectToolForDrops().instabreak().sound(SoundType.METAL).strength(0.5F).lightLevel((state -> 12)).noOcclusion());
         this.registerDefaultState(this.defaultBlockState().setValue(WATERLOGGED, Boolean.valueOf(false)).setValue(FACING, Direction.UP));
     }
 
@@ -91,7 +91,7 @@ public class MagneticLightBlock extends Block implements SimpleWaterloggedBlock 
     }
 
     public FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> blockStateBuilder) {

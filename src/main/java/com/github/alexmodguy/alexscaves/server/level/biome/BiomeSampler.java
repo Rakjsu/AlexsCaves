@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.level.biome;
 
+import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.util.Mth;
@@ -20,6 +21,7 @@ public class BiomeSampler {
     }
 
     public static Vec3 sampleBiomesVec3Quart(LevelReader level, Vec3 quartPos, Vec3Fetcher vec3Fetcher){
+        BiomeManager biomeManager = level.getBiomeManager();
         int i = Mth.floor(quartPos.x());
         int j = Mth.floor(quartPos.y());
         int k = Mth.floor(quartPos.z());
@@ -42,7 +44,7 @@ public class BiomeSampler {
                     int i2 = k - 2 + l1;
                     double d7 = d4 * d5 * d6;
                     d3 += d7;
-                    vec3 = vec3.add(vec3Fetcher.fetch(getBiomeAtQuart(level, i1, k1, i2)).scale(d7));
+                    vec3 = vec3.add(vec3Fetcher.fetch(biomeManager.getNoiseBiomeAtQuart(i1, k1, i2)).scale(d7));
                 }
             }
         }
@@ -51,6 +53,7 @@ public class BiomeSampler {
     }
 
     public static float sampleBiomesFloatQuart(LevelReader level, Vec3 quartPos, FloatFetcher floatFetcher){
+        BiomeManager biomeManager = level.getBiomeManager();
         int i = Mth.floor(quartPos.x());
         int j = Mth.floor(quartPos.y());
         int k = Mth.floor(quartPos.z());
@@ -73,17 +76,12 @@ public class BiomeSampler {
                     int i2 = k - 2 + l1;
                     double d7 = d4 * d5 * d6;
                     d3 += d7;
-                    f +=  floatFetcher.fetch(getBiomeAtQuart(level, i1, k1, i2)) * d7;
+                    f +=  floatFetcher.fetch(biomeManager.getNoiseBiomeAtQuart(i1, k1, i2)) * d7;
                 }
             }
         }
 
         return f / (float) d3;
-    }
-
-    // chunks keep one biome per block now, the middle of the quart stands for all of it
-    private static Holder<Biome> getBiomeAtQuart(LevelReader level, int x, int y, int z) {
-        return level.getBiome(QuartPos.toBlock(x) + 2, QuartPos.toBlock(y) + 2, QuartPos.toBlock(z) + 2);
     }
 
     @FunctionalInterface

@@ -14,7 +14,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
-import net.minecraft.world.level.biome.NoiseBiomeResolver;
+import net.minecraft.world.level.biome.BiomeResolver;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -29,20 +29,20 @@ public class MultiNoiseBiomeSourceMixin implements MultiNoiseBiomeSourceAccessor
     private ResourceKey<Level> lastSampledDimension;
 
     @ModifyReturnValue(at = @At("RETURN"),
-            method = "createResolver(Lnet/minecraft/world/level/biome/Climate$Sampler;)Lnet/minecraft/world/level/biome/NoiseBiomeResolver;")
-    private NoiseBiomeResolver ac_createResolver(NoiseBiomeResolver original, @Local(argsOnly = true) Climate.Sampler sampler) {
+            method = "createResolver(Lnet/minecraft/world/level/biome/Climate$Sampler;)Lnet/minecraft/world/level/biome/BiomeResolver;")
+    private BiomeResolver ac_createResolver(BiomeResolver original, @Local(argsOnly = true) Climate.Sampler sampler) {
         return ac_withRareBiomes(original, sampler);
     }
 
     // chunk generation asks for this one, which does not go through createResolver
     @ModifyReturnValue(at = @At("RETURN"),
-            method = "createResolverForChunk(Lnet/minecraft/world/level/biome/Climate$Sampler;IIIIII)Lnet/minecraft/world/level/biome/NoiseBiomeResolver;")
-    private NoiseBiomeResolver ac_createResolverForChunk(NoiseBiomeResolver original, @Local(argsOnly = true) Climate.Sampler sampler) {
+            method = "createResolverForChunk(Lnet/minecraft/world/level/biome/Climate$Sampler;IIIIII)Lnet/minecraft/world/level/biome/BiomeResolver;")
+    private BiomeResolver ac_createResolverForChunk(BiomeResolver original, @Local(argsOnly = true) Climate.Sampler sampler) {
         return ac_withRareBiomes(original, sampler);
     }
 
     @Unique
-    private NoiseBiomeResolver ac_withRareBiomes(NoiseBiomeResolver original, Climate.Sampler sampler) {
+    private BiomeResolver ac_withRareBiomes(BiomeResolver original, Climate.Sampler sampler) {
         return (x, y, z) -> {
             Holder<Biome> rareBiome = ac_getRareBiome(x, y, z, sampler);
             return rareBiome != null ? rareBiome : original.getNoiseBiome(x, y, z);

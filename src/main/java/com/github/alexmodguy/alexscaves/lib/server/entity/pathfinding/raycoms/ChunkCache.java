@@ -155,7 +155,12 @@ public class ChunkCache implements LevelReader {
     }
 
     @Override
-    public Holder<Biome> getUncachedBiome(final int x, final int y, final int z) {
+    public BiomeManager getBiomeManager() {
+        return null;
+    }
+
+    @Override
+    public Holder<Biome> getUncachedNoiseBiome(final int x, final int y, final int z) {
         return null;
     }
 

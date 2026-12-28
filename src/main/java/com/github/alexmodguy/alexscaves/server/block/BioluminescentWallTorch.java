@@ -12,7 +12,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
-import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -29,7 +29,7 @@ public class BioluminescentWallTorch extends WallTorchBlock implements SimpleWat
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
     public BioluminescentWallTorch() {
-        super(ParticleTypes.SMOKE, Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.SAND).lightLevel(state -> 15).noCollision().sound(BlockSoundSets.WOOD).instabreak().noOcclusion().overrideDescription(ACBlockRegistry.BIOLUMINESCENT_TORCH.get().getDescriptionId()));
+        super(ParticleTypes.SMOKE, Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.SAND).lightLevel(state -> 15).noCollision().sound(SoundType.WOOD).instabreak().noOcclusion().overrideDescription(ACBlockRegistry.BIOLUMINESCENT_TORCH.get().getDescriptionId()));
         this.registerDefaultState(this.defaultBlockState().setValue(FACING, Direction.NORTH).setValue(WATERLOGGED, false));
     }
 
@@ -50,7 +50,7 @@ public class BioluminescentWallTorch extends WallTorchBlock implements SimpleWat
 
 
     public FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> blockStateBuilder) {

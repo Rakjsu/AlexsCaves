@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block.fluid;
 
+import net.neoforged.neoforge.fluids.FluidType;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
@@ -26,20 +27,14 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Supplier;
 
-public class AcidFluidType extends BaseFlowingFluid {
+public class AcidFluidType extends FluidType {
 
     public static final Identifier FLUID_STILL = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "block/acid_still");
     public static final Identifier FLUID_FLOWING = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "block/acid_flowing");
     public static final Identifier OVERLAY = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/misc/under_acid.png");
 
-    public AcidFluidType(Fluid.Properties properties, Supplier<? extends LiquidBlock> block) {
-        super(properties, block);
-    }
-
-    // same current strength water-like modded fluids had before
-    @Override
-    public double getFlowScale(Level level) {
-        return 0.014D;
+    public AcidFluidType(Properties properties) {
+        super(properties);
     }
 
     @Override

@@ -1,7 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -39,7 +39,6 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
-import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -204,12 +203,12 @@ public class MagneticWeaponEntity extends Entity {
                         destroyBlockProgress = 0.0F;
                     }
                     BlockState miningState = level().getBlockState(miningBlock);
-                    BlockSoundSet soundType = miningState.getSounds(level(), miningBlock, this);
+                    SoundType soundType = miningState.getSoundType(level(), miningBlock, this);
                     float f = miningState.getDestroySpeed(level(), miningBlock);
                     float itemDestroySpeed = getDigSpeed(player, miningState, miningBlock);
                     if (itemDestroySpeed > 1.0F) {
                         if (totalMiningTime % 4 == 0) {
-                            soundType.hitSound().ifPresent(sound -> this.playSound(sound.value(), (soundType.volume() + 1.0F) / 8.0F, soundType.pitch() * 0.5F));
+                            this.playSound(soundType.getHitSound(), (soundType.getVolume() + 1.0F) / 8.0F, soundType.getPitch() * 0.5F);
                         }
                         totalMiningTime++;
                         strikeProgress = (float) Math.abs(Math.sin(tickCount * 0.6F) * 1.2F - 0.2F);

@@ -15,6 +15,7 @@ public class PewenGrower {
     public static final ResourceKey<Feature> PEWEN_TREE = ResourceKey.create(Registries.FEATURE, Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "pewen_tree"));
 
     public static final TreeGrower GROWER = new TreeGrower(
+            "pewen",
             WeightedList.of(PEWEN_TREE),
             WeightedList.of(),
             WeightedList.of(),

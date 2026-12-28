@@ -5,7 +5,6 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.core.Holder;
-import net.minecraft.core.particles.BubbleColumnUpParticleOptions;
 import com.github.alexmodguy.alexscaves.server.entity.util.LegacyInterpolation;
 import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -243,7 +242,7 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
                     float offsetX = 0.5F - random.nextFloat();
                     float offsetY = 0.5F - random.nextFloat();
                     float offsetZ = 0.5F - random.nextFloat();
-                    level().addParticle(new BubbleColumnUpParticleOptions(0.0F), this.getX() + offsetX + bubblesAt.x, this.getY(0.5F) + offsetY + bubblesAt.y, this.getZ() + offsetZ + bubblesAt.z, 0, 0, 0);
+                    level().addParticle(ParticleTypes.BUBBLE_COLUMN_UP, this.getX() + offsetX + bubblesAt.x, this.getY(0.5F) + offsetY + bubblesAt.y, this.getZ() + offsetZ + bubblesAt.z, 0, 0, 0);
                 }
             }
             if (submergedTicks < 10) {
@@ -374,8 +373,8 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
     }
 
     @Override
-    public boolean dismountsUnderFluid(Holder<Fluid> fluid, Entity rider) {
-        return !fluid.value().supportsBoating(null);
+    public boolean canBeRiddenUnderFluidType(net.neoforged.neoforge.fluids.FluidType type, Entity rider) {
+        return type.supportsBoating(null);
     }
 
     @Nullable
@@ -479,11 +478,11 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
                     itemStack.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
                 }
                 if (this.isWaxed()) {
-                    this.playSound(SoundEvents.AXE_WAX_OFF, 1.0F, 1.0F);
+                    this.playSound(SoundEvents.AXE_WAX_OFF.value(), 1.0F, 1.0F);
                     this.setWaxed(false);
                 } else {
                     this.setOxidizationLevel(this.getOxidizationLevel() - 1);
-                    this.playSound(SoundEvents.AXE_SCRAPE, 1.0F, 1.0F);
+                    this.playSound(SoundEvents.AXE_SCRAPE.value(), 1.0F, 1.0F);
                 }
                 this.level().broadcastEntityEvent(this, (byte) 46);
                 this.resetOxidizeTime();

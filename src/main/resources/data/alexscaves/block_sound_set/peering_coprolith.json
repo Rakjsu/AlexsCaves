@@ -1,7 +1,0 @@
-{
-  "break_sound": "alexscaves:peering_coprolith_break",
-  "step_sound": "alexscaves:peering_coprolith_step",
-  "place_sound": "alexscaves:peering_coprolith_place",
-  "hit_sound": "alexscaves:peering_coprolith_breaking",
-  "fall_sound": "alexscaves:peering_coprolith_step"
-}

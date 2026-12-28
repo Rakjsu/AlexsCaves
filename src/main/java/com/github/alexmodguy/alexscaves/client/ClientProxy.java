@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.client;
 
+import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
+import net.neoforged.neoforge.client.event.RegisterItemModelsEvent;
 import com.github.alexmodguy.alexscaves.lib.client.LibClient;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import org.lwjgl.sdl.SDLMouse;
@@ -52,9 +54,8 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.color.item.ItemTintSource;
-import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -89,7 +90,7 @@ import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.*;
-import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
+import com.github.alexmodguy.alexscaves.lib.client.registry.ClientRegisters;
 import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -101,13 +102,10 @@ import java.util.stream.Collectors;
 
 public class ClientProxy extends CommonProxy {
 
-    private static final DependentDeferredRegister.EntityRenderers ENTITY_RENDERERS = DependentDeferredRegister.createEntityRenderers(AlexsCaves.MODID);
-    private static final DependentDeferredRegister.BlockEntityRenderers BLOCK_ENTITY_RENDERERS = DependentDeferredRegister.createBlockEntityRenderers(AlexsCaves.MODID);
-    private static final DependentDeferredRegister.ParticleProviders PARTICLE_PROVIDERS = DependentDeferredRegister.createParticleProviders(AlexsCaves.MODID);
-    private static final DependentDeferredRegister.MenuScreen MENU_SCREENS = DependentDeferredRegister.createMenuScreens(AlexsCaves.MODID);
-    private static final DeferredRegister<MapCodec<? extends ItemModel.Unbaked>> ITEM_MODELS = DeferredRegister.create(ClientRegistries.ITEM_MODEL_TYPE, AlexsCaves.MODID);
-    private static final DeferredRegister<MapCodec<? extends RangeSelectItemModelProperty>> ITEM_PROPERTIES = DeferredRegister.create(ClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE, AlexsCaves.MODID);
-    private static final DeferredRegister<MapCodec<? extends ItemTintSource>> ITEM_TINTS = DeferredRegister.create(ClientRegistries.ITEM_TINT_SOURCE_TYPE, AlexsCaves.MODID);
+    private static final ClientRegisters.EntityRenderers ENTITY_RENDERERS = new ClientRegisters.EntityRenderers();
+    private static final ClientRegisters.BlockEntityRenderers BLOCK_ENTITY_RENDERERS = new ClientRegisters.BlockEntityRenderers();
+    private static final ClientRegisters.ParticleProviders PARTICLE_PROVIDERS = new ClientRegisters.ParticleProviders();
+    private static final ClientRegisters.MenuScreen MENU_SCREENS = new ClientRegisters.MenuScreen();
     private static final List<String> FULLBRIGHTS = ImmutableList.of("alexscaves:ambersol#",
             "alexscaves:radrock_uranium_ore#", "alexscaves:acidic_radrock#", "alexscaves:uranium_rod#axis=x",
             "alexscaves:uranium_rod#axis=y", "alexscaves:uranium_rod#axis=z", "alexscaves:block_of_uranium#",
@@ -184,20 +182,21 @@ public class ClientProxy extends CommonProxy {
         setupParticles();
         MENU_SCREENS.registerScreen(ACMenuRegistry.SPELUNKERY_TABLE_MENU, SpelunkeryTableScreen::new);
         MENU_SCREENS.registerScreen(ACMenuRegistry.NUCLEAR_FURNACE_MENU, NuclearFurnaceScreen::new);
-        ITEM_MODELS.register("item_renderer", () -> ACItemModel.Unbaked.MAP_CODEC);
-        for (ACItemModelProperty property : ACItemModelProperty.values()) {
-            ITEM_PROPERTIES.register(property.id(), property::type);
-        }
-        for (ACItemTintSource tintSource : ACItemTintSource.values()) {
-            ITEM_TINTS.register(tintSource.id(), tintSource::type);
-        }
+        modEventBus.addListener((RegisterItemModelsEvent event) -> event.register(Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "item_renderer"), ACItemModel.Unbaked.MAP_CODEC));
+        modEventBus.addListener((RegisterRangeSelectItemModelPropertyEvent event) -> {
+            for (ACItemModelProperty property : ACItemModelProperty.values()) {
+                event.register(Identifier.fromNamespaceAndPath(AlexsCaves.MODID, property.id()), property.type());
+            }
+        });
+        modEventBus.addListener((RegisterColorHandlersEvent.ItemTintSources event) -> {
+            for (ACItemTintSource tintSource : ACItemTintSource.values()) {
+                event.register(Identifier.fromNamespaceAndPath(AlexsCaves.MODID, tintSource.id()), tintSource.type());
+            }
+        });
         ENTITY_RENDERERS.register(modEventBus);
         BLOCK_ENTITY_RENDERERS.register(modEventBus);
         PARTICLE_PROVIDERS.register(modEventBus);
         MENU_SCREENS.register(modEventBus);
-        ITEM_MODELS.register(modEventBus);
-        ITEM_PROPERTIES.register(modEventBus);
-        ITEM_TINTS.register(modEventBus);
         modEventBus.addListener(this::registerKeybinds);
         modEventBus.addListener(this::onBlockColors);
         modEventBus.addListener(this::onRegisterTooltips);
@@ -1166,7 +1165,7 @@ public class ClientProxy extends CommonProxy {
     private static void blitFullScreen(GuiGraphicsExtractor guiGraphics, Identifier texture, float alpha) {
         int screenWidth = guiGraphics.guiWidth();
         int screenHeight = guiGraphics.guiHeight();
-        guiGraphics.blit(GuiPipeline.TEXTURED, texture, 0, 0, 0.0F, 0.0F, screenWidth, screenHeight, screenWidth, screenHeight, ARGB.white(Math.clamp(alpha, 0.0F, 1.0F)));
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, 0, 0, 0.0F, 0.0F, screenWidth, screenHeight, screenWidth, screenHeight, ARGB.white(Math.clamp(alpha, 0.0F, 1.0F)));
     }
 
     public boolean isFirstPersonPlayer(Entity entity) {

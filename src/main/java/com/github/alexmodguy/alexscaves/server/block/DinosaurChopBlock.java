@@ -3,7 +3,7 @@ package com.github.alexmodguy.alexscaves.server.block;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.SoundType;
 import com.github.alexmodguy.alexscaves.server.item.PrimordialArmorItem;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
 import net.minecraft.core.BlockPos;
@@ -52,7 +52,7 @@ public class DinosaurChopBlock extends Block implements SimpleWaterloggedBlock {
     private final float saturationAmount;
 
     public DinosaurChopBlock(int foodAmount, float saturationAmount) {
-        super(Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.COLOR_RED).strength(1F, 1.0F).sound(BlockSoundSets.CANDLE).noOcclusion().dynamicShape().randomTicks());
+        super(Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.COLOR_RED).strength(1F, 1.0F).sound(SoundType.CANDLE).noOcclusion().dynamicShape().randomTicks());
         this.registerDefaultState(this.defaultBlockState().setValue(FACING, Direction.UP).setValue(BITES, Integer.valueOf(0)).setValue(WATERLOGGED, false));
         this.foodAmount = foodAmount;
         this.saturationAmount = saturationAmount;
@@ -128,7 +128,7 @@ public class DinosaurChopBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     public FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> blockStateBuilder) {
@@ -210,8 +210,8 @@ public class DinosaurChopBlock extends Block implements SimpleWaterloggedBlock {
         return (7 - i) * 2;
     }
 
-    public boolean canPlaceLiquid(@javax.annotation.Nullable LivingEntity player, BlockGetter blockGetter, BlockPos pos, BlockState blockState, FluidState fluidState) {
-        return blockState.getValue(BITES) != 0 && fluidState.isSourceOfType(Fluids.WATER);
+    public boolean canPlaceLiquid(@javax.annotation.Nullable LivingEntity player, BlockGetter blockGetter, BlockPos pos, BlockState blockState, net.minecraft.world.level.material.Fluid fluidState) {
+        return blockState.getValue(BITES) != 0 && fluidState == Fluids.WATER;
     }
 
     public ItemStack pickupBlock(@javax.annotation.Nullable LivingEntity player, LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {

@@ -3,7 +3,7 @@ package com.github.alexmodguy.alexscaves.server.block;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.SoundType;
 import com.github.alexmodguy.alexscaves.server.block.fluid.ACFluidRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.item.FallingFrostmintEntity;
 import com.github.alexmodguy.alexscaves.server.entity.item.FallingGuanoEntity;
@@ -32,7 +32,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 public class FrostmintBlock extends SlabBlock implements Fallable {
     public FrostmintBlock() {
-        super(BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.WOOL).strength(1.0F, 1.5F).sound(BlockSoundSets.STONE).instrument(NoteBlockInstrument.BASS));
+        super(BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.WOOL).strength(1.0F, 1.5F).sound(SoundType.STONE).instrument(NoteBlockInstrument.BASS));
     }
 
     @Override

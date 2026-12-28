@@ -126,7 +126,7 @@ public class HologramProjectorBlockEntity extends BlockEntity {
         readDisplay(tag);
     }
 
-    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag compoundtag = new CompoundTag();
         if (this.entityType != null) {
             compoundtag.putString("EntityType", BuiltInRegistries.ENTITY_TYPE.getKey(this.entityType).toString());

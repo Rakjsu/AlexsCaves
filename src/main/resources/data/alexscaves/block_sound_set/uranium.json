@@ -1,7 +1,0 @@
-{
-  "break_sound": "alexscaves:uranium_break",
-  "step_sound": "alexscaves:uranium_step",
-  "place_sound": "alexscaves:uranium_place",
-  "hit_sound": "alexscaves:uranium_breaking",
-  "fall_sound": "alexscaves:uranium_step"
-}

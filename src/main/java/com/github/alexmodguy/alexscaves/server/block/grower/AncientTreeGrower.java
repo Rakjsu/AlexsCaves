@@ -20,6 +20,7 @@ public class AncientTreeGrower {
 
     // TreeGrower is a record in 1.21, we create an instance with mega tree support
     public static final TreeGrower GROWER = new TreeGrower(
+            "ancient",
             WeightedList.of(ANCIENT_TREE),
             WeightedList.of(),
             WeightedList.of(),
@@ -28,6 +29,7 @@ public class AncientTreeGrower {
     
     // For 3x3 mega tree, we provide a separate grower
     public static final TreeGrower MEGA_GROWER = new TreeGrower(
+            "ancient_mega",
             WeightedList.of(GIANT_ANCIENT_TREE),
             WeightedList.of(),
             WeightedList.of(),

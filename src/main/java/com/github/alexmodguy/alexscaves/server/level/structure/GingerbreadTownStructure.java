@@ -55,7 +55,7 @@ public class GingerbreadTownStructure extends Structure {
 
     private void buildTown(GenerationContext context, BlockPos blockpos, StructurePiecesBuilder piecesBuilder) {
         Rotation rotation = Rotation.getRandom(context.random());
-        StructureTemplate centerTemplate = context.structureTemplateManager().getOrEmpty(GingerbreadHousePiece.TOWN_CENTER_TEMPLATE);
+        StructureTemplate centerTemplate = context.structureTemplateManager().getOrCreate(GingerbreadHousePiece.TOWN_CENTER_TEMPLATE);
         Vec3i centerSize = centerTemplate.getSize(rotation);
         BlockPos townCenterPos1 = blockpos.offset(-centerSize.getX() / 2, 0, -centerSize.getZ() / 2);
         BlockPos townCenterPos2 = centerTemplate.getZeroPositionWithTransform(townCenterPos1, Mirror.NONE, rotation);

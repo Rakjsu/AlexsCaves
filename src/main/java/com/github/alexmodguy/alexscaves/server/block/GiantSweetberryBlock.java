@@ -2,7 +2,7 @@ package com.github.alexmodguy.alexscaves.server.block;
 
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.ScheduledTickAccess;
-import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.SoundType;
 import com.google.common.collect.Maps;
 import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
@@ -44,7 +44,7 @@ public class GiantSweetberryBlock extends Block implements SimpleWaterloggedBloc
     public static final IntegerProperty ROTATION = IntegerProperty.create("rotation", 0, 7);
 
     public GiantSweetberryBlock() {
-        super(BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.COLOR_RED).strength(1.0F).sound(BlockSoundSets.GRASS).randomTicks());
+        super(BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.COLOR_RED).strength(1.0F).sound(SoundType.GRASS).randomTicks());
         this.registerDefaultState(this.stateDefinition.any().setValue(WATERLOGGED, Boolean.valueOf(false)).setValue(ROTATION, Integer.valueOf(0)));
     }
 
@@ -103,7 +103,7 @@ public class GiantSweetberryBlock extends Block implements SimpleWaterloggedBloc
     }
 
     public FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

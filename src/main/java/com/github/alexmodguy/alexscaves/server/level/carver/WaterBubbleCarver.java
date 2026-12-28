@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.level.carver;
 
+import net.minecraft.world.level.levelgen.WorldGenerationContext;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -22,7 +23,7 @@ public record WaterBubbleCarver(float probability, HeightProvider y, FloatProvid
 
     // TODO 26.4: a carver can only tell the game where to dig, the fluid comes from the aquifer; the old one filled its bubbles with water
     @Override
-    public boolean carve(VerticalAnchor.Context context, RandomSource random, ChunkPos chunkPos, ChunkPos sourceChunkPos, CarverOutput output) {
+    public boolean carve(WorldGenerationContext context, RandomSource random, ChunkPos chunkPos, ChunkPos sourceChunkPos, CarverOutput output) {
         int j = random.nextInt(random.nextInt(random.nextInt(15) + 1) + 1);
 
         for (int k = 0; k < j; ++k) {

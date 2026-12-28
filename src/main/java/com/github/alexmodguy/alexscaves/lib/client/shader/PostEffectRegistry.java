@@ -1,7 +1,8 @@
 package com.github.alexmodguy.alexscaves.lib.client.shader;
 
+import java.util.OptionalDouble;
 import com.github.alexmodguy.alexscaves.lib.CaveLib;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.resource.CrossFrameResourcePool;
@@ -16,7 +17,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.LevelTargetBundle;
 import net.minecraft.client.renderer.PostChain;
-import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.feature.CustomFeatureRenderer;
 import net.minecraft.client.renderer.feature.FeatureFrameContext;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
@@ -25,7 +25,7 @@ import net.minecraft.client.renderer.feature.FeatureRendererMap;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.feature.submit.SubmitNode;
 import net.minecraft.client.renderer.oit.OitStage;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
@@ -65,10 +65,10 @@ public class PostEffectRegistry {
 
     private static final RenderPipeline BLIT = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
             .withLocation(CaveLib.id("pipeline/post_effect_blit"))
-            .withVertexShader("core/screentriangle")
+            .withVertexShader("core/screenquad")
             .withFragmentShader("core/blit_screen")
             .withBindGroupLayout(BindGroupLayouts.IN_SAMPLER)
-            .withColorTargetState(new ColorTargetState(Optional.of(BlendFunction.OVERLAY), ColorTargetState.WRITE_COLOR))
+            .withColorTargetState(new ColorTargetState(Optional.of(BlendFunction.OVERLAY), GpuFormat.RGBA8_UNORM, ColorTargetState.WRITE_COLOR))
             .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
             .build();
 
@@ -127,7 +127,7 @@ public class PostEffectRegistry {
 
     @SubscribeEvent
     static void registerPipelines(RegisterRenderPipelinesEvent event) {
-        event.registerStaticPipeline(BLIT, RenderPassLayouts.COLOR_ONLY);
+        event.registerPipeline(BLIT);
     }
 
     @SubscribeEvent
@@ -197,14 +197,14 @@ public class PostEffectRegistry {
                 this.drawn = true;
             }
             this.target.copyDepthFrom(sceneDepthCaptured ? sceneDepth : main);
-            RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(this.id::toString, RenderPassLayouts.COLOR_DEPTH, this.target.getColorTextureView(), this.target.getDepthTextureView());
+            RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(this.id::toString, this.target.getColorTextureView(), Optional.empty(), this.target.getDepthTextureView(), OptionalDouble.empty());
             RenderSystem.bindDefaultUniforms(renderPass);
             return renderPass;
         }
 
         private void blitTo(RenderTarget main) {
-            try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Blit " + this.id, RenderPassLayouts.COLOR_ONLY, main.getColorTextureView())) {
-                renderPass.setPipeline(RenderSystem.getCompiledPipeline(BLIT, renderPass.activeSubpass()));
+            try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Blit " + this.id, main.getColorTextureView(), Optional.empty())) {
+                renderPass.setPipeline(RenderSystem.getCompiledPipeline(BLIT));
                 RenderSystem.bindDefaultUniforms(renderPass);
                 renderPass.setUniform("InSampler", this.target.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
                 renderPass.draw(3, 1, 0, 0);

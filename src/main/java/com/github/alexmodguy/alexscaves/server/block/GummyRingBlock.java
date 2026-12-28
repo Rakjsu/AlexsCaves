@@ -138,12 +138,12 @@ public class GummyRingBlock extends DirectionalBlock implements BucketPickup, Li
 
     public FluidState getFluidState(BlockState state) {
         int liquidType = state.getValue(LIQUID_LOGGED);
-        return liquidType == 1 ? Fluids.WATER.getSource() : liquidType == 2 ? ACFluidRegistry.PURPLE_SODA_FLUID_SOURCE.get().getSource() : super.getFluidState(state);
+        return liquidType == 1 ? Fluids.WATER.getSource(false) : liquidType == 2 ? ACFluidRegistry.PURPLE_SODA_FLUID_SOURCE.get().getSource(false) : super.getFluidState(state);
     }
 
     @Override
-    public boolean canPlaceLiquid(@javax.annotation.Nullable LivingEntity player, BlockGetter getter, BlockPos blockPos, BlockState blockState, FluidState fluidState) {
-        return fluidState.isSourceOfType(Fluids.WATER) || fluidState.isSourceOfType(ACFluidRegistry.PURPLE_SODA_FLUID_SOURCE.get());
+    public boolean canPlaceLiquid(@javax.annotation.Nullable LivingEntity player, BlockGetter getter, BlockPos blockPos, BlockState blockState, net.minecraft.world.level.material.Fluid fluidState) {
+        return fluidState == Fluids.WATER || fluidState == ACFluidRegistry.PURPLE_SODA_FLUID_SOURCE.get();
     }
 
     public boolean placeLiquid(LevelAccessor levelAccessor, BlockPos pos, BlockState blockState, FluidState fluidState) {

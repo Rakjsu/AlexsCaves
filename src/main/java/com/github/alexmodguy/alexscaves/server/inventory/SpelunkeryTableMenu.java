@@ -50,7 +50,7 @@ public class SpelunkeryTableMenu extends AbstractContainerMenu {
         super(ACMenuRegistry.SPELUNKERY_TABLE_MENU.get(), id);
         this.access = access;
 
-        this.addSlot(new Slot(this.container, 0, 50, 143, Slot.Section.INPUT) {
+        this.addSlot(new Slot(this.container, 0, 50, 143) {
             public boolean mayPlace(ItemStack stack) {
                 return stack.is(ACItemRegistry.CAVE_TABLET.get());
             }
@@ -75,7 +75,7 @@ public class SpelunkeryTableMenu extends AbstractContainerMenu {
                 }
             }
         });
-        this.addSlot(new Slot(this.container, 1, 70, 143, Slot.Section.SECOND_INPUT) {
+        this.addSlot(new Slot(this.container, 1, 70, 143) {
             public boolean mayPlace(ItemStack stack) {
                 return stack.is(Items.PAPER);
             }
@@ -100,7 +100,7 @@ public class SpelunkeryTableMenu extends AbstractContainerMenu {
                 }
             }
         });
-        this.addSlot(new Slot(this.resultContainer, 2, 142, 143, Slot.Section.RESULT) {
+        this.addSlot(new Slot(this.resultContainer, 2, 142, 143) {
             public boolean mayPlace(ItemStack stack) {
                 return false;
             }
@@ -114,12 +114,12 @@ public class SpelunkeryTableMenu extends AbstractContainerMenu {
 
         for (int i = 0; i < 3; ++i) {
             for (int j = 0; j < 9; ++j) {
-                this.addSlot(new Slot(inventory, j + i * 9 + 9, 24 + j * 18, 174 + i * 18, Slot.Section.INVENTORY));
+                this.addSlot(new Slot(inventory, j + i * 9 + 9, 24 + j * 18, 174 + i * 18));
             }
         }
 
         for (int k = 0; k < 9; ++k) {
-            this.addSlot(new Slot(inventory, k, 24 + k * 18, 232, Slot.Section.HOTBAR));
+            this.addSlot(new Slot(inventory, k, 24 + k * 18, 232));
         }
 
     }

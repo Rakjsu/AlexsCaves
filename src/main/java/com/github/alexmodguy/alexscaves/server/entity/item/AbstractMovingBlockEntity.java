@@ -187,7 +187,7 @@ public abstract class AbstractMovingBlockEntity extends Entity {
                 for(ItemStack drop : drops){
                     Block.popResource(serverLevel, crushPos, drop);
                 }
-                state.spawnAfterBreak(serverLevel, crushPos, ItemStack.EMPTY, true, null);
+                state.spawnAfterBreak(serverLevel, crushPos, ItemStack.EMPTY, true);
             }catch (Exception e){
                 if(!destroyErrorMessage){
                     destroyErrorMessage = true;

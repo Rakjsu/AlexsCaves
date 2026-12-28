@@ -78,7 +78,7 @@ public class AlexsCavesBoatEntity extends Boat implements AlexsCavesBoat {
     }
 
     @Override
-    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
         this.lastYd = this.getDeltaMovement().y;
         if (!this.isPassenger()) {
             if (onGroundIn) {

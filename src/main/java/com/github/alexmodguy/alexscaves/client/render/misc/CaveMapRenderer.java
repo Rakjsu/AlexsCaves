@@ -17,8 +17,7 @@ import net.minecraft.client.gui.Font;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.SubmittingBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.texture.ExternalTextureProvider;
-import net.minecraft.client.renderer.texture.TextureResources;
+import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -119,9 +118,7 @@ public class CaveMapRenderer {
                 }
             }
         }
-        TextureResources texture = TextureResources.from2dImage(location::toString, pixels);
-        pixels.close();
-        Minecraft.getInstance().getTextureManager().registerProvider(location, new ExternalTextureProvider(texture));
+        Minecraft.getInstance().getTextureManager().register(location, new DynamicTexture(location::toString, pixels));
     }
 
     private boolean isBorderBiome(Registry<Biome> registry, Holder<Biome> biome, int i, int j) {

@@ -1,7 +1,8 @@
 package com.github.alexmodguy.alexscaves.lib.mixin.client;
 
+import java.util.OptionalDouble;
+import java.util.Optional;
 import com.mojang.renderpearl.api.textures.FilterMode;
-import net.minecraft.client.renderer.RenderPassLayouts;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.github.alexmodguy.alexscaves.lib.client.shader.PostEffectRegistry;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
@@ -24,23 +25,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(LevelRenderer.class)
 public class LevelRendererMixin {
 
-    @Final
-    @Shadow
-    private LevelTargetBundle targets;
-
     @WrapMethod(method = "executeClassicTransparency")
-    private void cavelib$captureDepth(ChunkSectionsToRender chunks, ChunkSectionsToRender.ImprovedFogTextures fog, FeatureRenderDispatcher.PreparedFrame frame, RenderPass pass, boolean waterMask, Operation<Void> original) {
+    private void cavelib$captureDepth(ChunkSectionsToRender chunks, FeatureRenderDispatcher.PreparedFrame frame, RenderPass pass, Operation<Void> original) {
         if (!PostEffectRegistry.needsSceneDepth()) {
-            original.call(chunks, fog, frame, pass, waterMask);
+            original.call(chunks, frame, pass);
             return;
         }
         pass.close();
         PostEffectRegistry.captureSceneDepth();
         RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
-        try (RenderPass next = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Main, translucent", RenderPassLayouts.COLOR_DEPTH, main.getColorTextureView(), main.getDepthTextureView())) {
+        try (RenderPass next = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Main, translucent", main.getColorTextureView(), Optional.empty(), main.getDepthTextureView(), OptionalDouble.empty())) {
             RenderSystem.bindDefaultUniforms(next);
-            next.setUniform("WaterMaskSampler", this.targets.waterMask.get().getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
-            original.call(chunks, fog, frame, next, waterMask);
+            original.call(chunks, frame, next);
         }
     }
 

@@ -116,7 +116,7 @@ public abstract class CameraMixin {
     }
 
     @Inject(
-            method = {"Lnet/minecraft/client/Camera;calculateFogType()Lnet/minecraft/world/level/material/FogType;"},
+            method = {"Lnet/minecraft/client/Camera;getFluidInCamera()Lnet/minecraft/world/level/material/FogType;"},
             remap = true,
             cancellable = true,
             at = @At(value = "HEAD")

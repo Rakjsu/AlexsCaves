@@ -127,7 +127,7 @@ public class GingerbreadRoadPiece extends StructurePiece {
                 boolean isRoad = false;
                 if(randomSource.nextFloat() < 0.5F){
                     Identifier templateResLoc = Util.getRandom(GingerbreadHousePiece.HOUSE_TEMPLATES, randomSource);
-                    StructureTemplate houseTemplate = structureTemplateManager.getOrEmpty(templateResLoc);
+                    StructureTemplate houseTemplate = structureTemplateManager.getOrCreate(templateResLoc);
                     Rotation rotation = getRotationFromDirectionDefaultNorth(childDir);
                     Vec3i centerSize = houseTemplate.getSize(rotation);
                     BlockPos houseCenterPos1 = offsetPos.offset(-centerSize.getX() / 2, 0, -centerSize.getZ() / 2);

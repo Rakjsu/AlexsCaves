@@ -1,8 +1,7 @@
 package com.github.alexmodguy.alexscaves.client.particle;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
-import net.minecraft.client.renderer.texture.ExternalTextureProvider;
-import net.minecraft.client.renderer.texture.TextureResources;
+import net.minecraft.client.renderer.texture.DynamicTexture;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.github.alexmodguy.alexscaves.lib.client.particle.CustomParticle;
@@ -40,7 +39,7 @@ public class VoidBeingCloudParticle extends CustomParticle {
     private final int textureSize;
     private static int nextTextureId = 0;
     private final NativeImage pixels;
-    private final TextureResources textureResources;
+    private final DynamicTexture dynamicTexture;
     private final Identifier textureLocation;
     private final RenderType renderType;
     private boolean requiresUpload = true;
@@ -70,8 +69,8 @@ public class VoidBeingCloudParticle extends CustomParticle {
         // never reused, so releasing on remove() cannot take the texture from another cloud
         id = nextTextureId++;
         textureLocation = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "dynamic/void_cloud_" + id);
-        textureResources = TextureResources.from2dImage(() -> textureLocation.toString(), pixels);
-        Minecraft.getInstance().getTextureManager().registerProvider(textureLocation, new ExternalTextureProvider(textureResources));
+        dynamicTexture = new DynamicTexture(textureLocation::toString, pixels);
+        Minecraft.getInstance().getTextureManager().register(textureLocation, dynamicTexture);
         this.renderType = ACRenderTypes.getVoidBeingCloud(textureLocation);
         this.targetId = target;
         this.totalTendrils = totalTendrils;
@@ -139,7 +138,7 @@ public class VoidBeingCloudParticle extends CustomParticle {
                 }
             }
         }
-        this.pixels.writeToGpuTexture(RenderSystem.getDevice().createCommandEncoder(), this.textureResources.texture());
+        this.dynamicTexture.upload();
     }
 
     public static float getAlphaFromAge(int age, int lifetime) {
@@ -152,8 +151,6 @@ public class VoidBeingCloudParticle extends CustomParticle {
         if (!this.removed) {
             this.removed = true;
             Minecraft.getInstance().getTextureManager().release(this.textureLocation);
-            this.textureResources.close();
-            this.pixels.close();
         }
     }
 

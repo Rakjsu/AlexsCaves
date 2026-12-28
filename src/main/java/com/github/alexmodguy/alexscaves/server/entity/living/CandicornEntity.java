@@ -1,6 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
-import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
@@ -56,7 +56,6 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
@@ -65,7 +64,7 @@ import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import org.jetbrains.annotations.Nullable;
 
-public class CandicornEntity extends TamableAnimal implements KeybindUsingMount, IAnimatedEntity, PlayerRideableJumping, Saddleable, RidingMeterMount, PossessedByLicowitch {
+public class CandicornEntity extends TamableAnimal implements KeybindUsingMount, IAnimatedEntity, PlayerRideableJumping, RidingMeterMount, PossessedByLicowitch {
 
     public static final Animation ANIMATION_BUCK = Animation.create(25);
     public static final Animation ANIMATION_TAIL_FLICK_1 = Animation.create(12);
@@ -245,8 +244,8 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
     }
 
     @Override
-    public net.minecraft.core.Holder<SoundEvent> getSaddleEquipSound() {
-        return SoundEvents.PIG_SADDLE;
+    protected net.minecraft.core.Holder<SoundEvent> getEquipSound(net.minecraft.world.entity.EquipmentSlot slot, ItemStack stack, net.minecraft.world.item.equipment.Equippable equippable) {
+        return slot == net.minecraft.world.entity.EquipmentSlot.SADDLE ? SoundEvents.PIG_SADDLE : super.getEquipSound(slot, stack, equippable);
     }
 
     public boolean isSaddleable() {
@@ -837,19 +836,19 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
     protected void playStepSound(BlockPos blockPos, BlockState blockState) {
         if (!blockState.liquid()) {
             BlockState blockstate = this.level().getBlockState(blockPos.above());
-            BlockSoundSet soundtype = blockState.getSounds(level(), blockPos, this);
+            SoundType soundtype = blockState.getSoundType(level(), blockPos, this);
             if (blockstate.is(Blocks.SNOW)) {
-                soundtype = blockstate.getSounds(level(), blockPos, this);
+                soundtype = blockstate.getSoundType(level(), blockPos, this);
             }
             if (this.isVehicle()) {
                 ++this.gallopSoundCounter;
                 if (this.gallopSoundCounter > 5 && this.gallopSoundCounter % 6 == 0) {
-                    this.playSound(ACSoundRegistry.CANDICORN_GALLOP.get(), soundtype.volume() * 0.2F, soundtype.pitch());
+                    this.playSound(ACSoundRegistry.CANDICORN_GALLOP.get(), soundtype.getVolume() * 0.2F, soundtype.getPitch());
                 } else if (this.gallopSoundCounter <= 10) {
-                    this.playSound(ACSoundRegistry.CANDICORN_STEP.get(), soundtype.volume() * 0.15F, soundtype.pitch());
+                    this.playSound(ACSoundRegistry.CANDICORN_STEP.get(), soundtype.getVolume() * 0.15F, soundtype.getPitch());
                 }
             } else {
-                this.playSound(ACSoundRegistry.CANDICORN_STEP.get(), soundtype.volume() * 0.15F, soundtype.pitch());
+                this.playSound(ACSoundRegistry.CANDICORN_STEP.get(), soundtype.getVolume() * 0.15F, soundtype.getPitch());
             }
 
         }

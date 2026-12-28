@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BucketPickup;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
-import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -46,7 +46,7 @@ public class DrainBlock extends TransparentBlock {
     private static final int DRAIN_TIME = 20;
 
     public DrainBlock() {
-        super(Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.METAL).pushReaction(PushReaction.IGNORE_ENTITY).noOcclusion().requiresCorrectToolForDrops().strength(5F, 15.0F).sound(BlockSoundSets.METAL));
+        super(Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.METAL).pushReaction(PushReaction.IGNORE_ENTITY).noOcclusion().requiresCorrectToolForDrops().strength(5F, 15.0F).sound(SoundType.METAL));
         this.registerDefaultState(this.defaultBlockState().setValue(OPEN, Boolean.valueOf(false)));
     }
 
@@ -99,7 +99,7 @@ public class DrainBlock extends TransparentBlock {
                 }
                 lowestAir.move(0, 1, 0);
                 BlockPos lowest = lowestAir.immutable();
-                BlockState fullBlock = copyState.getType() instanceof FlowingFluid flowing ? flowing.getSource().createLegacyBlock() : copyState.createLegacyBlock();
+                BlockState fullBlock = copyState.getType() instanceof FlowingFluid flowing ? flowing.getSource(false).createLegacyBlock() : copyState.createLegacyBlock();
                 boolean flag = false;
                 for (int i = 0; i < count; i++) {
                     List<BlockPos> ignoredPoses = Lists.newArrayList();

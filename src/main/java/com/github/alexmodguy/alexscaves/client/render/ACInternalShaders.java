@@ -1,9 +1,10 @@
 package com.github.alexmodguy.alexscaves.client.render;
 
+import com.mojang.renderpearl.api.GpuFormat;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 import com.mojang.renderpearl.api.pipeline.BlendFactor;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
@@ -11,9 +12,8 @@ import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.RenderPassLayouts;
-import net.minecraft.client.renderer.oit.OitStage;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.oit.OitPipelineSet;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -25,7 +25,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
-import java.util.function.Function;
 
 @EventBusSubscriber(value = Dist.CLIENT, modid = AlexsCaves.MODID)
 public class ACInternalShaders {
@@ -118,18 +117,16 @@ public class ACInternalShaders {
 
     @SubscribeEvent
     static void registerPipelines(RegisterRenderPipelinesEvent event) {
-        event.registerDynamicPipelines((registrar, context) -> {
-            for (Pipeline pipeline : PIPELINES) {
-                registrar.register(pipeline.apply(null), RenderPassLayouts.COLOR_DEPTH);
-                if (pipeline.oit) {
-                    registrar.registerOit(pipeline);
-                }
+        for (Pipeline pipeline : PIPELINES) {
+            event.registerPipeline(pipeline.pipeline());
+            if (pipeline.oitPipelines() != null) {
+                event.registerOitPipelineSet(pipeline.oitPipelines());
             }
-        });
+        }
     }
 
     /** A pipeline and its variants for each stage of improved transparency, which replaces the blending and the depth test. */
-    static class Pipeline implements Function<OitStage, RenderPipeline> {
+    static class Pipeline {
         private final Identifier id;
         @Nullable
         private final BlendFunction blend;
@@ -137,6 +134,9 @@ public class ACInternalShaders {
         private final Consumer<RenderPipeline.Builder> setup;
         private final Consumer<RenderPipeline.Builder> colorSetup;
         private boolean oit = true;
+        private RenderPipeline pipeline;
+        @Nullable
+        private OitPipelineSet oitPipelines;
 
         private Pipeline(String name, @Nullable BlendFunction blend, DepthStencilState depth, Consumer<RenderPipeline.Builder> setup) {
             this(name, blend, depth, setup, builder -> {
@@ -158,23 +158,34 @@ public class ACInternalShaders {
             return this;
         }
 
-        @Nullable
-        @Override
-        public RenderPipeline apply(@Nullable OitStage stage) {
-            if (stage != null && !this.oit) {
-                return null;
+        private RenderPipeline.Builder builder() {
+            RenderPipeline.Builder builder = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET).withPrimitiveTopology(PrimitiveTopology.QUADS);
+            this.setup.accept(builder);
+            return builder;
+        }
+
+        RenderPipeline pipeline() {
+            if (this.pipeline == null) {
+                RenderPipeline.Builder builder = builder();
+                this.colorSetup.accept(builder);
+                this.pipeline = builder.withLocation(this.id.withPrefix("pipeline/"))
+                        .withColorTargetState(this.blend == null ? new ColorTargetState(Optional.empty(), GpuFormat.RGBA8_UNORM, ColorTargetState.WRITE_NONE) : new ColorTargetState(this.blend))
+                        .withDepthStencilState(this.depth)
+                        .build();
             }
-            return RenderPipelines.dynamicPipeline(stage, this.id, oitStage -> {
-                RenderPipeline.Builder builder = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET).withPrimitiveTopology(PrimitiveTopology.QUADS);
-                this.setup.accept(builder);
-                return RenderPipelines.finishDynamicPipeline(builder, this.id, this.oit, oitStage,
-                        nonOit -> nonOit.withColorTargetState(this.blend == null ? new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_NONE) : new ColorTargetState(this.blend)).withDepthStencilState(this.depth),
-                        oitBuilder -> {
-                            if (this.blend == EYES_ALPHA) {
-                                oitBuilder.withShaderDefine("OIT_ADDITIVE");
-                            }
-                        }, null, this.colorSetup, null);
-            });
+            return this.pipeline;
+        }
+
+        @Nullable
+        OitPipelineSet oitPipelines() {
+            if (this.oit && this.oitPipelines == null) {
+                RenderPipeline.Builder builder = builder().withDepthStencilState(TEST_ONLY);
+                if (this.blend == EYES_ALPHA) {
+                    builder.withShaderDefine("OIT_ADDITIVE");
+                }
+                this.oitPipelines = OitPipelineSet.builder(this.id, builder).withAccumulateModifier(this.colorSetup).build();
+            }
+            return this.oitPipelines;
         }
     }
 }

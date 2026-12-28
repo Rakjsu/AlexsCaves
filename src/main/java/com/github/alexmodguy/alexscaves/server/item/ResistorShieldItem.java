@@ -4,7 +4,6 @@ import net.minecraft.server.level.ServerLevel;
 import java.util.Optional;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.component.BlocksAttacks;
-import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.resources.Identifier;
@@ -43,7 +42,6 @@ public class ResistorShieldItem extends ShieldItem {
         super(properties.stacksTo(1).durability(1000).rarity(Rarity.UNCOMMON).enchantable(1)
                 .repairable(TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "repairs_resistor_shield")))
                 .equippableUnswappable(EquipmentSlot.OFFHAND)
-                .dispensed(DispenseBehaviorIds.EQUIPMENT)
                 .delayedComponent(DataComponents.BLOCKS_ATTACKS, context -> new BlocksAttacks(0.25F, 1.0F,
                         List.of(new BlocksAttacks.DamageReduction(90.0F, Optional.empty(), 0.0F, 1.0F)),
                         new BlocksAttacks.ItemDamageFunction(3.0F, 1.0F, 1.0F),

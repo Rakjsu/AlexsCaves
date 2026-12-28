@@ -39,7 +39,7 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.screens.advancements.AdvancementTab;
 import net.minecraft.client.gui.screens.advancements.AdvancementWidget;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
@@ -87,7 +87,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.*;
 import net.minecraft.client.gui.Hud;
-import net.neoforged.neoforge.client.gui.VanillaHudLayers;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
 // NeoForge 1.21 tick events are now in net.neoforged.neoforge.event.tick.*
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
@@ -396,11 +396,11 @@ public class ClientEvents {
     }
 
     @SubscribeEvent
-    public void onPreRenderGuiOverlay(RenderHudLayerEvent.Pre event) {
+    public void onPreRenderGuiOverlay(RenderGuiLayerEvent.Pre event) {
         Entity player = Minecraft.getInstance().getCameraEntity();
-        if (player instanceof PossessesCamera && (event.getName().equals(VanillaHudLayers.CROSSHAIR)
+        if (player instanceof PossessesCamera && (event.getName().equals(VanillaGuiLayers.CROSSHAIR)
                 || isContextualBar(event.getName())
-                || event.getName().equals(VanillaHudLayers.SELECTED_ITEM_NAME))) {
+                || event.getName().equals(VanillaGuiLayers.SELECTED_ITEM_NAME))) {
             event.setCanceled(true);
         }
         // the jump meter is shown in the same layer as the experience bar
@@ -411,7 +411,7 @@ public class ClientEvents {
     }
 
     private static boolean isContextualBar(Identifier layer) {
-        return layer.equals(VanillaHudLayers.CONTEXTUAL_INFO_BAR_BACKGROUND) || layer.equals(VanillaHudLayers.CONTEXTUAL_INFO_BAR);
+        return layer.equals(VanillaGuiLayers.CONTEXTUAL_INFO_BAR_BACKGROUND) || layer.equals(VanillaGuiLayers.CONTEXTUAL_INFO_BAR);
     }
 
     @SubscribeEvent
@@ -677,14 +677,14 @@ public class ClientEvents {
     }
 
     @SubscribeEvent
-    public void onPostRenderGuiOverlay(RenderHudLayerEvent.Post event) {
+    public void onPostRenderGuiOverlay(RenderGuiLayerEvent.Post event) {
         // with F1 and a screen open the layers are skipped, but this event still fires
         if (Minecraft.getInstance().gui.hud.isHidden()) {
             return;
         }
         Player player = AlexsCaves.PROXY.getClientSidePlayer();
         int hudY = 0;
-        if (event.getName().equals(VanillaHudLayers.HOTBAR) && player.getVehicle() instanceof RidingMeterMount mount
+        if (event.getName().equals(VanillaGuiLayers.HOTBAR) && player.getVehicle() instanceof RidingMeterMount mount
                 && mount.hasRidingMeter()) {
             int screenWidth = Minecraft.getInstance().getWindow().getGuiScaledWidth();
             int screenHeight = Minecraft.getInstance().getWindow().getGuiScaledHeight();
@@ -731,12 +731,12 @@ public class ClientEvents {
             } else {
                 hudY = 40;
             }
-            event.getGuiGraphics().blit(GuiPipeline.TEXTURED, DINOSAUR_HUD_OVERLAYS, j, k, uOffset, vOffset + dinoHeight, 43, dinoHeight,
+            event.getGuiGraphics().blit(RenderPipelines.GUI_TEXTURED, DINOSAUR_HUD_OVERLAYS, j, k, uOffset, vOffset + dinoHeight, 43, dinoHeight,
                     128, 512);
-            event.getGuiGraphics().blit(GuiPipeline.TEXTURED, DINOSAUR_HUD_OVERLAYS, j, k, uOffset, vOffset, 43,
+            event.getGuiGraphics().blit(RenderPipelines.GUI_TEXTURED, DINOSAUR_HUD_OVERLAYS, j, k, uOffset, vOffset, 43,
                     (int) Math.floor(dinoHeight * invProgress), 128, 512);
         }
-        if (event.getName().equals(VanillaHudLayers.HOTBAR) && DarknessArmorItem.hasMeter(player)) {
+        if (event.getName().equals(VanillaGuiLayers.HOTBAR) && DarknessArmorItem.hasMeter(player)) {
             ItemStack stack = player.getItemBySlot(EquipmentSlot.CHEST);
             int screenWidth = Minecraft.getInstance().getWindow().getGuiScaledWidth();
             int screenHeight = Minecraft.getInstance().getWindow().getGuiScaledHeight();
@@ -749,11 +749,11 @@ public class ClientEvents {
             float f = DarknessArmorItem.getMeterProgress(stack);
             float invProgress = 1 - f;
             int uvOffset = DarknessArmorItem.canChargeUp(stack) && f >= 1.0F ? 0 : 18;
-            event.getGuiGraphics().blit(GuiPipeline.TEXTURED, ARMOR_HUD_OVERLAYS, j, k, uvOffset, 19, 18, 19, 128, 128);
-            event.getGuiGraphics().blit(GuiPipeline.TEXTURED, ARMOR_HUD_OVERLAYS, j, k, 0, 0, 18, (int) Math.floor(19 * invProgress), 128,
+            event.getGuiGraphics().blit(RenderPipelines.GUI_TEXTURED, ARMOR_HUD_OVERLAYS, j, k, uvOffset, 19, 18, 19, 128, 128);
+            event.getGuiGraphics().blit(RenderPipelines.GUI_TEXTURED, ARMOR_HUD_OVERLAYS, j, k, 0, 0, 18, (int) Math.floor(19 * invProgress), 128,
                     128);
         }
-        if (event.getName().equals(VanillaHudLayers.PLAYER_HEALTH) && Minecraft.getInstance().gameMode.canHurtPlayer()
+        if (event.getName().equals(VanillaGuiLayers.PLAYER_HEALTH) && Minecraft.getInstance().gameMode.canHurtPlayer()
                 && Minecraft.getInstance().getCameraEntity() instanceof Player
                 && player.hasEffect(ACEffectRegistry.IRRADIATED)) {
             int leftHeight = 39;
@@ -788,21 +788,21 @@ public class ClientEvents {
                 if (i == regen) {
                     y -= 2;
                 }
-                event.getGuiGraphics().blit(GuiPipeline.TEXTURED, POTION_EFFECT_HUD_OVERLAYS, x, y, heartU, heartV + 18, 9, 9, 32, 32);
+                event.getGuiGraphics().blit(RenderPipelines.GUI_TEXTURED, POTION_EFFECT_HUD_OVERLAYS, x, y, heartU, heartV + 18, 9, 9, 32, 32);
                 if (absorbRemaining > 0.0F) {
                     if (absorbRemaining == absorb && absorb % 2.0F == 1.0F) {
-                        event.getGuiGraphics().blit(GuiPipeline.TEXTURED, POTION_EFFECT_HUD_OVERLAYS, x, y, heartU + 9, heartV, 9, 9, 32,
+                        event.getGuiGraphics().blit(RenderPipelines.GUI_TEXTURED, POTION_EFFECT_HUD_OVERLAYS, x, y, heartU + 9, heartV, 9, 9, 32,
                                 32);
                         absorbRemaining -= 1.0F;
                     } else {
-                        event.getGuiGraphics().blit(GuiPipeline.TEXTURED, POTION_EFFECT_HUD_OVERLAYS, x, y, heartU, heartV, 9, 9, 32, 32);
+                        event.getGuiGraphics().blit(RenderPipelines.GUI_TEXTURED, POTION_EFFECT_HUD_OVERLAYS, x, y, heartU, heartV, 9, 9, 32, 32);
                         absorbRemaining -= 2.0F;
                     }
                 } else {
                     if (i * 2 + 1 < health) {
-                        event.getGuiGraphics().blit(GuiPipeline.TEXTURED, POTION_EFFECT_HUD_OVERLAYS, x, y, heartU, heartV, 9, 9, 32, 32);
+                        event.getGuiGraphics().blit(RenderPipelines.GUI_TEXTURED, POTION_EFFECT_HUD_OVERLAYS, x, y, heartU, heartV, 9, 9, 32, 32);
                     } else if (i * 2 + 1 == health) {
-                        event.getGuiGraphics().blit(GuiPipeline.TEXTURED, POTION_EFFECT_HUD_OVERLAYS, x, y, heartU + 9, heartV, 9, 9, 32,
+                        event.getGuiGraphics().blit(RenderPipelines.GUI_TEXTURED, POTION_EFFECT_HUD_OVERLAYS, x, y, heartU + 9, heartV, 9, 9, 32,
                                 32);
                     }
                 }
@@ -811,7 +811,7 @@ public class ClientEvents {
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public void renderBossOverlay(CustomizeHudOverlayEvent.BossEventProgress event) {
+    public void renderBossOverlay(CustomizeGuiOverlayEvent.BossEventProgress event) {
         if (ClientProxy.bossBarRenderTypes.containsKey(event.getBossEvent().getId())) {
             int renderTypeFor = ClientProxy.bossBarRenderTypes.get(event.getBossEvent().getId());
             int i = event.getGuiGraphics().guiWidth();
@@ -819,9 +819,9 @@ public class ClientEvents {
             Component component = event.getBossEvent().getName();
             if (renderTypeFor == 0) {
                 event.setCanceled(true);
-                event.getGuiGraphics().blit(GuiPipeline.TEXTURED, BOSS_BAR_HUD_OVERLAYS, event.getX(), event.getY(), 0, 0, 182, 15, 256, 256);
+                event.getGuiGraphics().blit(RenderPipelines.GUI_TEXTURED, BOSS_BAR_HUD_OVERLAYS, event.getX(), event.getY(), 0, 0, 182, 15, 256, 256);
                 int progressScaled = (int) (event.getBossEvent().getProgress() * 183.0F);
-                event.getGuiGraphics().blit(GuiPipeline.TEXTURED, BOSS_BAR_HUD_OVERLAYS, event.getX(), event.getY(), 0, 15, progressScaled,
+                event.getGuiGraphics().blit(RenderPipelines.GUI_TEXTURED, BOSS_BAR_HUD_OVERLAYS, event.getX(), event.getY(), 0, 15, progressScaled,
                         15, 256, 256);
                 int l = Minecraft.getInstance().font.width(component);
                 int i1 = i / 2 - l / 2;
@@ -880,7 +880,7 @@ public class ClientEvents {
             setFog(event, 0.0F, farness);
             return;
         }
-        if (event.getCamera().getFogType() == FogType.WATER
+        if (event.getCamera().getFluidInCamera() == FogType.WATER
                 && AlexsCaves.CLIENT_CONFIG.biomeWaterFogOverrides.get()) {
             float farness = lastSampledWaterFogFarness;
             if (Minecraft.getInstance().player.hasEffect(ACEffectRegistry.DEEPSIGHT)) {
@@ -930,7 +930,7 @@ public class ClientEvents {
             event.setRed(0.6F);
             event.setGreen(0.1F);
             event.setBlue(0.85F);
-        } else if (event.getCamera().getFogType() == FogType.NONE
+        } else if (event.getCamera().getFluidInCamera() == FogType.NONE
                 && AlexsCaves.CLIENT_CONFIG.biomeSkyFogOverrides.get()) {
             float override = ClientProxy.acSkyOverrideAmount;
             float setR = event.getRed();
@@ -957,7 +957,7 @@ public class ClientEvents {
                 event.setGreen(setG);
                 event.setBlue(setB);
             }
-        } else if (event.getCamera().getFogType() == FogType.WATER
+        } else if (event.getCamera().getFluidInCamera() == FogType.WATER
                 && AlexsCaves.CLIENT_CONFIG.biomeWaterFogOverrides.get()) {
             int i = Minecraft.getInstance().options.biomeBlendRadius().get();
             float override = ClientProxy.acSkyOverrideAmount;
@@ -1290,7 +1290,7 @@ public class ClientEvents {
             event.setFOV(90);
         }
         Player player = Minecraft.getInstance().player;
-        FogType fogtype = event.getCamera().getFogType();
+        FogType fogtype = event.getCamera().getFluidInCamera();
         if (player != null && player.isPassenger() && player.getVehicle() instanceof SubmarineEntity
                 && fogtype == FogType.WATER) {
             float f = (float) Mth.lerp(Minecraft.getInstance().options.fovEffectScale().get(), 1.0D, 0.85714287F);

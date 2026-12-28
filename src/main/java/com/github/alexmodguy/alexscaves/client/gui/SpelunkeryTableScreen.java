@@ -9,7 +9,7 @@ import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -99,12 +99,12 @@ public class SpelunkeryTableScreen extends AbstractContainerScreen<SpelunkeryTab
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor guiGraphics) {
-        super.extractContents(guiGraphics);
+    public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+        super.extractContents(guiGraphics, mouseX, mouseY, partialTicks);
         this.renderDescText(guiGraphics);
         this.renderMagnify(guiGraphics);
         this.renderTabletText(guiGraphics);
-        this.renderTutorial(guiGraphics, guiGraphics.mouseX(), guiGraphics.mouseY());
+        this.renderTutorial(guiGraphics, mouseX, mouseY);
     }
 
     private void renderDescText(GuiGraphicsExtractor guiGraphics) {
@@ -126,11 +126,11 @@ public class SpelunkeryTableScreen extends AbstractContainerScreen<SpelunkeryTab
             int tallySpace = 0;
             for (int tally = 1; tally <= attemptsLeft; tally++) {
                 if (tally % 5 == 0) {
-                    guiGraphics.blit(GuiPipeline.TEXTURED, WIDGETS_TEXTURE, i + 10 + tallySpace - 22, j + 70, 3, 52, 27, 14, 256, 256);
+                    guiGraphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS_TEXTURE, i + 10 + tallySpace - 22, j + 70, 3, 52, 27, 14, 256, 256);
                     tallySpace += 7;
                 } else {
-                    guiGraphics.blit(GuiPipeline.TEXTURED, WIDGETS_TEXTURE, i + 10 + tallySpace, j + 70, 0, 52, 3, 14, 256, 256);
-                    guiGraphics.blit(GuiPipeline.TEXTURED, WIDGETS_TEXTURE, i + 10 + tallySpace, j + 70, 0, 52, 3, 14, 256, 256);
+                    guiGraphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS_TEXTURE, i + 10 + tallySpace, j + 70, 0, 52, 3, 14, 256, 256);
+                    guiGraphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS_TEXTURE, i + 10 + tallySpace, j + 70, 0, 52, 3, 14, 256, 256);
                     tallySpace += 4;
                 }
             }
@@ -228,7 +228,7 @@ public class SpelunkeryTableScreen extends AbstractContainerScreen<SpelunkeryTab
                     guiGraphics.setTooltipForNextFrame(font, step1Tooltip, Optional.empty(), mouseX, mouseY);
                 }
             }
-            guiGraphics.blit(GuiPipeline.TEXTURED, WIDGETS_TEXTURE, i + exclaimX, j + exclaimY, tickCount % 20 < 10 ? 7 : 0, 70, 7, 16, 256, 256);
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS_TEXTURE, i + exclaimX, j + exclaimY, tickCount % 20 < 10 ? 7 : 0, 70, 7, 16, 256, 256);
 
         }
     }
@@ -245,25 +245,25 @@ public class SpelunkeryTableScreen extends AbstractContainerScreen<SpelunkeryTab
         float actualPartialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
         guiGraphics.pose().pushMatrix();
         guiGraphics.pose().translate(getMagnifyPosX(actualPartialTick), getMagnifyPosY(actualPartialTick));
-        guiGraphics.blit(GuiPipeline.TEXTURED, WIDGETS_TEXTURE, 0, 0, 0, 14, 38, 38, 256, 256);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS_TEXTURE, 0, 0, 0, 14, 38, 38, 256, 256);
         guiGraphics.pose().popMatrix();
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
-        super.extractBackground(guiGraphics);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+        super.extractBackground(guiGraphics, mouseX, mouseY, partialTicks);
         int i = this.leftPos;
         int j = this.topPos;
-        guiGraphics.blit(GuiPipeline.TEXTURED, TEXTURE, i, j, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, i, j, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
         for (int bulb = 0; bulb < Math.min(level, 3); bulb++) {
-            guiGraphics.blit(GuiPipeline.TEXTURED, WIDGETS_TEXTURE, i + 92 + bulb * 15, j + 143, 0, 0, 13, 14, 256, 256);
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS_TEXTURE, i + 92 + bulb * 15, j + 143, 0, 0, 13, 14, 256, 256);
         }
         if (hasPaper()) {
-            guiGraphics.blit(GuiPipeline.TEXTURED, WIDGETS_TEXTURE, i - 80, j + 10, 176, 0, 80, 149, 256, 256);
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS_TEXTURE, i - 80, j + 10, 176, 0, 80, 149, 256, 256);
         }
         int tablet = hasTablet() ? attemptsLeft <= 1 ? 2 : 1 : 0;
         if (tablet > 0) {
-            guiGraphics.blit(GuiPipeline.TEXTURED, TABLET_TEXTURE, i + 20, j + 19, 0, (tablet - 1) * 121, 168, 120, 256, 256);
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TABLET_TEXTURE, i + 20, j + 19, 0, (tablet - 1) * 121, 168, 120, 256, 256);
         }
     }
 
@@ -405,7 +405,7 @@ public class SpelunkeryTableScreen extends AbstractContainerScreen<SpelunkeryTab
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
         guiGraphics.text(font, this.title, this.titleLabelX - (font.width(title) / 2), this.titleLabelY, 0xFF404040,
                 false);
     }
@@ -498,8 +498,8 @@ public class SpelunkeryTableScreen extends AbstractContainerScreen<SpelunkeryTab
         if (tableWordButton == targetWordButton) {
             level++;
             Minecraft.getInstance().getSoundManager()
-                    .play(SimpleSoundInstance.forUI(level >= 3 ? ACSoundRegistry.SPELUNKERY_TABLE_SUCCESS_COMPLETE
-                            : ACSoundRegistry.SPELUNKERY_TABLE_SUCCESS, 1.0F, 0.25F));
+                    .play(SimpleSoundInstance.forUI(level >= 3 ? ACSoundRegistry.SPELUNKERY_TABLE_SUCCESS_COMPLETE.get()
+                            : ACSoundRegistry.SPELUNKERY_TABLE_SUCCESS.get(), 1.0F, 0.25F));
             finishedLevel = true;
         } else {
             if (attemptsLeft > 0) {
@@ -507,10 +507,10 @@ public class SpelunkeryTableScreen extends AbstractContainerScreen<SpelunkeryTab
             }
             if (attemptsLeft <= 1) {
                 Minecraft.getInstance().getSoundManager()
-                        .play(SimpleSoundInstance.forUI(ACSoundRegistry.SPELUNKERY_TABLE_CRACK, 1.0F, 0.25F));
+                        .play(SimpleSoundInstance.forUI(ACSoundRegistry.SPELUNKERY_TABLE_CRACK.get(), 1.0F, 0.25F));
             } else {
                 Minecraft.getInstance().getSoundManager()
-                        .play(SimpleSoundInstance.forUI(ACSoundRegistry.SPELUNKERY_TABLE_ATTEMPT_FAIL, 1.0F, 0.25F));
+                        .play(SimpleSoundInstance.forUI(ACSoundRegistry.SPELUNKERY_TABLE_ATTEMPT_FAIL.get(), 1.0F, 0.25F));
             }
             if (attemptsLeft <= 0) {
                 finishedLevel = true;

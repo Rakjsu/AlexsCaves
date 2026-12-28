@@ -5,7 +5,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
@@ -37,7 +37,7 @@ public class PingPongSpongeBlock extends BushBlock implements LiquidBlockContain
     public static final VoxelShape SHAPE_TOP = Block.box(3, 0, 3, 13, 16, 13);
 
     public PingPongSpongeBlock() {
-        super(Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.SNOW).dynamicShape().instabreak().lightLevel(blockstate -> 5).sound(BlockSoundSets.WET_GRASS).offsetType(OffsetType.XZ));
+        super(Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.SNOW).dynamicShape().instabreak().lightLevel(blockstate -> 5).sound(SoundType.WET_GRASS).offsetType(OffsetType.XZ));
         this.registerDefaultState(this.defaultBlockState().setValue(TOP, Boolean.valueOf(true)));
     }
 
@@ -105,11 +105,11 @@ public class PingPongSpongeBlock extends BushBlock implements LiquidBlockContain
     }
 
     public FluidState getFluidState(BlockState p_154537_) {
-        return Fluids.WATER.getSource();
+        return Fluids.WATER.getSource(false);
     }
 
     @Override
-    public boolean canPlaceLiquid(@javax.annotation.Nullable LivingEntity player, BlockGetter level, BlockPos pos, BlockState state, FluidState fluidState) {
+    public boolean canPlaceLiquid(@javax.annotation.Nullable LivingEntity player, BlockGetter level, BlockPos pos, BlockState state, net.minecraft.world.level.material.Fluid fluidState) {
         return false;
     }
 

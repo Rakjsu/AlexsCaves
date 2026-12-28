@@ -12,7 +12,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
-import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.TorchBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -29,7 +29,7 @@ public class BioluminescentTorch extends TorchBlock implements SimpleWaterlogged
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
     public BioluminescentTorch() {
-        super(ParticleTypes.SMOKE, Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.SAND).sound(BlockSoundSets.WOOD).noCollision().lightLevel(state -> 15).instabreak().noOcclusion());
+        super(ParticleTypes.SMOKE, Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.SAND).sound(SoundType.WOOD).noCollision().lightLevel(state -> 15).instabreak().noOcclusion());
         this.registerDefaultState(this.defaultBlockState().setValue(WATERLOGGED, false));
     }
 
@@ -50,7 +50,7 @@ public class BioluminescentTorch extends TorchBlock implements SimpleWaterlogged
 
 
     public FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> blockStateBuilder) {

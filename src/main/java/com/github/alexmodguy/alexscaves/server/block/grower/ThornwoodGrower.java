@@ -15,6 +15,7 @@ public class ThornwoodGrower {
     public static final ResourceKey<Feature> THORNWOOD_TREE = ResourceKey.create(Registries.FEATURE, Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "thornwood_tree"));
 
     public static final TreeGrower GROWER = new TreeGrower(
+            "thornwood",
             WeightedList.of(THORNWOOD_TREE),
             WeightedList.of(),
             WeightedList.of(),

@@ -67,7 +67,7 @@ public class MagnetronPartEntity extends PartEntity<MagnetronEntity> {
         if (parent == null) {
             return InteractionResult.PASS;
         } else {
-            this.playSound(SoundEvents.ITEM_BREAK);
+            this.playSound(SoundEvents.ITEM_BREAK.value());
             if (player.level().isClientSide()) {
                 AlexsCaves.sendMSGToServer(new MultipartEntityMessage(parent.getId(), player.getId(), 0));
             }
@@ -111,12 +111,7 @@ public class MagnetronPartEntity extends PartEntity<MagnetronEntity> {
         return false;
     }
 
-    // part identity for the game's checks, like the ender dragon parts
-    @Override
-    public Entity getGraphRoot() {
-        return this.getParent() == null ? this : this.getParent().getGraphRoot();
-    }
-
+    // part identity for the game's checks, like the ender dragon parts
     public boolean is(Entity entityIn) {
         return this == entityIn || this.getParent() == entityIn;
     }

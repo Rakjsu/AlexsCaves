@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.lib.server.block;
 
+import net.minecraft.core.HolderLookup;
 import com.github.alexmodguy.alexscaves.lib.CaveLib;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderGetter;
@@ -158,7 +159,7 @@ public class CaveLecternBlockEntity extends BlockEntity implements Clearable, Me
     }
 
     @Override
-    public net.minecraft.nbt.CompoundTag getUpdateTag(HolderGetter.Provider registries) {
+    public net.minecraft.nbt.CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         return this.saveWithoutMetadata(registries);
     }
 

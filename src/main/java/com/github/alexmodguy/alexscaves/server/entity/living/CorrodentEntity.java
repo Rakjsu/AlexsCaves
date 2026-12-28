@@ -422,9 +422,9 @@ public class CorrodentEntity extends Monster implements ICustomCollisions, IAnim
         }
     }
 
-    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
         if (!isDigging()) {
-            super.checkFallDamage(onGroundIn, state, pos);
+            super.checkFallDamage(y, onGroundIn, state, pos);
         } else {
             this.resetFallDistance();
         }

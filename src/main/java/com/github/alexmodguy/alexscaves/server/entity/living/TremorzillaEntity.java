@@ -2,7 +2,7 @@ package com.github.alexmodguy.alexscaves.server.entity.living;
 
 import com.github.alexmodguy.alexscaves.server.entity.util.LegacyInterpolation;
 import net.minecraft.world.entity.InterpolationHandler;
-import net.minecraft.world.entity.ai.control.StandardLookControl;
+import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.level.ServerExplosion;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -178,7 +178,7 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
 
     protected void switchNavigator(boolean onLand) {
         if (onLand) {
-            this.lookControl = new StandardLookControl(this);
+            this.lookControl = new LookControl(this);
             this.moveControl = new MoveControl(this);
             this.navigation = createNavigation(level());
             this.isLandNavigator = true;
@@ -558,7 +558,7 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
     }
 
     private double getMaxFluidHeight() {
-        return getFluidHeight(getMaxHeightFluid());
+        return getFluidHeight(getMaxHeightFluidType());
     }
 
     private void healEveryTick(int i, float health) {
@@ -1208,8 +1208,8 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
     }
 
     @Override
-    public boolean dismountsUnderFluid(net.minecraft.core.Holder<net.minecraft.world.level.material.Fluid> fluid, Entity rider) {
-        return false;
+    public boolean canBeRiddenUnderFluidType(net.neoforged.neoforge.fluids.FluidType type, Entity rider) {
+        return true;
     }
 
     protected float getBlockSpeedFactor() {
