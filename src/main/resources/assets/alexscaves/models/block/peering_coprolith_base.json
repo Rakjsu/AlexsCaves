@@ -1,6 +1,6 @@
 {
 	"parent": "block/block",
-	"render_type": "translucent",
+	"render_type": "cutout",
 	"textures": {
 		"3": "alexscaves:block/porous_coprolith_inside",
 		"particle": "alexscaves:block/porous_coprolith_0"
