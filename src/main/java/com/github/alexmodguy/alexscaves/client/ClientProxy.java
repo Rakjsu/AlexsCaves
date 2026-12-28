@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client;
 
+import net.minecraft.client.renderer.Sheets;
 import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
 import net.neoforged.neoforge.client.event.RegisterItemModelsEvent;
 import com.github.alexmodguy.alexscaves.lib.client.LibClient;
@@ -211,6 +212,8 @@ public class ClientProxy extends CommonProxy {
     @SuppressWarnings("removal")
     @Override
     public void clientInit(IEventBus modEventBus) {
+        Sheets.addWoodType(ACBlockRegistry.PEWEN_WOOD_TYPE);
+        Sheets.addWoodType(ACBlockRegistry.THORNWOOD_WOOD_TYPE);
         NeoForge.EVENT_BUS.register(new ClientEvents());
         blockedParticleLocations.clear();
         PostEffectRegistry.registerEffect(IRRADIATED_SHADER);
