@@ -53,9 +53,9 @@ public class LollipopFeature extends Feature<LollipopFeatureConfiguration> {
             BlockPos structurePos = genAt.above(poleHeight);
             Rotation rotation = Rotation.getRandom(randomsource);
             Identifier structureLocation = big ? context.config().bigLollipopTopStructures.get(randomsource.nextInt(context.config().bigLollipopTopStructures.size())) : context.config().smallLollipopTopStructures.get(randomsource.nextInt(context.config().smallLollipopTopStructures.size()));
-            StructureTemplateManager structuretemplatemanager = level.getLevel().getServer().getStructureManager();
+            StructureTemplateManager structuretemplatemanager = level.getLevel().getServer().getStructureTemplateManager();
 
-            StructureTemplate structuretemplate = structuretemplatemanager.getOrCreate(structureLocation);
+            StructureTemplate structuretemplate = structuretemplatemanager.getOrEmpty(structureLocation);
             StructurePlaceSettings structureplacesettings = (new StructurePlaceSettings()).setRotation(rotation).setRandom(randomsource).addProcessor(new LollipopProcessor(randomsource));
             Vec3i rotatedSize = structuretemplate.getSize(rotation);
             BlockPos blockpos1 = structurePos.offset((int) -Math.round(rotatedSize.getX() / 2F - 1), 0, (int) -Math.ceil(rotatedSize.getZ() / 2F - 1));

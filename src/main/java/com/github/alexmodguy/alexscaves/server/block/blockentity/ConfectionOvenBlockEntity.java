@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block.blockentity;
 
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
@@ -59,7 +60,7 @@ public class ConfectionOvenBlockEntity extends BlockEntity {
             entity.cooldown = -COOKING_TIME;
             DyeColor dyeColor = getDyeColorFromRockCandy(level, blockPos, state);
             if(dyeColor != null){
-                entity.gingerbreadTeamColor = dyeColor.getTextColor();
+                entity.gingerbreadTeamColor = ACBlockRegistry.dyeTextColor(dyeColor);
             }else{
                 entity.gingerbreadTeamColor = (int)(Math.random() * 0XFFFFFF);
             }
@@ -97,10 +98,10 @@ public class ConfectionOvenBlockEntity extends BlockEntity {
     }
     private void makeGingerbreadMen() {
         if(cooldown % spawnIteratesBy == 0 && gingerbreadSpawns > 0){
-            GingerbreadManEntity gingerbreadMan = ACEntityRegistry.GINGERBREAD_MAN.get().create(level);
+            GingerbreadManEntity gingerbreadMan = ACEntityRegistry.GINGERBREAD_MAN.get().create(level, EntitySpawnReason.TRIGGERED);
             Direction facing = getBlockState().getValue(ConfectionOvenBlock.FACING);
             Vec3 spawnVec = rotateCenteredVec(new Vec3(0, -0.25F, -0.7F), facing);
-            gingerbreadMan.setPos(spawnVec.add(this.getBlockPos().getCenter()));
+            gingerbreadMan.setPos(spawnVec.add(Vec3.atCenterOf(this.getBlockPos())));
             gingerbreadMan.setDeltaMovement(spawnVec.scale(0.25F).add(0, 0.3, 0));
             gingerbreadMan.setYRot(facing.toYRot());
             gingerbreadMan.setVariant(level.getRandom().nextInt(GingerbreadManEntity.MAX_VARIANTS + 1));
@@ -237,7 +238,7 @@ public class ConfectionOvenBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
+    public void handleUpdateTag(ValueInput tag) {
         this.cooldown = tag.getIntOr("Cooldown", 0);
         this.gingerbreadTeamColor = tag.getIntOr("TeamColor", 0);
         this.gingerbreadSpawns = tag.getIntOr("GingerbreadSpawns", 0);

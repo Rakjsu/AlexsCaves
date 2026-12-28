@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block.blockentity;
 
+import net.minecraft.core.HolderGetter;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
@@ -56,7 +57,7 @@ public class NuclearSirenBlockEntity extends BlockEntity {
             int j = entity.age % 18;
             if (level.isClientSide() && j >= 9 && j % 3 == 0) {
                 level.gameEvent(GameEvent.SHRIEK, blockPos, GameEvent.Context.of(state));
-                Vec3 particlesFrom = blockPos.getCenter().add(0, 0.2, 0);
+                Vec3 particlesFrom = Vec3.atCenterOf(blockPos).add(0, 0.2, 0);
                 for (Direction direction : ACMath.HORIZONTAL_DIRECTIONS) {
                     Vec3 vec3 = particlesFrom.add(direction.getStepX() * 0.5F, 0, direction.getStepZ() * 0.5F);
                     float yRot = direction.toYRot();
@@ -105,7 +106,7 @@ public class NuclearSirenBlockEntity extends BlockEntity {
     }
 
     public void setNearestNuclearBomb(Entity bomb) {
-        Vec3 center = getBlockPos().getCenter();
+        Vec3 center = Vec3.atCenterOf(getBlockPos());
         if (nearestNuclearBomb == null || nearestNuclearBomb.distanceToSqr(center) > bomb.distanceToSqr(center)) {
             nearestNuclearBomb = bomb;
         }
@@ -120,7 +121,7 @@ public class NuclearSirenBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return this.saveWithoutMetadata(registries);
     }
 
@@ -128,7 +129,7 @@ public class NuclearSirenBlockEntity extends BlockEntity {
     public void loadAdditional(ValueInput tag) {
         super.loadAdditional(tag);
         this.bombId = tag.getIntOr("BombID", 0);
-        if (tag.contains("NearestFurnaceX")) {
+        if (tag.getInt("NearestFurnaceX").isPresent()) {
             this.nearestMeltdownFurnace = new BlockPos(tag.getIntOr("NearestFurnaceX", 0), tag.getIntOr("NearestFurnaceY", 0), tag.getIntOr("NearestFurnaceZ", 0));
 
         }
@@ -157,9 +158,7 @@ public class NuclearSirenBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket packet, HolderLookup.Provider registries) {
-        if (packet != null && packet.getTag() != null) {
-            handleUpdateTag(packet.getTag(), registries);
-        }
+    public void onDataPacket(Connection net, ValueInput input) {
+        handleUpdateTag(input);
     }
 }

@@ -6,6 +6,7 @@ import com.github.alexmodguy.alexscaves.server.item.CaveMapItem;
 import com.github.alexmodguy.alexscaves.server.level.biome.ACBiomeRarity;
 import com.github.alexmodguy.alexscaves.server.level.biome.ACBiomeRegistry;
 import com.github.alexmodguy.alexscaves.server.message.UpdateCaveBiomeMapTagMessage;
+import com.github.alexmodguy.alexscaves.server.misc.WorldWorkerManager;
 import com.google.common.base.Stopwatch;
 import net.minecraft.ChatFormatting;
 import net.minecraft.util.Util;
@@ -24,9 +25,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeSource;
-import net.minecraft.world.level.biome.Climate;
-import net.neoforged.neoforge.common.WorldWorkerManager;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
@@ -52,6 +51,7 @@ public class CaveBiomeMapWorldWorker implements WorldWorkerManager.IWorker {
     private static final int SAMPLE_INCREMENT = AlexsCaves.COMMON_CONFIG.caveMapSearchWidth.get();
     private int width = 0;
     private int nextWidth = SAMPLE_INCREMENT;
+    private final NoiseBiomeResolver source;
     private BlockPos.MutableBlockPos nextPos = new BlockPos.MutableBlockPos();
 
     public CaveBiomeMapWorldWorker(ItemStack map, ServerLevel serverLevel, BlockPos center, Player player, UUID taskUUID) {
@@ -64,6 +64,8 @@ public class CaveBiomeMapWorldWorker implements WorldWorkerManager.IWorker {
         this.taskUUID = taskUUID;
         this.stopwatch = Stopwatch.createStarted(Util.TICKER);
         this.nextPos.set(center);
+        ServerChunkCache cache = serverLevel.getChunkSource();
+        this.source = cache.getGenerator().getBiomeSource().createCachingResolver(cache.randomState());
     }
 
     @Override
@@ -80,9 +82,6 @@ public class CaveBiomeMapWorldWorker implements WorldWorkerManager.IWorker {
         if (hasWork()) {
             samples++;
             int y = Math.clamp(player.getBlockY(), serverLevel.getMinY() + 1, (serverLevel.getMaxY() + 1));
-            ServerChunkCache cache = serverLevel.getChunkSource();
-            BiomeSource source = cache.getGenerator().getBiomeSource();
-            Climate.Sampler sampler = cache.randomState().sampler();
             final int height = 64;
 
             if (sampleDirection != Direction.UP) {
@@ -98,7 +97,7 @@ public class CaveBiomeMapWorldWorker implements WorldWorkerManager.IWorker {
             if(ACBiomeRarity.isQuartInRareBiome(serverLevel.getSeed(), quartX, quartZ)){
                 for (int blockY : searchedHeights) {
                     int quartY = QuartPos.fromBlock(blockY);
-                    Biome biome = source.getNoiseBiome(quartX, quartY, quartZ, sampler).value();
+                    Biome biome = source.getNoiseBiome(quartX, quartY, quartZ).value();
                     if (verifyBiomeRespectRegistry(serverLevel, biome, biomeResourceKey)) {
                         lastBiomePos = new BlockPos(nextBlockX, blockY, nextBlockZ);
                     }
@@ -137,17 +136,17 @@ public class CaveBiomeMapWorldWorker implements WorldWorkerManager.IWorker {
                 tag.putInt("BiomeX", centered.getX());
                 tag.putInt("BiomeY", centered.getY());
                 tag.putInt("BiomeZ", centered.getZ());
-                tag.putString("BiomeDimension", serverLevel.dimension().location().toString());
+                tag.putString("BiomeDimension", serverLevel.dimension().identifier().toString());
                 tag.putLong("RandomSeed", serverLevel.getRandom().nextLong());
                 tag.putBoolean("Filled", true);
-                AlexsCaves.LOGGER.info("Found {} at {} {} {} in {}s", biomeResourceKey.location(), centered.getX(), centered.getY(), centered.getZ(), stopwatch.elapsed().toSeconds());
+                AlexsCaves.LOGGER.info("Found {} at {} {} {} in {}s", biomeResourceKey.identifier(), centered.getX(), centered.getY(), centered.getZ(), stopwatch.elapsed().toSeconds());
             } else {
                 int distance = 0;
                 if (lastSampledPos != null) {
                     distance = (int) Math.sqrt(center.distSqr(lastSampledPos));
                 }
                 player.sendSystemMessage(Component.translatable("item.alexscaves.cave_map.error", distance).withStyle(ChatFormatting.RED));
-                AlexsCaves.LOGGER.info("Could not find {} after {}s", biomeResourceKey.location(), stopwatch.elapsed().toSeconds());
+                AlexsCaves.LOGGER.info("Could not find {} after {}s", biomeResourceKey.identifier(), stopwatch.elapsed().toSeconds());
             }
             tag.putBoolean("Loading", false);
             tag.remove("MapUUID");
@@ -185,7 +184,7 @@ public class CaveBiomeMapWorldWorker implements WorldWorkerManager.IWorker {
     }
 
     private static boolean verifyBiomeRespectRegistry(Level level, Biome biome, ResourceKey<Biome> matches) {
-        Optional<Registry<Biome>> biomeRegistry = level.registryAccess().registry(Registries.BIOME);
+        Optional<Registry<Biome>> biomeRegistry = level.registryAccess().lookup(Registries.BIOME);
         if (biomeRegistry.isPresent()) {
             Optional<ResourceKey<Biome>> resourceKey = biomeRegistry.get().getResourceKey(biome);
             return resourceKey.isPresent() && resourceKey.get().equals(matches);
@@ -195,9 +194,6 @@ public class CaveBiomeMapWorldWorker implements WorldWorkerManager.IWorker {
     }
 
     private BlockPos calculateBiomeCenter(BlockPos biomeCorner) {
-        ServerChunkCache cache = serverLevel.getChunkSource();
-        BiomeSource source = cache.getGenerator().getBiomeSource();
-        Climate.Sampler sampler = cache.randomState().sampler();
         int biomeNorth = 0;
         int biomeSouth = 0;
         int biomeEast = 0;
@@ -206,7 +202,7 @@ public class CaveBiomeMapWorldWorker implements WorldWorkerManager.IWorker {
         if (mapBiomeBeneathSurfaceOnly()) {
             int iterations = 0;
             yCentered = biomeCorner;
-            while (iterations < 256 && getNoiseBiomeAtPos(source, yCentered, sampler).is(biomeResourceKey)) {
+            while (iterations < 256 && getNoiseBiomeAtPos(source, yCentered).is(biomeResourceKey)) {
                 iterations++;
                 yCentered = yCentered.above();
             }
@@ -214,46 +210,43 @@ public class CaveBiomeMapWorldWorker implements WorldWorkerManager.IWorker {
         } else {
             int biomeUp = 0;
             int biomeDown = 0;
-            while (biomeUp < 32 && getNoiseBiomeAtPos(source, biomeCorner.above(biomeUp), sampler).is(biomeResourceKey)) {
+            while (biomeUp < 32 && getNoiseBiomeAtPos(source, biomeCorner.above(biomeUp)).is(biomeResourceKey)) {
                 biomeUp += 8;
             }
-            while (biomeDown < 64 && getNoiseBiomeAtPos(source, biomeCorner.below(biomeDown), sampler).is(biomeResourceKey)) {
+            while (biomeDown < 64 && getNoiseBiomeAtPos(source, biomeCorner.below(biomeDown)).is(biomeResourceKey)) {
                 biomeDown += 8;
             }
             int y = Math.clamp(biomeCorner.getY() + (biomeUp - biomeDown) / 2, serverLevel.getMinY() + 8, (serverLevel.getMaxY() + 1));
             yCentered = biomeCorner.atY(y);
-            if (!getNoiseBiomeAtPos(source, yCentered, sampler).is(biomeResourceKey)) {
+            if (!getNoiseBiomeAtPos(source, yCentered).is(biomeResourceKey)) {
                 yCentered = biomeCorner;
             }
         }
-        while (biomeNorth < 800 && getNoiseBiomeAtPos(source, yCentered.north(biomeNorth), sampler).is(biomeResourceKey)) {
+        while (biomeNorth < 800 && getNoiseBiomeAtPos(source, yCentered.north(biomeNorth)).is(biomeResourceKey)) {
             biomeNorth += 8;
         }
-        while (biomeSouth < 800 && getNoiseBiomeAtPos(source, yCentered.south(biomeSouth), sampler).is(biomeResourceKey)) {
+        while (biomeSouth < 800 && getNoiseBiomeAtPos(source, yCentered.south(biomeSouth)).is(biomeResourceKey)) {
             biomeSouth += 8;
         }
-        while (biomeEast < 800 && getNoiseBiomeAtPos(source, yCentered.east(biomeEast), sampler).is(biomeResourceKey)) {
+        while (biomeEast < 800 && getNoiseBiomeAtPos(source, yCentered.east(biomeEast)).is(biomeResourceKey)) {
             biomeEast += 8;
         }
-        while (biomeWest < 800 && getNoiseBiomeAtPos(source, yCentered.west(biomeWest), sampler).is(biomeResourceKey)) {
+        while (biomeWest < 800 && getNoiseBiomeAtPos(source, yCentered.west(biomeWest)).is(biomeResourceKey)) {
             biomeWest += 8;
         }
         // half the difference is the middle, the whole one would mirror the corner to the opposite border
         BlockPos centered = yCentered.offset((biomeEast - biomeWest) / 2, 0, (biomeSouth - biomeNorth) / 2);
-        return getNoiseBiomeAtPos(source, centered, sampler).is(biomeResourceKey) ? centered : yCentered;
+        return getNoiseBiomeAtPos(source, centered).is(biomeResourceKey) ? centered : yCentered;
     }
 
-    private Holder<Biome> getNoiseBiomeAtPos(BiomeSource source, BlockPos pos, Climate.Sampler sampler){
-       return source.getNoiseBiome(pos.getX() >> 2, pos.getY() >> 2, pos.getZ() >> 2, sampler);
+    private Holder<Biome> getNoiseBiomeAtPos(NoiseBiomeResolver source, BlockPos pos){
+       return source.getNoiseBiome(pos.getX() >> 2, pos.getY() >> 2, pos.getZ() >> 2);
     }
 
     private void fillOutMapColors(BlockPos first, CompoundTag tag) {
-        Registry<Biome> registry = serverLevel.registryAccess().registry(Registries.BIOME).orElse(null);
+        Registry<Biome> registry = serverLevel.registryAccess().lookup(Registries.BIOME).orElse(null);
         byte[] arr = new byte[128 * 128];
         Map<Integer, Byte> biomeMap = new HashMap<>();
-        ServerChunkCache cache = serverLevel.getChunkSource();
-        BiomeSource source = cache.getGenerator().getBiomeSource();
-        Climate.Sampler sampler = cache.randomState().sampler();
 
         if (registry != null) {
             BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
@@ -268,11 +261,11 @@ public class CaveBiomeMapWorldWorker implements WorldWorkerManager.IWorker {
                     Holder<Biome> holder1 = null;
                     if (mapBiomeBeneathSurfaceOnly()) {
                         mutableBlockPos.setY(first.getY() - 5);
-                        holder1 = source.getNoiseBiome(mutableBlockPos.getX() >> 2, mutableBlockPos.getY() >> 2, mutableBlockPos.getZ() >> 2, sampler);
+                        holder1 = source.getNoiseBiome(mutableBlockPos.getX() >> 2, mutableBlockPos.getY() >> 2, mutableBlockPos.getZ() >> 2);
                     } else {
                         for (int yUpFromBottom = serverLevel.getMinY() + 1; yUpFromBottom < serverLevel.getSeaLevel(); yUpFromBottom += 32) {
                             mutableBlockPos.setY(yUpFromBottom);
-                            holder1 = source.getNoiseBiome(mutableBlockPos.getX() >> 2, mutableBlockPos.getY() >> 2, mutableBlockPos.getZ() >> 2, sampler);
+                            holder1 = source.getNoiseBiome(mutableBlockPos.getX() >> 2, mutableBlockPos.getY() >> 2, mutableBlockPos.getZ() >> 2);
                             if (holder1.is(biomeResourceKey)) {
                                 break;
                             }

@@ -1,5 +1,9 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
@@ -167,7 +171,7 @@ public class LanternfishEntity extends WaterAnimal implements Bucketable {
         return (prevFishPitch + (fishPitch - prevFishPitch) * partialTick);
     }
 
-    protected void handleAirSupply(int prevAir) {
+    protected void handleAirSupply(ServerLevel level, int prevAir) {
         if (this.isAlive() && !isInWater()) {
             this.setAirSupply(prevAir - 1);
             if (this.getAirSupply() == -20) {
@@ -182,7 +186,7 @@ public class LanternfishEntity extends WaterAnimal implements Bucketable {
     public void calculateEntityAnimation(boolean flying) {
         float f1 = (float) Mth.length(this.getX() - this.xo, this.getY() - this.yo, this.getZ() - this.zo);
         float f2 = Math.min(f1 * 10.0F, 1.0F);
-        this.walkAnimation.update(f2, 0.4F);
+        this.walkAnimation.update(f2, 0.4F, 1.0F);
     }
 
     public float getLandProgress(float partialTicks) {
@@ -198,8 +202,9 @@ public class LanternfishEntity extends WaterAnimal implements Bucketable {
         if (this.hasCustomName()) {
             bucket.set(DataComponents.CUSTOM_NAME, this.getCustomName());
         }
-        CompoundTag platTag = new CompoundTag();
-        this.addAdditionalSaveData(platTag);
+        TagValueOutput platOutput = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, this.registryAccess());
+        this.addAdditionalSaveData(platOutput);
+        CompoundTag platTag = platOutput.buildResult();
         CompoundTag compound = bucket.getOrDefault(DataComponents.BUCKET_ENTITY_DATA, CustomData.EMPTY).copyTag();
         compound.put("FishBucketTag", platTag);
         bucket.set(DataComponents.BUCKET_ENTITY_DATA, CustomData.of(compound));
@@ -208,7 +213,7 @@ public class LanternfishEntity extends WaterAnimal implements Bucketable {
     @Override
     public void loadFromBucketTag(@Nonnull CompoundTag compound) {
         if (compound.contains("FishBucketTag")) {
-            this.readAdditionalSaveData(compound.getCompoundOrEmpty("FishBucketTag"));
+            this.readAdditionalSaveData(TagValueInput.create(ProblemReporter.DISCARDING, this.registryAccess(), compound.getCompoundOrEmpty("FishBucketTag")));
         }
         this.setAirSupply(2000);
     }
@@ -406,7 +411,7 @@ public class LanternfishEntity extends WaterAnimal implements Bucketable {
             }
             floorY = move.getY();
             int oceanHeight = surfaceY - floorY;
-            if (level().isNight()) {
+            if (level().isDarkOutside()) {
                 base = fish.blockPosition().atY(Math.clamp(fishY, floorY + (int) (oceanHeight * 0.85F), surfaceY));
             } else {
                 base = fish.blockPosition().atY(Math.clamp(fishY, floorY + (int) (oceanHeight * 0.25F), surfaceY - (int) (oceanHeight * 0.85F)));

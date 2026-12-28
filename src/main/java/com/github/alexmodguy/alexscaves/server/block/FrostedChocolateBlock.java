@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.world.level.ScheduledTickAccess;
 import com.github.alexmodguy.alexscaves.server.misc.ACMath;
 import com.github.alexmodguy.alexscaves.server.misc.VoronoiGenerator;
 import net.minecraft.core.BlockPos;
@@ -39,7 +40,7 @@ public class FrostedChocolateBlock extends Block {
     }
 
     public FrostedChocolateBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PINK).strength(1.0F, 2.0F).sound(ACSoundTypes.DENSE_CANDY).instrument(NoteBlockInstrument.BASEDRUM).randomTicks());
+        super(BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.COLOR_PINK).strength(1.0F, 2.0F).sound(ACSoundTypes.DENSE_CANDY).instrument(NoteBlockInstrument.BASEDRUM).randomTicks());
     }
 
     private boolean shouldRemain(LevelReader levelReader, BlockPos blockPos) {
@@ -49,8 +50,8 @@ public class FrostedChocolateBlock extends Block {
     }
 
 
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState1, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos1) {
-        return direction == Direction.UP && !shouldRemain(levelAccessor, blockPos) ? ACBlockRegistry.BLOCK_OF_CHOCOLATE.get().defaultBlockState() : super.updateShape(blockState, direction, blockState1, levelAccessor, blockPos, blockPos1);
+    public BlockState updateShape(BlockState blockState, LevelReader levelAccessor, ScheduledTickAccess ticks, BlockPos blockPos, Direction direction, BlockPos blockPos1, BlockState blockState1, RandomSource random) {
+        return direction == Direction.UP && !shouldRemain(levelAccessor, blockPos) ? ACBlockRegistry.BLOCK_OF_CHOCOLATE.get().defaultBlockState() : super.updateShape(blockState, levelAccessor, ticks, blockPos, direction, blockPos1, blockState1, random);
     }
 
     public BlockState getStateForPlacement(BlockPlaceContext context) {

@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
+import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.Item;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
@@ -11,33 +13,19 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 
 import javax.annotation.Nullable;
 
-public class RainbounceBootsItem extends ArmorItem implements CustomArmorPostRender {
+public class RainbounceBootsItem extends Item implements CustomArmorPostRender {
 
     private final ACArmorMaterial acMaterial;
 
-    public RainbounceBootsItem(ACArmorMaterial rainbounceArmorMaterial) {
-        super(rainbounceArmorMaterial.getHolder(), Type.BOOTS, new Properties().durability(rainbounceArmorMaterial.getDurabilityForType(Type.BOOTS)));
+    public RainbounceBootsItem(ACArmorMaterial rainbounceArmorMaterial, Item.Properties properties) {
+        super(rainbounceArmorMaterial.apply(properties, ArmorType.BOOTS));
         this.acMaterial = rainbounceArmorMaterial;
-    }
-
-    @Override
-    public void initializeClient(java.util.function.Consumer<IClientItemExtensions> consumer) {
-        consumer.accept((IClientItemExtensions) AlexsCaves.PROXY.getArmorProperties());
-    }
-
-    @Override
-    @Nullable
-    public Identifier getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
-        return Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/armor/rainbounce_boots.png");
     }
 
     public static void onEntityLand(LivingEntity living, Vec3 vec3) {

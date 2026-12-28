@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.entity.ai;
 
+import com.github.alexmodguy.alexscaves.server.entity.util.ACMultipartEntity;
 import com.github.alexmodguy.alexscaves.server.entity.item.SubmarineEntity;
 import com.github.alexmodguy.alexscaves.server.entity.living.HullbreakerEntity;
 import com.github.alexmodguy.alexscaves.lib.animation.IAnimatedEntity;
@@ -43,7 +44,7 @@ public class HullbreakerInspectMobGoal extends Goal {
         if (!list.isEmpty()) {
             LivingEntity closest = null;
             for (LivingEntity mob : list) {
-                if ((closest == null || mob.distanceToSqr(entity) < closest.distanceToSqr(entity)) && entity.hasLineOfSight(mob) && !mob.is(entity)) {
+                if ((closest == null || mob.distanceToSqr(entity) < closest.distanceToSqr(entity)) && entity.hasLineOfSight(mob) && !ACMultipartEntity.isSameOrPartOf(mob, entity)) {
                     closest = mob;
                 }
             }

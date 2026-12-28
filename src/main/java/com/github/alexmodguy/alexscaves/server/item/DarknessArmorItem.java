@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.Item;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.message.ArmorKeyMessage;
 import com.github.alexmodguy.alexscaves.server.message.UpdateItemTagMessage;
@@ -18,21 +21,18 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 
 import javax.annotation.Nullable;
 
-public class DarknessArmorItem extends ArmorItem implements CustomArmorPostRender, KeybindUsingArmor, UpdatesStackTags {
+public class DarknessArmorItem extends Item implements CustomArmorPostRender, KeybindUsingArmor, UpdatesStackTags {
 
     private final ACArmorMaterial acMaterial;
 
-    public DarknessArmorItem(ACArmorMaterial armorMaterial, Type slot) {
-        super(armorMaterial.getHolder(), slot, new Properties().durability(armorMaterial.getDurabilityForType(slot)).rarity(ACItemRegistry.getRarityDemonic()));
+    public DarknessArmorItem(ACArmorMaterial armorMaterial, ArmorType slot, Item.Properties properties) {
+        super(armorMaterial.apply(properties, slot).rarity(ACItemRegistry.getRarityDemonic()));
         this.acMaterial = armorMaterial;
     }
 
@@ -62,15 +62,23 @@ public class DarknessArmorItem extends ArmorItem implements CustomArmorPostRende
         return tag.getIntOr("CloakCharge", 0) / (float) AlexsCaves.COMMON_CONFIG.darknessCloakChargeTime.get();
     }
 
-    @SuppressWarnings("removal")
     @Override
-    public void initializeClient(java.util.function.Consumer<IClientItemExtensions> consumer) {
-        consumer.accept((IClientItemExtensions) AlexsCaves.PROXY.getArmorProperties());
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
+        if (!(entity instanceof Player)) {
+            return;
+        }
+        tickInInventory(stack, level, entity);
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int i, boolean held) {
-        super.inventoryTick(stack, level, entity, i, held);
+    public void clientInventoryTick(ItemStack stack, Level level, Entity entity, @Nullable EquipmentSlot slot) {
+        if (!(entity instanceof Player)) {
+            return;
+        }
+        tickInInventory(stack, level, entity);
+    }
+
+    private void tickInInventory(ItemStack stack, Level level, Entity entity) {
         if (stack.is(ACItemRegistry.CLOAK_OF_DARKNESS.get()) && entity instanceof LivingEntity living) {
             // Moved from onArmorTick - handle charging when worn on chest
             if (living.getItemBySlot(EquipmentSlot.CHEST) == stack && entity instanceof Player player) {
@@ -146,9 +154,4 @@ public class DarknessArmorItem extends ArmorItem implements CustomArmorPostRende
     }
 
 
-    @Override
-    @Nullable
-    public Identifier getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
-        return Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/armor/darkness_armor.png");
-    }
 }

@@ -1,5 +1,11 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
+import javax.annotation.Nullable;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.EntitySpawnReason;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.enchantment.ACEnchantmentHelper;
@@ -22,16 +28,14 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 
 public class GalenaGauntletItem extends Item {
-    public GalenaGauntletItem() {
-        super(new Item.Properties().stacksTo(1).durability(400).rarity(Rarity.UNCOMMON));
+    private static TagKey<Item> repairTag(String name) {
+        return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "repairs_" + name));
     }
 
-    @Override
-    public void initializeClient(java.util.function.Consumer<IClientItemExtensions> consumer) {
-        consumer.accept((IClientItemExtensions) AlexsCaves.PROXY.getISTERProperties());
+    public GalenaGauntletItem(Item.Properties properties) {
+        super(properties.stacksTo(1).durability(400).rarity(Rarity.UNCOMMON).enchantable(1).repairable(repairTag("galena_gauntlet")));
     }
 
     public InteractionResult use(Level level, Player player, InteractionHand interactionHand) {
@@ -49,18 +53,15 @@ public class GalenaGauntletItem extends Item {
         }
     }
 
-    public boolean isValidRepairItem(ItemStack item, ItemStack repairItem) {
-        return repairItem.is(ACBlockRegistry.PACKED_GALENA.get().asItem()) || super.isValidRepairItem(item, repairItem);
-    }
-
-    public void releaseUsing(ItemStack stack, Level level, LivingEntity player, int useTimeLeft) {
+    public boolean releaseUsing(ItemStack stack, Level level, LivingEntity player, int useTimeLeft) {
         super.releaseUsing(stack, level, player, useTimeLeft);
         if(player instanceof Player realPlayer){
-            realPlayer.getCooldowns().addCooldown(this, 5);
+            realPlayer.getCooldowns().addCooldown(new ItemStack(this), 5);
 
         }
         AlexsCaves.PROXY.clearSoundCacheFor(player);
         player.playSound(ACSoundRegistry.GALENA_GAUNTLET_STOP.get());
+        return false;
     }
 
     public ItemUseAnimation getUseAnimation(ItemStack stack) {
@@ -70,16 +71,6 @@ public class GalenaGauntletItem extends Item {
     @Override
     public int getUseDuration(ItemStack stack, LivingEntity entity) {
         return 72000;
-    }
-
-    @Override
-    public int getEnchantmentValue() {
-        return 1;
-    }
-
-    @Override
-    public boolean isEnchantable(ItemStack stack) {
-        return stack.getCount() == 1;
     }
 
     public void onUseTick(Level level, LivingEntity living, ItemStack stack, int timeUsing) {
@@ -98,7 +89,7 @@ public class GalenaGauntletItem extends Item {
         if (otherStack.is(crystallization ? ACTagRegistry.GALENA_GAUNTLET_CRYSTALLIZATION_ITEMS : ACTagRegistry.MAGNETIC_ITEMS)) {
             for(MagneticWeaponEntity magneticWeapon : level.getEntitiesOfClass(MagneticWeaponEntity.class, living.getBoundingBox().inflate(64, 64, 64))){
                 Entity controller = magneticWeapon.getController();
-                if(controller != null && controller.is(living)){
+                if(controller != null && controller == living){
                     otherMagneticWeaponsInUse = true;
                     break;
                 }
@@ -106,7 +97,7 @@ public class GalenaGauntletItem extends Item {
             if(!otherMagneticWeaponsInUse) {
                 ItemStack copy = otherStack.copy();
                 otherStack.setCount(0);
-                MagneticWeaponEntity magneticWeapon = ACEntityRegistry.MAGNETIC_WEAPON.get().create(level);
+                MagneticWeaponEntity magneticWeapon = ACEntityRegistry.MAGNETIC_WEAPON.get().create(level, EntitySpawnReason.TRIGGERED);
                 magneticWeapon.setItemStack(copy);
                 magneticWeapon.setPos(living.position().add(0, 1, 0));
                 magneticWeapon.setControllerUUID(living.getUUID());
@@ -117,8 +108,22 @@ public class GalenaGauntletItem extends Item {
         }
     }
 
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int i, boolean held) {
-        super.inventoryTick(stack, level, entity, i, held);
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
+        if (!(entity instanceof Player)) {
+            return;
+        }
+        tickInInventory(stack, level, entity);
+    }
+
+    @Override
+    public void clientInventoryTick(ItemStack stack, Level level, Entity entity, @Nullable EquipmentSlot slot) {
+        if (!(entity instanceof Player)) {
+            return;
+        }
+        tickInInventory(stack, level, entity);
+    }
+
+    private void tickInInventory(ItemStack stack, Level level, Entity entity) {
         boolean using = entity instanceof LivingEntity living && living.getUseItem().equals(stack);
         if (level.isClientSide()) {
             int useTime = getUseTime(stack);
@@ -145,7 +150,7 @@ public class GalenaGauntletItem extends Item {
 
     public static int getUseTime(ItemStack stack) {
         CustomData customData = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
-        return customData.copyTag().getInt("UseTime");
+        return customData.copyTag().getIntOr("UseTime", 0);
     }
 
     public static float getLerpedUseTime(ItemStack stack, float f) {

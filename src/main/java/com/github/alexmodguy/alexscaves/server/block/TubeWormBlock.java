@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.ScheduledTickAccess;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACMath;
@@ -47,7 +49,7 @@ public class TubeWormBlock extends Block implements SimpleWaterloggedBlock {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
     public TubeWormBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(DyeColor.WHITE).requiresCorrectToolForDrops().strength(2F).sound(ACSoundTypes.TUBE_WORM));
+        super(BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.SNOW).requiresCorrectToolForDrops().strength(2F).sound(ACSoundTypes.TUBE_WORM));
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(WATERLOGGED, false).setValue(TUBE_TYPE, TubeShape.STRAIGHT));
     }
 
@@ -88,9 +90,9 @@ public class TubeWormBlock extends Block implements SimpleWaterloggedBlock {
         return STRAIGHT_SHAPE;
     }
 
-    public BlockState updateShape(BlockState state, Direction direction, BlockState state1, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos1) {
+    public BlockState updateShape(BlockState state, LevelReader levelAccessor, ScheduledTickAccess ticks, BlockPos blockPos, Direction direction, BlockPos blockPos1, BlockState state1, RandomSource random) {
         if (state.getValue(WATERLOGGED)) {
-            levelAccessor.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
+            ticks.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
         }
         if (!state.canSurvive(levelAccessor, blockPos)) {
             return Blocks.AIR.defaultBlockState();
@@ -130,7 +132,7 @@ public class TubeWormBlock extends Block implements SimpleWaterloggedBlock {
                 return null;
             }
         }
-        BlockState tube = this.defaultBlockState().setValue(WATERLOGGED, Boolean.valueOf(levelaccessor.getFluidState(context.getClickedPos()).getType() == Fluids.WATER));
+        BlockState tube = this.defaultBlockState().setValue(WATERLOGGED, Boolean.valueOf(levelaccessor.getFluidState(context.getClickedPos()).isSourceOfType(Fluids.WATER)));
         if (direction.getAxis().isHorizontal()) {
             tube = tube.setValue(TUBE_TYPE, TubeShape.ELBOW).setValue(FACING, direction.getOpposite());
         }
@@ -151,7 +153,7 @@ public class TubeWormBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     public FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
@@ -159,7 +161,7 @@ public class TubeWormBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     public PushReaction getPistonPushReaction(BlockState blockState) {
-        return PushReaction.DESTROY;
+        return PushReaction.POPPED;
     }
 
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource randomSource) {

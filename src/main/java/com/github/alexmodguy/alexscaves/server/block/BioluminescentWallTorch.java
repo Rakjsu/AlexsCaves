@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelReader;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,15 +29,15 @@ public class BioluminescentWallTorch extends WallTorchBlock implements SimpleWat
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
     public BioluminescentWallTorch() {
-        super(ParticleTypes.SMOKE, Properties.of().mapColor(MapColor.SAND).lightLevel(state -> 15).noCollision().sound(BlockSoundSets.WOOD).instabreak().noOcclusion());
+        super(ParticleTypes.SMOKE, Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.SAND).lightLevel(state -> 15).noCollision().sound(BlockSoundSets.WOOD).instabreak().noOcclusion().overrideDescription(ACBlockRegistry.BIOLUMINESCENT_TORCH.get().getDescriptionId()));
         this.registerDefaultState(this.defaultBlockState().setValue(FACING, Direction.NORTH).setValue(WATERLOGGED, false));
     }
 
-    public BlockState updateShape(BlockState state, Direction direction, BlockState state1, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos1) {
+    public BlockState updateShape(BlockState state, LevelReader levelAccessor, ScheduledTickAccess ticks, BlockPos blockPos, Direction direction, BlockPos blockPos1, BlockState state1, RandomSource random) {
         if (state.getValue(WATERLOGGED)) {
-            levelAccessor.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
+            ticks.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
         }
-        return super.updateShape(state, direction, state1, levelAccessor, blockPos, blockPos1);
+        return super.updateShape(state, levelAccessor, ticks, blockPos, direction, blockPos1, state1, random);
     }
 
     @Nullable
@@ -48,7 +50,7 @@ public class BioluminescentWallTorch extends WallTorchBlock implements SimpleWat
 
 
     public FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> blockStateBuilder) {

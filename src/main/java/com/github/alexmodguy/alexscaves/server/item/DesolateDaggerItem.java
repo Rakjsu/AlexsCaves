@@ -1,5 +1,13 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
+import net.minecraft.stats.Stats;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ToolMaterial;
+import com.github.alexmodguy.alexscaves.AlexsCaves;
+import net.minecraft.tags.TagKey;
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.EntitySpawnReason;
 import com.github.alexmodguy.alexscaves.server.enchantment.ACEnchantmentHelper;
 import com.github.alexmodguy.alexscaves.server.enchantment.ACEnchantmentRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
@@ -10,13 +18,14 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.SwordItem;
-import net.minecraft.world.item.Tiers;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 
-public class DesolateDaggerItem extends SwordItem {
-    public DesolateDaggerItem() {
-        super(Tiers.DIAMOND, (new Item.Properties()).rarity(ACItemRegistry.getRarityDemonic()).attributes(createDaggerAttributes()));
+public class DesolateDaggerItem extends Item {
+    public DesolateDaggerItem(Item.Properties properties) {
+        super(properties.sword(ToolMaterial.DIAMOND, 3, -2.4F)
+                .rarity(ACItemRegistry.getRarityDemonic())
+                .attributes(createDaggerAttributes())
+                .repairable(TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "repairs_desolate_dagger"))));
     }
 
     private static ItemAttributeModifiers createDaggerAttributes() {
@@ -32,26 +41,20 @@ public class DesolateDaggerItem extends SwordItem {
         return 360;
     }
 
-    public boolean hurtEnemy(ItemStack stack, LivingEntity hurt, LivingEntity player) {
-        if (super.hurtEnemy(stack, hurt, player)) {
-            int delayedLevel = ACEnchantmentHelper.getEnchantmentLevel(player.level(), ACEnchantmentRegistry.IMPENDING_STAB, stack);
-            for(int i = 0; i < 1 + ACEnchantmentHelper.getEnchantmentLevel(player.level(), ACEnchantmentRegistry.DOUBLE_STAB, stack); i++){
-                DesolateDaggerEntity daggerEntity = ACEntityRegistry.DESOLATE_DAGGER.get().create(player.level());
-                daggerEntity.setTargetId(hurt.getId());
-                daggerEntity.setPlayerId(player.getId());
-                daggerEntity.copyPosition(player);
-                daggerEntity.setItemStack(stack);
-                daggerEntity.orbitFor = (delayedLevel > 0 ? 40 : 20) + player.getRandom().nextInt(10);
-                player.level().addFreshEntity(daggerEntity);
-            }
-            return true;
-        } else {
-            return false;
+    public void hurtEnemy(ItemStack stack, LivingEntity hurt, LivingEntity player) {
+        int delayedLevel = ACEnchantmentHelper.getEnchantmentLevel(player.level(), ACEnchantmentRegistry.IMPENDING_STAB, stack);
+        for(int i = 0; i < 1 + ACEnchantmentHelper.getEnchantmentLevel(player.level(), ACEnchantmentRegistry.DOUBLE_STAB, stack); i++){
+            DesolateDaggerEntity daggerEntity = ACEntityRegistry.DESOLATE_DAGGER.get().create(player.level(), EntitySpawnReason.TRIGGERED);
+            daggerEntity.setTargetId(hurt.getId());
+            daggerEntity.setPlayerId(player.getId());
+            daggerEntity.copyPosition(player);
+            daggerEntity.setItemStack(stack);
+            daggerEntity.orbitFor = (delayedLevel > 0 ? 40 : 20) + player.getRandom().nextInt(10);
+            player.level().addFreshEntity(daggerEntity);
         }
-    }
-
-    public boolean isValidRepairItem(ItemStack itemStack, ItemStack repairWith) {
-        return repairWith.is(ACItemRegistry.PURE_DARKNESS.get());
+        if (player instanceof Player attacker) {
+            attacker.awardStat(Stats.ITEM_USED.get(this));
+        }
     }
 
 }

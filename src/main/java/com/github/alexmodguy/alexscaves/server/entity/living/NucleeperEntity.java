@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
@@ -44,7 +45,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.EnumSet;
 import java.util.stream.Stream;
 
-public class NucleeperEntity extends Monster implements ActivatesSirens, PowerableMob {
+public class NucleeperEntity extends Monster implements ActivatesSirens {
 
     private float closeProgress;
     private float prevCloseProgress;
@@ -218,7 +219,7 @@ public class NucleeperEntity extends Monster implements ActivatesSirens, Powerab
 
     private Stream<BlockPos> getNearbySirens(ServerLevel world, int range) {
         PoiManager pointofinterestmanager = world.getPoiManager();
-        return pointofinterestmanager.findAll(poiTypeHolder -> poiTypeHolder.is(ACPOIRegistry.NUCLEAR_SIREN.getKey()), Predicates.alwaysTrue(), this.blockPosition(), range, PoiManager.Occupancy.ANY);
+        return pointofinterestmanager.findAll(poiTypeHolder -> poiTypeHolder.is(ACPOIRegistry.NUCLEAR_SIREN.unwrapKey().orElseThrow()), Predicates.alwaysTrue(), this.blockPosition(), range, PoiManager.Occupancy.ANY);
     }
 
     private void activateSiren(BlockPos pos) {
@@ -228,10 +229,10 @@ public class NucleeperEntity extends Monster implements ActivatesSirens, Powerab
     }
 
     private void explode() {
-        NuclearExplosionEntity explosion = ACEntityRegistry.NUCLEAR_EXPLOSION.get().create(level());
+        NuclearExplosionEntity explosion = ACEntityRegistry.NUCLEAR_EXPLOSION.get().create(level(), EntitySpawnReason.TRIGGERED);
         explosion.copyPosition(this);
         explosion.setSize(isCharged() ? 1.75F : 1F);
-        if(!net.neoforged.neoforge.event.EventHooks.canEntityGrief(level(), this)){
+        if(!(!(level() instanceof ServerLevel griefLevel) || net.neoforged.neoforge.event.EventHooks.canEntityGrief(griefLevel, this))){
             explosion.setNoGriefing(true);
         }
         level().addFreshEntity(explosion);
@@ -252,7 +253,7 @@ public class NucleeperEntity extends Monster implements ActivatesSirens, Powerab
     public void calculateEntityAnimation(boolean flying) {
         float f1 = (float) Mth.length(this.getX() - this.xo, flying ? this.getY() - this.yo : 0, this.getZ() - this.zo);
         float f2 = Math.min(f1 * 8.0F, 1.0F);
-        this.walkAnimation.update(f2, 0.4F);
+        this.walkAnimation.update(f2, 0.4F, 1.0F);
     }
 
     @Override
@@ -282,7 +283,7 @@ public class NucleeperEntity extends Monster implements ActivatesSirens, Powerab
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource damageSource, boolean recentlyHit) {
         super.dropCustomDeathLoot(level, damageSource, recentlyHit);
         if (damageSource.getEntity() instanceof TremorzillaEntity && damageSource.is(ACDamageTypes.TREMORZILLA_BEAM)) {
-            this.spawnAtLocation(ACItemRegistry.MUSIC_DISC_FUSION_FRAGMENT.get());
+            this.spawnAtLocation(level, ACItemRegistry.MUSIC_DISC_FUSION_FRAGMENT.get());
         }
     }
 
@@ -291,7 +292,6 @@ public class NucleeperEntity extends Monster implements ActivatesSirens, Powerab
         return !this.isTriggered() && !this.isExploding() || this.isRemoved();
     }
 
-    @Override
     public boolean isPowered() {
         return this.isCharged();
     }

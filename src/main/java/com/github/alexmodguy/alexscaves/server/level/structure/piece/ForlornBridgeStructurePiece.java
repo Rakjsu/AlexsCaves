@@ -145,7 +145,7 @@ public class ForlornBridgeStructurePiece extends StructurePiece {
             return;
         }
         while (!checkedGetBlock(level, pos).isSolid() && pos.getY() < (level.getMaxY() + 1) && !level.canSeeSky(pos)) {
-            checkedSetBlock(level, pos, Blocks.CHAIN.defaultBlockState());
+            checkedSetBlock(level, pos, Blocks.IRON_CHAIN.defaultBlockState());
             pos.move(0, 1, 0);
         }
     }

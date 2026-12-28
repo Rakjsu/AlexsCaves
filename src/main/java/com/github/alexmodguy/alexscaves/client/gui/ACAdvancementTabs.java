@@ -35,10 +35,10 @@ public class ACAdvancementTabs {
 
     public static void renderTabBackground(GuiGraphicsExtractor guiGraphics, int topX, int topY, DisplayInfo displayInfo,
             double scrollX, double scrollY) {
-        float partialTick = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+        float partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
         float hoverProgress = getHoverChangeAmount(partialTick);
         float priorHoverProgress = 1F - hoverProgress;
-        int fastColor = ARGB.lerp(hoverProgress, previousHoverType.backgroundColor,
+        int fastColor = ARGB.srgbLerp(hoverProgress, previousHoverType.backgroundColor,
                 hoverType.backgroundColor);
         guiGraphics.fill(0, 0, windowWidth + 100, windowHeight, fastColor | -16777216);
         renderTabBackgroundForType(guiGraphics, topX, topY, partialTick, scrollX, scrollY, previousHoverType,
@@ -48,7 +48,6 @@ public class ACAdvancementTabs {
 
     private static void renderTabBackgroundForType(GuiGraphicsExtractor guiGraphics, int topX, int topY, float partialTick,
             double scrollX, double scrollY, Type type, float alpha) {
-        guiGraphics.pose().pushPose();
         if (type != Type.DEFAULT) {
             int i = (int) Math.round(scrollX);
             int j = (int) Math.round(scrollY);
@@ -81,7 +80,6 @@ public class ACAdvancementTabs {
             }
         }
 
-        guiGraphics.pose().popPose();
     }
 
     private static boolean isBlockCarvedOut(int blockX, int blockY, Type type) {

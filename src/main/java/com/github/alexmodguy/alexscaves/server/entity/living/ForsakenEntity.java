@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.server.level.ServerLevel;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ai.ForsakenAttackGoal;
 import com.github.alexmodguy.alexscaves.server.entity.ai.ForsakenRandomlyJumpGoal;
@@ -84,7 +85,7 @@ public class ForsakenEntity extends Monster implements IAnimatedEntity, ShakesSc
     private int destroyBlocksTick = 10;
 
     public static final Predicate<LivingEntity> TARGETING = (mob) -> {
-        return !mob.getType().is(ACTagRegistry.FORSAKEN_IGNORES);
+        return !mob.is(ACTagRegistry.FORSAKEN_IGNORES);
     };
 
     public ForsakenEntity(EntityType entityType, Level level) {
@@ -115,7 +116,7 @@ public class ForsakenEntity extends Monster implements IAnimatedEntity, ShakesSc
         this.goalSelector.addGoal(4, new RandomLookAroundGoal(this));
         this.targetSelector.addGoal(1, (new HurtByTargetGoal(this, ForsakenEntity.class)));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true, false));
-        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Mob.class, 120, false, true, TARGETING));
+        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Mob.class, 120, false, true, (mob, serverLevel) -> TARGETING.test(mob)));
     }
 
     protected PathNavigation createNavigation(Level level) {
@@ -241,7 +242,7 @@ public class ForsakenEntity extends Monster implements IAnimatedEntity, ShakesSc
                         BlockState groundState = this.level().getBlockState(ground);
                         if (groundState.isSolid()) {
                             if (level().isClientSide()) {
-                                level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, groundState), true, smashPos.x + extraX, ground.getY() + extraY, smashPos.z + extraZ, motionX, motionY, motionZ);
+                                level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, groundState), true, false, smashPos.x + extraX, ground.getY() + extraY, smashPos.z + extraZ, motionX, motionY, motionZ);
                             }
                         }
                     }
@@ -342,7 +343,8 @@ public class ForsakenEntity extends Monster implements IAnimatedEntity, ShakesSc
         return this.currentAnimation == ANIMATION_SUMMON || this.currentAnimation == ANIMATION_GROUND_SMASH;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
+        this.resetFallDistance();
     }
 
     public float getRunProgress(float partialTick) {
@@ -410,7 +412,7 @@ public class ForsakenEntity extends Monster implements IAnimatedEntity, ShakesSc
     public void calculateEntityAnimation(boolean flying) {
         float f1 = (float) Mth.length(this.getX() - this.xo, 0, this.getZ() - this.zo);
         float f2 = Math.min(f1 * 6.0F, 1.0F);
-        this.walkAnimation.update(f2, 0.4F);
+        this.walkAnimation.update(f2, 0.4F, 1.0F);
     }
 
     @Override
@@ -442,12 +444,12 @@ public class ForsakenEntity extends Monster implements IAnimatedEntity, ShakesSc
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel serverLevel) {
+        super.customServerAiStep(serverLevel);
         if(this.isInWall()){
             if (this.destroyBlocksTick > 0) {
                 --this.destroyBlocksTick;
-                if (this.destroyBlocksTick == 0 && net.neoforged.neoforge.event.EventHooks.canEntityGrief(this.level(), this)) {
+                if (this.destroyBlocksTick == 0 && net.neoforged.neoforge.event.EventHooks.canEntityGrief(serverLevel, this)) {
                     int j1 = Mth.floor(this.getY());
                     int i2 = Mth.floor(this.getX());
                     int j2 = Mth.floor(this.getZ());
@@ -487,7 +489,7 @@ public class ForsakenEntity extends Monster implements IAnimatedEntity, ShakesSc
         return true;
     }
 
-    public boolean hurt(DamageSource damageSource, float f) {
+    public boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
         if (damageSource.is(DamageTypes.SONIC_BOOM)) {
             this.setSonicCharge(true);
             return false;
@@ -495,7 +497,7 @@ public class ForsakenEntity extends Monster implements IAnimatedEntity, ShakesSc
             if(damageSource.getEntity() instanceof AbstractGolem) {
                 f *= 0.5F;
             }
-            return super.hurt(damageSource, f);
+            return super.hurtServer(serverLevel, damageSource, f);
         }
     }
 
@@ -505,7 +507,7 @@ public class ForsakenEntity extends Monster implements IAnimatedEntity, ShakesSc
     }
 
     public float getSonicDamageAgainst(LivingEntity target) {
-        return target.getType().is(ACTagRegistry.WEAK_TO_FORSAKEN_SONIC_ATTACK) ? 45.0F : 4.0F;
+        return target.is(ACTagRegistry.WEAK_TO_FORSAKEN_SONIC_ATTACK) ? 45.0F : 4.0F;
     }
 
     @Override

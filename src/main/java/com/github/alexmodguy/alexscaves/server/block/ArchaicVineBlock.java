@@ -1,6 +1,5 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -18,12 +17,7 @@ public class ArchaicVineBlock extends GrowingPlantHeadBlock {
     protected static final VoxelShape SHAPE = Block.box(4.0D, 9.0D, 4.0D, 12.0D, 16.0D, 12.0D);
 
     public ArchaicVineBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).randomTicks().noCollision().instabreak().sound(BlockSoundSets.VINE), Direction.DOWN, SHAPE, false, 0.1D);
-    }
-
-    @Override
-    protected MapCodec<? extends GrowingPlantHeadBlock> codec() {
-        return MapCodec.unit(this);
+        super(BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.COLOR_GREEN).randomTicks().noCollision().instabreak().sound(BlockSoundSets.VINE), Direction.DOWN, SHAPE, false, 0.1D);
     }
 
     protected int getBlocksToGrowWhenBonemealed(RandomSource randomSource) {
@@ -33,7 +27,6 @@ public class ArchaicVineBlock extends GrowingPlantHeadBlock {
     public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource randomSource) {
         //no natural growth
     }
-
 
     protected Block getBodyBlock() {
         return ACBlockRegistry.ARCHAIC_VINE_PLANT.get();

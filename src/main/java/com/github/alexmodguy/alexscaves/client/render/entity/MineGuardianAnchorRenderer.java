@@ -29,8 +29,8 @@ public class MineGuardianAnchorRenderer extends EntityRenderer<MineGuardianAncho
         super(renderManagerIn);
     }
 
-    public boolean shouldRender(MineGuardianAnchorEntity entity, Frustum camera, double x, double y, double z) {
-        if (super.shouldRender(entity, camera, x, y, z)) {
+    public boolean shouldRender(MineGuardianAnchorEntity entity, Frustum camera, double x, double y, double z, float partialTicks) {
+        if (super.shouldRender(entity, camera, x, y, z, partialTicks)) {
             return true;
         } else {
             Entity guardian = entity.getGuardian();

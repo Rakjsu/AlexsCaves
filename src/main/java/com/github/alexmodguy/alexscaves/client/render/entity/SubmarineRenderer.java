@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.client.render.entity;
 
+import net.minecraft.util.LightCoordsUtil;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.ClassicEntities;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.SubmarineModel;
@@ -13,7 +15,6 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LevelRenderer;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
@@ -63,7 +64,7 @@ public class SubmarineRenderer extends EntityRenderer<SubmarineEntity> {
     }
 
     public static void renderSubFirstPerson(SubmarineEntity entity, float partialTicks, PoseStack poseStack, MultiBufferSource source) {
-        renderSubmarine(entity, partialTicks, poseStack, source, LevelRenderer.getLightColor(entity.level(), entity.blockPosition()), false);
+        renderSubmarine(entity, partialTicks, poseStack, source, LightCoordsUtil.getLightCoords(entity.level(), entity.blockPosition()), false);
     }
 
     public static void renderSubmarine(SubmarineEntity entity, float partialTicks, PoseStack poseStack, MultiBufferSource source, int lightIn, boolean maskWater) {
@@ -162,14 +163,14 @@ public class SubmarineRenderer extends EntityRenderer<SubmarineEntity> {
     }
 
     public static <E extends Entity> void renderPassenger(E entityIn, double x, double y, double z, float yaw, float partialTicks, PoseStack matrixStack, MultiBufferSource bufferIn, int packedLight) {
-        EntityRenderer<? super E> render = null;
+        net.minecraft.client.renderer.entity.EntityRenderer<? super E, ?> render = null;
         EntityRenderDispatcher manager = Minecraft.getInstance().getEntityRenderDispatcher();
         try {
             render = manager.getRenderer(entityIn);
 
             if (render != null) {
                 try {
-                    render.render(entityIn, yaw, partialTicks, matrixStack, bufferIn, packedLight);
+                    ClassicEntities.render(entityIn, partialTicks, matrixStack, bufferIn, packedLight);
                 } catch (Throwable throwable1) {
                     throw new ReportedException(CrashReport.forThrowable(throwable1, "Rendering entity in world"));
                 }

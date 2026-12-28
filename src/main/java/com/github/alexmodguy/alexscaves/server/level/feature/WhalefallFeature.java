@@ -46,7 +46,7 @@ public class WhalefallFeature extends Feature<WhalefallFeatureConfiguration> {
             Identifier tail = context.config().tailStructures.get(randomsource.nextInt(context.config().tailStructures.size()));
             Direction direction = rotation.rotate(Direction.SOUTH);
             Direction bendTo = randomsource.nextBoolean() ? direction.getClockWise() : direction.getCounterClockWise();
-            StructureTemplateManager structuretemplatemanager = level.getLevel().getServer().getStructureManager();
+            StructureTemplateManager structuretemplatemanager = level.getLevel().getServer().getStructureTemplateManager();
             BlockPos startAt = trenchBottom.immutable().relative(direction.getOpposite(), 5);
             int i = generateStructurePiece(level, structuretemplatemanager, rotation, randomsource, head, startAt, false);
             int bendToDist = randomsource.nextInt(2);
@@ -58,7 +58,7 @@ public class WhalefallFeature extends Feature<WhalefallFeatureConfiguration> {
     }
 
     private int generateStructurePiece(WorldGenLevel level, StructureTemplateManager structuretemplatemanager, Rotation rotation, RandomSource randomsource, Identifier head, BlockPos blockpos, boolean gravity) {
-        StructureTemplate structuretemplate = structuretemplatemanager.getOrCreate(head);
+        StructureTemplate structuretemplate = structuretemplatemanager.getOrEmpty(head);
         StructurePlaceSettings structureplacesettings = (new StructurePlaceSettings()).setRotation(rotation).setRandom(randomsource).addProcessor(gravity ? WhalefallProcessor.INSTANCE_GRAVITY : WhalefallProcessor.INSTANCE_NO_GRAVITY);
         Vec3i defaultSize = structuretemplate.getSize(Rotation.NONE);
         Vec3i rotatedSize = structuretemplate.getSize(rotation);

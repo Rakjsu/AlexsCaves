@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
 import net.minecraft.core.BlockPos;
@@ -24,7 +25,7 @@ public class MuckBlock extends FallingBlockWithColor {
         super(props, 0X5C5C6E);
     }
 
-    public void entityInside(BlockState state, Level level, BlockPos blockPos, Entity entity) {
+    public void entityInside(BlockState state, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise) {
         if (!(entity instanceof LivingEntity) || level.getBlockState(entity.blockPosition()).is(this)) {
             if (isOceanEntity(entity)) {
                 entity.setPos(entity.getX(), blockPos.getY() + 1.0F, entity.getZ());
@@ -36,7 +37,7 @@ public class MuckBlock extends FallingBlockWithColor {
     }
 
     private boolean isOceanEntity(Entity entity) {
-        return entity.getType().is(ACTagRegistry.SEAFLOOR_DENIZENS) || entity instanceof LivingEntity living && living.getItemBySlot(EquipmentSlot.FEET).is(ACItemRegistry.DIVING_BOOTS.get());
+        return entity.is(ACTagRegistry.SEAFLOOR_DENIZENS) || entity instanceof LivingEntity living && living.getItemBySlot(EquipmentSlot.FEET).is(ACItemRegistry.DIVING_BOOTS.get());
     }
 
     public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos blockPos, CollisionContext context) {

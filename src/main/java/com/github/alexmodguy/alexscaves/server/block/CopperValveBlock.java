@@ -1,7 +1,9 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
-import com.mojang.serialization.MapCodec;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.ACBlockEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.CopperValveBlockEntity;
 import com.github.alexmodguy.alexscaves.server.misc.ACMath;
@@ -67,15 +69,9 @@ public class CopperValveBlock extends BaseEntityBlock implements SimpleWaterlogg
             Block.box(5, 1, 1, 7, 15, 15)
     );
 
-
     protected CopperValveBlock() {
-        super(Properties.of().mapColor(MapColor.COLOR_ORANGE).requiresCorrectToolForDrops().strength(3F, 12.0F).sound(BlockSoundSets.COPPER));
+        super(Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.COLOR_ORANGE).requiresCorrectToolForDrops().strength(3F, 12.0F).sound(BlockSoundSets.COPPER));
         this.registerDefaultState(this.defaultBlockState().setValue(FACING, Direction.UP).setValue(TURNED, Boolean.valueOf(false)));
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return MapCodec.unit(this);
     }
 
     public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
@@ -97,28 +93,27 @@ public class CopperValveBlock extends BaseEntityBlock implements SimpleWaterlogg
     }
 
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return this.defaultBlockState().setValue(FACING, context.getClickedFace()).setValue(TURNED, Boolean.valueOf(context.getLevel().hasNeighborSignal(context.getClickedPos()))).setValue(WATERLOGGED, Boolean.valueOf(context.getLevel().getFluidState(context.getClickedPos()).getType() == Fluids.WATER));
+        return this.defaultBlockState().setValue(FACING, context.getClickedFace()).setValue(TURNED, Boolean.valueOf(context.getLevel().hasNeighborSignal(context.getClickedPos()))).setValue(WATERLOGGED, Boolean.valueOf(context.getLevel().getFluidState(context.getClickedPos()).isSourceOfType(Fluids.WATER)));
     }
 
     public FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
-    public BlockState updateShape(BlockState state, Direction direction, BlockState state1, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos1) {
+    public BlockState updateShape(BlockState state, LevelReader levelAccessor, ScheduledTickAccess ticks, BlockPos blockPos, Direction direction, BlockPos blockPos1, BlockState state1, RandomSource random) {
         if (state.getValue(WATERLOGGED)) {
-            levelAccessor.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
+            ticks.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
         }
-        return super.updateShape(state, direction, state1, levelAccessor, blockPos, blockPos1);
+        return super.updateShape(state, levelAccessor, ticks, blockPos, direction, blockPos1, state1, random);
     }
 
-    public void onRemove(BlockState state, Level level, BlockPos blockPos, BlockState blockState, boolean b) {
-        if (!b && !state.is(blockState.getBlock())) {
-            level.updateNeighborsAt(blockPos, state.getBlock());
-            level.updateNeighborsAt(blockPos.relative(state.getValue(CopperValveBlock.FACING).getOpposite()), state.getBlock());
-            super.onRemove(state, level, blockPos, blockState, b);
+    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        if (!movedByPiston) {
+            level.updateNeighborsAt(pos, state.getBlock());
+            level.updateNeighborsAt(pos.relative(state.getValue(CopperValveBlock.FACING).getOpposite()), state.getBlock());
         }
     }
-
 
     public VoxelShape getShape(BlockState state, BlockGetter getter, BlockPos pos, CollisionContext context) {
         switch (state.getValue(FACING)) {
@@ -138,14 +133,13 @@ public class CopperValveBlock extends BaseEntityBlock implements SimpleWaterlogg
     }
 
     public RenderShape getRenderShape(BlockState state) {
-        return RenderShape.ENTITYBLOCK_ANIMATED;
+        return RenderShape.MODEL;
     }
 
     @javax.annotation.Nullable
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level p_152180_, BlockState p_152181_, BlockEntityType<T> p_152182_) {
         return createTickerHelper(p_152182_, ACBlockEntityRegistry.COPPER_VALVE.get(), CopperValveBlockEntity::tick);
     }
-
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level worldIn, BlockPos pos, Player player, BlockHitResult hit) {

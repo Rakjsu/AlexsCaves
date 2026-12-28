@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client.render.entity;
 
+import com.github.alexmodguy.alexscaves.client.render.entity.layer.ClassicItemInHandLayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.GummyBearModel;
@@ -18,7 +19,6 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.LivingEntityRenderer;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.MobRenderer;
-import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.RenderLayer;
 import net.minecraft.resources.Identifier;
 
@@ -37,7 +37,7 @@ public class GummyBearRenderer extends MobRenderer<GummyBearEntity, GummyBearMod
     public GummyBearRenderer(EntityRendererProvider.Context renderManagerIn) {
         super(renderManagerIn, new GummyBearModel(-1.8F), 0.85F);
         this.addLayer(new LayerOutside());
-        this.addLayer(new ItemInHandLayer<>(this, renderManagerIn.getItemInHandRenderer()));
+        this.addLayer(new ClassicItemInHandLayer<>(this));
         this.addLayer(new GummyBearHeldMobLayer(this));
         this.addLayer(new LicowitchPossessionLayer<>(this, new GummyBearModel(0.0F), this::getOutsideTextureLocation));
     }

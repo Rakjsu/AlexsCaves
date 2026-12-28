@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelReader;
 import com.google.common.collect.ImmutableMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -26,7 +28,7 @@ public class AbyssmarineWallBlock extends WallBlock implements ActivatedByAltar 
 
     public AbyssmarineWallBlock(Properties properties) {
         super(properties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(UP, Boolean.valueOf(true)).setValue(NORTH_WALL, WallSide.NONE).setValue(EAST_WALL, WallSide.NONE).setValue(SOUTH_WALL, WallSide.NONE).setValue(WEST_WALL, WallSide.NONE).setValue(WATERLOGGED, Boolean.valueOf(false)).setValue(ACTIVE, Boolean.valueOf(false)).setValue(DISTANCE, MAX_DISTANCE));
+        this.registerDefaultState(this.stateDefinition.any().setValue(UP, Boolean.valueOf(true)).setValue(WallBlock.NORTH, WallSide.NONE).setValue(WallBlock.EAST, WallSide.NONE).setValue(WallBlock.SOUTH, WallSide.NONE).setValue(WallBlock.WEST, WallSide.NONE).setValue(WATERLOGGED, Boolean.valueOf(false)).setValue(ACTIVE, Boolean.valueOf(false)).setValue(DISTANCE, MAX_DISTANCE));
         this.shapeByIndex = this.makeAbyssalShapes(4.0F, 3.0F, 16.0F, 0.0F, 14.0F, 16.0F);
         this.collisionShapeByIndex = this.makeAbyssalShapes(4.0F, 3.0F, 24.0F, 0.0F, 24.0F, 24.0F);
     }
@@ -36,11 +38,11 @@ public class AbyssmarineWallBlock extends WallBlock implements ActivatedByAltar 
         serverLevel.setBlock(pos, updateDistance(state, serverLevel, pos), 3);
     }
 
-    public BlockState updateShape(BlockState state, Direction direction, BlockState state1, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos1) {
-        BlockState newState = super.updateShape(state, direction, state1, levelAccessor, blockPos, blockPos1);
+    public BlockState updateShape(BlockState state, LevelReader levelAccessor, ScheduledTickAccess ticks, BlockPos blockPos, Direction direction, BlockPos blockPos1, BlockState state1, RandomSource random) {
+        BlockState newState = super.updateShape(state, levelAccessor, ticks, blockPos, direction, blockPos1, state1, random);
         int i = ActivatedByAltar.getDistanceAt(state1) + 1;
         if (i != 1 || newState.getValue(DISTANCE) != i) {
-            levelAccessor.scheduleTick(blockPos, this, 2);
+            ticks.scheduleTick(blockPos, this, 2);
         }
         return newState;
     }
@@ -50,7 +52,7 @@ public class AbyssmarineWallBlock extends WallBlock implements ActivatedByAltar 
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(DISTANCE, ACTIVE, UP, NORTH_WALL, EAST_WALL, WEST_WALL, SOUTH_WALL, WATERLOGGED);
+        builder.add(DISTANCE, ACTIVE, UP, WallBlock.NORTH, WallBlock.EAST, WallBlock.WEST, WallBlock.SOUTH, WATERLOGGED);
     }
 
     private Map<BlockState, VoxelShape> makeAbyssalShapes(float p_57966_, float p_57967_, float p_57968_, float p_57969_, float p_57970_, float p_57971_) {
@@ -70,10 +72,10 @@ public class AbyssmarineWallBlock extends WallBlock implements ActivatedByAltar 
         ImmutableMap.Builder<BlockState, VoxelShape> builder = ImmutableMap.builder();
 
         for (Boolean obool : UP.getPossibleValues()) {
-            for (WallSide wallside : EAST_WALL.getPossibleValues()) {
-                for (WallSide wallside1 : NORTH_WALL.getPossibleValues()) {
-                    for (WallSide wallside2 : WEST_WALL.getPossibleValues()) {
-                        for (WallSide wallside3 : SOUTH_WALL.getPossibleValues()) {
+            for (WallSide wallside : WallBlock.EAST.getPossibleValues()) {
+                for (WallSide wallside1 : WallBlock.NORTH.getPossibleValues()) {
+                    for (WallSide wallside2 : WallBlock.WEST.getPossibleValues()) {
+                        for (WallSide wallside3 : WallBlock.SOUTH.getPossibleValues()) {
                             VoxelShape voxelshape9 = Shapes.empty();
                             voxelshape9 = applyWallShape(voxelshape9, wallside, voxelshape4, voxelshape8);
                             voxelshape9 = applyWallShape(voxelshape9, wallside2, voxelshape3, voxelshape7);
@@ -83,7 +85,7 @@ public class AbyssmarineWallBlock extends WallBlock implements ActivatedByAltar 
                                 voxelshape9 = Shapes.or(voxelshape9, voxelshape);
                             }
 
-                            BlockState blockstate = this.defaultBlockState().setValue(UP, obool).setValue(EAST_WALL, wallside).setValue(WEST_WALL, wallside2).setValue(NORTH_WALL, wallside1).setValue(SOUTH_WALL, wallside3);
+                            BlockState blockstate = this.defaultBlockState().setValue(UP, obool).setValue(WallBlock.EAST, wallside).setValue(WallBlock.WEST, wallside2).setValue(WallBlock.NORTH, wallside1).setValue(WallBlock.SOUTH, wallside3);
                             for (int i = 1; i <= MAX_DISTANCE; i++) {
                                 builder.put(blockstate.setValue(DISTANCE, i).setValue(ACTIVE, false).setValue(WATERLOGGED, Boolean.valueOf(false)), voxelshape9);
                                 builder.put(blockstate.setValue(DISTANCE, i).setValue(ACTIVE, false).setValue(WATERLOGGED, Boolean.valueOf(true)), voxelshape9);

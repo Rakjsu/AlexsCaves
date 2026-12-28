@@ -97,7 +97,7 @@ public class PurpleWitchMagicParticle extends AbstractTrailParticle {
         vertexconsumer.addVertex(avector3f[3].x(), avector3f[3].y(), avector3f[3].z()).setColor(packedColor).setUv(f7, f6).setOverlay(NO_OVERLAY).setLight(j).setNormal(0.0F, 1.0F, 0.0F);
     }
 
-    protected VertexConsumer getVetrexConsumer(MultiBufferSource.BufferSource source) {
+    protected VertexConsumer getVetrexConsumer(MultiBufferSource source) {
         return source.getBuffer(RenderTypes.entityTranslucent(getTrailTexture()));
     }
 

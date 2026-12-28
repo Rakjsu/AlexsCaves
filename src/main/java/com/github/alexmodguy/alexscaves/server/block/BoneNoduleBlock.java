@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -35,7 +37,7 @@ public class BoneNoduleBlock extends Block implements SimpleWaterloggedBlock {
     private static final VoxelShape SHAPE_NORTH = Block.box(4.0D, 4.0D, 8.0D, 12.0D, 12.0D, 16.0D);
 
     public BoneNoduleBlock() {
-        super(Properties.of().mapColor(MapColor.SAND).requiresCorrectToolForDrops().strength(2.0F).sound(BlockSoundSets.BONE_BLOCK).noOcclusion());
+        super(Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.SAND).requiresCorrectToolForDrops().strength(2.0F).sound(BlockSoundSets.BONE_BLOCK).noOcclusion());
         this.registerDefaultState(this.defaultBlockState().setValue(WATERLOGGED, Boolean.valueOf(false)).setValue(FACING, Direction.UP));
     }
 
@@ -46,12 +48,12 @@ public class BoneNoduleBlock extends Block implements SimpleWaterloggedBlock {
         return state1.isFaceSturdy(level, blockpos, direction, SupportType.CENTER) || state1.is(BlockTags.LEAVES) || state1.getBlock() instanceof SlabBlock || state1.getBlock() instanceof StairBlock;
     }
 
-    public BlockState updateShape(BlockState state, Direction direction, BlockState state1, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos1) {
+    public BlockState updateShape(BlockState state, LevelReader levelAccessor, ScheduledTickAccess ticks, BlockPos blockPos, Direction direction, BlockPos blockPos1, BlockState state1, RandomSource random) {
         if (state.getValue(WATERLOGGED)) {
-            levelAccessor.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
+            ticks.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
         }
 
-        return direction == state.getValue(FACING).getOpposite() && !state.canSurvive(levelAccessor, blockPos) ? Blocks.AIR.defaultBlockState() : super.updateShape(state, direction, state1, levelAccessor, blockPos, blockPos1);
+        return direction == state.getValue(FACING).getOpposite() && !state.canSurvive(levelAccessor, blockPos) ? Blocks.AIR.defaultBlockState() : super.updateShape(state, levelAccessor, ticks, blockPos, direction, blockPos1, state1, random);
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
@@ -77,7 +79,7 @@ public class BoneNoduleBlock extends Block implements SimpleWaterloggedBlock {
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         LevelAccessor levelaccessor = context.getLevel();
         BlockPos blockpos = context.getClickedPos();
-        return this.defaultBlockState().setValue(WATERLOGGED, Boolean.valueOf(levelaccessor.getFluidState(blockpos).getType() == Fluids.WATER)).setValue(FACING, context.getClickedFace());
+        return this.defaultBlockState().setValue(WATERLOGGED, Boolean.valueOf(levelaccessor.getFluidState(blockpos).isSourceOfType(Fluids.WATER))).setValue(FACING, context.getClickedFace());
     }
 
     public BlockState rotate(BlockState state, Rotation rotation) {
@@ -89,7 +91,7 @@ public class BoneNoduleBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     public FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> blockStateBuilder) {
@@ -97,6 +99,6 @@ public class BoneNoduleBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     public PushReaction getPistonPushReaction(BlockState blockState) {
-        return PushReaction.DESTROY;
+        return PushReaction.POPPED;
     }
 }

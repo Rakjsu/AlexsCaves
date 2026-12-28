@@ -23,6 +23,7 @@ import com.github.alexmodguy.alexscaves.server.level.biome.BiomeSourceAccessor;
 import com.github.alexmodguy.alexscaves.server.level.biome.MultiNoiseBiomeSourceAccessor;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
+import com.github.alexmodguy.alexscaves.server.misc.WorldWorkerManager;
 import com.github.alexmodguy.alexscaves.server.potion.ACEffectRegistry;
 import com.github.alexmodguy.alexscaves.server.potion.DarknessIncarnateEffect;
 import com.github.alexmodguy.alexscaves.server.potion.IrradiatedEffect;
@@ -48,6 +49,8 @@ import net.minecraft.stats.Stats;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Prediction;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -63,12 +66,12 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.zombie.Drowned;
-import net.minecraft.world.entity.npc.villager.VillagerProfession;
-import net.minecraft.world.item.trading.VillagerTrades;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.BlocksAttacks;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.ClipContext;
@@ -76,12 +79,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.AnvilUpdateEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.event.entity.EntityEvent;
 import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
 import net.neoforged.neoforge.event.entity.living.*;
@@ -91,8 +96,6 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
-import net.neoforged.neoforge.event.village.VillagerTradesEvent;
-import net.neoforged.neoforge.event.village.WandererTradesEvent;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
@@ -128,19 +131,19 @@ public class CommonEvents {
 
     @SubscribeEvent
     public void livingDie(LivingDeathEvent event) {
-        if (event.getEntity().getType() == EntityType.MAGMA_CUBE && event.getSource() != null && event.getSource().getEntity() instanceof Frog frog) {
+        if (event.getEntity().getType() == EntityTypes.MAGMA_CUBE && event.getSource() != null && event.getSource().getEntity() instanceof Frog frog) {
             // In 1.21, getVariant() returns Holder<FrogVariant>, use is() to compare
-            if (frog.getVariant().is(ACFrogRegistry.PRIMORDIAL)) {
-                event.getEntity().spawnAtLocation(new ItemStack(ACBlockRegistry.CARMINE_FROGLIGHT.get()));
+            if (frog.getVariant().is(ACFrogRegistry.PRIMORDIAL) && event.getEntity().level() instanceof ServerLevel serverLevel) {
+                event.getEntity().spawnAtLocation(serverLevel, new ItemStack(ACBlockRegistry.CARMINE_FROGLIGHT.get()));
             }
         }
         if (!event.getEntity().level().isClientSide() && event.getEntity() instanceof Mob mob && event.getSource() != null && event.getSource().getDirectEntity() instanceof LivingEntity directSource && directSource.getItemInHand(InteractionHand.MAIN_HAND).is(ACItemRegistry.PRIMITIVE_CLUB.get())) {
             // In 1.21, use helper method for enchantment check with data-driven enchantments
             if (hasEnchantment(directSource.getItemInHand(InteractionHand.MAIN_HAND), event.getEntity().level(), ACEnchantmentRegistry.BONKING) && event.getEntity().level().getRandom().nextFloat() < 0.33F) {
-                Creeper fakeCreeperForSkullDrop = EntityType.CREEPER.create(mob.level());
+                Creeper fakeCreeperForSkullDrop = EntityTypes.CREEPER.create(mob.level(), EntitySpawnReason.EVENT);
                 if (fakeCreeperForSkullDrop != null) {
                     if (event.getEntity().level() instanceof ServerLevel serverLevel) {
-                        LightningBolt fakeThunder = EntityType.LIGHTNING_BOLT.create(serverLevel);
+                        LightningBolt fakeThunder = EntityTypes.LIGHTNING_BOLT.create(serverLevel, EntitySpawnReason.EVENT);
                         if (fakeThunder != null) {
                             fakeThunder.setVisualOnly(true);
                             fakeCreeperForSkullDrop.thunderHit(serverLevel, fakeThunder);
@@ -164,19 +167,19 @@ public class CommonEvents {
 
             }
         }
-        if (event.getEntity() instanceof Player) {
+        if (event.getEntity() instanceof Player && event.getEntity().level() instanceof ServerLevel serverLevel) {
             if (event.getEntity().getUUID().toString().equals("71363abe-fd03-49c9-940d-aae8b8209b7c")) {
-                event.getEntity().spawnAtLocation(new ItemStack(ACItemRegistry.GREEN_SOYLENT.get(), 1 + event.getEntity().getRandom().nextInt(9)));
+                event.getEntity().spawnAtLocation(serverLevel, new ItemStack(ACItemRegistry.GREEN_SOYLENT.get(), 1 + event.getEntity().getRandom().nextInt(9)));
             }
             if (event.getEntity().getUUID().toString().equals("4a463319-625c-4b86-a4e7-8b700f023a60")) {
-                event.getEntity().spawnAtLocation(new ItemStack(ACItemRegistry.STINKY_FISH.get(), 1));
+                event.getEntity().spawnAtLocation(serverLevel, new ItemStack(ACItemRegistry.STINKY_FISH.get(), 1));
             }
         }
     }
 
     @SubscribeEvent
     public void livingHeal(LivingHealEvent event) {
-        if (event.getEntity().hasEffect(ACEffectRegistry.IRRADIATED) && !event.getEntity().getType().is(ACTagRegistry.RESISTS_RADIATION)) {
+        if (event.getEntity().hasEffect(ACEffectRegistry.IRRADIATED) && !event.getEntity().typeHolder().is(ACTagRegistry.RESISTS_RADIATION)) {
             event.setCanceled(true);
         }
     }
@@ -187,24 +190,24 @@ public class CommonEvents {
         if (stack.is(ACItemRegistry.HOLOCODER.get()) && event.getTarget() instanceof LivingEntity && !(event.getTarget() instanceof ArmorStand) && event.getTarget().isAlive()) {
             // In 1.21, use DataComponents API instead of NBT tags
             CompoundTag tag = new CompoundTag();
-            tag.putUUID("BoundEntityUUID", event.getTarget().getUUID());
+            tag.store("BoundEntityUUID", UUIDUtil.CODEC, event.getTarget().getUUID());
             // In 1.21, serializeNBT requires RegistryAccess provider
-            CompoundTag entityTag = event.getTarget() instanceof Player ? new CompoundTag() : event.getTarget().serializeNBT(event.getLevel().registryAccess());
+            CompoundTag entityTag = event.getTarget() instanceof Player ? new CompoundTag() : saveEntity(event.getTarget());
             entityTag.putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(event.getTarget().getType()).toString());
             // a hologram does not show the cargo, and a full one can exceed the packet limit
             entityTag.remove("Items");
             entityTag.remove("Inventory");
             if (event.getTarget() instanceof Player) {
-                entityTag.putUUID("UUID", event.getTarget().getUUID());
+                entityTag.store("UUID", UUIDUtil.CODEC, event.getTarget().getUUID());
             }
             tag.put("BoundEntityTag", entityTag);
             ItemStack stackReplacement = new ItemStack(ACItemRegistry.HOLOCODER.get());
             stack.shrink(1);
             // In 1.21, use DataComponents.CUSTOM_DATA instead of setTag
             stackReplacement.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-            event.getEntity().swing(event.getHand());
+            event.getEntity().swing(event.getHand(), SwingAnimation.DEFAULT, false);
             if (!event.getEntity().addItem(stackReplacement)) {
-                ItemEntity itementity = event.getEntity().drop(stackReplacement, false);
+                ItemEntity itementity = event.getEntity().drop(stackReplacement, false, Prediction.PREDICTED);
                 if (itementity != null) {
                     itementity.setNoPickUpDelay();
                     // In 1.21, setThrower takes Entity, not UUID
@@ -213,6 +216,14 @@ public class CommonEvents {
             }
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.SUCCESS);
+        }
+    }
+
+    private static CompoundTag saveEntity(Entity entity) {
+        try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(entity.problemPath(), AlexsCaves.LOGGER)) {
+            TagValueOutput output = TagValueOutput.createWithContext(reporter, entity.registryAccess());
+            entity.saveWithoutId(output);
+            return output.buildResult();
         }
     }
 
@@ -248,7 +259,7 @@ public class CommonEvents {
             event.setCanceled(true);
             return;
         }
-        if (event.getSource().getDirectEntity() instanceof AbstractArrow arrow && canBeInducted(arrow) && event.getEntity().isDamageSourceBlocked(event.getSource()) && event.getEntity().getUseItem().is(ACItemRegistry.RESISTOR_SHIELD.get())) {
+        if (event.getSource().getDirectEntity() instanceof AbstractArrow arrow && canBeInducted(arrow) && isDamageSourceBlocked(event.getEntity(), event.getSource()) && event.getEntity().getUseItem().is(ACItemRegistry.RESISTOR_SHIELD.get())) {
             ItemStack shield = event.getEntity().getUseItem();
             // Check for arrow inducting enchantment using 1.21 data-driven system
             if (hasEnchantment(shield, event.getEntity().level(), ACEnchantmentRegistry.ARROW_INDUCTING) && arrow.getType() != ACEntityRegistry.SEEKING_ARROW.get()) {
@@ -265,9 +276,25 @@ public class CommonEvents {
         }
     }
     
+    // same checks as LivingEntity.applyItemBlocking, which also wears the shield out
+    private static boolean isDamageSourceBlocked(LivingEntity entity, DamageSource source) {
+        ItemStack blockingWith = entity.getItemBlockingWith();
+        BlocksAttacks blocksAttacks = blockingWith == null ? null : blockingWith.get(DataComponents.BLOCKS_ATTACKS);
+        if (blocksAttacks == null || source.getSourcePosition() == null || source.getDirectEntity() instanceof AbstractArrow arrow && arrow.getPierceLevel() > 0) {
+            return false;
+        }
+        if (blocksAttacks.bypassedBy().map(types -> types.contains(source.typeHolder())).orElse(false)) {
+            return false;
+        }
+        Vec3 view = entity.calculateViewVector(0.0F, entity.getYHeadRot());
+        Vec3 toSource = source.getSourcePosition().subtract(entity.position());
+        toSource = new Vec3(toSource.x, 0.0D, toSource.z).normalize();
+        return blocksAttacks.resolveBlockedDamage(source, 1.0F, Math.acos(toSource.dot(view))).isPresent();
+    }
+
     /** Tridents and spears are arrows for the game too, but turning them into a seeking arrow would delete the weapon. */
     private static boolean canBeInducted(AbstractArrow arrow) {
-        return arrow.getType().is(EntityTypeTags.ARROWS) || arrow instanceof DarkArrowEntity || arrow.getPickupItemStackOrigin().is(ItemTags.ARROWS);
+        return arrow.typeHolder().is(EntityTypeTags.ARROWS) || arrow instanceof DarkArrowEntity || arrow.getPickupItemStackOrigin().is(ItemTags.ARROWS);
     }
 
     /**
@@ -291,7 +318,7 @@ public class CommonEvents {
         if (!(event.getEntity() instanceof LivingEntity livingEntity)) {
             return;
         }
-        if (livingEntity.hasEffect(ACEffectRegistry.BUBBLED) && livingEntity.isInFluidType()) {
+        if (livingEntity.hasEffect(ACEffectRegistry.BUBBLED) && livingEntity.isInLiquid()) {
             livingEntity.removeEffect(ACEffectRegistry.BUBBLED);
         }
         if (livingEntity.hasEffect(ACEffectRegistry.DARKNESS_INCARNATE) && livingEntity.tickCount % 5 == 0 && DarknessIncarnateEffect.isInLight(livingEntity, 11)) {
@@ -408,10 +435,21 @@ public class CommonEvents {
 
     @SubscribeEvent
     public void onServerStopping(ServerStoppingEvent event) {
+        WorldWorkerManager.clear();
         if (AlexsCaves.COMMON_CONFIG.sugarRushSlowsTime.get()) {
             ServerTickRateTracker tracker = ServerTickRateTracker.getForServer(event.getServer());
             tracker.tickRateModifierList.clear();
         }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public void serverTickStart(ServerTickEvent.Pre event) {
+        WorldWorkerManager.tick(true);
+    }
+
+    @SubscribeEvent
+    public void serverTickEnd(ServerTickEvent.Post event) {
+        WorldWorkerManager.tick(false);
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -419,34 +457,36 @@ public class CommonEvents {
         ACBiomeRarity.init();
         //moved from citadel
         RegistryAccess registryAccess = event.getServer().registryAccess();
-        Registry<Biome> allBiomes = registryAccess.registryOrThrow(Registries.BIOME);
-        Registry<LevelStem> levelStems = registryAccess.registryOrThrow(Registries.LEVEL_STEM);
-        long worldSeed = event.getServer().getWorldData().worldGenOptions().seed();
+        Registry<Biome> allBiomes = registryAccess.lookupOrThrow(Registries.BIOME);
+        Registry<LevelStem> levelStems = registryAccess.lookupOrThrow(Registries.LEVEL_STEM);
+        long worldSeed = event.getServer().getWorldGenSettings().options().seed();
         Map<ResourceKey<Biome>, Holder<Biome>> biomeMap = new HashMap<>();
         for (ResourceKey<Biome> biomeResourceKey : allBiomes.registryKeySet()) {
-            Optional<Holder.Reference<Biome>> holderOptional = allBiomes.getHolder(biomeResourceKey);
+            Optional<Holder.Reference<Biome>> holderOptional = allBiomes.get(biomeResourceKey);
             holderOptional.ifPresent(biomeHolder -> biomeMap.put(biomeResourceKey, biomeHolder));
         }
         for (ResourceKey<LevelStem> levelStemResourceKey : levelStems.registryKeySet()) {
-            Optional<Holder.Reference<LevelStem>> holderOptional = levelStems.getHolder(levelStemResourceKey);
+            Optional<Holder.Reference<LevelStem>> holderOptional = levelStems.get(levelStemResourceKey);
             if (holderOptional.isPresent() && holderOptional.get().value().generator().getBiomeSource() instanceof BiomeSourceAccessor expandedBiomeSource) {
                 expandedBiomeSource.setResourceKeyMap(biomeMap);
                 if (expandedBiomeSource instanceof MultiNoiseBiomeSourceAccessor multiNoiseBiomeSource) {
                     multiNoiseBiomeSource.setLastSampledSeed(worldSeed);
-                    multiNoiseBiomeSource.setLastSampledDimension(ResourceKey.create(Registries.DIMENSION, levelStemResourceKey.location()));
+                    multiNoiseBiomeSource.setLastSampledDimension(ResourceKey.create(Registries.DIMENSION, levelStemResourceKey.identifier()));
                 }
                 // only sources and dimensions where our biomes can really generate
                 if (expandedBiomeSource instanceof MultiNoiseBiomeSourceAccessor) {
                     ImmutableSet.Builder<Holder<Biome>> biomeHolders = ImmutableSet.builder();
                     for (ResourceKey<Biome> biomeResourceKey : ACBiomeRegistry.ALEXS_CAVES_BIOMES) {
                         BiomeGenerationNoiseCondition condition = BiomeGenerationConfig.BIOMES.get(biomeResourceKey);
-                        if (condition != null && condition.generatesIn(levelStemResourceKey.location())) {
-                            allBiomes.getHolder(biomeResourceKey).ifPresent(biomeHolders::add);
+                        if (condition != null && condition.generatesIn(levelStemResourceKey.identifier())) {
+                            allBiomes.get(biomeResourceKey).ifPresent(biomeHolders::add);
                         }
                     }
                     Set<Holder<Biome>> newBiomes = biomeHolders.build();
                     if (!newBiomes.isEmpty()) {
                         expandedBiomeSource.expandBiomesWith(newBiomes);
+                        // the client asks for this list while it opens the world, before our biomes are in
+                        holderOptional.get().value().generator().refreshFeaturesPerStep();
                     }
                 }
             }
@@ -463,23 +503,6 @@ public class CommonEvents {
             if (player.getItemInHand(InteractionHand.OFF_HAND).is(ACTagRegistry.RESTRICTED_BIOME_LOCATORS)) {
                 checkAndDestroyExploitItem(player, EquipmentSlot.OFFHAND);
             }
-        }
-    }
-
-    @SubscribeEvent
-    public void onVillagerTradeSetup(VillagerTradesEvent event) {
-        if (event.getType() == VillagerProfession.CARTOGRAPHER && AlexsCaves.COMMON_CONFIG.cartographersSellCabinMaps.get()) {
-            int level = 2;
-            List<VillagerTrades.ItemListing> list = event.getTrades().get(level);
-            list.add(new VillagerUndergroundCabinMapTrade(5, 10, 6));
-            event.getTrades().put(level, list);
-        }
-    }
-
-    @SubscribeEvent
-    public void onWanderingTradeSetup(WandererTradesEvent event) {
-        if (AlexsCaves.COMMON_CONFIG.wanderingTradersSellCabinMaps.get()) {
-            event.getGenericTrades().add(new VillagerUndergroundCabinMapTrade(8, 1, 10));
         }
     }
 
@@ -504,7 +527,7 @@ public class CommonEvents {
                 if (itemTagContainsAC(tag, "BiomeKey", false) || itemTagContainsAC(tag, "Structure", true) || itemTagContainsAC(tag, "structurecompass:structureName", true) || itemTagContainsAC(tag, "StructureKey", true)) {
                     itemInHand.shrink(1);
                     // In 1.21, broadcastBreakEvent is replaced with onEquippedItemBroken
-                    player.onEquippedItemBroken(itemInHand.getItem(), slot);
+                    player.onEquippedItemBroken(itemInHand, slot);
                     player.playSound(ACSoundRegistry.DISAPPOINTMENT.get());
                     if (!player.level().isClientSide()) {
                         player.sendOverlayMessage(Component.translatable("item.alexscaves.natures_compass_warning"));
@@ -522,14 +545,14 @@ public class CommonEvents {
             if (raytraceresult.getType() == HitResult.Type.BLOCK) {
                 BlockPos blockpos = ((BlockHitResult) raytraceresult).getBlockPos();
                 if (event.getLevel().mayInteract(player, blockpos)) {
-                    if (event.getLevel().getFluidState(blockpos).getFluidType() == ACFluidRegistry.PURPLE_SODA_FLUID_TYPE.get()) {
+                    if (ACFluidRegistry.isPurpleSoda(event.getLevel().getFluidState(blockpos))) {
                         player.gameEvent(GameEvent.ITEM_INTERACT_START);
                         event.getLevel().playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.BOTTLE_FILL, SoundSource.NEUTRAL, 1.0F, 1.0F);
                         player.awardStat(Stats.ITEM_USED.get(Items.GLASS_BOTTLE));
-                        if (!player.addItem(new ItemStack(ACItemRegistry.PURPLE_SODA_BOTTLE.get()))) {
-                            player.spawnAtLocation(new ItemStack(ACItemRegistry.PURPLE_SODA_BOTTLE.get()));
+                        if (!player.addItem(new ItemStack(ACItemRegistry.PURPLE_SODA_BOTTLE.get())) && event.getLevel() instanceof ServerLevel serverLevel) {
+                            player.spawnAtLocation(serverLevel, new ItemStack(ACItemRegistry.PURPLE_SODA_BOTTLE.get()));
                         }
-                        player.swing(event.getHand());
+                        player.swing(event.getHand(), SwingAnimation.DEFAULT, false);
                         if (!player.isCreative()) {
                             event.getItemStack().shrink(1);
                         }
@@ -592,7 +615,8 @@ public class CommonEvents {
                 }
             }
             
-            event.setCost(cost);
+            event.setXpCost(cost);
+            event.setMaterialCost(0);
             ItemStack copy = event.getLeft().copy();
             copy.set(DataComponents.ENCHANTMENTS, mutableEnchants.toImmutable());
             event.setOutput(copy);

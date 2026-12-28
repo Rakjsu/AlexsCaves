@@ -1,5 +1,9 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import com.github.alexmodguy.alexscaves.server.entity.util.ACMultipartEntity;
+import net.minecraft.core.UUIDUtil;
+import com.github.alexmodguy.alexscaves.server.entity.util.LegacyInterpolation;
+import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.lib.server.entity.LibSerializers;
@@ -89,7 +93,7 @@ public class CandyCaneHookEntity extends ThrowableProjectile {
         double d0 = player.getX() - (double) f3 * 0.7D;
         double d1 = player.getEyeY();
         double d2 = player.getZ() - (double) f2 * 0.7D;
-        this.moveTo(d0 + armOffset.x, d1, d2 + armOffset.z, f1, f);
+        this.snapTo(d0 + armOffset.x, d1, d2 + armOffset.z, f1, f);
         Vec3 vec3 = new Vec3(-f3, Math.clamp(-(f5 / f4), -5.0F, 5.0F), -f2);
         double d3 = vec3.length();
         double launchDist = 0.5D + ACEnchantmentRegistry.getEnchantmentLevel(level, itemstack, ACEnchantmentRegistry.FAR_FLUNG) * 0.2D;
@@ -106,6 +110,11 @@ public class CandyCaneHookEntity extends ThrowableProjectile {
         }
     }
 
+    @Override
+    protected InterpolationHandler createInterpolationHandler() {
+        return new LegacyInterpolation(this, this::lerpTo);
+    }
+
     public void lerpTo(double x, double y, double z, float yr, float xr, int steps) {
         this.lx = x;
         this.ly = y;
@@ -117,10 +126,10 @@ public class CandyCaneHookEntity extends ThrowableProjectile {
     }
 
     @Override
-    public void lerpMotion(double lerpX, double lerpY, double lerpZ) {
-        this.lxd = lerpX;
-        this.lyd = lerpY;
-        this.lzd = lerpZ;
+    public void lerpMotion(Vec3 movement) {
+        this.lxd = movement.x;
+        this.lyd = movement.y;
+        this.lzd = movement.z;
         this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
     }
 
@@ -191,7 +200,7 @@ public class CandyCaneHookEntity extends ThrowableProjectile {
                 Entity favoredToHookTo = null;
                 for (Entity entity : level().getEntities(this, scanForHookTo, Entity::isAlive)) {
                     Entity entity1 = entity instanceof GumWormSegmentEntity gumWormSegment ? gumWormSegment.getHeadEntity() : entity;
-                    if (entity1 != null && !(entity1 instanceof CandyCaneHookEntity)  && !(entity1 instanceof Projectile) && (owner == null || (!entity1.is(owner)) && (favoredToHookTo == null || entity1.distanceTo(this) < favoredToHookTo.distanceTo(this) || entity1 instanceof GumWormEntity && !(favoredToHookTo instanceof GumWormEntity)))) {
+                    if (entity1 != null && !(entity1 instanceof CandyCaneHookEntity)  && !(entity1 instanceof Projectile) && (owner == null || (!ACMultipartEntity.isSameOrPartOf(entity1, owner)) && (favoredToHookTo == null || entity1.distanceTo(this) < favoredToHookTo.distanceTo(this) || entity1 instanceof GumWormEntity && !(favoredToHookTo instanceof GumWormEntity)))) {
                         favoredToHookTo = entity1;
                     }
                 }
@@ -416,8 +425,8 @@ public class CandyCaneHookEntity extends ThrowableProjectile {
     public void readAdditionalSaveData(ValueInput tag) {
         super.readAdditionalSaveData(tag);
         this.setReeling(tag.getBooleanOr("Reeling", false));
-        if(tag.contains("HookedEntityUUID")){
-            this.setHookedEntityUUID(tag.getUUID("HookedEntityUUID"));
+        if(tag.read("HookedEntityUUID", UUIDUtil.CODEC).isPresent()){
+            this.setHookedEntityUUID(tag.read("HookedEntityUUID", UUIDUtil.CODEC).orElseThrow());
         }
         this.setOffhand(tag.getBooleanOr("Offhand", false));
     }
@@ -426,7 +435,7 @@ public class CandyCaneHookEntity extends ThrowableProjectile {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("Reeling", this.isReeling());
         if(this.getHookedEntityUUID() != null){
-            tag.putUUID("HookedEntityUUID", this.getHookedEntityUUID());
+            tag.store("HookedEntityUUID", UUIDUtil.CODEC, this.getHookedEntityUUID());
         }
         tag.putBoolean("Offhand", this.isOffhand());
     }

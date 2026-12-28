@@ -1,5 +1,9 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import com.github.alexmodguy.alexscaves.server.entity.util.LegacyInterpolation;
+import net.minecraft.world.entity.InterpolationHandler;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.lib.server.entity.LibSerializers;
@@ -109,7 +113,6 @@ public class GingerbreadManEntity extends Monster implements IAnimatedEntity, ID
         this.setGuaranteedDrop(EquipmentSlot.OFFHAND);
         if(this.getNavigation() instanceof GroundPathNavigation groundPathNavigation){
             groundPathNavigation.setCanOpenDoors(true);
-            groundPathNavigation.setCanPassDoors(true);
         }
     }
 
@@ -246,10 +249,14 @@ public class GingerbreadManEntity extends Monster implements IAnimatedEntity, ID
         }
         if(this.isOvenSpawned()){
             if(despawnFromOvenCooldown-- < 0){
-                this.kill();
-                this.spawnAtLocation(this.getItemInHand(InteractionHand.MAIN_HAND));
+                if (level() instanceof ServerLevel serverLevel) {
+                    this.kill(serverLevel);
+                    this.spawnAtLocation(serverLevel, this.getItemInHand(InteractionHand.MAIN_HAND));
+                }
                 this.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-                this.spawnAtLocation(this.getItemInHand(InteractionHand.OFF_HAND));
+                if (level() instanceof ServerLevel serverLevel) {
+                    this.spawnAtLocation(serverLevel, this.getItemInHand(InteractionHand.OFF_HAND));
+                }
                 this.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
             }
         }
@@ -388,7 +395,7 @@ public class GingerbreadManEntity extends Monster implements IAnimatedEntity, ID
     public void calculateEntityAnimation(boolean flying) {
         float f1 = (float) Mth.length(this.getX() - this.lastStepX, 0, this.getZ() - this.lastStepZ);
         float f2 = Math.min(f1 * 10.0F, 1.0F);
-        this.walkAnimation.update(f2, 0.4F);
+        this.walkAnimation.update(f2, 0.4F, 1.0F);
     }
 
     @Override
@@ -411,7 +418,12 @@ public class GingerbreadManEntity extends Monster implements IAnimatedEntity, ID
         currentAnimation = animation;
     }
 
-    public void lerpTo(double x, double y, double z, float yr, float xr, int steps, boolean b) {
+    @Override
+    protected InterpolationHandler createInterpolationHandler() {
+        return new LegacyInterpolation(this, this::lerpTo);
+    }
+
+    public void lerpTo(double x, double y, double z, float yr, float xr, int steps) {
         this.lx = x;
         this.ly = y;
         this.lz = z;
@@ -422,10 +434,10 @@ public class GingerbreadManEntity extends Monster implements IAnimatedEntity, ID
     }
 
     @Override
-    public void lerpMotion(double lerpX, double lerpY, double lerpZ) {
-        this.lxd = lerpX;
-        this.lyd = lerpY;
-        this.lzd = lerpZ;
+    public void lerpMotion(Vec3 movement) {
+        this.lxd = movement.x;
+        this.lyd = movement.y;
+        this.lzd = movement.z;
         this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
     }
 
@@ -521,8 +533,8 @@ public class GingerbreadManEntity extends Monster implements IAnimatedEntity, ID
         return ACSoundRegistry.GINGERBREAD_MAN_DEATH.get();
     }
 
-    public boolean hurt(DamageSource damageSource, float damageAmount) {
-        boolean prev = super.hurt(damageSource, damageAmount);
+    public boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float damageAmount) {
+        boolean prev = super.hurtServer(serverLevel, damageSource, damageAmount);
         if (prev && damageAmount >= 1.0) {
             if((hasBothLegs() || this.getHealth() <= 0.0) && random.nextBoolean()){
                 this.setLostLimb(random.nextBoolean(), false, true);
@@ -539,21 +551,21 @@ public class GingerbreadManEntity extends Monster implements IAnimatedEntity, ID
     }
 
     @Override
-    protected boolean shouldDropLoot() {
-        return super.shouldDropLoot() && getPossessedByLicowitchId() == -1;
+    protected boolean shouldDropLoot(ServerLevel level) {
+        return super.shouldDropLoot(level) && getPossessedByLicowitchId() == -1;
     }
 
     @Override
-    protected void dropFromLootTable(DamageSource damageSource, boolean b) {
+    protected void dropFromLootTable(ServerLevel serverLevel, DamageSource damageSource, boolean b) {
         if(!this.isOvenSpawned()){
-            super.dropFromLootTable(damageSource, b);
+            super.dropFromLootTable(serverLevel, damageSource, b);
         }
     }
 
     @Override
-    protected void dropExperience(@org.jetbrains.annotations.Nullable Entity attacker) {
+    protected void dropExperience(ServerLevel serverLevel, @org.jetbrains.annotations.Nullable Entity attacker) {
         if(!this.isOvenSpawned()){
-            super.dropExperience(attacker);
+            super.dropExperience(serverLevel, attacker);
         }
     }
 
@@ -577,21 +589,21 @@ public class GingerbreadManEntity extends Monster implements IAnimatedEntity, ID
     private void onLoseArm(boolean left, boolean arm) {
         Vec3 vec3 = arm ? new Vec3(left ? 0.3F : -0.3F, this.getBbHeight() * 0.8F, 0) : new Vec3(left ? 0.2F : -0.2F, this.getBbHeight() * 0.3F, 0);
         Vec3 vec31 = vec3.yRot((float) -Math.toRadians(this.yBodyRot)).add(this.position());
-        ItemParticleOption itemParticleOption = new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(ACItemRegistry.GINGERBREAD_CRUMBS.get()));
+        ItemParticleOption itemParticleOption = new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(new ItemStack(ACItemRegistry.GINGERBREAD_CRUMBS.get())));
         for(int i = 0; i < 5; i++){
             this.level().addParticle(itemParticleOption, vec31.x, vec31.y, vec31.z, ((double) this.random.nextFloat() - 0.5D) * 0.2D, ((double) this.random.nextFloat() - 0.5D) * 0.2D, ((double) this.random.nextFloat() - 0.5D) * 0.2D);
         }
-        if(!level().isClientSide()){
-            if(!isOvenSpawned() && shouldDropLoot() && random.nextInt(2) == 0 && this.isAlive()){
-                this.spawnAtLocation(new ItemStack(ACItemRegistry.GINGERBREAD_CRUMBS.get()));
+        if(level() instanceof ServerLevel serverLevel){
+            if(!isOvenSpawned() && shouldDropLoot(serverLevel) && random.nextInt(2) == 0 && this.isAlive()){
+                this.spawnAtLocation(serverLevel, new ItemStack(ACItemRegistry.GINGERBREAD_CRUMBS.get()));
             }
             if(arm){
                 if(this.isLeftHanded() == left){
-                    this.spawnAtLocation(this.getItemInHand(InteractionHand.MAIN_HAND));
+                    this.spawnAtLocation(serverLevel, this.getItemInHand(InteractionHand.MAIN_HAND));
                     this.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                 }
                 if(this.isLeftHanded() != left){
-                    this.spawnAtLocation(this.getItemInHand(InteractionHand.OFF_HAND));
+                    this.spawnAtLocation(serverLevel, this.getItemInHand(InteractionHand.OFF_HAND));
                     this.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
                 }
             }

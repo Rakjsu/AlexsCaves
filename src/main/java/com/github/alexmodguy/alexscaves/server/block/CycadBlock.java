@@ -1,6 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
-import com.mojang.serialization.MapCodec;
+import net.minecraft.world.level.block.BonemealSource;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -40,16 +41,11 @@ public class CycadBlock extends BushBlock implements BonemealableBlock {
     );
 
     public CycadBlock() {
-        super(Properties.of().mapColor(MapColor.COLOR_LIGHT_GREEN).dynamicShape().strength(1F, 2.0F).sound(BlockSoundSets.WOOD).offsetType(OffsetType.XZ));
+        super(Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.COLOR_LIGHT_GREEN).dynamicShape().strength(1F, 2.0F).sound(BlockSoundSets.WOOD).offsetType(OffsetType.XZ));
         this.registerDefaultState(this.defaultBlockState().setValue(TOP, Boolean.valueOf(true)));
     }
 
-    @Override
-    protected MapCodec<? extends BushBlock> codec() {
-        return MapCodec.unit(this);
-    }
-
-    public boolean propagatesSkylightDown(BlockState state, BlockGetter getter, BlockPos blockPos) {
+    public boolean propagatesSkylightDown(BlockState state) {
         return true;
     }
 
@@ -59,7 +55,7 @@ public class CycadBlock extends BushBlock implements BonemealableBlock {
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter getter, BlockPos pos, CollisionContext context) {
-        Vec3 vec3 = state.getOffset(getter, pos);
+        Vec3 vec3 = state.getOffset(pos);
         VoxelShape shape = state.getValue(TOP) ? SHAPE_TOP : SHAPE;
         return shape.move(vec3.x, vec3.y, vec3.z);
     }
@@ -80,8 +76,8 @@ public class CycadBlock extends BushBlock implements BonemealableBlock {
     }
 
     @Override
-    public BlockState updateShape(BlockState state, Direction direction, BlockState state1, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos1) {
-        BlockState prev = super.updateShape(state, direction, state1, levelAccessor, blockPos, blockPos1);
+    public BlockState updateShape(BlockState state, LevelReader levelAccessor, ScheduledTickAccess ticks, BlockPos blockPos, Direction direction, BlockPos blockPos1, BlockState state1, RandomSource random) {
+        BlockState prev = super.updateShape(state, levelAccessor, ticks, blockPos, direction, blockPos1, state1, random);
         if (prev.getBlock() == this) {
             if (levelAccessor.getBlockState(blockPos.above()).getBlock() == this) {
                 prev = prev.setValue(TOP, false);
@@ -112,7 +108,7 @@ public class CycadBlock extends BushBlock implements BonemealableBlock {
         return false;
     }
 
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos blockPos, BlockState blockState) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos blockPos, BlockState blockState, BonemealSource source) {
         if(blockState.getValue(TOP)){
             int size = 0;
             BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
@@ -126,11 +122,11 @@ public class CycadBlock extends BushBlock implements BonemealableBlock {
         return false;
     }
 
-    public boolean isBonemealSuccess(Level level, RandomSource randomSource, BlockPos blockPos, BlockState state) {
+    public boolean isBonemealSuccess(Level level, RandomSource randomSource, BlockPos blockPos, BlockState state, BonemealSource source) {
         return randomSource.nextBoolean();
     }
 
-    public void performBonemeal(ServerLevel level, RandomSource randomSource, BlockPos blockPos, BlockState state) {
+    public void performBonemeal(ServerLevel level, RandomSource randomSource, BlockPos blockPos, BlockState state, BonemealSource source) {
         if(level.getBlockState(blockPos.above()).canBeReplaced()){
             level.setBlockAndUpdate(blockPos, state.setValue(TOP, false));
             level.setBlockAndUpdate(blockPos.above(), state.setValue(TOP, true));

@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import com.github.alexmodguy.alexscaves.server.entity.util.ACMultipartEntity;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACDamageTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -56,7 +57,7 @@ public class DarkArrowEntity extends AbstractArrow {
     }
 
     public void startFalling() {
-        this.inGround = false;
+        this.setInGround(false);
     }
 
     @Override
@@ -64,7 +65,7 @@ public class DarkArrowEntity extends AbstractArrow {
         super.tick();
         this.prevArrowR = this.arrowR;
         this.prevFadeOut = this.fadeOut;
-        if (this.inGround) {
+        if (this.isInGround()) {
             this.startFading = true;
         }
         if (this.startFading) {
@@ -91,8 +92,8 @@ public class DarkArrowEntity extends AbstractArrow {
             damage *= 2;
         }
         DamageSource damageSource = ACDamageTypes.causeDarkArrowDamage(entity.level().registryAccess(), owner);
-        if ((owner == null || !entity.is(owner) && !entity.isAlliedTo(owner) && !owner.isAlliedTo(entity)) && !this.startFading) {
-            if (entity.hurt(damageSource, damage)) {
+        if ((owner == null || !ACMultipartEntity.isSameOrPartOf(entity, owner) && !entity.isAlliedTo(owner) && !owner.isAlliedTo(entity)) && !this.startFading) {
+            if (entity.hurtOrSimulate(damageSource, damage)) {
                 this.startFading = true;
             }
         }

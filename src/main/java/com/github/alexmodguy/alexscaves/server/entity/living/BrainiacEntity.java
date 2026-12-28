@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
@@ -122,8 +124,8 @@ public class BrainiacEntity extends Monster implements IAnimatedEntity {
             if (this.getAnimation() == ANIMATION_DRINK_BARREL && this.getAnimationTick() >= 60) {
                 this.setHasBarrel(false);
                 this.heal(10);
-                this.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 400, 0));
-                this.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 400, 0));
+                this.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 400, 0));
+                this.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 400, 0));
                 this.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 400, 4));
             }
             if (this.getAnimation() == ANIMATION_THROW_BARREL && this.getAnimationTick() >= 15) {
@@ -132,7 +134,7 @@ public class BrainiacEntity extends Monster implements IAnimatedEntity {
                     this.setHasBarrel(false);
                     Vec3 hand = new Vec3(0.65F, -0.3F, 0.9F).xRot(-this.getXRot() * ((float) Math.PI / 180F)).yRot(-this.getYHeadRot() * ((float) Math.PI / 180F));
                     Vec3 handOnBody = this.getEyePosition().add(hand);
-                    ThrownWasteDrumEntity wasteDrumEntity = ACEntityRegistry.THROWN_WASTE_DRUM.get().create(level());
+                    ThrownWasteDrumEntity wasteDrumEntity = ACEntityRegistry.THROWN_WASTE_DRUM.get().create(level(), EntitySpawnReason.MOB_SUMMONED);
                     wasteDrumEntity.setPos(handOnBody);
                     Vec3 toss = attackTarget.getEyePosition().subtract(handOnBody).multiply(0.35F, 0, 0.35F).add(0, 0.4, 0);
                     wasteDrumEntity.setYRot(-((float) Mth.atan2(toss.x, toss.z)) * 180.0F / (float) Math.PI);
@@ -164,7 +166,7 @@ public class BrainiacEntity extends Monster implements IAnimatedEntity {
             if (this.shootTongueAmount >= 5F) {
                 postAttackEffect(living);
                 tongueTarget.hurt(damageSources().mobAttack(this), 4);
-                living.knockback(0.3D, living.getX() - this.getX(), tongueTarget.getZ() - this.getZ());
+                living.knockback(0.3D, living.getX() - this.getX(), tongueTarget.getZ() - this.getZ(), damageSources().mobAttack(this), 4);
                 this.setLickTicks(0);
             }
         }
@@ -231,10 +233,10 @@ public class BrainiacEntity extends Monster implements IAnimatedEntity {
         return id == -1 ? null : level().getEntity(id);
     }
 
-    protected void dropEquipment() {
-        super.dropEquipment();
+    protected void dropEquipment(ServerLevel serverLevel) {
+        super.dropEquipment(serverLevel);
         if (this.hasBarrel() && shouldDropBlocks()) {
-            this.spawnAtLocation(new ItemStack(ACBlockRegistry.WASTE_DRUM.get()));
+            this.spawnAtLocation(serverLevel, new ItemStack(ACBlockRegistry.WASTE_DRUM.get()));
         }
     }
 
@@ -357,7 +359,7 @@ public class BrainiacEntity extends Monster implements IAnimatedEntity {
             if (BrainiacEntity.this.hasLineOfSight(target) && BrainiacEntity.this.distanceTo(target) < BrainiacEntity.this.getBbWidth() + target.getBbWidth() + 2.0D) {
                 target.hurt(damageSources().mobAttack(BrainiacEntity.this), (float) BrainiacEntity.this.getAttribute(Attributes.ATTACK_DAMAGE).getValue() * damageMultiplier);
                 BrainiacEntity.this.postAttackEffect(target);
-                target.knockback(0.3D, BrainiacEntity.this.getX() - target.getX(), BrainiacEntity.this.getZ() - target.getZ());
+                target.knockback(0.3D, BrainiacEntity.this.getX() - target.getX(), BrainiacEntity.this.getZ() - target.getZ(), damageSources().mobAttack(BrainiacEntity.this), (float) BrainiacEntity.this.getAttribute(Attributes.ATTACK_DAMAGE).getValue() * damageMultiplier);
             }
         }
 
@@ -387,7 +389,7 @@ public class BrainiacEntity extends Monster implements IAnimatedEntity {
             if (BrainiacEntity.this.hasBarrel()) {
                 return false;
             }
-            return super.canUse() && net.neoforged.neoforge.event.EventHooks.canEntityGrief(level(), BrainiacEntity.this);
+            return super.canUse() && net.neoforged.neoforge.event.EventHooks.canEntityGrief((ServerLevel) level(), BrainiacEntity.this);
         }
 
         @Override

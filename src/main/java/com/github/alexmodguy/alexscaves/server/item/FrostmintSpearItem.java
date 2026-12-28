@@ -22,7 +22,7 @@ public class FrostmintSpearItem extends SpearItem {
         super(properties, 5.0D);
     }
 
-    public void releaseUsing(ItemStack itemStack, Level level, LivingEntity livingEntity, int i1) {
+    public boolean releaseUsing(ItemStack itemStack, Level level, LivingEntity livingEntity, int i1) {
         if (livingEntity instanceof Player player) {
             int i = this.getUseDuration(itemStack, livingEntity) - i1;
             float f = getPowerForTime(i);
@@ -40,11 +40,12 @@ public class FrostmintSpearItem extends SpearItem {
                 player.awardStat(Stats.ITEM_USED.get(this));
             }
         }
+        return false;
     }
 
-    public boolean hurtEnemy(ItemStack stack, LivingEntity hurtEntity, LivingEntity player) {
+    public void hurtEnemy(ItemStack stack, LivingEntity hurtEntity, LivingEntity player) {
         hurtEntity.setTicksFrozen(hurtEntity.getTicksRequiredToFreeze() + 200);
         ((FrostmintFreezableAccessor)hurtEntity).setFrostmintFreezing(true);
-        return super.hurtEnemy(stack, hurtEntity, player);
+        super.hurtEnemy(stack, hurtEntity, player);
     }
 }

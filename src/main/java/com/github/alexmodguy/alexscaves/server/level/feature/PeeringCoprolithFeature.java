@@ -3,6 +3,7 @@ package com.github.alexmodguy.alexscaves.server.level.feature;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -160,5 +161,16 @@ public class PeeringCoprolithFeature extends Feature<NoneFeatureConfiguration> {
         } else {
             return isAdjacentToAir(blockStateFunction, blockPos);
         }
+    }
+
+    private static boolean isAdjacentToAir(Function<BlockPos, BlockState> blockStateFunction, BlockPos pos) {
+        BlockPos.MutableBlockPos neighbor = new BlockPos.MutableBlockPos();
+        for (Direction direction : Direction.values()) {
+            neighbor.setWithOffset(pos, direction);
+            if (blockStateFunction.apply(neighbor).isAir()) {
+                return true;
+            }
+        }
+        return false;
     }
 }

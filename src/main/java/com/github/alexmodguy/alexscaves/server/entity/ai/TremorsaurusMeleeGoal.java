@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.entity.ai;
 
+import com.github.alexmodguy.alexscaves.server.entity.living.SubterranodonEntity;
+import net.minecraft.world.entity.animal.parrot.Parrot;
+import net.minecraft.world.entity.animal.bee.Bee;
 import com.github.alexmodguy.alexscaves.server.entity.living.TremorsaurusEntity;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import com.github.alexmodguy.alexscaves.lib.animation.Animation;
@@ -8,7 +11,6 @@ import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.animal.FlyingAnimal;
 
 import java.util.EnumSet;
 
@@ -64,12 +66,13 @@ public class TremorsaurusMeleeGoal extends Goal {
         if (tremorsaurus.hasLineOfSight(target) && tremorsaurus.distanceTo(target) < tremorsaurus.getBbWidth() + target.getBbWidth() + 2.0D) {
             tremorsaurus.playSound(ACSoundRegistry.TREMORSAURUS_BITE.get());
             target.hurt(target.damageSources().mobAttack(tremorsaurus), (float) tremorsaurus.getAttribute(Attributes.ATTACK_DAMAGE).getValue());
-            target.knockback(0.5D, tremorsaurus.getX() - target.getX(), tremorsaurus.getZ() - target.getZ());
+            target.knockback(0.5D, tremorsaurus.getX() - target.getX(), tremorsaurus.getZ() - target.getZ(), target.damageSources().mobAttack(tremorsaurus), 0.0F);
         }
     }
 
     private boolean isFlyingTarget() {
-        return tremorsaurus.getTarget() instanceof FlyingAnimal;
+        LivingEntity target = tremorsaurus.getTarget();
+        return target instanceof Bee || target instanceof Parrot || target instanceof SubterranodonEntity;
     }
 
     private boolean tryAnimation(Animation animation) {

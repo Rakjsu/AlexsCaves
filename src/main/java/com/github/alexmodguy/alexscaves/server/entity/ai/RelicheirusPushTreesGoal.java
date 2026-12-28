@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.entity.ai;
 
+import net.minecraft.world.entity.EntitySpawnReason;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.item.FallingTreeBlockEntity;
 import com.github.alexmodguy.alexscaves.server.entity.living.RelicheirusEntity;
@@ -37,7 +38,7 @@ public class RelicheirusPushTreesGoal extends MoveToBlockGoal {
     }
 
     public boolean canUse() {
-        return relicheirus.getPushingTreesFor() > 0 && !relicheirus.isBaby() && super.canUse() && net.neoforged.neoforge.event.EventHooks.canEntityGrief(relicheirus.level(), relicheirus);
+        return relicheirus.getPushingTreesFor() > 0 && !relicheirus.isBaby() && super.canUse() && net.neoforged.neoforge.event.EventHooks.canEntityGrief(getServerLevel(relicheirus), relicheirus);
     }
 
     public boolean canContinueToUse() {
@@ -91,8 +92,8 @@ public class RelicheirusPushTreesGoal extends MoveToBlockGoal {
                                 for (BlockPos pos : gathered) {
                                     relicheirus.level().setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
                                 }
-                                FallingTreeBlockEntity fallingTree = ACEntityRegistry.FALLING_TREE_BLOCK.get().create(relicheirus.level());
-                                fallingTree.moveTo(Vec3.atCenterOf(blockPos));
+                                FallingTreeBlockEntity fallingTree = ACEntityRegistry.FALLING_TREE_BLOCK.get().create(relicheirus.level(), EntitySpawnReason.MOB_SUMMONED);
+                                fallingTree.snapTo(Vec3.atCenterOf(blockPos));
                                 fallingTree.setAllBlockData(FallingTreeBlockEntity.createTagFromData(allData));
                                 fallingTree.setPlacementCooldown(1);
                                 Vec3 vec3 = Vec3.atCenterOf(blockPos).subtract(relicheirus.position());
@@ -139,7 +140,7 @@ public class RelicheirusPushTreesGoal extends MoveToBlockGoal {
     @Override
     protected boolean isValidTarget(LevelReader worldIn, BlockPos pos) {
         if (worldIn.getBlockState(pos).is(ACTagRegistry.RELICHEIRUS_KNOCKABLE_LOGS)) {
-            BlockPos treeTop = new BlockPos(pos);
+            BlockPos treeTop = pos.immutable();
             while (worldIn.getBlockState(treeTop).is(ACTagRegistry.RELICHEIRUS_KNOCKABLE_LOGS) && treeTop.getY() < (worldIn.getMaxY() + 1)) {
                 treeTop = treeTop.above();
             }

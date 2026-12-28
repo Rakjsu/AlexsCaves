@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
@@ -14,8 +15,8 @@ import net.minecraft.world.level.Level;
 
 public class HotChocolateBottleItem extends DrinkableBottledItem {
 
-    public HotChocolateBottleItem() {
-        super(new Item.Properties().stacksTo(16).food(ACFoods.HOT_CHOCOLATE_BOTTLE));
+    public HotChocolateBottleItem(Item.Properties properties) {
+        super(ACFoods.apply(properties.stacksTo(16), ACFoods.HOT_CHOCOLATE_BOTTLE, ACFoods.drink(SoundEvents.GENERIC_DRINK, 2.0F)));
     }
 
     public ItemStack finishUsingItem(ItemStack itemStack, Level level, LivingEntity livingEntity) {

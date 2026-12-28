@@ -1,5 +1,10 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import net.minecraft.core.particles.BubbleColumnUpParticleOptions;
+import com.github.alexmodguy.alexscaves.server.entity.util.ACMultipartEntity;
+import net.minecraft.world.phys.Vec3;
+import com.github.alexmodguy.alexscaves.server.entity.util.LegacyInterpolation;
+import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.lib.server.entity.LibSerializers;
@@ -83,7 +88,7 @@ public class WaterBoltEntity extends Projectile {
             }
         } else {
             for (int j = 0; j < 3 + random.nextInt(2); ++j) {
-                this.level().addParticle(this.isInWater() || isBubbling() ? ParticleTypes.BUBBLE_COLUMN_UP : ParticleTypes.FALLING_WATER, this.getRandomX(0.5D), this.getRandomY(), this.getRandomZ(0.5D), 0, -0.1F, 0);
+                this.level().addParticle(this.isInWater() || isBubbling() ? new BubbleColumnUpParticleOptions(0.0F) : ParticleTypes.FALLING_WATER, this.getRandomX(0.5D), this.getRandomY(), this.getRandomZ(0.5D), 0, -0.1F, 0);
             }
         }
         if(wooshSoundTime <= 0){
@@ -167,6 +172,11 @@ public class WaterBoltEntity extends Projectile {
         return d0.add(d1.scale(partialTick));
     }
 
+    @Override
+    protected InterpolationHandler createInterpolationHandler() {
+        return new LegacyInterpolation(this, this::lerpTo);
+    }
+
     public void lerpTo(double x, double y, double z, float yr, float xr, int steps) {
         this.lx = x;
         this.ly = y;
@@ -178,10 +188,10 @@ public class WaterBoltEntity extends Projectile {
     }
 
     @Override
-    public void lerpMotion(double lerpX, double lerpY, double lerpZ) {
-        this.lxd = lerpX;
-        this.lyd = lerpY;
-        this.lzd = lerpZ;
+    public void lerpMotion(Vec3 movement) {
+        this.lxd = movement.x;
+        this.lyd = movement.y;
+        this.lzd = movement.z;
         this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
     }
 
@@ -206,7 +216,7 @@ public class WaterBoltEntity extends Projectile {
         AABB bashBox = this.getBoundingBox().inflate(2.0D, 2, 2.0D);
         Entity lastHitMob = null;
         for (LivingEntity entity : this.level().getEntitiesOfClass(LivingEntity.class, bashBox)) {
-            if (!isAlliedTo(entity) && !(entity instanceof DeepOneBaseEntity) && (owner == null || !entity.is(owner) && !entity.isAlliedTo(owner) && !owner.isAlliedTo(entity))) {
+            if (!isAlliedTo(entity) && !(entity instanceof DeepOneBaseEntity) && (owner == null || !ACMultipartEntity.isSameOrPartOf(entity, owner) && !entity.isAlliedTo(owner) && !owner.isAlliedTo(entity))) {
                 lastHitMob = entity;
                 entity.hurt(source, 3.0F);
                 if (this.isBubbling() && !entity.hasEffect(ACEffectRegistry.BUBBLED)) {
@@ -225,7 +235,7 @@ public class WaterBoltEntity extends Projectile {
         AABB searchBox = hitBy.getBoundingBox().inflate(32.0D, 32.0D, 32.0D);
         Entity ricochetTo = null;
         for (LivingEntity entity : this.level().getEntitiesOfClass(LivingEntity.class, searchBox)) {
-            if (!isAlliedTo(entity) && !(entity instanceof DeepOneBaseEntity) && !entity.is(hitBy) && (owner == null || !entity.is(owner) && !entity.isAlliedTo(owner) && !owner.isAlliedTo(entity)) && entity.distanceTo(hitBy) > 3.0D) {
+            if (!isAlliedTo(entity) && !(entity instanceof DeepOneBaseEntity) && !ACMultipartEntity.isSameOrPartOf(entity, hitBy) && (owner == null || !ACMultipartEntity.isSameOrPartOf(entity, owner) && !entity.isAlliedTo(owner) && !owner.isAlliedTo(entity)) && entity.distanceTo(hitBy) > 3.0D) {
                 if(ricochetTo == null || ricochetTo.distanceTo(hitBy) > entity.distanceTo(hitBy)){
                     ricochetTo = entity;
                 }

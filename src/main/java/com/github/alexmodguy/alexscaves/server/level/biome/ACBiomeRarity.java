@@ -3,19 +3,17 @@ package com.github.alexmodguy.alexscaves.server.level.biome;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.config.BiomeGenerationConfig;
 import com.github.alexmodguy.alexscaves.server.misc.VoronoiGenerator;
-import com.google.common.collect.ImmutableList;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
-import net.minecraft.world.level.levelgen.synth.PerlinSimplexNoise;
+import net.minecraft.world.level.levelgen.synth.Noise;
+import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
-import java.util.List;
 
 public class ACBiomeRarity {
     private static long lastTestedSeed = 0;
-    private static final List<Integer> BIOME_OCTAVES = ImmutableList.of(0);
-    private static final PerlinSimplexNoise NOISE_X = new PerlinSimplexNoise(new XoroshiroRandomSource(1234L), BIOME_OCTAVES);
-    private static final PerlinSimplexNoise NOISE_Z = new PerlinSimplexNoise(new XoroshiroRandomSource(4321L), BIOME_OCTAVES);
+    private static final Noise NOISE_X = new SimplexNoise(new XoroshiroRandomSource(1234L), true);
+    private static final Noise NOISE_Z = new SimplexNoise(new XoroshiroRandomSource(4321L), true);
     private static volatile BiomeConfig config = new BiomeConfig(1.0, 0.0, 0.0);
 
     record BiomeConfig(double offsetAmount, double biomeSize, double separationDistance) {}
@@ -86,8 +84,8 @@ public class ACBiomeRarity {
         generator.setSeed(worldSeed);
         double sampleX = x / snapshot.separationDistance();
         double sampleZ = z / snapshot.separationDistance();
-        double positionOffsetX = widthRandomness * NOISE_X.getValue(sampleX, sampleZ, false);
-        double positionOffsetZ = widthRandomness * NOISE_Z.getValue(sampleX, sampleZ, false);
+        double positionOffsetX = widthRandomness * NOISE_X.get(sampleX, sampleZ);
+        double positionOffsetZ = widthRandomness * NOISE_Z.get(sampleX, sampleZ);
         VoronoiGenerator.VoronoiInfo info = generator.get2(sampleX + positionOffsetX, sampleZ + positionOffsetZ);
         if (info.distance() < (snapshot.biomeSize() / snapshot.separationDistance())) {
             return info;

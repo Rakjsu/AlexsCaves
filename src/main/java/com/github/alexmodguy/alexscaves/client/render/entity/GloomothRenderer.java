@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client.render.entity;
 
+import net.minecraft.world.phys.AABB;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.GloomothModel;
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
@@ -24,6 +25,11 @@ public class GloomothRenderer extends MobRenderer<GloomothEntity, GloomothModel>
     }
 
     protected void scale(GloomothEntity mob, PoseStack matrixStackIn, float partialTicks) {
+    }
+
+    @Override
+    protected AABB getBoundingBoxForCulling(GloomothEntity entity, float partialTicks) {
+        return entity.getBoundingBoxForCulling();
     }
 
     public Identifier getTextureLocation(GloomothEntity entity) {

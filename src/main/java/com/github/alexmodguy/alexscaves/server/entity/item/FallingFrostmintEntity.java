@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
@@ -72,7 +73,7 @@ public class FallingFrostmintEntity extends FallingBlockEntity {
                 this.setDeltaMovement(this.getDeltaMovement().add(0.0D, -0.04D, 0.0D));
             }
             BlockPos blockpos = this.blockPosition();
-            if(level().getFluidState(blockpos).getFluidType() == ACFluidRegistry.PURPLE_SODA_FLUID_TYPE.get()){
+            if(ACFluidRegistry.isPurpleSoda(level().getFluidState(blockpos))){
                 if(!level().isClientSide()){
                     FrostmintExplosion explosion = new FrostmintExplosion(level(), this, this.getX(), this.getY() + 0.5F, this.getZ(), 4.0F, Explosion.BlockInteraction.DESTROY_WITH_DECAY, false);
                     explosion.explode();
@@ -88,8 +89,8 @@ public class FallingFrostmintEntity extends FallingBlockEntity {
             if (!this.level().isClientSide()) {
                 if (!this.onGround()) {
                     if (!this.level().isClientSide() && (this.time > 100 && (blockpos.getY() <= this.level().getMinY() || blockpos.getY() > (this.level().getMaxY() + 1)) || this.time > 600)) {
-                        if (this.dropItem && this.level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
-                            this.spawnAtLocation(block);
+                        if (this.dropItem && ((ServerLevel) this.level()).getGameRules().get(GameRules.ENTITY_DROPS)) {
+                            this.spawnAtLocation((ServerLevel) this.level(), block);
                         }
 
                         this.discard();
@@ -136,21 +137,21 @@ public class FallingFrostmintEntity extends FallingBlockEntity {
                                 if (aboveState.canBeReplaced(new DirectionalPlaceContext(this.level(), abovePos, Direction.DOWN, ItemStack.EMPTY, Direction.UP))) {
                                     this.level().setBlockAndUpdate(abovePos, waterlog(setAboveState, abovePos));
                                 } else {
-                                    this.spawnAtLocation(block);
+                                    this.spawnAtLocation((ServerLevel) this.level(), block);
                                 }
                                 this.discard();
                                 flag5 = true;
                             }
-                            if (!flag5 && this.dropItem && this.level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+                            if (!flag5 && this.dropItem && ((ServerLevel) this.level()).getGameRules().get(GameRules.ENTITY_DROPS)) {
                                 this.discard();
                                 this.callOnBrokenAfterFall(block, blockpos);
-                                this.spawnAtLocation(block);
+                                this.spawnAtLocation((ServerLevel) this.level(), block);
                             }
                         } else {
                             this.discard();
-                            if (this.dropItem && this.level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+                            if (this.dropItem && ((ServerLevel) this.level()).getGameRules().get(GameRules.ENTITY_DROPS)) {
                                 this.callOnBrokenAfterFall(block, blockpos);
-                                this.spawnAtLocation(block);
+                                this.spawnAtLocation((ServerLevel) this.level(), block);
                             }
                         }
                     } else {
@@ -176,12 +177,12 @@ public class FallingFrostmintEntity extends FallingBlockEntity {
 
     protected void addAdditionalSaveData(ValueOutput tag) {
         super.addAdditionalSaveData(tag);
-        tag.put("BlockState", NbtUtils.writeBlockState(this.frostMintState));
+        tag.store("BlockState", BlockState.CODEC, this.frostMintState);
     }
 
     protected void readAdditionalSaveData(ValueInput tag) {
         super.readAdditionalSaveData(tag);
-        this.frostMintState = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), tag.getCompoundOrEmpty("BlockState"));
+        this.frostMintState = tag.read("BlockState", BlockState.CODEC).orElse(Blocks.AIR.defaultBlockState());
     }
 
     public BlockState getBlockState() {

@@ -1,10 +1,12 @@
 package com.github.alexmodguy.alexscaves.server.entity.util;
 
+import javax.annotation.Nullable;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.message.MultipartEntityMessage;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.world.InteractionHand;
@@ -28,7 +30,7 @@ public abstract class ACMultipartEntity<T extends Entity> extends PartEntity<T> 
     }
 
     @Override
-    public InteractionResult interact(Player player, InteractionHand hand) {
+    public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
         Entity parent = this.getParent();
         if (parent == null) {
             return InteractionResult.PASS;
@@ -36,20 +38,20 @@ public abstract class ACMultipartEntity<T extends Entity> extends PartEntity<T> 
             if (player.level().isClientSide()) {
                 AlexsCaves.sendMSGToServer(new MultipartEntityMessage(parent.getId(), player.getId(), 0));
             }
-            return parent.interact(player, hand);
+            return parent.interact(player, hand, location);
         }
     }
 
     @Override
-    public boolean save(CompoundTag tag) {
+    public boolean save(ValueOutput output) {
         return false;
     }
 
 
     @Override
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(@Nullable Entity other) {
         Entity parent = this.getParent();
-        return parent != null && parent.canBeCollidedWith();
+        return parent != null && parent.canBeCollidedWith(other);
     }
 
 
@@ -61,20 +63,29 @@ public abstract class ACMultipartEntity<T extends Entity> extends PartEntity<T> 
 
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
+    public boolean hurtClient(DamageSource source) {
         Entity parent = this.getParent();
-        if (!this.isInvulnerableTo(source) && parent != null) {
+        if (!this.isInvulnerableToBase(source) && parent != null) {
             Entity attacker = source.getEntity();
             if (attacker != null && attacker.level().isClientSide()) {
                 // Client-side: send packet to server to handle the attack
                 AlexsCaves.sendMSGToServer(new MultipartEntityMessage(parent.getId(), attacker.getId(), 1));
                 return true;
-            } else if (attacker == null || !attacker.level().isClientSide()) {
-                // Server-side: directly apply damage to parent
-                return parent.hurt(source, amount);
             }
         }
         return false;
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        Entity parent = this.getParent();
+        // Server-side: directly apply damage to parent
+        return !this.isInvulnerableToBase(source) && parent != null && parent.hurtServer(level, source, amount);
+    }
+
+    /** Stands in for the old Entity.is(Entity), which was also true for the parent of a part. */
+    public static boolean isSameOrPartOf(Entity entity, Entity other) {
+        return entity == other || entity instanceof PartEntity<?> part && part.getParent() == other;
     }
 
     public boolean is(Entity entityIn) {

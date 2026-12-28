@@ -48,7 +48,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.EnumSet;
 
-public class GumbeeperEntity extends Monster implements PowerableMob, PossessedByLicowitch {
+public class GumbeeperEntity extends Monster implements PossessedByLicowitch {
 
     private float explodeProgress;
     private float prevExplodeProgress;
@@ -185,7 +185,7 @@ public class GumbeeperEntity extends Monster implements PowerableMob, PossessedB
     public void calculateEntityAnimation(boolean flying) {
         float f1 = (float) Mth.length(this.getX() - this.xo, flying ? this.getY() - this.yo : 0, this.getZ() - this.zo);
         float f2 = Math.min(f1 * 8.0F, 1.0F);
-        this.walkAnimation.update(f2, 0.4F);
+        this.walkAnimation.update(f2, 0.4F, 1.0F);
     }
 
     @Override
@@ -351,11 +351,10 @@ public class GumbeeperEntity extends Monster implements PowerableMob, PossessedB
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource damageSource, boolean recentlyHit) {
         super.dropCustomDeathLoot(level, damageSource, recentlyHit);
         if (damageSource.getEntity() instanceof CaniacEntity) {
-            this.spawnAtLocation(ACItemRegistry.MUSIC_DISC_TASTY_FRAGMENT.get());
+            this.spawnAtLocation(level, ACItemRegistry.MUSIC_DISC_TASTY_FRAGMENT.get());
         }
     }
 
-    @Override
     public boolean isPowered() {
         return this.isCharged();
     }

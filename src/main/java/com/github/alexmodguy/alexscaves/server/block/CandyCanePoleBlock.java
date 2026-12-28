@@ -1,11 +1,12 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
-import com.mojang.serialization.MapCodec;
+import java.util.function.Function;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.*;
@@ -19,23 +20,22 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.common.ItemAbility;
-import net.neoforged.neoforge.common.ItemAbilities;
 
 public class CandyCanePoleBlock extends CrossCollisionBlock {
 
     public CandyCanePoleBlock() {
-        super(2.0F, 2.0F, 16.0F, 16.0F, 16.0F, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).noOcclusion().noCollision().pushReaction(PushReaction.DESTROY).instabreak().sound(ACSoundTypes.HARD_CANDY).dynamicShape());
+        super(2.0F, 2.0F, 16.0F, 16.0F, 16.0F, BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.COLOR_RED).noOcclusion().noCollision().pushReaction(PushReaction.POPPED).instabreak().sound(ACSoundTypes.HARD_CANDY).dynamicShape());
         this.registerDefaultState(this.defaultBlockState().setValue(WATERLOGGED, false).setValue(NORTH, false).setValue(EAST, false).setValue(SOUTH, false).setValue(WEST, false));
     }
 
+    // the game asks for a state -> shape function now; the pole keeps its own shapes, indexed by connections
     @Override
-    protected MapCodec<? extends CrossCollisionBlock> codec() {
-        return MapCodec.unit(this);
+    protected Function<BlockState, VoxelShape> makeShapes(float postWidth, float postHeight, float wallWidth, float wallBottom, float wallTop) {
+        VoxelShape[] shapes = makePoleShapes(postWidth, wallWidth, postHeight, wallBottom, wallTop);
+        return this.getShapeForEachState(state -> shapes[(state.getValue(SOUTH) ? 1 : 0) | (state.getValue(WEST) ? 2 : 0) | (state.getValue(NORTH) ? 4 : 0) | (state.getValue(EAST) ? 8 : 0)]);
     }
 
-    @Override
-    protected VoxelShape[] makeShapes(float poleWidth, float connectorWidth, float poleHeight, float connectorYMin, float connectorYMax) {
+    private static VoxelShape[] makePoleShapes(float poleWidth, float connectorWidth, float poleHeight, float connectorYMin, float connectorYMax) {
         float f = 8.0F - poleWidth;
         float f1 = 8.0F + poleWidth;
         float f2 = 8.0F - connectorWidth;
@@ -70,15 +70,15 @@ public class CandyCanePoleBlock extends CrossCollisionBlock {
         BlockPos blockpos2 = blockpos.east();
         BlockPos blockpos3 = blockpos.south();
         BlockPos blockpos4 = blockpos.west();
-        return super.getStateForPlacement(context).setValue(NORTH, this.connectsTo(blockgetter, blockpos, blockpos1)).setValue(EAST, this.connectsTo(blockgetter, blockpos, blockpos2)).setValue(SOUTH, this.connectsTo(blockgetter, blockpos, blockpos3)).setValue(WEST, this.connectsTo(blockgetter, blockpos, blockpos4)).setValue(WATERLOGGED, Boolean.valueOf(fluidstate.getType() == Fluids.WATER));
+        return super.getStateForPlacement(context).setValue(NORTH, this.connectsTo(blockgetter, blockpos, blockpos1)).setValue(EAST, this.connectsTo(blockgetter, blockpos, blockpos2)).setValue(SOUTH, this.connectsTo(blockgetter, blockpos, blockpos3)).setValue(WEST, this.connectsTo(blockgetter, blockpos, blockpos4)).setValue(WATERLOGGED, Boolean.valueOf(fluidstate.isSourceOfType(Fluids.WATER)));
     }
 
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState1, LevelAccessor levelAccessor, BlockPos ourPos, BlockPos updatePos) {
+    public BlockState updateShape(BlockState blockState, LevelReader levelAccessor, ScheduledTickAccess ticks, BlockPos ourPos, Direction direction, BlockPos updatePos, BlockState blockState1, RandomSource random) {
         if (blockState.getValue(WATERLOGGED)) {
-            levelAccessor.scheduleTick(ourPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
+            ticks.scheduleTick(ourPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
         }
 
-        return direction.getAxis().getPlane() == Direction.Plane.HORIZONTAL ? blockState.setValue(PROPERTY_BY_DIRECTION.get(direction), this.connectsTo(levelAccessor, ourPos, updatePos)) : super.updateShape(blockState, direction, blockState1, levelAccessor, ourPos, updatePos);
+        return direction.getAxis().getPlane() == Direction.Plane.HORIZONTAL ? blockState.setValue(PROPERTY_BY_DIRECTION.get(direction), this.connectsTo(levelAccessor, ourPos, updatePos)) : super.updateShape(blockState, levelAccessor, ticks, ourPos, direction, updatePos, blockState1, random);
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
@@ -87,15 +87,5 @@ public class CandyCanePoleBlock extends CrossCollisionBlock {
 
     public static BooleanProperty getPropertyByDirection(Direction direction){
         return PROPERTY_BY_DIRECTION.get(direction);
-    }
-
-    public BlockState getToolModifiedState(BlockState state, UseOnContext context, ItemAbility toolAction, boolean simulate) {
-        ItemStack itemStack = context.getItemInHand();
-        if (!itemStack.canPerformAction(toolAction))
-            return null;
-        if (ItemAbilities.AXE_STRIP == toolAction && this == ACBlockRegistry.CANDY_CANE_POLE.get()) {
-            return ACBlockRegistry.STRIPPED_CANDY_CANE_POLE.get().defaultBlockState().setValue(WATERLOGGED, state.getValue(WATERLOGGED)).setValue(NORTH, state.getValue(NORTH)).setValue(EAST, state.getValue(EAST)).setValue(WEST, state.getValue(WEST)).setValue(SOUTH, state.getValue(SOUTH));
-        }
-        return super.getToolModifiedState(state, context, toolAction, simulate);
     }
 }

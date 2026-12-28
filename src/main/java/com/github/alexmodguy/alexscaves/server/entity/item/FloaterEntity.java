@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import net.minecraft.core.particles.WaterCurrentDownParticleOptions;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
@@ -33,11 +36,11 @@ public class FloaterEntity extends Entity {
         if (!this.isNoGravity()) {
             this.setDeltaMovement(this.getDeltaMovement().add(0.0D, -0.04D, 0.0D));
         }
-        if (this.wasEyeInWater) {
+        if (this.isEyeInFluid(FluidTags.WATER)) {
             this.setDeltaMovement(this.getDeltaMovement().add(0.0D, 0.2D, 0.0D));
             if (this.level().isClientSide()) {
                 Vec3 center = this.position();
-                this.level().addParticle(ParticleTypes.CURRENT_DOWN, center.x, center.y, center.z, 0, 0, 0);
+                this.level().addParticle(new WaterCurrentDownParticleOptions(0.6F), center.x, center.y, center.z, 0, 0, 0);
             }
         } else if (!level().isClientSide() && timeOutOfWater++ > 5) {
             this.level().broadcastEntityEvent(this, (byte) 3);
@@ -51,7 +54,7 @@ public class FloaterEntity extends Entity {
     public void handleEntityEvent(byte message) {
         if (message == 3) {
             for (int i = 0; i < 10 + random.nextInt(4); ++i) {
-                this.level().addParticle(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(ACItemRegistry.FLOATER.get())), this.getRandomX(1.0D), this.getRandomY(), this.getRandomZ(1.0D), ((double) this.random.nextFloat() - 0.5D) * 0.3D, ((double) this.random.nextFloat() - 0.5D) * 0.3D, ((double) this.random.nextFloat() - 0.5D) * 0.3D);
+                this.level().addParticle(new ItemParticleOption(ParticleTypes.ITEM, ACItemRegistry.FLOATER.get()), this.getRandomX(1.0D), this.getRandomY(), this.getRandomZ(1.0D), ((double) this.random.nextFloat() - 0.5D) * 0.3D, ((double) this.random.nextFloat() - 0.5D) * 0.3D, ((double) this.random.nextFloat() - 0.5D) * 0.3D);
             }
         } else {
             super.handleEntityEvent(message);
@@ -90,7 +93,7 @@ public class FloaterEntity extends Entity {
     }
 
     @Override
-    public InteractionResult interact(Player player, InteractionHand hand) {
+    public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
         if (!this.level().isClientSide()) {
             return player.startRiding(this) ? InteractionResult.CONSUME : InteractionResult.PASS;
         } else {
@@ -108,7 +111,15 @@ public class FloaterEntity extends Entity {
         }
     }
 
-    public boolean causeFallDamage(float f, float f1, DamageSource damageSource) {
+    public boolean causeFallDamage(double f, float f1, DamageSource damageSource) {
+        return false;
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (!this.isInvulnerableToBase(source)) {
+            this.markHurt();
+        }
         return false;
     }
 }

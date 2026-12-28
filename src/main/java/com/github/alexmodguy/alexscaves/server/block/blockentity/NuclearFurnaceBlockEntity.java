@@ -1,5 +1,11 @@
 package com.github.alexmodguy.alexscaves.server.block.blockentity;
 
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.HolderGetter;
+import java.util.Map;
+import com.mojang.serialization.Codec;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
@@ -67,6 +73,7 @@ import java.util.Optional;
 
 public class NuclearFurnaceBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer {
 
+    private static final Codec<Map<ResourceKey<Recipe<?>>, Integer>> RECIPES_USED_CODEC = Codec.unboundedMap(Recipe.KEY_CODEC, Codec.INT);
     private static final float SPEED_REDUCTION = 0.2F;
     public static int MAX_BARRELING_TIME = 100;
     public static int MAX_WASTE = 1000;
@@ -87,7 +94,7 @@ public class NuclearFurnaceBlockEntity extends BaseContainerBlockEntity implemen
     protected NonNullList<ItemStack> items = NonNullList.withSize(5, ItemStack.EMPTY);
     @SuppressWarnings("unchecked")
     private final RecipeManager.CachedCheck<SingleRecipeInput, AbstractCookingRecipe> quickCheck = (RecipeManager.CachedCheck<SingleRecipeInput, AbstractCookingRecipe>) (RecipeManager.CachedCheck<?, ?>) RecipeManager.createCheck(getRecipeType());
-    private final Object2IntOpenHashMap<Identifier> recipesUsed = new Object2IntOpenHashMap<>();
+    private final Object2IntOpenHashMap<ResourceKey<Recipe<?>>> recipesUsed = new Object2IntOpenHashMap<>();
 
     private RecipeHolder<? extends AbstractCookingRecipe> currentRecipe;
 
@@ -161,11 +168,11 @@ public class NuclearFurnaceBlockEntity extends BaseContainerBlockEntity implemen
             ItemStack rodStack = entity.items.get(1);
             ItemStack barrelStack = entity.items.get(2);
             if (!cookStack.isEmpty()) {
-                if (entity.currentRecipe == null || !entity.currentRecipe.value().getIngredients().get(0).test(cookStack)) {
+                if (entity.currentRecipe == null || !entity.currentRecipe.value().input().test(cookStack)) {
                     entity.currentRecipe = entity.getRecipeFor(cookStack).orElse(null);
                 } else {
-                    ItemStack cookResult = entity.currentRecipe.value().getResultItem(level.registryAccess());
-                    entity.maxCookTime = Math.max((int) Math.ceil(entity.currentRecipe.value().getCookingTime() * getSpeedReduction()), 5);
+                    ItemStack cookResult = entity.currentRecipe.value().assemble(new SingleRecipeInput(cookStack));
+                    entity.maxCookTime = Math.max((int) Math.ceil(entity.currentRecipe.value().cookingTime() * getSpeedReduction()), 5);
                     if (entity.canFitInResultSlot(cookResult, 3)) {
                         if (entity.fissionTime <= 0) {
                             if (!rodStack.isEmpty() && rodStack.is(ACTagRegistry.NUCLEAR_FURNACE_RODS)) {
@@ -255,7 +262,7 @@ public class NuclearFurnaceBlockEntity extends BaseContainerBlockEntity implemen
             }
         }
         for (int i = 0; i < wasteBlocks; i++) {
-            FallingBlockEntity fallingblockentity = EntityType.FALLING_BLOCK.create(level);
+            FallingBlockEntity fallingblockentity = EntityTypes.FALLING_BLOCK.create(level, EntitySpawnReason.TRIGGERED);
             if (fallingblockentity instanceof FallingBlockEntityAccessor accessor) {
                 accessor.setBlockState(waste);
             }
@@ -264,14 +271,14 @@ public class NuclearFurnaceBlockEntity extends BaseContainerBlockEntity implemen
             level.addFreshEntity(fallingblockentity);
         }
         if (nuke) {
-            NuclearExplosionEntity explosion = ACEntityRegistry.NUCLEAR_EXPLOSION.get().create(level);
+            NuclearExplosionEntity explosion = ACEntityRegistry.NUCLEAR_EXPLOSION.get().create(level, EntitySpawnReason.TRIGGERED);
             explosion.setPos(vec3.add(0, -1.5F, 0));
             explosion.setSize(0.75F);
             level.addFreshEntity(explosion);
         } else {
             AreaEffectCloud areaeffectcloud = new AreaEffectCloud(level, vec3.x, vec3.y - 1F, vec3.z);
-            areaeffectcloud.setParticle(ACParticleRegistry.GAMMAROACH.get());
-            areaeffectcloud.setPotionContents(new PotionContents(java.util.Optional.empty(), java.util.Optional.of(0X77D60E), java.util.List.of()));
+            areaeffectcloud.setCustomParticle(ACParticleRegistry.GAMMAROACH.get());
+            areaeffectcloud.setPotionContents(new PotionContents(java.util.Optional.empty(), java.util.Optional.of(0X77D60E), java.util.List.of(), java.util.Optional.empty()));
             areaeffectcloud.addEffect(new MobEffectInstance(ACEffectRegistry.IRRADIATED, 9600, this.getCriticality()));
             areaeffectcloud.setRadius(8.0F);
             areaeffectcloud.setDuration(12000);
@@ -282,7 +289,7 @@ public class NuclearFurnaceBlockEntity extends BaseContainerBlockEntity implemen
     }
 
     private void alertSirens(ServerLevel level) {
-        level.getPoiManager().findAll(poiTypeHolder -> poiTypeHolder.is(ACPOIRegistry.NUCLEAR_SIREN.getKey()), pos -> true, this.getBlockPos(), 128, PoiManager.Occupancy.ANY).forEach(pos -> {
+        level.getPoiManager().findAll(poiTypeHolder -> poiTypeHolder.is(ACPOIRegistry.NUCLEAR_SIREN.getId()), pos -> true, this.getBlockPos(), 128, PoiManager.Occupancy.ANY).forEach(pos -> {
             if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof NuclearSirenBlockEntity siren) {
                 siren.setNearestMeltdownFurnace(this.getBlockPos());
             }
@@ -375,32 +382,25 @@ public class NuclearFurnaceBlockEntity extends BaseContainerBlockEntity implemen
     protected void loadAdditional(ValueInput compoundTag) {
         super.loadAdditional(compoundTag);
         this.items.clear();
-        ContainerHelper.loadAllItems(compoundTag, this.items, registries);
+        ContainerHelper.loadAllItems(compoundTag, this.items);
         currentWaste = compoundTag.getIntOr("Waste", 0);
         cookTime = compoundTag.getIntOr("CookTime", 0);
         maxCookTime = compoundTag.getIntOr("MaxCookTime", 0);
         fissionTime = compoundTag.getIntOr("FissionTime", 0);
         barrelTime = compoundTag.getIntOr("BarrelTime", 0);
-        CompoundTag compoundtag = compoundTag.getCompoundOrEmpty("RecipesUsed");
-        for(String s : compoundtag.getAllKeys()) {
-            this.recipesUsed.put(Identifier.parse(s), compoundtag.getIntOr(s, 0));
-        }
+        compoundTag.read("RecipesUsed", RECIPES_USED_CODEC).ifPresent(this.recipesUsed::putAll);
     }
 
     @Override
     protected void saveAdditional(ValueOutput compoundTag) {
         super.saveAdditional(compoundTag);
-        ContainerHelper.saveAllItems(compoundTag, this.items, true, registries);
+        ContainerHelper.saveAllItems(compoundTag, this.items, true);
         compoundTag.putInt("Waste", currentWaste);
         compoundTag.putInt("CookTime", cookTime);
         compoundTag.putInt("MaxCookTime", maxCookTime);
         compoundTag.putInt("FissionTime", fissionTime);
         compoundTag.putInt("BarrelTime", barrelTime);
-        CompoundTag compoundtag = new CompoundTag();
-        this.recipesUsed.forEach((resLoc, count) -> {
-            compoundtag.putInt(resLoc.toString(), count);
-        });
-        compoundTag.put("RecipesUsed", compoundtag);
+        compoundTag.store("RecipesUsed", RECIPES_USED_CODEC, this.recipesUsed);
     }
 
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
@@ -408,13 +408,13 @@ public class NuclearFurnaceBlockEntity extends BaseContainerBlockEntity implemen
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return this.saveWithoutMetadata(registries);
     }
 
     @Override
-    public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
-        this.loadAdditional(tag, registries);
+    public void handleUpdateTag(ValueInput input) {
+        this.loadAdditional(input);
     }
 
     public int getContainerSize() {
@@ -469,7 +469,8 @@ public class NuclearFurnaceBlockEntity extends BaseContainerBlockEntity implemen
     }
 
     private Optional<RecipeHolder<AbstractCookingRecipe>> getRecipeFor(ItemStack itemStack) {
-        return this.quickCheck.getRecipeFor(new SingleRecipeInput(itemStack), this.level);
+        // recipes only exist on the server now
+        return this.level instanceof ServerLevel serverLevel ? this.quickCheck.getRecipeFor(new SingleRecipeInput(itemStack), serverLevel) : Optional.empty();
     }
 
     public void clearContent() {
@@ -521,14 +522,14 @@ public class NuclearFurnaceBlockEntity extends BaseContainerBlockEntity implemen
 
     public void setRecipeUsed(@javax.annotation.Nullable RecipeHolder<?> recipeHolder) {
         if (recipeHolder != null) {
-            Identifier resourcelocation = recipeHolder.id();
+            ResourceKey<Recipe<?>> resourcelocation = recipeHolder.id();
             this.recipesUsed.addTo(resourcelocation, 1);
         }
 
     }
 
     public void awardUsedRecipesAndPopExperience(ServerPlayer serverPlayer) {
-        List<RecipeHolder<?>> list = this.getRecipesToAwardAndPopExperience(serverPlayer.serverLevel(), serverPlayer.position());
+        List<RecipeHolder<?>> list = this.getRecipesToAwardAndPopExperience(serverPlayer.level(), serverPlayer.position());
         serverPlayer.awardRecipes(list);
 
         for(RecipeHolder<?> recipeHolder : list) {
@@ -543,10 +544,10 @@ public class NuclearFurnaceBlockEntity extends BaseContainerBlockEntity implemen
     public List<RecipeHolder<?>> getRecipesToAwardAndPopExperience(ServerLevel serverLevel, Vec3 vec3) {
         List<RecipeHolder<?>> list = Lists.newArrayList();
 
-        for(Object2IntMap.Entry<Identifier> entry : this.recipesUsed.object2IntEntrySet()) {
-            serverLevel.getRecipeManager().byKey(entry.getKey()).ifPresent((p_155023_) -> {
+        for(Object2IntMap.Entry<ResourceKey<Recipe<?>>> entry : this.recipesUsed.object2IntEntrySet()) {
+            serverLevel.recipeAccess().byKey(entry.getKey()).ifPresent((p_155023_) -> {
                 list.add(p_155023_);
-                createExperience(serverLevel, vec3, entry.getIntValue(), ((AbstractCookingRecipe)p_155023_.value()).getExperience());
+                createExperience(serverLevel, vec3, entry.getIntValue(), ((AbstractCookingRecipe)p_155023_.value()).experience());
             });
         }
 

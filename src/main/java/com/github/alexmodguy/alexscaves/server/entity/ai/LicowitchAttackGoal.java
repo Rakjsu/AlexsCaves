@@ -23,7 +23,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.ThrownPotion;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownSplashPotion;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.BlockHitResult;
@@ -151,8 +151,7 @@ public class LicowitchAttackGoal extends Goal {
         double d2 = target.getZ() + vec3.z - licowitch.getZ();
         double d3 = Math.sqrt(d0 * d0 + d2 * d2);
 
-        ThrownPotion thrownpotion = new ThrownPotion(licowitch.level(), licowitch);
-        thrownpotion.setItem(LicowitchEntity.hungerPotion);
+        ThrownSplashPotion thrownpotion = new ThrownSplashPotion(licowitch.level(), licowitch, LicowitchEntity.hungerPotion);
         thrownpotion.setXRot(thrownpotion.getXRot() - -20.0F);
         thrownpotion.shoot(d0, d1 + d3 * 0.2D, d2, 0.75F, 8.0F);
         if (!licowitch.isSilent()) {
@@ -170,7 +169,7 @@ public class LicowitchAttackGoal extends Goal {
             if (summonSpot != null) {
                 Mob summoned = licowitch.createRandomPossessedMob();
                 if (licowitch.level() instanceof ServerLevel serverLevel) {
-                    summoned.finalizeSpawn(serverLevel, licowitch.level().getCurrentDifficultyAt(BlockPos.containing(summonSpot)), EntitySpawnReason.MOB_SUMMONED, null);
+                    summoned.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(BlockPos.containing(summonSpot)), EntitySpawnReason.MOB_SUMMONED, null);
                 }
                 if (summoned instanceof PossessedByLicowitch possessed) {
                     possessed.setPossessedByLicowitch(licowitch);
@@ -186,7 +185,7 @@ public class LicowitchAttackGoal extends Goal {
         if (!flag) {
             Vec3 ground = ACMath.getGroundBelowPosition(licowitch.level(), licowitch.getEyePosition());
             Vec3 groundThere = ACMath.getGroundBelowPosition(target.level(), target.getEyePosition());
-            SugarStaffHexEntity sugarStaffHexEntity = ACEntityRegistry.SUGAR_STAFF_HEX.get().create(licowitch.level());
+            SugarStaffHexEntity sugarStaffHexEntity = ACEntityRegistry.SUGAR_STAFF_HEX.get().create(licowitch.level(), EntitySpawnReason.MOB_SUMMONED);
             sugarStaffHexEntity.setOwner(licowitch);
             sugarStaffHexEntity.setPos(ground.x, groundThere.y, ground.z);
             Vec3 delta = groundThere.subtract(ground);
@@ -214,7 +213,7 @@ public class LicowitchAttackGoal extends Goal {
         Vec3 subtract = target.position().subtract(licowitch.position());
         float f = -((float) Mth.atan2(subtract.x, subtract.z)) * 180.0F / (float) Math.PI;
         for (int i = 0; i < spawnIn; i++) {
-            SpinningPeppermintEntity spinningPeppermintEntity = ACEntityRegistry.SPINNING_PEPPERMINT.get().create(licowitch.level());
+            SpinningPeppermintEntity spinningPeppermintEntity = ACEntityRegistry.SPINNING_PEPPERMINT.get().create(licowitch.level(), EntitySpawnReason.MOB_SUMMONED);
             spinningPeppermintEntity.setPos(licowitch.getStaffPosition());
             spinningPeppermintEntity.setStraight(!spinning);
             spinningPeppermintEntity.setYRot(180 + f + (i - 1) * 30);

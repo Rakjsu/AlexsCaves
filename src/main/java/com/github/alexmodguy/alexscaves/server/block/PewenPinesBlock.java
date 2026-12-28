@@ -1,6 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
-import com.mojang.serialization.MapCodec;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.DyeColor;
@@ -17,16 +17,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class PewenPinesBlock extends BushBlock {
 
-    public static final MapCodec<PewenPinesBlock> CODEC = simpleCodec((properties) -> new PewenPinesBlock());
     public static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 13, 14);
 
-    @Override
-    public MapCodec<? extends BushBlock> codec() {
-        return CODEC;
-    }
-
     public PewenPinesBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(DyeColor.GREEN).instabreak().sound(BlockSoundSets.ROOTS).randomTicks().offsetType(BlockBehaviour.OffsetType.XZ).noOcclusion().replaceable().noCollision());
+        super(BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.COLOR_GREEN).instabreak().sound(BlockSoundSets.ROOTS).randomTicks().offsetType(BlockBehaviour.OffsetType.XZ).noOcclusion().replaceable().noCollision());
     }
 
     public boolean canSurvive(BlockState state, LevelReader levelReader, BlockPos pos) {
@@ -38,7 +32,7 @@ public class PewenPinesBlock extends BushBlock {
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter getter, BlockPos pos, CollisionContext context) {
-        Vec3 vec3 = state.getOffset(getter, pos);
+        Vec3 vec3 = state.getOffset(pos);
         return SHAPE.move(vec3.x, vec3.y, vec3.z);
     }
 

@@ -1,5 +1,10 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import net.minecraft.world.entity.EntitySpawnReason;
+import com.github.alexmodguy.alexscaves.server.entity.util.ACMultipartEntity;
+import net.minecraft.world.phys.Vec3;
+import com.github.alexmodguy.alexscaves.server.entity.util.LegacyInterpolation;
+import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
@@ -75,6 +80,10 @@ public class GumballEntity extends ThrowableProjectile {
     }
 
     @Override
+    protected InterpolationHandler createInterpolationHandler() {
+        return new LegacyInterpolation(this, this::lerpTo);
+    }
+
     public void lerpTo(double x, double y, double z, float yr, float xr, int steps) {
         this.lx = x;
         this.ly = y;
@@ -86,10 +95,10 @@ public class GumballEntity extends ThrowableProjectile {
     }
 
     @Override
-    public void lerpMotion(double lerpX, double lerpY, double lerpZ) {
-        this.lxd = lerpX;
-        this.lyd = lerpY;
-        this.lzd = lerpZ;
+    public void lerpMotion(Vec3 movement) {
+        this.lxd = movement.x;
+        this.lyd = movement.y;
+        this.lzd = movement.z;
         this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
     }
 
@@ -140,7 +149,7 @@ public class GumballEntity extends ThrowableProjectile {
             Vec3 position = this.getEyePosition();
             Entity nearestBounceTarget = null;
             for (LivingEntity entity : level().getEntitiesOfClass(LivingEntity.class, new AABB(position.add(-10, -10, -10), position.add(10, 10, 10)))) {
-                if((shooter == null || !entity.is(shooter) && !entity.isAlliedTo(shooter)) && !hitEntityIds.contains(entity.getId())){
+                if((shooter == null || !ACMultipartEntity.isSameOrPartOf(entity, shooter) && !entity.isAlliedTo(shooter)) && !hitEntityIds.contains(entity.getId())){
                     if(nearestBounceTarget == null || entity.distanceTo(this) < nearestBounceTarget.distanceTo(this)){
                         nearestBounceTarget = entity;
                     }
@@ -274,13 +283,13 @@ public class GumballEntity extends ThrowableProjectile {
             }
         }
         DamageSource damageSource = ACDamageTypes.causeGumballDamage(entity.level().registryAccess(), owner);
-        if ((owner == null || !entity.is(owner) && !entity.isAlliedTo(owner) && !owner.isAlliedTo(entity))) {
+        if ((owner == null || !ACMultipartEntity.isSameOrPartOf(entity, owner) && !entity.isAlliedTo(owner) && !owner.isAlliedTo(entity))) {
             this.playSound(ACSoundRegistry.GUMBALL_HIT.get());
             entity.hurt(damageSource, damage);
         }
         if(splitsOnHit()){
             for(int i = 0; i < 3; i++){
-                GumballEntity gumballEntity = ACEntityRegistry.GUMBALL.get().create(level());
+                GumballEntity gumballEntity = ACEntityRegistry.GUMBALL.get().create(level(), EntitySpawnReason.MOB_SUMMONED);
                 Vec3 vec3 = this.getDeltaMovement().normalize();
                 float f = -((float) Mth.atan2(vec3.x, vec3.z)) * 180.0F / (float) Math.PI;
                 Vec3 vec31 = new Vec3(0, 0, this.isExplosive() ? 0.7F : 1.5F).yRot((float) -Math.toRadians(f + 30.0F - 30.0F * i));

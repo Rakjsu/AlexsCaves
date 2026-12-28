@@ -1,6 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
-import com.mojang.serialization.MapCodec;
+import net.minecraft.world.level.material.MapColor;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.block.poi.ACPOIRegistry;
@@ -32,15 +32,9 @@ import java.util.Optional;
 import java.util.function.Predicate;
 
 public class SundropBlock extends DirectionalBlock {
-    public static final MapCodec<SundropBlock> CODEC = simpleCodec((properties) -> new SundropBlock());
-
-    @Override
-    protected MapCodec<? extends DirectionalBlock> codec() {
-        return CODEC;
-    }
 
     public SundropBlock() {
-        super(Properties.of().mapColor(DyeColor.YELLOW).strength(2.0F, 5.0F).sound(ACSoundTypes.SQUISHY_CANDY).lightLevel((i) -> 15).emissiveRendering((state, level, pos) -> true).randomTicks().noOcclusion());
+        super(Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.COLOR_YELLOW).strength(2.0F, 5.0F).sound(ACSoundTypes.SQUISHY_CANDY).lightLevel((i) -> 15).emissiveRendering(state -> true).randomTicks().noOcclusion().bounceRestitution(1.0F));
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.UP));
     }
 
@@ -68,7 +62,7 @@ public class SundropBlock extends DirectionalBlock {
         }
     }
 
-    public void fallOn(Level level, BlockState blockState, BlockPos blockPos, Entity entity, float fallAmount) {
+    public void fallOn(Level level, BlockState blockState, BlockPos blockPos, Entity entity, double fallAmount) {
         if (entity.isSuppressingBounce()) {
             super.fallOn(level, blockState, blockPos, entity, fallAmount);
         } else {
@@ -76,27 +70,11 @@ public class SundropBlock extends DirectionalBlock {
         }
     }
 
-    public void updateEntityAfterFallOn(BlockGetter getter, Entity entity) {
-        if (entity.isSuppressingBounce()) {
-            super.updateEntityAfterFallOn(getter, entity);
-        } else {
-            this.bounceUp(entity);
-        }
-    }
-
-    private void bounceUp(Entity entity) {
-        Vec3 vec3 = entity.getDeltaMovement();
-        if (vec3.y < 0.0D) {
-            double d0 = entity instanceof LivingEntity ? 1.0D : 0.8D;
-            entity.setDeltaMovement(vec3.x, -vec3.y * d0, vec3.z);
-        }
-    }
-
     public void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos posIn, RandomSource randomSource) {
         if (randomSource.nextInt(2) != 0 && serverLevel.hasChunkAt(posIn)) {
             PoiManager pointofinterestmanager = serverLevel.getPoiManager();
             int range = 30;
-            Optional<BlockPos> rainbowTarget = Optional.ofNullable(pointofinterestmanager.getRandom(poiTypeHolder -> poiTypeHolder.is(ACPOIRegistry.SUNDROP.getKey()), blockPos -> canSendRainbowTo(serverLevel, posIn, blockPos, range), PoiManager.Occupancy.ANY, posIn, range, randomSource).orElse(null));
+            Optional<BlockPos> rainbowTarget = Optional.ofNullable(pointofinterestmanager.getRandom(poiTypeHolder -> poiTypeHolder.is(ACPOIRegistry.SUNDROP.getId()), blockPos -> canSendRainbowTo(serverLevel, posIn, blockPos, range), PoiManager.Occupancy.ANY, posIn, range, randomSource).orElse(null));
             if (rainbowTarget.isPresent() && serverLevel.hasChunkAt(rainbowTarget.get())) {
                 BlockPos target = rainbowTarget.get();
                 AlexsCaves.sendMSGToAll(new SundropRainbowMessage(posIn.getX(), posIn.getY(), posIn.getZ(), target.getX(), target.getY(), target.getZ()));
@@ -111,7 +89,7 @@ public class SundropBlock extends DirectionalBlock {
         int distance = (int) Math.sqrt(from.distSqr(to));
         // hit result
         /*
-        HitResult raytraceresult = serverLevel.clip(new ClipContext(from.getCenter(), to.getCenter(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, null));
+        HitResult raytraceresult = serverLevel.clip(new ClipContext(Vec3.atCenterOf(from), Vec3.atCenterOf(to), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, null));
         if (raytraceresult instanceof BlockHitResult) {
             BlockHitResult blockRayTraceResult = (BlockHitResult) raytraceresult;
             BlockPos pos = blockRayTraceResult.getBlockPos();
@@ -120,7 +98,6 @@ public class SundropBlock extends DirectionalBlock {
         */
         return distance < range;
     }
-
 
     public void stepOn(Level level, BlockPos blockPos, BlockState blockState, Entity entity) {
 

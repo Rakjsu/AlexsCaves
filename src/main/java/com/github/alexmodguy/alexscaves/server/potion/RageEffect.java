@@ -24,7 +24,7 @@ public class RageEffect extends MobEffect {
     }
 
     @Override
-    public boolean applyEffectTick(LivingEntity entity, int level) {
+    public boolean applyEffectTick(ServerLevel serverLevel, LivingEntity entity, int level) {
         AttributeInstance attributeinstance = entity.getAttribute(Attributes.ATTACK_DAMAGE);
         if (attributeinstance != null) {
             float levelScale = (1 + level) * 2.5F;
@@ -36,13 +36,13 @@ public class RageEffect extends MobEffect {
             AABB aabb = mob.getBoundingBox().inflate(80);
             LivingEntity randomTarget = null;
             for (LivingEntity living : mob.level().getEntitiesOfClass(LivingEntity.class, aabb, EntitySelector.LIVING_ENTITY_STILL_ALIVE)) {
-                if ((randomTarget == null || randomTarget.distanceTo(mob) > living.distanceTo(mob) && mob.getRandom().nextInt(2) == 0) && !mob.is(living)) {
+                if ((randomTarget == null || randomTarget.distanceTo(mob) > living.distanceTo(mob) && mob.getRandom().nextInt(2) == 0) && mob != living) {
                     if (!mob.isAlliedTo(living) && !living.isAlliedTo(mob) && mob.canAttack(living)) {
                         randomTarget = living;
                     }
                 }
             }
-            if (randomTarget != null && !randomTarget.is(mob)) {
+            if (randomTarget != null && randomTarget != mob) {
                 mob.setLastHurtByMob(randomTarget);
                 mob.setTarget(randomTarget);
                 for (int i = 0; i < 3 + mob.getRandom().nextInt(3); i++) {
@@ -68,7 +68,8 @@ public class RageEffect extends MobEffect {
         }
     }
 
-    public void onMobRemoved(LivingEntity entity, int amplifier, Entity.RemovalReason reason) {
+    @Override
+    public void onMobRemoved(ServerLevel level, LivingEntity entity, int amplifier, Entity.RemovalReason reason) {
         removeRageModifier(entity);
     }
 

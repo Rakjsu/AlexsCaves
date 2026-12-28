@@ -55,7 +55,7 @@ public abstract class EntityMixin implements MagneticEntityAccessor {
     public abstract void refreshDimensions();
 
     @Shadow
-    protected boolean wasTouchingWater;
+    public boolean verticalCollision;
 
     @Shadow
     public abstract AABB getBoundingBox();
@@ -119,7 +119,7 @@ public abstract class EntityMixin implements MagneticEntityAccessor {
     }
 
     @Inject(
-            method = {"Lnet/minecraft/world/entity/Entity;tick()V"},
+            method = {"tick()V"},
             remap = true,
             at = @At(value = "TAIL")
     )
@@ -151,7 +151,7 @@ public abstract class EntityMixin implements MagneticEntityAccessor {
     }
 
     @Inject(
-            method = {"Lnet/minecraft/world/entity/Entity;getEyePosition()Lnet/minecraft/world/phys/Vec3;"},
+            method = {"getEyePosition()Lnet/minecraft/world/phys/Vec3;"},
             remap = true,
             cancellable = true,
             at = @At(value = "HEAD")
@@ -163,7 +163,7 @@ public abstract class EntityMixin implements MagneticEntityAccessor {
     }
 
     @Inject(
-            method = {"Lnet/minecraft/world/entity/Entity;getEyePosition(F)Lnet/minecraft/world/phys/Vec3;"},
+            method = {"getEyePosition(F)Lnet/minecraft/world/phys/Vec3;"},
             remap = true,
             cancellable = true,
             at = @At(value = "HEAD")
@@ -175,7 +175,7 @@ public abstract class EntityMixin implements MagneticEntityAccessor {
     }
 
     @Inject(
-            method = {"Lnet/minecraft/world/entity/Entity;collide(Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;"},
+            method = {"collide(Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;"},
             remap = true,
             cancellable = true,
             at = @At(value = "HEAD")
@@ -228,7 +228,7 @@ public abstract class EntityMixin implements MagneticEntityAccessor {
     }
 
     @Inject(
-            method = {"Lnet/minecraft/world/entity/Entity;turn(DD)V"},
+            method = {"turn(DD)V"},
             remap = true,
             cancellable = true,
             at = @At(value = "HEAD")
@@ -241,7 +241,7 @@ public abstract class EntityMixin implements MagneticEntityAccessor {
     }
 
     @Inject(
-            method = {"Lnet/minecraft/world/entity/Entity;absRotateTo(FF)V"},
+            method = {"absSnapRotationTo(FF)V"},
             remap = true,
             cancellable = true,
             at = @At(value = "HEAD")
@@ -259,7 +259,7 @@ public abstract class EntityMixin implements MagneticEntityAccessor {
     }
 
     @Inject(
-            method = {"Lnet/minecraft/world/entity/Entity;makeBoundingBox()Lnet/minecraft/world/phys/AABB;"},
+            method = {"makeBoundingBox()Lnet/minecraft/world/phys/AABB;"},
             remap = true,
             cancellable = true,
             at = @At(value = "HEAD")
@@ -271,29 +271,30 @@ public abstract class EntityMixin implements MagneticEntityAccessor {
     }
 
     @Inject(
-            method = {"Lnet/minecraft/world/entity/Entity;isInWater()Z"},
+            method = {"isInWater()Z"},
             remap = true,
             cancellable = true,
             at = @At(value = "HEAD")
     )
     public void ac_isInWater(CallbackInfoReturnable<Boolean> cir) {
-        if ((Object) this instanceof LivingEntity living && living.getActiveEffectsMap() != null && living.hasEffect(ACEffectRegistry.BUBBLED) && living.canBreatheUnderwater() && !living.getType().is(ACTagRegistry.RESISTS_BUBBLED)) {
+        if ((Object) this instanceof LivingEntity living && living.getActiveEffectsMap() != null && living.hasEffect(ACEffectRegistry.BUBBLED) && living.canBreatheUnderwater() && !living.typeHolder().is(ACTagRegistry.RESISTS_BUBBLED)) {
             cir.setReturnValue(true);
         }
     }
 
     @Inject(
-            method = {"Lnet/minecraft/world/entity/Entity;move(Lnet/minecraft/world/entity/MoverType;Lnet/minecraft/world/phys/Vec3;)V"},
+            method = {"move(Lnet/minecraft/world/entity/MoverType;Lnet/minecraft/world/phys/Vec3;)V"},
             remap = true,
             cancellable = true,
             at = {@At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/world/level/block/Block;updateEntityAfterFallOn(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/world/entity/Entity;)V",
+                    target = "Lnet/minecraft/world/entity/Entity;restituteMovementAfterCollisions(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;ZZLnet/minecraft/world/phys/Vec3;)V",
                     shift = At.Shift.AFTER
             )}
     )
     public void ac_move(MoverType moverType, Vec3 vec3, CallbackInfo ci) {
-        if ((Object) this instanceof LivingEntity living && living.getItemBySlot(EquipmentSlot.FEET).is(ACItemRegistry.RAINBOUNCE_BOOTS.get())) {
+        // sideways collisions get here too
+        if (vec3.y != 0.0D && this.verticalCollision && (Object) this instanceof LivingEntity living && living.getItemBySlot(EquipmentSlot.FEET).is(ACItemRegistry.RAINBOUNCE_BOOTS.get())) {
             RainbounceBootsItem.onEntityLand(living, vec3);
         }
     }

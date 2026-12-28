@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.lib.server.entity.LibSerializers;
@@ -182,8 +184,8 @@ public class BeholderEyeEntity extends Entity implements PossessesCamera {
 
     @Override
     protected void readAdditionalSaveData(ValueInput tag) {
-        if (tag.contains("UsingPlayerUUID")) {
-            this.setUsingPlayerUUID(tag.getUUID("UsingPlayerUUID"));
+        if (tag.read("UsingPlayerUUID", UUIDUtil.CODEC).isPresent()) {
+            this.setUsingPlayerUUID(tag.read("UsingPlayerUUID", UUIDUtil.CODEC).orElseThrow());
         }
     }
 
@@ -191,7 +193,7 @@ public class BeholderEyeEntity extends Entity implements PossessesCamera {
     protected void addAdditionalSaveData(ValueOutput tag) {
         UUID uuid1 = getUsingPlayerUUID();
         if (uuid1 != null) {
-            tag.putUUID("UsingPlayerUUID", uuid1);
+            tag.store("UsingPlayerUUID", UUIDUtil.CODEC, uuid1);
         }
     }
 
@@ -250,7 +252,7 @@ public class BeholderEyeEntity extends Entity implements PossessesCamera {
     /** The chunks shown through the eye took the place of some of the chunks around the player. */
     private static void resendChunksAround(ServerPlayer player) {
         player.getChunkTrackingView().forEach(chunkPos -> {
-            LevelChunk chunk = player.serverLevel().getChunkSource().getChunkNow(chunkPos.x, chunkPos.z);
+            LevelChunk chunk = player.level().getChunkSource().getChunkNow(chunkPos.x(), chunkPos.z());
             if (chunk != null) {
                 player.connection.chunkSender.markChunkPendingToSend(chunk);
             }
@@ -268,10 +270,10 @@ public class BeholderEyeEntity extends Entity implements PossessesCamera {
         int dist = Math.max(LOAD_CHUNK_DISTANCE, level.getServer().getPlayerList().getViewDistance() / 2);
         for (int i = -dist; i <= dist; i++) {
             for (int j = -dist; j <= dist; j++) {
-                ChunkPos chunk = new ChunkPos(chunkPos.x + i, chunkPos.z + j);
+                ChunkPos chunk = new ChunkPos(chunkPos.x() + i, chunkPos.z() + j);
                 chunkTickets.acquire(level, getUUID(), chunk);
                 player.connection.send(new ClientboundLevelChunkWithLightPacket(
-                        level.getChunk(chunk.x, chunk.z), level.getLightEngine(), null, null));
+                        level.getChunk(chunk.x(), chunk.z()), level.getLightEngine(), null, null));
             }
         }
         watcher = player;
@@ -329,5 +331,13 @@ public class BeholderEyeEntity extends Entity implements PossessesCamera {
     public void setOldRots() {
         prevEyeYRot = getYRot();
         prevEyeXRot = getXRot();
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (!this.isInvulnerableToBase(source)) {
+            this.markHurt();
+        }
+        return false;
     }
 }

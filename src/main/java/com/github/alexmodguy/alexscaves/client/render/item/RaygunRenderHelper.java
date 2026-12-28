@@ -128,9 +128,9 @@ public class RaygunRenderHelper {
     private static Vec3 getGunOffset(LivingEntity entity, float partialTicks, boolean firstPerson, boolean left) {
         int i = left ? -1 : 1;
         if(firstPerson){
-            double d7 = 1000.0D / (double) Minecraft.getInstance().getEntityRenderDispatcher().options.fov().get().intValue();
-            Vec3 vec3 = Minecraft.getInstance().getEntityRenderDispatcher().camera.getNearPlane().getPointOnPlane((float)i * 0.35F, -0.25F);
-            float f = entity.getAttackAnim(partialTicks);
+            double d7 = 1000.0D / (double) Minecraft.getInstance().options.fov().get().intValue();
+            Vec3 vec3 = Minecraft.getInstance().gameRenderer.mainCamera().getNearPlane(Minecraft.getInstance().options.fov().get().intValue()).getPointOnPlane((float)i * 0.35F, -0.25F);
+            float f = entity.getSwingAnimation(partialTicks);
             float f1 = Mth.sin(Mth.sqrt(f) * (float) Math.PI);
             vec3 = vec3.scale(d7);
             vec3 = vec3.yRot(f1 * 0.5F);

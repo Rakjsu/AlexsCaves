@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.client.render.entity;
 
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.item.ThrownWasteDrumEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -10,12 +12,9 @@ import com.github.alexmodguy.alexscaves.lib.client.render.classic.EntityRenderer
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.model.data.ModelData;
 
 public class ThrownWasteDrumEntityRenderer extends EntityRenderer<ThrownWasteDrumEntity> {
 
@@ -45,12 +44,11 @@ public class ThrownWasteDrumEntityRenderer extends EntityRenderer<ThrownWasteDru
         }
         poseStack.translate(-0.5D, -0.5D, -0.5D);
         BlockState state = ACBlockRegistry.WASTE_DRUM.get().defaultBlockState();
-        BakedModel bakedmodel = Minecraft.getInstance().getBlockRenderer().getBlockModel(state);
         float f = 1.0F - progress * 0.5F;
         float f1 = 1.0F + progress;
         float f2 = 1.0F - progress;
-        for (net.minecraft.client.renderer.RenderType rt : bakedmodel.getRenderTypes(state, RandomSource.create(42), ModelData.EMPTY)) {
-            NuclearBombRenderer.renderModel(poseStack.last(), source.getBuffer(net.neoforged.neoforge.client.RenderTypeHelper.getEntityRenderType(rt, false)), state, bakedmodel, f, f1, f2, lightIn, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, rt);
+        for (BakedQuad quad : ClassicModels.blockQuads(state)) {
+            ClassicModels.putQuad(poseStack.last(), source.getBuffer(quad.materialInfo().itemRenderType()), quad, f, f1, f2, 1.0F, lightIn, OverlayTexture.NO_OVERLAY);
         }
         poseStack.popPose();
         poseStack.popPose();

@@ -1,5 +1,9 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.lib.server.entity.LibSerializers;
@@ -200,12 +204,12 @@ public class MagneticWeaponEntity extends Entity {
                         destroyBlockProgress = 0.0F;
                     }
                     BlockState miningState = level().getBlockState(miningBlock);
-                    SoundType soundType = miningState.getSoundType();
+                    BlockSoundSet soundType = miningState.getSounds(level(), miningBlock, this);
                     float f = miningState.getDestroySpeed(level(), miningBlock);
                     float itemDestroySpeed = getDigSpeed(player, miningState, miningBlock);
                     if (itemDestroySpeed > 1.0F) {
                         if (totalMiningTime % 4 == 0) {
-                            this.playSound(soundType.getHitSound(), (soundType.getVolume() + 1.0F) / 8.0F, soundType.getPitch() * 0.5F);
+                            soundType.hitSound().ifPresent(sound -> this.playSound(sound.value(), (soundType.volume() + 1.0F) / 8.0F, soundType.pitch() * 0.5F));
                         }
                         totalMiningTime++;
                         strikeProgress = (float) Math.abs(Math.sin(tickCount * 0.6F) * 1.2F - 0.2F);
@@ -232,7 +236,7 @@ public class MagneticWeaponEntity extends Entity {
                                 }
                                 flag = level().destroyBlock(miningBlock, false);
                                 if (flag && canHarvest) { // also drops the experience
-                                    miningState.getBlock().playerDestroy(level(), player, miningBlock, miningState, blockEntity, toolBefore);
+                                    miningState.getBlock().playerDestroy((ServerLevel) level(), (ServerPlayer) player, miningBlock, miningState, blockEntity, toolBefore);
                                 }
                             }
                             destroyBlockProgress = 0.0F;
@@ -278,7 +282,7 @@ public class MagneticWeaponEntity extends Entity {
     private void plopItem(){
         if(!spawnedItem){
             spawnedItem = true;
-            ItemEntity itementity = this.spawnAtLocation(this.getItemStack());
+            ItemEntity itementity = this.level() instanceof ServerLevel serverLevel ? this.spawnAtLocation(serverLevel, this.getItemStack()) : null;
             if (itementity != null) {
                 itementity.setNoPickUpDelay();
             }
@@ -314,9 +318,9 @@ public class MagneticWeaponEntity extends Entity {
             f *= 1.0F + (float) (MobEffectUtil.getDigSpeedAmplification(player) + 1) * 0.2F;
         }
 
-        if (player.hasEffect(MobEffects.DIG_SLOWDOWN)) {
+        if (player.hasEffect(MobEffects.MINING_FATIGUE)) {
             float f1;
-            switch (player.getEffect(MobEffects.DIG_SLOWDOWN).getAmplifier()) {
+            switch (player.getEffect(MobEffects.MINING_FATIGUE).getAmplifier()) {
                 case 0:
                     f1 = 0.3F;
                     break;
@@ -338,7 +342,7 @@ public class MagneticWeaponEntity extends Entity {
             // Check for aqua affinity on player's helmet
             var enchRegistry = level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
             Holder<Enchantment> aquaAffinity = enchRegistry.getOrThrow(Enchantments.AQUA_AFFINITY);
-            ItemStack helmet = player.getInventory().armor.get(3);
+            ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
             if (EnchantmentHelper.getItemEnchantmentLevel(aquaAffinity, helmet) <= 0) {
                 f /= 5.0F;
             }
@@ -369,11 +373,11 @@ public class MagneticWeaponEntity extends Entity {
         if (i > 0) {
             target.igniteForSeconds(i * 4);
         }
-        if(target.hurt(damageSources().mobAttack(holder), f)){
+        if(target.hurtOrSimulate(damageSources().mobAttack(holder), f)){
             // doEnchantDamageEffects removed in 1.21 - enchantment effects are handled automatically
             damageItem(1);
             if (f1 > 0.0F && target instanceof LivingEntity) {
-                ((LivingEntity)target).knockback((double)(f1 * 0.5F), (double)Mth.sin(this.getYRot() * ((float)Math.PI / 180F)), (double)(-Mth.cos(this.getYRot() * ((float)Math.PI / 180F))));
+                ((LivingEntity)target).knockback((double)(f1 * 0.5F), (double)Mth.sin(this.getYRot() * ((float)Math.PI / 180F)), (double)(-Mth.cos(this.getYRot() * ((float)Math.PI / 180F))), damageSources().mobAttack(holder), f);
                 this.setDeltaMovement(this.getDeltaMovement().multiply(0.6D, 1.0D, 0.6D));
             }
         }
@@ -382,7 +386,7 @@ public class MagneticWeaponEntity extends Entity {
         }
         if (holder instanceof Player player && target instanceof LivingEntity living) {
             itemStack.hurtEnemy(living, player);
-            living.setLastHurtByPlayer(player);
+            living.setLastHurtByPlayer(player, living.tickCount);
             if(living.getHealth() <= 0.0F && player.distanceTo(target) >= 19.5F){
                 ACAdvancementTriggerRegistry.KILL_MOB_WITH_GALENA_GAUNTLET.get().triggerForEntity(player);
             }
@@ -412,11 +416,9 @@ public class MagneticWeaponEntity extends Entity {
 
     @Override
     protected void readAdditionalSaveData(ValueInput tag) {
-        if (tag.contains("WeaponStack")) {
-            this.setItemStack(ItemStack.parseOptional(this.registryAccess(), tag.getCompoundOrEmpty("WeaponStack")));
-        }
-        if (tag.hasUUID("ControllerUUID")) {
-            this.setControllerUUID(tag.getUUID("ControllerUUID"));
+        tag.read("WeaponStack", ItemStack.OPTIONAL_CODEC).ifPresent(this::setItemStack);
+        if (tag.read("ControllerUUID", UUIDUtil.CODEC).isPresent()) {
+            this.setControllerUUID(tag.read("ControllerUUID", UUIDUtil.CODEC).orElseThrow());
         }
         this.hadPlayerController = tag.getBooleanOr("HadPlayerController", false);
     }
@@ -439,10 +441,10 @@ public class MagneticWeaponEntity extends Entity {
     @Override
     protected void addAdditionalSaveData(ValueOutput tag) {
         if (!this.getItemStack().isEmpty()) {
-            tag.put("WeaponStack", this.getItemStack().save(this.registryAccess()));
+            tag.store("WeaponStack", ItemStack.CODEC, this.getItemStack());
         }
         if (this.getControllerUUID() != null) {
-            tag.putUUID("ControllerUUID", this.getControllerUUID());
+            tag.store("ControllerUUID", UUIDUtil.CODEC, this.getControllerUUID());
         }
         // whoever loads this weapon without its player around must drop the item instead of deleting it
         tag.putBoolean("HadPlayerController", this.hadPlayerController);
@@ -498,5 +500,13 @@ public class MagneticWeaponEntity extends Entity {
         Vec3 offset = new Vec3(controller.getBbWidth()  * (mainHand ? -0.75F : 0.75F), controller.getBbHeight() * 0.68F, controller.getBbWidth() * -0.1F).yRot((float) Math.toRadians(-yBodyRot));
         Vec3 armViewExtra = controller.getViewVector(partialTicks).normalize().scale(0.75F);
         return controller.getPosition(partialTicks).add(offset).add(armViewExtra);
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (!this.isInvulnerableToBase(source)) {
+            this.markHurt();
+        }
+        return false;
     }
 }

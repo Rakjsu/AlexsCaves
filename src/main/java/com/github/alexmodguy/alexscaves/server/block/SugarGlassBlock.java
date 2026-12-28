@@ -15,11 +15,11 @@ import net.minecraft.world.phys.BlockHitResult;
 public class SugarGlassBlock extends TransparentBlock {
 
     public SugarGlassBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).noOcclusion().requiresCorrectToolForDrops().strength(0.3F, 0.0F).sound(BlockSoundSets.GLASS));
+        super(BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.COLOR_LIGHT_BLUE).noOcclusion().requiresCorrectToolForDrops().strength(0.3F, 0.0F).sound(BlockSoundSets.GLASS));
     }
 
-    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entityIn, float fallDistance) {
-        if (!(entityIn.getType().is(ACTagRegistry.CANDY_MOBS)) && !entityIn.isInFluidType() && !level.isClientSide()) {
+    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entityIn, double fallDistance) {
+        if (!(entityIn.is(ACTagRegistry.CANDY_MOBS)) && !entityIn.isInLiquid() && !level.isClientSide()) {
             level.destroyBlock(pos, true);
         }
         super.fallOn(level, state, pos, entityIn, fallDistance);
@@ -27,7 +27,7 @@ public class SugarGlassBlock extends TransparentBlock {
 
 
     public void onProjectileHit(Level level, BlockState blockState, BlockHitResult blockHitResult, Projectile entityIn) {
-        if (!(entityIn.getType().is(ACTagRegistry.CANDY_MOBS)) && !level.isClientSide()) {
+        if (!(entityIn.is(ACTagRegistry.CANDY_MOBS)) && !level.isClientSide()) {
             level.destroyBlock(blockHitResult.getBlockPos(), true);
         }
     }

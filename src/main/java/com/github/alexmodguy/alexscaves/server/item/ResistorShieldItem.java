@@ -1,5 +1,17 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
+import net.minecraft.server.level.ServerLevel;
+import java.util.Optional;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.component.BlocksAttacks;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.Item;
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.enchantment.ACEnchantmentHelper;
@@ -21,20 +33,24 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 
 import javax.annotation.Nullable;
 import java.util.List;
 
 public class ResistorShieldItem extends ShieldItem {
 
-    public ResistorShieldItem() {
-        super(new Item.Properties().stacksTo(1).durability(1000).rarity(Rarity.UNCOMMON));
-    }
-
-    @Override
-    public void initializeClient(java.util.function.Consumer<IClientItemExtensions> consumer) {
-        consumer.accept((IClientItemExtensions) AlexsCaves.PROXY.getISTERProperties());
+    public ResistorShieldItem(Item.Properties properties) {
+        super(properties.stacksTo(1).durability(1000).rarity(Rarity.UNCOMMON).enchantable(1)
+                .repairable(TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "repairs_resistor_shield")))
+                .equippableUnswappable(EquipmentSlot.OFFHAND)
+                .dispensed(DispenseBehaviorIds.EQUIPMENT)
+                .delayedComponent(DataComponents.BLOCKS_ATTACKS, context -> new BlocksAttacks(0.25F, 1.0F,
+                        List.of(new BlocksAttacks.DamageReduction(90.0F, Optional.empty(), 0.0F, 1.0F)),
+                        new BlocksAttacks.ItemDamageFunction(3.0F, 1.0F, 1.0F),
+                        Optional.of(context.getOrThrow(DamageTypeTags.BYPASSES_SHIELD)),
+                        Optional.of(SoundEvents.SHIELD_BLOCK),
+                        Optional.of(SoundEvents.SHIELD_BREAK)))
+                .component(DataComponents.BREAK_SOUND, SoundEvents.SHIELD_BREAK));
     }
 
     public InteractionResult use(Level level, Player player, InteractionHand interactionHand) {
@@ -48,18 +64,8 @@ public class ResistorShieldItem extends ShieldItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
-        tooltip.add(Component.translatable("item.alexscaves.resistor_shield.desc").withStyle(ChatFormatting.GRAY));
-    }
-
-    @Override
-    public int getEnchantmentValue() {
-        return 1;
-    }
-
-    @Override
-    public boolean isEnchantable(ItemStack stack) {
-        return stack.getCount() == 1;
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flagIn) {
+        tooltip.accept(Component.translatable("item.alexscaves.resistor_shield.desc").withStyle(ChatFormatting.GRAY));
     }
 
     public void onUseTick(Level level, LivingEntity living, ItemStack stack, int timeUsing) {
@@ -94,9 +100,9 @@ public class ResistorShieldItem extends ShieldItem {
                 if (canShock(living, entity) && !entity.equals(living) && entity.distanceTo(living) <= range) {
                     entity.hurt(living.damageSources().mobAttack(living), firstHit ? 6 + (slamEnchantAmount * 3) : 2);
                     if (scarlet) {
-                        entity.knockback(firstHit ? 0.5D : 0.2D, entity.getX() - living.getX(), entity.getZ() - living.getZ());
+                        entity.knockback(firstHit ? 0.5D : 0.2D, entity.getX() - living.getX(), entity.getZ() - living.getZ(), living.damageSources().mobAttack(living), firstHit ? 6 + (slamEnchantAmount * 3) : 2);
                     } else {
-                        entity.knockback(firstHit ? 0.5D : 0.2D, living.getX() - entity.getX(), living.getZ() - entity.getZ());
+                        entity.knockback(firstHit ? 0.5D : 0.2D, living.getX() - entity.getX(), living.getZ() - entity.getZ(), living.damageSources().mobAttack(living), firstHit ? 6 + (slamEnchantAmount * 3) : 2);
                     }
                 }
             }
@@ -110,21 +116,32 @@ public class ResistorShieldItem extends ShieldItem {
         if (!user.isAlliedTo(target)) {
             return true;
         }
-        boolean ownPet = target instanceof OwnableEntity ownable && user.getUUID().equals(ownable.getOwnerUUID());
+        boolean ownPet = target instanceof OwnableEntity ownable && ownable.getOwnerReference() != null && user.getUUID().equals(ownable.getOwnerReference().getUUID());
         return !ownPet && user.getTeam() != null && user.getTeam().isAllowFriendlyFire();
     }
 
-    public boolean isValidRepairItem(ItemStack item, ItemStack repairItem) {
-        return repairItem.is(ACItemRegistry.SCARLET_NEODYMIUM_INGOT.get()) || repairItem.is(ACItemRegistry.AZURE_NEODYMIUM_INGOT.get()) || super.isValidRepairItem(item, repairItem);
-    }
-
-    public void releaseUsing(ItemStack stack, Level level, LivingEntity player, int useTimeLeft) {
+    public boolean releaseUsing(ItemStack stack, Level level, LivingEntity player, int useTimeLeft) {
         super.releaseUsing(stack, level, player, useTimeLeft);
         AlexsCaves.PROXY.clearSoundCacheFor(player);
+        return false;
     }
 
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int i, boolean held) {
-        super.inventoryTick(stack, level, entity, i, held);
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
+        if (!(entity instanceof Player)) {
+            return;
+        }
+        tickInInventory(stack, level, entity);
+    }
+
+    @Override
+    public void clientInventoryTick(ItemStack stack, Level level, Entity entity, @Nullable EquipmentSlot slot) {
+        if (!(entity instanceof Player)) {
+            return;
+        }
+        tickInInventory(stack, level, entity);
+    }
+
+    private void tickInInventory(ItemStack stack, Level level, Entity entity) {
         if (getUseTime(stack) != 0 && entity instanceof LivingEntity living && !living.getUseItem().equals(stack)) {
             setUseTime(stack, 0);
             CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();

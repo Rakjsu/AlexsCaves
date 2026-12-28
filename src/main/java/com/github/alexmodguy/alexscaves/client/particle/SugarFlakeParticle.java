@@ -1,10 +1,8 @@
 package com.github.alexmodguy.alexscaves.client.particle;
 
-import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import com.github.alexmodguy.alexscaves.lib.client.particle.TextureSheetParticle;
 import net.minecraft.util.RandomSource;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -65,11 +63,6 @@ public class SugarFlakeParticle extends TextureSheetParticle {
             this.alpha = (float) Math.sin((this.lifetime / maxLife) * Math.PI) * 0.7F;
         }
     }
-
-    public void render(MultiBufferSource source, Camera camera, float partialTick) {
-        super.render(source, camera, partialTick);
-    }
-
 
     public static class Factory implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet spriteSet;

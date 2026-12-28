@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -38,7 +40,7 @@ public class LicorootVineBlock extends Block implements SimpleWaterloggedBlock {
     private static final VoxelShape SHAPE_SOUTH = Block.box(0.0D, 1.0D, 0.0D, 16.0D, 15.0D, 16.0D);
 
     public LicorootVineBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).instabreak().sound(BlockSoundSets.NETHER_WOOD).instrument(NoteBlockInstrument.SNARE).noOcclusion().noCollision());
+        super(BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.COLOR_BLACK).instabreak().sound(BlockSoundSets.NETHER_WOOD).instrument(NoteBlockInstrument.SNARE).noOcclusion().noCollision());
         this.registerDefaultState(this.defaultBlockState().setValue(WATERLOGGED, Boolean.valueOf(false)).setValue(FACING, Direction.UP).setValue(END, false));
     }
 
@@ -49,9 +51,9 @@ public class LicorootVineBlock extends Block implements SimpleWaterloggedBlock {
         return state1.isFaceSturdy(level, blockpos, direction) || state1.is(this) && state1.getValue(FACING) == state.getValue(FACING);
     }
 
-    public BlockState updateShape(BlockState state, Direction direction, BlockState state1, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos1) {
+    public BlockState updateShape(BlockState state, LevelReader levelAccessor, ScheduledTickAccess ticks, BlockPos blockPos, Direction direction, BlockPos blockPos1, BlockState state1, RandomSource random) {
         if (state.getValue(WATERLOGGED)) {
-            levelAccessor.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
+            ticks.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
         }
         boolean isEnd = !levelAccessor.getBlockState(blockPos.relative(state.getValue(FACING))).is(this);
         return direction == state.getValue(FACING).getOpposite() && !state.canSurvive(levelAccessor, blockPos) ? Blocks.AIR.defaultBlockState() : state.setValue(END, isEnd);
@@ -81,7 +83,7 @@ public class LicorootVineBlock extends Block implements SimpleWaterloggedBlock {
         LevelAccessor levelaccessor = context.getLevel();
         BlockPos blockpos = context.getClickedPos();
         boolean isEnd = !levelaccessor.getBlockState(blockpos.relative(context.getClickedFace())).is(this);
-        return this.defaultBlockState().setValue(WATERLOGGED, Boolean.valueOf(levelaccessor.getFluidState(blockpos).getType() == Fluids.WATER)).setValue(FACING, context.getClickedFace()).setValue(END, isEnd);
+        return this.defaultBlockState().setValue(WATERLOGGED, Boolean.valueOf(levelaccessor.getFluidState(blockpos).isSourceOfType(Fluids.WATER))).setValue(FACING, context.getClickedFace()).setValue(END, isEnd);
     }
 
     public BlockState rotate(BlockState state, Rotation rotation) {
@@ -93,7 +95,7 @@ public class LicorootVineBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     public FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> blockStateBuilder) {
@@ -101,7 +103,7 @@ public class LicorootVineBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     public PushReaction getPistonPushReaction(BlockState blockState) {
-        return PushReaction.DESTROY;
+        return PushReaction.POPPED;
     }
 
 

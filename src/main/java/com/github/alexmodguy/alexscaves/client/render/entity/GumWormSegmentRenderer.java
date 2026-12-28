@@ -33,8 +33,8 @@ public class GumWormSegmentRenderer extends EntityRenderer<GumWormSegmentEntity>
         super(renderManagerIn);
     }
 
-    public boolean shouldRender(GumWormSegmentEntity entity, Frustum camera, double x, double y, double z) {
-        if (super.shouldRender(entity, camera, x, y, z)) {
+    public boolean shouldRender(GumWormSegmentEntity entity, Frustum camera, double x, double y, double z, float partialTicks) {
+        if (super.shouldRender(entity, camera, x, y, z, partialTicks)) {
             return true;
         } else {
             Entity nextWorm = entity.getFrontEntity();
@@ -105,6 +105,11 @@ public class GumWormSegmentRenderer extends EntityRenderer<GumWormSegmentEntity>
 
     public static int getOverlayCoords(GumWormSegmentEntity segmentEntity, float f) {
         return OverlayTexture.pack(OverlayTexture.u(f), OverlayTexture.v(segmentEntity.renderHurtFlag));
+    }
+
+    @Override
+    protected AABB getBoundingBoxForCulling(GumWormSegmentEntity entity, float partialTicks) {
+        return entity.getBoundingBoxForCulling();
     }
 
     public Identifier getTextureLocation(GumWormSegmentEntity entity) {

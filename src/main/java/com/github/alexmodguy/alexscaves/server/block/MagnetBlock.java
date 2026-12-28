@@ -1,6 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
-import com.mojang.serialization.MapCodec;
+import net.minecraft.world.Containers;
+import net.minecraft.world.level.redstone.Orientation;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.ACBlockEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.MagnetBlockEntity;
 import com.github.alexmodguy.alexscaves.server.misc.ACMath;
@@ -32,15 +33,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 public class MagnetBlock extends BaseEntityBlock {
-    public static final MapCodec<MagnetBlock> CODEC = MapCodec.unit(() -> new MagnetBlock(false));
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     private final boolean azure;
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
-    }
 
     private static final VoxelShape SHAPE_UP = ACMath.buildShape(
             Block.box(0, 6, 5, 6, 16, 11),
@@ -79,7 +74,7 @@ public class MagnetBlock extends BaseEntityBlock {
     );
 
     protected MagnetBlock(boolean azure) {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(4F, 12.0F).sound(ACSoundTypes.NEODYMIUM).noOcclusion().dynamicShape().lightLevel((i) -> 3).emissiveRendering((state, level, pos) -> true));
+        super(BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(4F, 12.0F).sound(ACSoundTypes.NEODYMIUM).noOcclusion().dynamicShape().lightLevel((i) -> 3).emissiveRendering(state -> true));
         this.registerDefaultState(this.defaultBlockState().setValue(FACING, Direction.UP).setValue(POWERED, Boolean.valueOf(false)));
         this.azure = azure;
     }
@@ -126,7 +121,7 @@ public class MagnetBlock extends BaseEntityBlock {
         return createTickerHelper(p_152182_, ACBlockEntityRegistry.MAGNET.get(), MagnetBlockEntity::tick);
     }
 
-    public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, BlockPos fromPos, boolean isMoving) {
+    public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, @javax.annotation.Nullable Orientation fromPos, boolean isMoving) {
         if (!worldIn.isClientSide()) {
             this.updateState(state, worldIn, pos, blockIn);
         }
@@ -148,7 +143,6 @@ public class MagnetBlock extends BaseEntityBlock {
         }
     }
 
-
     @Override
     public InteractionResult useItemOn(ItemStack heldItem, BlockState state, Level worldIn, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
         if (worldIn.getBlockEntity(pos) instanceof MagnetBlockEntity magnet && !player.isShiftKeyDown()) {
@@ -157,27 +151,23 @@ public class MagnetBlock extends BaseEntityBlock {
                 if (!player.isCreative()) {
                     heldItem.shrink(1);
                 }
-                player.swing(handIn);
+                player.swing(handIn, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
                 return InteractionResult.SUCCESS;
             } else if (magnet.canRemoveRange() && magnet.isRetracterItem(heldItem)) {
                 magnet.increaseRange(-1);
                 if (!player.isCreative()) {
                     heldItem.shrink(1);
                 }
-                player.swing(handIn);
+                player.swing(handIn, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
                 return InteractionResult.SUCCESS;
             }
         }
         return super.useItemOn(heldItem, state, worldIn, pos, player, handIn, hit);
     }
 
-    public void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState newState, boolean isMoving) {
-        BlockEntity tileentity = worldIn.getBlockEntity(pos);
-        if (tileentity instanceof MagnetBlockEntity magnetBlockEntity && newState.getBlock() != state.getBlock()) {
-            magnetBlockEntity.dropIngots(this.azure);
-            worldIn.updateNeighbourForOutputSignal(pos, this);
-        }
-        super.onRemove(state, worldIn, pos, newState, isMoving);
+    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        Containers.updateNeighboursAfterDestroy(state, level, pos);
     }
 
     @Nullable

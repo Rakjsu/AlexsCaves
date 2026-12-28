@@ -25,7 +25,7 @@ import javax.annotation.Nullable;
 public class MetalBarrelBlock extends BarrelBlock {
 
     public MetalBarrelBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F).sound(ACSoundTypes.SCRAP_METAL));
+        super(BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.METAL).strength(3.5F).sound(ACSoundTypes.SCRAP_METAL));
     }
 
     public InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult result) {
@@ -36,7 +36,7 @@ public class MetalBarrelBlock extends BarrelBlock {
             if (blockentity instanceof MetalBarrelBlockEntity) {
                 player.openMenu((MetalBarrelBlockEntity) blockentity);
                 player.awardStat(Stats.OPEN_BARREL);
-                PiglinAi.angerNearbyPiglins(player, true);
+                PiglinAi.angerNearbyPiglins((ServerLevel) level, player, true);
             }
             return InteractionResult.CONSUME;
         }
@@ -63,16 +63,14 @@ public class MetalBarrelBlock extends BarrelBlock {
         }
     }
 
-    public void onRemove(BlockState state, Level level, BlockPos blockPos, BlockState newState, boolean force) {
-        if (state.hasBlockEntity() && (!(newState.getBlock() instanceof MetalBarrelBlock) || !newState.hasBlockEntity())) {
-            BlockEntity blockentity = level.getBlockEntity(blockPos);
-            if (blockentity instanceof Container) {
-                Containers.dropContents(level, blockPos, (Container)blockentity);
-                level.updateNeighbourForOutputSignal(blockPos, this);
-            }
-
-            level.removeBlockEntity(blockPos);
-        }
+    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        Containers.updateNeighboursAfterDestroy(state, level, pos);
     }
 
+    // rusting swaps the block: the inventory has to stay
+    @Override
+    public boolean shouldChangedStateKeepBlockEntity(BlockState oldState) {
+        return oldState.getBlock() instanceof MetalBarrelBlock;
+    }
 }

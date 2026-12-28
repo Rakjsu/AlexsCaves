@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client.render.entity;
 
+import net.minecraft.world.phys.AABB;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.SubterranodonModel;
 import com.github.alexmodguy.alexscaves.client.render.entity.layer.SubterranodonRiderLayer;
@@ -17,6 +18,11 @@ public class SubterranodonRenderer extends MobRenderer<SubterranodonEntity, Subt
         super(renderManagerIn, new SubterranodonModel(), 0.5F);
         this.addLayer(new SubterranodonRiderLayer(this));
 
+    }
+
+    @Override
+    protected AABB getBoundingBoxForCulling(SubterranodonEntity entity, float partialTicks) {
+        return entity.getBoundingBoxForCulling();
     }
 
     public Identifier getTextureLocation(SubterranodonEntity entity) {

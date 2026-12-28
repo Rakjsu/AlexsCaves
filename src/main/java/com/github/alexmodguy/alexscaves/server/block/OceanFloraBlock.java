@@ -1,7 +1,11 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
@@ -24,19 +28,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import javax.annotation.Nullable;
 
 public class OceanFloraBlock extends BushBlock implements LiquidBlockContainer {
-    public static final MapCodec<OceanFloraBlock> CODEC = simpleCodec((properties) -> new OceanFloraBlock());
     public static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 12, 15);
 
-    @Override
-    public MapCodec<? extends BushBlock> codec() {
-        return CODEC;
-    }
-
     public OceanFloraBlock() {
-        super(Properties.of().mapColor(DyeColor.WHITE).dynamicShape().instabreak().sound(BlockSoundSets.WET_GRASS).offsetType(OffsetType.XZ));
+        super(Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.SNOW).dynamicShape().instabreak().sound(BlockSoundSets.WET_GRASS).offsetType(OffsetType.XZ));
     }
 
-    public boolean propagatesSkylightDown(BlockState state, BlockGetter getter, BlockPos blockPos) {
+    public boolean propagatesSkylightDown(BlockState state) {
         return true;
     }
 
@@ -46,7 +44,7 @@ public class OceanFloraBlock extends BushBlock implements LiquidBlockContainer {
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter getter, BlockPos pos, CollisionContext context) {
-        Vec3 vec3 = state.getOffset(getter, pos);
+        Vec3 vec3 = state.getOffset(pos);
         VoxelShape shape = SHAPE;
         return shape.move(vec3.x, vec3.y, vec3.z);
     }
@@ -67,10 +65,10 @@ public class OceanFloraBlock extends BushBlock implements LiquidBlockContainer {
     }
 
     @Override
-    public BlockState updateShape(BlockState state, Direction direction, BlockState state1, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos1) {
-        BlockState prev = super.updateShape(state, direction, state1, levelAccessor, blockPos, blockPos1);
+    public BlockState updateShape(BlockState state, LevelReader levelAccessor, ScheduledTickAccess ticks, BlockPos blockPos, Direction direction, BlockPos blockPos1, BlockState state1, RandomSource random) {
+        BlockState prev = super.updateShape(state, levelAccessor, ticks, blockPos, direction, blockPos1, state1, random);
         if (!prev.isAir()) {
-            levelAccessor.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
+            ticks.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
         }
         return prev;
     }
@@ -85,12 +83,11 @@ public class OceanFloraBlock extends BushBlock implements LiquidBlockContainer {
     }
 
     public FluidState getFluidState(BlockState p_154537_) {
-        return Fluids.WATER.getSource(false);
+        return Fluids.WATER.getSource();
     }
 
-
     @Override
-    public boolean canPlaceLiquid(Player player, BlockGetter level, BlockPos pos, BlockState state, Fluid fluid) {
+    public boolean canPlaceLiquid(@javax.annotation.Nullable LivingEntity player, BlockGetter level, BlockPos pos, BlockState state, FluidState fluidState) {
         return false;
     }
 

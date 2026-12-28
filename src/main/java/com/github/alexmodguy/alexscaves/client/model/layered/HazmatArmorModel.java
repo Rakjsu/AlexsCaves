@@ -60,7 +60,7 @@ public class HazmatArmorModel extends HumanoidModel {
     }
 
     public HazmatArmorModel withAnimations(LivingEntity entity) {
-        float partialTick = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+        float partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
         float f = entity.tickCount + partialTick;
         float fromRads = (float) Mth.wrapDegrees(Math.toDegrees(this.head.yRot - this.body.yRot));
 

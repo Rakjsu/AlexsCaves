@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.lib.server.entity.LibSerializers;
@@ -199,7 +201,7 @@ public class MineGuardianEntity extends Monster {
         if (this.isExploding()) {
             if (explodeProgress >= 10.0F) {
                 this.remove(RemovalReason.KILLED);
-                Explosion.BlockInteraction blockinteraction = net.neoforged.neoforge.event.EventHooks.canEntityGrief(level(), this) ? level().getGameRules().getBoolean(GameRules.RULE_MOB_EXPLOSION_DROP_DECAY) ? Explosion.BlockInteraction.DESTROY_WITH_DECAY : Explosion.BlockInteraction.DESTROY : Explosion.BlockInteraction.KEEP;
+                Explosion.BlockInteraction blockinteraction = !(level() instanceof ServerLevel griefLevel) ? Explosion.BlockInteraction.DESTROY_WITH_DECAY : net.neoforged.neoforge.event.EventHooks.canEntityGrief(griefLevel, this) ? griefLevel.getGameRules().get(GameRules.MOB_EXPLOSION_DROP_DECAY) ? Explosion.BlockInteraction.DESTROY_WITH_DECAY : Explosion.BlockInteraction.DESTROY : Explosion.BlockInteraction.KEEP;
                 MineExplosion explosion = new MineExplosion(level(), this, this.getX(), this.getY(0.5), this.getZ(), 5.0F, this.isInWater(), blockinteraction);
                 explosion.explode();
                 explosion.finalizeExplosion(true);
@@ -335,8 +337,8 @@ public class MineGuardianEntity extends Monster {
 
     public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        if (compound.hasUUID("AnchorUUID")) {
-            this.setAnchorUUID(compound.getUUID("AnchorUUID"));
+        if (compound.read("AnchorUUID", UUIDUtil.CODEC).isPresent()) {
+            this.setAnchorUUID(compound.read("AnchorUUID", UUIDUtil.CODEC).orElse(null));
         }
         this.setMaxChainLength(compound.getIntOr("MaxChainLength", 0));
         this.scanTime = compound.getIntOr("ScanTime", 0);
@@ -346,7 +348,7 @@ public class MineGuardianEntity extends Monster {
     public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         if (this.getAnchorUUID() != null) {
-            compound.putUUID("AnchorUUID", this.getAnchorUUID());
+            compound.store("AnchorUUID", UUIDUtil.CODEC, this.getAnchorUUID());
         }
         compound.putInt("MaxChainLength", this.getMaxChainLength());
         compound.putBoolean("EyeClosed", this.isEyeClosed());

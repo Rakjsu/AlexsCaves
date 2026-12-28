@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
+import net.minecraft.world.entity.EntitySpawnReason;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.item.FloaterEntity;
 import net.minecraft.world.InteractionHand;
@@ -10,14 +11,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 public class FloaterItem extends Item {
-    public FloaterItem() {
-        super(new Item.Properties());
+    public FloaterItem(Item.Properties properties) {
+        super(properties);
     }
 
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack itemstack = player.getItemInHand(hand);
         if(player.isInWater() && !player.isShiftKeyDown()){
-            FloaterEntity floaterEntity = ACEntityRegistry.FLOATER.get().create(level);
+            FloaterEntity floaterEntity = ACEntityRegistry.FLOATER.get().create(level, EntitySpawnReason.TRIGGERED);
             floaterEntity.copyPosition(player);
             if(!level.isClientSide()){
                 level.addFreshEntity(floaterEntity);

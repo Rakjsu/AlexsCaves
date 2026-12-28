@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.potion;
 
+import net.minecraft.server.level.ServerLevel;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.message.UpdateEffectVisualityEntityMessage;
 import net.minecraft.world.effect.MobEffect;
@@ -7,14 +8,19 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 
-public class MagnetizedEffect extends MobEffect {
+public class MagnetizedEffect extends MobEffect implements ACClientTickingEffect {
 
     protected MagnetizedEffect() {
         super(MobEffectCategory.NEUTRAL, 0X53556C);
     }
 
     @Override
-    public boolean applyEffectTick(LivingEntity entity, int tick) {
+    public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int tick) {
+        return tickEffect(entity, tick);
+    }
+
+    @Override
+    public boolean tickEffect(LivingEntity entity, int tick) {
         if (!entity.level().isClientSide() && entity.tickCount % 20 == 0) {
             MobEffectInstance instance = entity.getEffect(ACEffectRegistry.MAGNETIZING);
             if (instance != null) {

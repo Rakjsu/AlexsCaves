@@ -10,12 +10,11 @@ import com.github.alexmodguy.alexscaves.lib.client.model.ModelAnimator;
 import com.github.alexmodguy.alexscaves.lib.client.model.basic.BasicModelPart;
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.model.ArmedModel;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.client.IArmPoseTransformer;
 
-public class LicowitchModel extends AdvancedEntityModel<LicowitchEntity> implements ArmedModel {
+public class LicowitchModel extends AdvancedEntityModel<LicowitchEntity> implements ClassicArmedModel {
     
     private final AdvancedModelBox main;
     private final AdvancedModelBox body;

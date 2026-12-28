@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class IllagerMixin {
 
     @Inject(
-            method = "isAlliedTo(Lnet/minecraft/world/entity/Entity;)Z",
+            method = "considersEntityAsAlly(Lnet/minecraft/world/entity/Entity;)Z",
             at = @At(value = "HEAD"),
             cancellable = true,
             remap = true
@@ -27,6 +27,6 @@ public abstract class IllagerMixin {
 
     @Unique
     private static boolean isPossessed(Entity e) {
-        return e.getPersistentData().getBoolean("TotemPossessed");
+        return e.getPersistentData().getBooleanOr("TotemPossessed", false);
     }
 }

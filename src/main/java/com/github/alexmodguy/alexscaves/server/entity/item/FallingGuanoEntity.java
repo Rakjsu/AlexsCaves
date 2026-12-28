@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
@@ -68,8 +69,8 @@ public class FallingGuanoEntity extends FallingBlockEntity {
                 BlockPos blockpos = this.blockPosition();
                 if (!this.onGround()) {
                     if (!this.level().isClientSide() && (this.time > 100 && (blockpos.getY() <= this.level().getMinY() || blockpos.getY() > (this.level().getMaxY() + 1)) || this.time > 600)) {
-                        if (this.dropItem && this.level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
-                            this.spawnAtLocation(block);
+                        if (this.dropItem && ((ServerLevel) this.level()).getGameRules().get(GameRules.ENTITY_DROPS)) {
+                            this.spawnAtLocation((ServerLevel) this.level(), block);
                         }
 
                         this.discard();
@@ -113,21 +114,21 @@ public class FallingGuanoEntity extends FallingBlockEntity {
                                 if (aboveState.canBeReplaced(new DirectionalPlaceContext(this.level(), abovePos, Direction.DOWN, ItemStack.EMPTY, Direction.UP))) {
                                     this.level().setBlockAndUpdate(abovePos, setAboveState);
                                 } else {
-                                    this.spawnAtLocation(block);
+                                    this.spawnAtLocation((ServerLevel) this.level(), block);
                                 }
                                 this.discard();
                                 flag5 = true;
                             }
-                            if (!flag5 && this.dropItem && this.level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+                            if (!flag5 && this.dropItem && ((ServerLevel) this.level()).getGameRules().get(GameRules.ENTITY_DROPS)) {
                                 this.discard();
                                 this.callOnBrokenAfterFall(block, blockpos);
-                                this.spawnAtLocation(block);
+                                this.spawnAtLocation((ServerLevel) this.level(), block);
                             }
                         } else {
                             this.discard();
-                            if (this.dropItem && this.level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+                            if (this.dropItem && ((ServerLevel) this.level()).getGameRules().get(GameRules.ENTITY_DROPS)) {
                                 this.callOnBrokenAfterFall(block, blockpos);
-                                this.spawnAtLocation(block);
+                                this.spawnAtLocation((ServerLevel) this.level(), block);
                             }
                         }
                     } else {
@@ -148,12 +149,12 @@ public class FallingGuanoEntity extends FallingBlockEntity {
 
     protected void addAdditionalSaveData(ValueOutput tag) {
         super.addAdditionalSaveData(tag);
-        tag.put("BlockState", NbtUtils.writeBlockState(this.guanoState));
+        tag.store("BlockState", BlockState.CODEC, this.guanoState);
     }
 
     protected void readAdditionalSaveData(ValueInput tag) {
         super.readAdditionalSaveData(tag);
-        this.guanoState = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), tag.getCompoundOrEmpty("BlockState"));
+        this.guanoState = tag.read("BlockState", BlockState.CODEC).orElse(Blocks.AIR.defaultBlockState());
     }
 
     public BlockState getBlockState() {

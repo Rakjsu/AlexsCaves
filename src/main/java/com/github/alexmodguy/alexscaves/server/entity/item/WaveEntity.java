@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import net.minecraft.core.UUIDUtil;
+import com.github.alexmodguy.alexscaves.server.entity.util.LegacyInterpolation;
+import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
@@ -96,17 +99,17 @@ public class WaveEntity extends Entity {
     }
 
     protected void readAdditionalSaveData(ValueInput tag) {
-        if (tag.hasUUID("Owner")) {
-            this.ownerUUID = tag.getUUID("Owner");
+        if (tag.read("Owner", UUIDUtil.CODEC).isPresent()) {
+            this.ownerUUID = tag.read("Owner", UUIDUtil.CODEC).orElseThrow();
         }
-        if (tag.contains("Lifespan")) {
+        if (tag.getInt("Lifespan").isPresent()) {
             this.setLifespan(tag.getIntOr("Lifespan", 0));
         }
     }
 
     protected void addAdditionalSaveData(ValueOutput compoundTag) {
         if (this.ownerUUID != null) {
-            compoundTag.putUUID("Owner", this.ownerUUID);
+            compoundTag.store("Owner", UUIDUtil.CODEC, this.ownerUUID);
         }
         compoundTag.putInt("Lifespan", this.getLifespan());
     }
@@ -227,7 +230,7 @@ public class WaveEntity extends Entity {
             if (!isAlliedTo(entity) && !(entity instanceof DeepOneBaseEntity) && (owner == null || !owner.equals(entity) && !owner.isAlliedTo(entity))) {
                 entity.hurt(source, scale + 1.0F);
                 this.setSlamming(true);
-                entity.knockback(0.1D + 0.5D * scale, (double) Mth.sin(this.getYRot() * ((float) Math.PI / 180F)), (double) (-Mth.cos(this.getYRot() * ((float) Math.PI / 180F))));
+                entity.knockback(0.1D + 0.5D * scale, (double) Mth.sin(this.getYRot() * ((float) Math.PI / 180F)), (double) (-Mth.cos(this.getYRot() * ((float) Math.PI / 180F))), source, scale + 1.0F);
             }
         }
     }
@@ -244,6 +247,11 @@ public class WaveEntity extends Entity {
         return super.getDimensions(pose).scale(this.getWaveScale());
     }
 
+    @Override
+    protected InterpolationHandler createInterpolationHandler() {
+        return new LegacyInterpolation(this, this::lerpTo);
+    }
+
     public void lerpTo(double x, double y, double z, float yr, float xr, int steps) {
         this.lx = x;
         this.ly = y;
@@ -255,10 +263,18 @@ public class WaveEntity extends Entity {
     }
 
     @Override
-    public void lerpMotion(double lerpX, double lerpY, double lerpZ) {
-        this.lxd = lerpX;
-        this.lyd = lerpY;
-        this.lzd = lerpZ;
+    public void lerpMotion(Vec3 movement) {
+        this.lxd = movement.x;
+        this.lyd = movement.y;
+        this.lzd = movement.z;
         this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (!this.isInvulnerableToBase(source)) {
+            this.markHurt();
+        }
+        return false;
     }
 }

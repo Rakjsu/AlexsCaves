@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.world.level.redstone.Orientation;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ScheduledTickAccess;
 import com.github.alexmodguy.alexscaves.server.entity.living.GingerbreadManEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -65,8 +68,8 @@ public class GingerbreadDoorBlock extends Block {
         }
     }
 
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState state, LevelAccessor levelAccessor, BlockPos otherPos, BlockPos blockPos) {
-        return !blockState.canSurvive(levelAccessor, otherPos) ? Blocks.AIR.defaultBlockState() : super.updateShape(blockState, direction, state, levelAccessor, otherPos, blockPos);
+    public BlockState updateShape(BlockState blockState, LevelReader levelAccessor, ScheduledTickAccess ticks, BlockPos otherPos, Direction direction, BlockPos blockPos, BlockState state, RandomSource random) {
+        return !blockState.canSurvive(levelAccessor, otherPos) ? Blocks.AIR.defaultBlockState() : super.updateShape(blockState, levelAccessor, ticks, otherPos, direction, blockPos, state, random);
     }
 
     public boolean isPathfindable(BlockState blockState, PathComputationType type) {
@@ -149,7 +152,7 @@ public class GingerbreadDoorBlock extends Block {
         }
     }
 
-    public void neighborChanged(BlockState blockState, Level level, BlockPos blockPos, Block block, BlockPos blockPos1, boolean idk) {
+    public void neighborChanged(BlockState blockState, Level level, BlockPos blockPos, Block block, @javax.annotation.Nullable Orientation blockPos1, boolean idk) {
         boolean flag = level.hasNeighborSignal(blockPos);
         if (!this.defaultBlockState().is(block) && flag != blockState.getValue(POWERED)) {
             if (flag != blockState.getValue(OPEN)) {

@@ -1,5 +1,12 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelReader;
 import com.github.alexmodguy.alexscaves.server.block.fluid.ACFluidRegistry;
 import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
 import net.minecraft.core.BlockPos;
@@ -50,7 +57,7 @@ public class RebarBlock extends Block implements BucketPickup, LiquidBlockContai
     public static final IntegerProperty LIQUID_LOGGED = IntegerProperty.create("liquid_logged", 0, 2);
 
     public RebarBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F).sound(ACSoundTypes.SCRAP_METAL));
+        super(BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.METAL).strength(2.0F).sound(ACSoundTypes.SCRAP_METAL));
         this.registerDefaultState(this.stateDefinition.any().setValue(CONNECT_X, false).setValue(CONNECT_Y, true).setValue(CONNECT_Z, false).setValue(LIQUID_LOGGED, 0));
     }
 
@@ -97,43 +104,43 @@ public class RebarBlock extends Block implements BucketPickup, LiquidBlockContai
 
     }
 
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState1, LevelAccessor levelAccessor, BlockPos pos, BlockPos pos1) {
+    public BlockState updateShape(BlockState blockState, LevelReader levelAccessor, ScheduledTickAccess ticks, BlockPos pos, Direction direction, BlockPos pos1, BlockState blockState1, RandomSource random) {
         int liquidType = blockState.getValue(LIQUID_LOGGED);
         if (liquidType == 1) {
-            levelAccessor.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
         } else if (liquidType == 2) {
-            levelAccessor.scheduleTick(pos, ACFluidRegistry.ACID_FLUID_SOURCE.get(), ACFluidRegistry.ACID_FLUID_SOURCE.get().getTickDelay(levelAccessor));
+            ticks.scheduleTick(pos, ACFluidRegistry.ACID_FLUID_SOURCE.get(), ACFluidRegistry.ACID_FLUID_SOURCE.get().getTickDelay(levelAccessor));
         }
         if (!levelAccessor.isClientSide()) {
-            levelAccessor.scheduleTick(pos, this, 1);
+            ticks.scheduleTick(pos, this, 1);
         }
         return blockState;
     }
 
     public FluidState getFluidState(BlockState state) {
         int liquidType = state.getValue(LIQUID_LOGGED);
-        return liquidType == 1 ? Fluids.WATER.getSource(false) : liquidType == 2 ? ACFluidRegistry.ACID_FLUID_SOURCE.get().getSource(false) : super.getFluidState(state);
+        return liquidType == 1 ? Fluids.WATER.getSource() : liquidType == 2 ? ACFluidRegistry.ACID_FLUID_SOURCE.get().getSource() : super.getFluidState(state);
     }
 
     @Override
-    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise) {
         if (state.getValue(LIQUID_LOGGED) == 2) {
             AcidBlock.hurtInAcid(level, entity);
         }
     }
 
     @Override
-    public boolean canPlaceLiquid(Player player, BlockGetter getter, BlockPos blockPos, BlockState blockState, Fluid fluid) {
-        return fluid == Fluids.WATER || fluid == ACFluidRegistry.ACID_FLUID_SOURCE.get();
+    public boolean canPlaceLiquid(@javax.annotation.Nullable LivingEntity player, BlockGetter getter, BlockPos blockPos, BlockState blockState, FluidState fluidState) {
+        return fluidState.isSourceOfType(Fluids.WATER) || fluidState.isSourceOfType(ACFluidRegistry.ACID_FLUID_SOURCE.get());
     }
 
     public boolean placeLiquid(LevelAccessor levelAccessor, BlockPos pos, BlockState blockState, FluidState fluidState) {
         int liquidType = blockState.getValue(LIQUID_LOGGED);
         if (liquidType == 0) {
             if (!levelAccessor.isClientSide()) {
-                if (fluidState.getType() == Fluids.WATER) {
+                if (fluidState.isSourceOfType(Fluids.WATER)) {
                     levelAccessor.setBlock(pos, blockState.setValue(LIQUID_LOGGED, 1), 3);
-                } else if (fluidState.getFluidType() == ACFluidRegistry.ACID_FLUID_TYPE.get()) {
+                } else if (ACFluidRegistry.isAcid(fluidState)) {
                     BlockState state = blockState;
                     if (blockState.getBlock() == ACBlockRegistry.METAL_REBAR.get()) {
                         levelAccessor.levelEvent(1501, pos, 0);
@@ -150,7 +157,7 @@ public class RebarBlock extends Block implements BucketPickup, LiquidBlockContai
         }
     }
 
-    public ItemStack pickupBlock(@javax.annotation.Nullable Player player, LevelAccessor levelAccessor, BlockPos blockPos, BlockState state) {
+    public ItemStack pickupBlock(@javax.annotation.Nullable LivingEntity player, LevelAccessor levelAccessor, BlockPos blockPos, BlockState state) {
         int liquidType = state.getValue(LIQUID_LOGGED);
         levelAccessor.setBlock(blockPos, state.setValue(LIQUID_LOGGED, 0), 3);
         if (liquidType > 0) {
@@ -166,9 +173,9 @@ public class RebarBlock extends Block implements BucketPickup, LiquidBlockContai
     }
 
     private int getLiquidType(FluidState fluidState) {
-        if (fluidState.getType() == Fluids.WATER) {
+        if (fluidState.isSourceOfType(Fluids.WATER)) {
             return 1;
-        } else if (fluidState.getFluidType() == ACFluidRegistry.ACID_FLUID_TYPE.get() && fluidState.isSource()) {
+        } else if (ACFluidRegistry.isAcid(fluidState) && fluidState.isSource()) {
             return 2;
         }
         return 0;
@@ -193,7 +200,7 @@ public class RebarBlock extends Block implements BucketPickup, LiquidBlockContai
         return this.defaultBlockState().setValue(CONNECT_X, xAxis).setValue(CONNECT_Y, yAxis).setValue(CONNECT_Z, zAxis);
     }
 
-    public void playerDestroy(Level level, Player player, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, ItemStack stack) {
+    public void playerDestroy(ServerLevel level, ServerPlayer player, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, ItemStack stack) {
         super.playerDestroy(level, player, blockPos, blockState, blockEntity, stack);
         Vec3 findDirOf = player.getEyePosition().subtract(Vec3.atCenterOf(blockPos));
         BlockState set = blockState;

@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.world.level.material.MapColor;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
@@ -15,7 +16,7 @@ public class NeodymiumOreBlock extends Block {
     private boolean azure;
 
     public NeodymiumOreBlock(boolean azure) {
-        super(BlockBehaviour.Properties.of().mapColor(DyeColor.WHITE).requiresCorrectToolForDrops().strength(3.5F, 10.0F).sound(ACSoundTypes.NEODYMIUM).lightLevel((i) -> 3).emissiveRendering((state, level, pos) -> true));
+        super(BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.SNOW).requiresCorrectToolForDrops().strength(3.5F, 10.0F).sound(ACSoundTypes.NEODYMIUM).lightLevel((i) -> 3).emissiveRendering(state -> true));
         this.azure = azure;
     }
 

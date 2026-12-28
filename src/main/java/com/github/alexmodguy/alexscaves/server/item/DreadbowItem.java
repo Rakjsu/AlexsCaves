@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.Item;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.enchantment.ACEnchantmentHelper;
@@ -29,7 +32,6 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
@@ -40,8 +42,8 @@ import java.util.function.Predicate;
 
 public class DreadbowItem extends ProjectileWeaponItem implements UpdatesStackTags {
 
-    public DreadbowItem() {
-        super(new Item.Properties().rarity(ACItemRegistry.getRarityDemonic()).durability(500));
+    public DreadbowItem(Item.Properties properties) {
+        super(properties.rarity(ACItemRegistry.getRarityDemonic()).durability(500).enchantable(1));
     }
 
     // Helper methods for custom data
@@ -59,14 +61,9 @@ public class DreadbowItem extends ProjectileWeaponItem implements UpdatesStackTa
         CompoundTag tag = getCustomData(itemStackIn);
         if(tag.contains("LastUsedArrowType")) {
             String str = tag.getStringOr("LastUsedArrowType", "");
-            return BuiltInRegistries.ENTITY_TYPE.get(Identifier.parse(str));
+            return BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(str));
         }
         return null;
-    }
-
-    @Override
-    public void initializeClient(java.util.function.Consumer<IClientItemExtensions> consumer) {
-        consumer.accept((IClientItemExtensions) AlexsCaves.PROXY.getISTERProperties());
     }
 
     @Override
@@ -80,7 +77,7 @@ public class DreadbowItem extends ProjectileWeaponItem implements UpdatesStackTa
         boolean flag = player.isCreative();
         if(flag || !ammo.isEmpty()){
             AbstractArrow lastArrow = createArrow(player, itemstack, ItemStack.EMPTY);
-            EntityType lastArrowType = lastArrow == null ? EntityType.ARROW : lastArrow.getType();
+            EntityType lastArrowType = lastArrow == null ? EntityTypes.ARROW : lastArrow.getType();
             CompoundTag tag = getCustomData(itemstack);
             tag.putString("LastUsedArrowType", BuiltInRegistries.ENTITY_TYPE.getKey(lastArrowType).toString());
             setCustomData(itemstack, tag);
@@ -96,8 +93,22 @@ public class DreadbowItem extends ProjectileWeaponItem implements UpdatesStackTa
         return 72000;
     }
 
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int i, boolean held) {
-        super.inventoryTick(stack, level, entity, i, held);
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
+        if (!(entity instanceof Player)) {
+            return;
+        }
+        tickInInventory(stack, level, entity);
+    }
+
+    @Override
+    public void clientInventoryTick(ItemStack stack, Level level, Entity entity, @Nullable EquipmentSlot slot) {
+        if (!(entity instanceof Player)) {
+            return;
+        }
+        tickInInventory(stack, level, entity);
+    }
+
+    private void tickInInventory(ItemStack stack, Level level, Entity entity) {
         boolean using = entity instanceof LivingEntity living && living.getUseItem().equals(stack);
         int useTime = getUseTime(stack);
         if (level.isClientSide()) {
@@ -206,17 +217,7 @@ public class DreadbowItem extends ProjectileWeaponItem implements UpdatesStackTa
         return f;
     }
 
-    @Override
-    public int getEnchantmentValue() {
-        return 1;
-    }
-
-    @Override
-    public boolean isEnchantable(ItemStack stack) {
-        return stack.getCount() == 1;
-    }
-
-    public void releaseUsing(ItemStack itemStack, Level level, LivingEntity livingEntity, int i1) {
+    public boolean releaseUsing(ItemStack itemStack, Level level, LivingEntity livingEntity, int i1) {
         if (livingEntity instanceof Player player && !ACEnchantmentHelper.hasEnchantment(level, ACEnchantmentRegistry.RELENTLESS_DARKNESS, itemStack)) {
             int i = this.getUseDuration(itemStack, livingEntity) - i1;
             float f = getPowerForTime(level, i, itemStack);
@@ -253,16 +254,16 @@ public class DreadbowItem extends ProjectileWeaponItem implements UpdatesStackTa
                             darkArrowEntity.setPerfectShot(perfectShot);
                             abstractArrow = darkArrowEntity;
                         }else if(perfectShot){
-                            abstractArrow.setBaseDamage(abstractArrow.getBaseDamage() * 2.0F);
+                            abstractArrow.setBaseDamage(abstractArrow.baseDamage * 2.0F);
                         }
-                        Vec3 vec3 = mutableSkyPos.getCenter().add(level.getRandom().nextFloat() * 16 - 8, level.getRandom().nextFloat() * 4 - 2, level.getRandom().nextFloat() * 16 - 8);
+                        Vec3 vec3 = Vec3.atCenterOf(mutableSkyPos).add(level.getRandom().nextFloat() * 16 - 8, level.getRandom().nextFloat() * 4 - 2, level.getRandom().nextFloat() * 16 - 8);
                         int clearTries = 0;
                         while (clearTries < 6 && !level.isEmptyBlock(BlockPos.containing(vec3)) && level.getFluidState(BlockPos.containing(vec3)).isEmpty()){
                             clearTries++;
-                            vec3 = mutableSkyPos.getCenter().add(level.getRandom().nextFloat() * 16 - 8, level.getRandom().nextFloat() * 4 - 2, level.getRandom().nextFloat() * 16 - 8);
+                            vec3 = Vec3.atCenterOf(mutableSkyPos).add(level.getRandom().nextFloat() * 16 - 8, level.getRandom().nextFloat() * 4 - 2, level.getRandom().nextFloat() * 16 - 8);
                         }
                         if(!level.isEmptyBlock(BlockPos.containing(vec3)) && level.getFluidState(BlockPos.containing(vec3)).isEmpty()){
-                            vec3 = mutableSkyPos.getCenter();
+                            vec3 = Vec3.atCenterOf(mutableSkyPos);
                         }
                         abstractArrow.setPos(vec3);
                         Vec3 vec31 = realHitResult.getLocation().subtract(vec3);
@@ -290,6 +291,7 @@ public class DreadbowItem extends ProjectileWeaponItem implements UpdatesStackTa
                 }
             }
         }
+        return false;
     }
 
 

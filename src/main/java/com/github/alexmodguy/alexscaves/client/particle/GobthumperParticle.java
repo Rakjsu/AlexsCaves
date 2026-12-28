@@ -1,19 +1,15 @@
 package com.github.alexmodguy.alexscaves.client.particle;
 
-import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
+import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
 import com.github.alexmodguy.alexscaves.lib.client.particle.TextureSheetParticle;
 import net.minecraft.util.RandomSource;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.util.Mth;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Quaternionf;
-import org.joml.Vector3f;
 
 import java.util.function.Consumer;
 
@@ -82,42 +78,20 @@ public class GobthumperParticle extends TextureSheetParticle {
         return this.quadSize * Math.clamp(((float) this.age + scaleFactor) / (float) this.lifetime, 0.0F, 1.0F) * 6.0F;
     }
 
-    public void render(MultiBufferSource source, Camera camera, float partialTick) {
-        this.renderSignal(vertexConsumer, camera, partialTick, (quaternionf) -> {
+    public void extract(QuadParticleRenderState particleState, Camera camera, float partialTick) {
+        this.renderSignal(particleState, camera, partialTick, (quaternionf) -> {
             quaternionf.rotateX((float) (-Math.PI * 0.5F));
         });
-        this.renderSignal(vertexConsumer, camera, partialTick, (quaternionf) -> {
+        this.renderSignal(particleState, camera, partialTick, (quaternionf) -> {
             quaternionf.rotateX((float) (Math.PI * 0.5F));
         });
     }
 
-    private void renderSignal(VertexConsumer consumer, Camera camera, float partialTicks, Consumer<Quaternionf> rots) {
-        Vec3 vec3 = camera.position();
-        float f = (float) (Mth.lerp(partialTicks, this.xo, this.x) - vec3.x());
-        float f1 = (float) (Mth.lerp(partialTicks, this.yo, this.y) - vec3.y());
-        float f2 = (float) (Mth.lerp(partialTicks, this.zo, this.z) - vec3.z());
-        Vector3f vector3f = (new Vector3f(0.5F, 0.5F, 0.5F)).normalize();
-        Quaternionf quaternionf = (new Quaternionf()).setAngleAxis(0.0F, vector3f.x(), vector3f.y(), vector3f.z());
+    private void renderSignal(QuadParticleRenderState particleState, Camera camera, float partialTicks, Consumer<Quaternionf> rots) {
+        Quaternionf quaternionf = new Quaternionf();
         rots.accept(quaternionf);
-        Vector3f[] avector3f = new Vector3f[]{new Vector3f(-1.0F, -1.0F, 0.0F), new Vector3f(-1.0F, 1.0F, 0.0F), new Vector3f(1.0F, 1.0F, 0.0F), new Vector3f(1.0F, -1.0F, 0.0F)};
-        float f3 = this.getQuadSize(partialTicks);
-
-        for (int i = 0; i < 4; ++i) {
-            Vector3f vector3f1 = avector3f[i];
-            vector3f1.rotate(quaternionf);
-            vector3f1.mul(f3);
-            vector3f1.add(f, f1, f2);
-        }
-
-        float f6 = this.getU0();
-        float f7 = this.getU1();
-        float f4 = this.getV0();
-        float f5 = this.getV1();
-        int j = this.getLightCoords(partialTicks);
-        consumer.addVertex(avector3f[0].x(), avector3f[0].y(), avector3f[0].z()).setUv(f7, f5).setColor(this.rCol, this.gCol, this.bCol, this.alpha).setLight(j);
-        consumer.addVertex(avector3f[1].x(), avector3f[1].y(), avector3f[1].z()).setUv(f7, f4).setColor(this.rCol, this.gCol, this.bCol, this.alpha).setLight(j);
-        consumer.addVertex(avector3f[2].x(), avector3f[2].y(), avector3f[2].z()).setUv(f6, f4).setColor(this.rCol, this.gCol, this.bCol, this.alpha).setLight(j);
-        consumer.addVertex(avector3f[3].x(), avector3f[3].y(), avector3f[3].z()).setUv(f6, f5).setColor(this.rCol, this.gCol, this.bCol, this.alpha).setLight(j);
+        // turned around so the sprite is mirrored as before
+        this.extractRotatedQuad(particleState, camera, quaternionf.rotateY((float) Math.PI), partialTicks);
     }
 
 

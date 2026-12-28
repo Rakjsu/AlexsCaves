@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.world.entity.EntitySpawnReason;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ai.*;
@@ -85,11 +86,11 @@ public class GrottoceratopsEntity extends DinosaurEntity implements IAnimatedEnt
         this.targetSelector.addGoal(1, (new HurtByTargetGoal(this, GrottoceratopsEntity.class)).setAlertOthers());
     }
 
-    public boolean hurt(DamageSource damageSource, float f) {
+    public boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
         if (damageSource.getDirectEntity() instanceof VallumraptorEntity) {
             f *= 0.75F;
         }
-        return super.hurt(damageSource, f);
+        return super.hurtServer(serverLevel, damageSource, f);
     }
 
     public void tick() {
@@ -155,7 +156,7 @@ public class GrottoceratopsEntity extends DinosaurEntity implements IAnimatedEnt
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob mob) {
-        return ACEntityRegistry.GROTTOCERATOPS.get().create(level);
+        return ACEntityRegistry.GROTTOCERATOPS.get().create(level, EntitySpawnReason.BREEDING);
     }
 
     @Override
@@ -208,7 +209,7 @@ public class GrottoceratopsEntity extends DinosaurEntity implements IAnimatedEnt
     public void calculateEntityAnimation(boolean flying) {
         float f1 = (float) Mth.length(this.getX() - this.xo, flying ? this.getY() - this.yo : 0, this.getZ() - this.zo);
         float f2 = Math.min(f1 * 8.0F, 1.0F);
-        this.walkAnimation.update(f2, 0.4F);
+        this.walkAnimation.update(f2, 0.4F, 1.0F);
     }
 
 

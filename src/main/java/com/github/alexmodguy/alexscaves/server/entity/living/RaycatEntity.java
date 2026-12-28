@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
@@ -89,6 +90,12 @@ public class RaycatEntity extends TamableAnimal implements IComandableMob {
 
     public boolean isMaxGroupSizeReached(int i) {
         return true;
+    }
+
+    // babies keep a scale of 1 here: the renderer already speeds up their legs
+    @Override
+    protected void updateWalkAnimation(float distance) {
+        this.walkAnimation.update(Math.min(distance * 4.0F, 1.0F), 0.4F, 1.0F);
     }
 
     @Override
@@ -290,7 +297,7 @@ public class RaycatEntity extends TamableAnimal implements IComandableMob {
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob mob) {
-        return ACEntityRegistry.RAYCAT.get().create(serverLevel);
+        return ACEntityRegistry.RAYCAT.get().create(serverLevel, EntitySpawnReason.BREEDING);
     }
 
     protected SoundEvent getAmbientSound() {

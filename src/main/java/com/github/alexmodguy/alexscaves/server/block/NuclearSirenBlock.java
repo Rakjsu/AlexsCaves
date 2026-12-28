@@ -1,7 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
-import com.mojang.serialization.MapCodec;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.ACBlockEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.NuclearSirenBlockEntity;
 import com.github.alexmodguy.alexscaves.server.misc.ACMath;
@@ -29,14 +30,9 @@ import org.jetbrains.annotations.Nullable;
 
 public class NuclearSirenBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
 
-    public static final MapCodec<NuclearSirenBlock> CODEC = simpleCodec((properties) -> new NuclearSirenBlock());
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
-    }
     private static final VoxelShape SHAPE = ACMath.buildShape(
             Block.box(6, 0, 6, 10, 16, 10),
             Block.box(6, 9, 0, 10, 13, 6),
@@ -46,7 +42,7 @@ public class NuclearSirenBlock extends BaseEntityBlock implements SimpleWaterlog
     );
 
     public NuclearSirenBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.RAW_IRON).requiresCorrectToolForDrops().strength(4.0F).sound(BlockSoundSets.METAL).noOcclusion().dynamicShape().randomTicks());
+        super(BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.RAW_IRON).requiresCorrectToolForDrops().strength(4.0F).sound(BlockSoundSets.METAL).noOcclusion().dynamicShape().randomTicks());
         this.registerDefaultState(this.defaultBlockState().setValue(POWERED, Boolean.valueOf(false)).setValue(WATERLOGGED, Boolean.valueOf(false)));
     }
 
@@ -71,15 +67,15 @@ public class NuclearSirenBlock extends BaseEntityBlock implements SimpleWaterlog
 
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         FluidState fluidstate = context.getLevel().getFluidState(context.getClickedPos());
-        boolean flag = fluidstate.getType() == Fluids.WATER;
+        boolean flag = fluidstate.isSourceOfType(Fluids.WATER);
         return this.defaultBlockState().setValue(POWERED, Boolean.valueOf(context.getLevel().hasNeighborSignal(context.getClickedPos()))).setValue(WATERLOGGED, flag);
     }
 
     public FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
-    public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, BlockPos fromPos, boolean isMoving) {
+    public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, @javax.annotation.Nullable Orientation fromPos, boolean isMoving) {
         if (!worldIn.isClientSide()) {
             this.updateState(state, worldIn, pos, blockIn);
         }
@@ -89,7 +85,7 @@ public class NuclearSirenBlock extends BaseEntityBlock implements SimpleWaterlog
         return true;
     }
 
-    public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+    public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
         if(level.getBlockEntity(pos) instanceof NuclearSirenBlockEntity nuclearSirenBlock){
             return nuclearSirenBlock.isActivated(state) ? 15 : 0;
         }

@@ -1,5 +1,9 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
@@ -136,12 +140,12 @@ public class RadgillEntity extends WaterAnimal implements Bucketable {
         this.setFromBucket(compound.getBooleanOr("FromBucket", false));
     }
 
-    protected int calculateFallDamage(float f, float f1) {
+    protected int calculateFallDamage(double f, float f1) {
         return super.calculateFallDamage(f, f1) - 5;
     }
 
     public static boolean checkRadgillSpawnRules(EntityType<? extends LivingEntity> type, ServerLevelAccessor level, EntitySpawnReason spawnType, BlockPos pos, RandomSource randomSource) {
-        return spawnType == EntitySpawnReason.SPAWNER || !level.getFluidState(pos).isEmpty() && level.getFluidState(pos).getFluidType() == ACFluidRegistry.ACID_FLUID_TYPE.get();
+        return spawnType == EntitySpawnReason.SPAWNER || !level.getFluidState(pos).isEmpty() && ACFluidRegistry.isAcid(level.getFluidState(pos));
     }
 
     @Override
@@ -181,7 +185,7 @@ public class RadgillEntity extends WaterAnimal implements Bucketable {
         return this.isInWater() || this.isInAcid();
     }
 
-    protected void handleAirSupply(int prevAir) {
+    protected void handleAirSupply(ServerLevel level, int prevAir) {
         if (this.isAlive() && !checkInLiquid()) {
             this.setAirSupply(prevAir - 1);
             if (this.getAirSupply() == -20) {
@@ -194,13 +198,13 @@ public class RadgillEntity extends WaterAnimal implements Bucketable {
     }
 
     private boolean isInAcid() {
-        return this.getFluidTypeHeight(ACFluidRegistry.ACID_FLUID_TYPE.get()) > 0;
+        return ACFluidRegistry.getAcidHeight(this) > 0;
     }
 
     public void calculateEntityAnimation(boolean flying) {
         float f1 = (float) Mth.length(this.getX() - this.xo, this.getY() - this.yo, this.getZ() - this.zo);
         float f2 = Math.min(f1 * 10.0F, 1.0F);
-        this.walkAnimation.update(f2, 0.4F);
+        this.walkAnimation.update(f2, 0.4F, 1.0F);
 
     }
 
@@ -233,8 +237,9 @@ public class RadgillEntity extends WaterAnimal implements Bucketable {
         if (this.hasCustomName()) {
             bucket.set(DataComponents.CUSTOM_NAME, this.getCustomName());
         }
-        CompoundTag platTag = new CompoundTag();
-        this.addAdditionalSaveData(platTag);
+        TagValueOutput platOutput = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, this.registryAccess());
+        this.addAdditionalSaveData(platOutput);
+        CompoundTag platTag = platOutput.buildResult();
         CompoundTag compound = bucket.getOrDefault(DataComponents.BUCKET_ENTITY_DATA, CustomData.EMPTY).copyTag();
         compound.put("FishBucketTag", platTag);
         bucket.set(DataComponents.BUCKET_ENTITY_DATA, CustomData.of(compound));
@@ -243,7 +248,7 @@ public class RadgillEntity extends WaterAnimal implements Bucketable {
     @Override
     public void loadFromBucketTag(@Nonnull CompoundTag compound) {
         if (compound.contains("FishBucketTag")) {
-            this.readAdditionalSaveData(compound.getCompoundOrEmpty("FishBucketTag"));
+            this.readAdditionalSaveData(TagValueInput.create(ProblemReporter.DISCARDING, this.registryAccess(), compound.getCompoundOrEmpty("FishBucketTag")));
         }
         this.setAirSupply(2000);
     }
@@ -284,7 +289,7 @@ public class RadgillEntity extends WaterAnimal implements Bucketable {
 
         private boolean isLiquidAt(BlockPos pos) {
             FluidState state = RadgillEntity.this.level().getFluidState(pos);
-            return state.is(FluidTags.WATER) || state.getFluidType() == ACFluidRegistry.ACID_FLUID_TYPE.get();
+            return state.is(FluidTags.WATER) || ACFluidRegistry.isAcid(state);
         }
 
         private BlockPos findMoveToPos(boolean jump) {

@@ -98,7 +98,7 @@ public class ForsakenAttackGoal extends Goal {
                         if (this.entity.getAnimationTick() % 5 == 0) {
                             List<LivingEntity> list = this.entity.level().getEntitiesOfClass(LivingEntity.class, this.entity.getBoundingBox().inflate(16, 8, 16));
                             for (LivingEntity living : list) {
-                                if (living != this.entity && !this.entity.isAlliedTo(living) && !living.isAlliedTo(entity) && living.distanceTo(entity) <= 14F && !living.getType().is(ACTagRegistry.FORSAKEN_IGNORES)) {
+                                if (living != this.entity && !this.entity.isAlliedTo(living) && !living.isAlliedTo(entity) && living.distanceTo(entity) <= 14F && !living.is(ACTagRegistry.FORSAKEN_IGNORES)) {
                                     living.hurt(ACDamageTypes.causeForsakenSonicBoomDamage(entity.level().registryAccess(), entity), (float) Math.ceil(entity.getSonicDamageAgainst(target) * 0.65F));
                                 }
                             }
@@ -183,7 +183,7 @@ public class ForsakenAttackGoal extends Goal {
                 List<LivingEntity> list = this.entity.level().getEntitiesOfClass(LivingEntity.class, new AABB(smashPos.x - 4, smashPos.y - 2, smashPos.z - 4, smashPos.x + 4, smashPos.y + 3, smashPos.z + 4));
                 boolean flag = false;
                 for (LivingEntity living : list) {
-                    if (living != this.entity && !this.entity.isAlliedTo(living) && !living.isAlliedTo(entity) && living.distanceToSqr(smashPos) <= 16F && !living.getType().is(ACTagRegistry.FORSAKEN_IGNORES)) {
+                    if (living != this.entity && !this.entity.isAlliedTo(living) && !living.isAlliedTo(entity) && living.distanceToSqr(smashPos) <= 16F && !living.is(ACTagRegistry.FORSAKEN_IGNORES)) {
                         if (checkAndDealDamage(living, 0.8F, 3) && living.onGround()) {
                             living.setDeltaMovement(living.getDeltaMovement().add(0, 0.5, 0));
                             flag = true;
@@ -238,7 +238,7 @@ public class ForsakenAttackGoal extends Goal {
 
     private boolean checkAndDealDamage(LivingEntity target, double multiplier, float extraRange) {
         if (entity.hasLineOfSight(target) && entity.distanceTo(target) < entity.getBbWidth() + target.getBbWidth() + extraRange) {
-            boolean b = target.hurt(target.damageSources().mobAttack(entity), (float) (multiplier * entity.getAttribute(Attributes.ATTACK_DAMAGE).getValue()));
+            boolean b = target.hurtOrSimulate(target.damageSources().mobAttack(entity), (float) (multiplier * entity.getAttribute(Attributes.ATTACK_DAMAGE).getValue()));
             if (entity.getRandom().nextInt(2) == 0) {
                 startCleanJump();
             }
@@ -252,7 +252,7 @@ public class ForsakenAttackGoal extends Goal {
 
     private void knockBackAngle(LivingEntity target, double strength, float angle) {
         float yRot = this.entity.yBodyRot + angle;
-        target.knockback((double) strength, (double) Mth.sin(yRot * ((float) Math.PI / 180F)), (double) (-Mth.cos(yRot * ((float) Math.PI / 180F))));
+        target.knockback((double) strength, (double) Mth.sin(yRot * ((float) Math.PI / 180F)), (double) (-Mth.cos(yRot * ((float) Math.PI / 180F))), target.damageSources().mobAttack(entity), 0.0F);
 
     }
 
@@ -280,7 +280,7 @@ public class ForsakenAttackGoal extends Goal {
             BlockPos blockpos = BlockPos.containing(vec3);
             AABB aabb = this.entity.getBoundingBox().move(vec3.add(0.5F, 1, 0.5F).subtract(this.entity.position()));
             // Check: ground below is solid, position is passable (not solid), and space is unobstructed
-            if (entity.level().getBlockState(blockpos.below()).isSolidRender(entity.level(), blockpos.below()) && !entity.level().getBlockState(blockpos).isSolid() && entity.level().isUnobstructed(this.entity, Shapes.create(aabb))) {
+            if (entity.level().getBlockState(blockpos.below()).isSolidRender() && !entity.level().getBlockState(blockpos).isSolid() && entity.level().isUnobstructed(this.entity, Shapes.create(aabb))) {
                 return blockpos;
             }
         }

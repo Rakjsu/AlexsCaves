@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
@@ -210,14 +211,14 @@ public class DeepOneKnightEntity extends DeepOneBaseEntity {
     public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         if (this.lastThrownTrident != null) {
-            compound.putUUID("LastTridentUUID", this.lastThrownTrident);
+            compound.store("LastTridentUUID", UUIDUtil.CODEC, this.lastThrownTrident);
         }
     }
 
     public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        if (compound.hasUUID("LastTridentUUID")) {
-            this.lastThrownTrident = compound.getUUID("LastTridentUUID");
+        if (compound.read("LastTridentUUID", UUIDUtil.CODEC).isPresent()) {
+            this.lastThrownTrident = compound.read("LastTridentUUID", UUIDUtil.CODEC).orElse(null);
         }
     }
 

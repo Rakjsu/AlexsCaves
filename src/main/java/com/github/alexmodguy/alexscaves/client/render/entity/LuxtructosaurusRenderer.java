@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.client.render.entity;
 
+import com.github.alexmodguy.alexscaves.server.entity.living.SauropodPartEntity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.LuxtructosaurusModel;
@@ -40,6 +42,11 @@ public class LuxtructosaurusRenderer extends MobRenderer<LuxtructosaurusEntity, 
     protected void scale(LuxtructosaurusEntity mob, PoseStack matrixStackIn, float partialTicks) {
     }
 
+    @Override
+    protected AABB getBoundingBoxForCulling(LuxtructosaurusEntity entity, float partialTicks) {
+        return entity.getBoundingBoxForCulling();
+    }
+
     public Identifier getTextureLocation(LuxtructosaurusEntity entity) {
         return entity.isEnraged() ? TEXTURE_ENRAGED : TEXTURE;
     }
@@ -71,12 +78,12 @@ public class LuxtructosaurusRenderer extends MobRenderer<LuxtructosaurusEntity, 
         return mouthParticlePositions.get(entityId);
     }
 
-    public boolean shouldRender(LuxtructosaurusEntity entity, Frustum camera, double x, double y, double z) {
-        if (super.shouldRender(entity, camera, x, y, z)) {
+    public boolean shouldRender(LuxtructosaurusEntity entity, Frustum camera, double x, double y, double z, float partialTicks) {
+        if (super.shouldRender(entity, camera, x, y, z, partialTicks)) {
             return true;
         } else {
             for (PartEntity part : entity.getParts()) {
-                if (camera.isVisible(part.getBoundingBoxForCulling())) {
+                if (camera.isVisible((Object) part instanceof SauropodPartEntity cullingPart ? cullingPart.getBoundingBoxForCulling() : part.getBoundingBox())) {
                     return true;
                 }
             }

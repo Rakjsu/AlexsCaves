@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
@@ -94,12 +96,13 @@ public class FerrouslimeEntity extends Monster {
         return true;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
+        this.resetFallDistance();
     }
 
-    protected void dropFromLootTable(DamageSource source, boolean b) {
+    protected void dropFromLootTable(ServerLevel level, DamageSource source, boolean b) {
         if (this.getHeadCount() <= 1) {
-            super.dropFromLootTable(source, b);
+            super.dropFromLootTable(level, source, b);
         }
     }
 
@@ -253,7 +256,7 @@ public class FerrouslimeEntity extends Monster {
     @Override
     public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        if (compound.contains("HeadCount")) {
+        if (compound.getInt("HeadCount").isPresent()) {
             this.setHeadCount(Math.max(1, compound.getIntOr("HeadCount", 0)));
         }
     }
@@ -273,12 +276,12 @@ public class FerrouslimeEntity extends Monster {
 
     private FerrouslimeEntity makeSlime(int heads, int cooldown) {
         Component component = this.getCustomName();
-        FerrouslimeEntity ferrouslime = ACEntityRegistry.FERROUSLIME.get().create(level());
+        FerrouslimeEntity ferrouslime = ACEntityRegistry.FERROUSLIME.get().create(level(), EntitySpawnReason.MOB_SUMMONED);
         ferrouslime.setPos(this.position());
         ferrouslime.setHeadCount(heads);
         ferrouslime.setCustomName(component);
         ferrouslime.setNoAi(this.isNoAi());
-        ferrouslime.setInvulnerable(this.isInvulnerable());
+        ferrouslime.setPermanentlyInvulnerable(this.isPermanentlyInvulnerable());
         ferrouslime.mergeCooldown = cooldown;
         ferrouslime.setYRot(this.yHeadRot);
         ferrouslime.yBodyRot = this.yHeadRot;
@@ -299,16 +302,16 @@ public class FerrouslimeEntity extends Monster {
         return (prevAttackProgress + (attackProgress - prevAttackProgress) * partialTicks) * 0.2F;
     }
 
-    public boolean doHurtTarget(Entity entityIn) {
+    public boolean doHurtTarget(ServerLevel level, Entity entityIn) {
         this.entityData.set(ATTACK_TICK, 10);
-        return super.doHurtTarget(entityIn);
+        return super.doHurtTarget(level, entityIn);
     }
 
     private boolean canForm() {
         return this.isAlive() && mergeCooldown <= 0;
     }
 
-    public int getBaseExperienceReward() {
+    public int getBaseExperienceReward(ServerLevel level) {
         return 2;
     }
 
@@ -393,7 +396,7 @@ public class FerrouslimeEntity extends Monster {
                 FerrouslimeEntity.this.getNavigation().moveTo(target, 1F);
                 FerrouslimeEntity.this.lookAt(EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
                 if (FerrouslimeEntity.this.distanceTo(target) < 1 + FerrouslimeEntity.this.getSlimeSize(1.0F) && FerrouslimeEntity.this.hasLineOfSight(target) && cooldown == 0) {
-                    FerrouslimeEntity.this.doHurtTarget(target);
+                    FerrouslimeEntity.this.doHurtTarget((ServerLevel) FerrouslimeEntity.this.level(), target);
                     cooldown = 10;
                 }
             }

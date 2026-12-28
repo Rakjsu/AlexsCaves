@@ -5,6 +5,9 @@ import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.item.CaveMapItem;
 import com.github.alexmodguy.alexscaves.server.level.biome.ACBiomeRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
+import com.google.common.cache.Cache;
+import com.google.common.cache.CacheBuilder;
+import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.datafixers.util.Pair;
@@ -12,8 +15,10 @@ import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.SubmittingBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -42,10 +47,11 @@ public class CaveMapRenderer {
     public static final Identifier MAP_BACKGROUND = Identifier.withDefaultNamespace("textures/map/map_background.png");
     public static final RenderType CAVE_MAP_PLAYER_TEXTURE = RenderTypes.text(Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/misc/map/cave_map_player.png"));
     public static final RenderType CAVE_MAP_PLAYER_DIRECTION_TEXTURE = RenderTypes.text(Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/misc/map/cave_map_player_direction.png"));
+    // what the snow line of 1.21.1 assumed in every dimension
+    private static final int SEA_LEVEL = 63;
     private final RenderType renderType;
 
     public BlockPos target;
-    private final DynamicTexture texture;
     public List<BiomeLabel> labels = new ArrayList<>();
     public final int[] mapBiomes;
 
@@ -57,10 +63,9 @@ public class CaveMapRenderer {
         this.transparent = transparent;
         this.target = target;
         this.mapBiomes = mapBiomes;
-        this.texture = new DynamicTexture(128, 128, true);
-        Identifier resourcelocation = Minecraft.getInstance().getTextureManager().register("cave_map/" + index + (transparent ? "" : "_frame"), this.texture);
+        Identifier resourcelocation = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "cave_map/" + index + (transparent ? "" : "_frame"));
         this.renderType = RenderTypes.text(resourcelocation);
-        updateTexture();
+        updateTexture(resourcelocation);
         updateLabels();
     }
 
@@ -77,15 +82,27 @@ public class CaveMapRenderer {
 
     // keyed by what was found and not by stack: every sync brings a new stack, which would leak a texture each time
     private record MapKey(long seed, int x, int y, int z) {
-        @SuppressWarnings("deprecation") // read only, copying the whole map data every frame is wasteful
+        // by instance: the tag can only be read by copying it, and copying the whole map data every frame is wasteful
+        private static final Cache<CustomData, MapKey> BY_DATA = CacheBuilder.newBuilder().weakKeys().build();
+
         private static MapKey of(ItemStack stack) {
-            CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).getUnsafe();
+            CustomData data = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
+            MapKey key = BY_DATA.getIfPresent(data);
+            if (key == null) {
+                key = of(data.copyTag());
+                BY_DATA.put(data, key);
+            }
+            return key;
+        }
+
+        private static MapKey of(CompoundTag tag) {
             return new MapKey(tag.getLongOr("RandomSeed", 0L), tag.getIntOr("BiomeX", 0), tag.getIntOr("BiomeY", 0), tag.getIntOr("BiomeZ", 0));
         }
     }
 
-    private void updateTexture() {
-        Registry<Biome> registry = Minecraft.getInstance().level.registryAccess().registry(Registries.BIOME).orElse(null);
+    private void updateTexture(Identifier location) {
+        NativeImage pixels = new NativeImage(128, 128, true);
+        Registry<Biome> registry = Minecraft.getInstance().level.registryAccess().lookup(Registries.BIOME).orElse(null);
         if (registry != null && mapBiomes.length >= 128 * 128) {
             for (int i = 0; i < 128; ++i) {
                 for (int j = 0; j < 128; ++j) {
@@ -98,11 +115,13 @@ public class CaveMapRenderer {
                     int b = ARGB.blue(biomeColor);
                     double edge = Math.sqrt((i - 64) * (i - 64) + (j - 64) * (j - 64)) / 128;
                     int alpha = transparent ? Math.max(255 - (int) (255F * (edge * edge)), 10) : 255;
-                    this.texture.getPixels().setPixelRGBA(j, i, ARGB.color(alpha, b, g, r));
+                    pixels.setPixel(j, i, ARGB.color(alpha, r, g, b));
                 }
             }
         }
-        this.texture.upload();
+        TextureResources texture = TextureResources.from2dImage(location::toString, pixels);
+        pixels.close();
+        Minecraft.getInstance().getTextureManager().registerProvider(location, new ExternalTextureProvider(texture));
     }
 
     private boolean isBorderBiome(Registry<Biome> registry, Holder<Biome> biome, int i, int j) {
@@ -129,7 +148,7 @@ public class CaveMapRenderer {
     private void updateLabels() {
         labels.clear();
         int extraBiomes = random.nextInt(3) + 3;
-        Registry<Biome> registry = Minecraft.getInstance().level.registryAccess().registry(Registries.BIOME).orElse(null);
+        Registry<Biome> registry = Minecraft.getInstance().level.registryAccess().lookup(Registries.BIOME).orElse(null);
         if (registry != null && mapBiomes.length >= 128 * 128) {
             Pair<Integer, Integer> targetBiomeLoc = centerBiomeCoordinates(64, 64);
 
@@ -209,7 +228,7 @@ public class CaveMapRenderer {
         if (biome.is(ACBiomeRegistry.CANDY_CAVITY)) {
             return DefaultMapBackgrounds.CANDY_CAVITY.getMapColor(u, v);
         }
-        if (biome.is(BiomeTags.IS_OCEAN) && biome.value().coldEnoughToSnow(BlockPos.ZERO)) {
+        if (biome.is(BiomeTags.IS_OCEAN) && biome.value().coldEnoughToSnow(BlockPos.ZERO, SEA_LEVEL)) {
             return DefaultMapBackgrounds.FROZEN_OCEAN.getMapColor(u, v);
         }
         if (biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_RIVER)) {
@@ -224,10 +243,10 @@ public class CaveMapRenderer {
         if (biome.is(BiomeTags.IS_BADLANDS)) {
             return DefaultMapBackgrounds.BADLANDS.getMapColor(u, v);
         }
-        if (biome.is(BiomeTags.IS_MOUNTAIN) && biome.value().coldEnoughToSnow(BlockPos.ZERO)) {
+        if (biome.is(BiomeTags.IS_MOUNTAIN) && biome.value().coldEnoughToSnow(BlockPos.ZERO, SEA_LEVEL)) {
             return DefaultMapBackgrounds.SNOWY_MOUNTAIN.getMapColor(u, v);
         }
-        if (biome.is(BiomeTags.IS_TAIGA) && biome.value().coldEnoughToSnow(BlockPos.ZERO)) {
+        if (biome.is(BiomeTags.IS_TAIGA) && biome.value().coldEnoughToSnow(BlockPos.ZERO, SEA_LEVEL)) {
             return DefaultMapBackgrounds.SNOWY_TAIGA.getMapColor(u, v);
         }
         if (biome.is(BiomeTags.IS_MOUNTAIN)) {
@@ -239,7 +258,7 @@ public class CaveMapRenderer {
         if (biome.is(Biomes.ICE_SPIKES)) {
             return DefaultMapBackgrounds.ICE_SPIKES.getMapColor(u, v);
         }
-        if (biome.value().coldEnoughToSnow(BlockPos.ZERO) && !biome.is(BiomeTags.IS_TAIGA)) {
+        if (biome.value().coldEnoughToSnow(BlockPos.ZERO, SEA_LEVEL) && !biome.is(BiomeTags.IS_TAIGA)) {
             return DefaultMapBackgrounds.SNOWY.getMapColor(u, v);
         }
         if (biome.is(BiomeTags.IS_TAIGA)) {
@@ -282,7 +301,7 @@ public class CaveMapRenderer {
         for (BiomeLabel label : labels) {
             poseStack.pushPose();
             Font font = Minecraft.getInstance().font;
-            Component component = Component.translatable(getBiomeString(label.biome.location().toString()));
+            Component component = Component.translatable(getBiomeString(label.biome.identifier().toString()));
             int textWidth = font.width(component.getVisualOrderText());
             float distFromCenter = (float) Math.sqrt((label.x() - 64) * (label.x() - 64) + (label.y() - 64) * (label.y() - 64));
             float textScale = (float) Math.clamp((128 - distFromCenter) / 128, 0.5F, 1F) * Math.min(100F / (float) textWidth, 1F);
@@ -295,9 +314,9 @@ public class CaveMapRenderer {
             poseStack.pushPose();
             poseStack.scale(1.1F, 1.1F, 1.1F);
             float f1 = (float) (-textWidth / 4);
-            int color1 = 0X87695B;
-            int color2 = 0XEBDCC2;
-            font.drawInBatch8xOutline(component.getVisualOrderText(), f1, 0.0F, color1, color2, poseStack.last().pose(), multiBufferSource, light);
+            int color1 = 0XFF87695B;
+            int color2 = 0XFFEBDCC2;
+            SubmittingBufferSource.collector(multiBufferSource).order(1).submitText(poseStack, f1, 0.0F, component.getVisualOrderText(), false, Font.DisplayMode.POLYGON_OFFSET, light, color1, 0, color2);
             poseStack.popPose();
             poseStack.popPose();
         }

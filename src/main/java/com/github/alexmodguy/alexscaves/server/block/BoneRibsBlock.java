@@ -1,7 +1,9 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -39,13 +41,8 @@ public class BoneRibsBlock extends HorizontalDirectionalBlock implements SimpleW
     private static final VoxelShape SHAPE_EAST = Block.box(14.0D, 0.0D, 0.0D, 16.0D, 16.0D, 16.0D);
 
     public BoneRibsBlock() {
-        super(Properties.of().mapColor(MapColor.SAND).requiresCorrectToolForDrops().strength(2.0F).sound(BlockSoundSets.BONE_BLOCK).noOcclusion());
+        super(Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.SAND).requiresCorrectToolForDrops().strength(2.0F).sound(BlockSoundSets.BONE_BLOCK).noOcclusion());
         this.registerDefaultState(this.defaultBlockState().setValue(WATERLOGGED, false).setValue(UNDER, false).setValue(FACING, Direction.NORTH));
-    }
-
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return MapCodec.unit(this);
     }
 
     protected VoxelShape getRibsShape(BlockState state) {
@@ -72,11 +69,11 @@ public class BoneRibsBlock extends HorizontalDirectionalBlock implements SimpleW
         }
     }
 
-    public BlockState updateShape(BlockState state, Direction direction, BlockState state1, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos1) {
+    public BlockState updateShape(BlockState state, LevelReader levelAccessor, ScheduledTickAccess ticks, BlockPos blockPos, Direction direction, BlockPos blockPos1, BlockState state1, RandomSource random) {
         if (state.getValue(WATERLOGGED)) {
-            levelAccessor.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
+            ticks.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
         }
-        return super.updateShape(state, direction, state1, levelAccessor, blockPos, blockPos1);
+        return super.updateShape(state, levelAccessor, ticks, blockPos, direction, blockPos1, state1, random);
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
@@ -99,7 +96,7 @@ public class BoneRibsBlock extends HorizontalDirectionalBlock implements SimpleW
             facing = placedOn.getValue(FACING);
             under = !placedOn.getValue(UNDER);
         }
-        return this.defaultBlockState().setValue(WATERLOGGED, Boolean.valueOf(levelaccessor.getFluidState(blockpos).getType() == Fluids.WATER)).setValue(FACING, facing).setValue(UNDER, under);
+        return this.defaultBlockState().setValue(WATERLOGGED, Boolean.valueOf(levelaccessor.getFluidState(blockpos).isSourceOfType(Fluids.WATER))).setValue(FACING, facing).setValue(UNDER, under);
     }
 
     public BlockState rotate(BlockState state, Rotation rotation) {
@@ -110,12 +107,12 @@ public class BoneRibsBlock extends HorizontalDirectionalBlock implements SimpleW
         return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 
-    public boolean propagatesSkylightDown(BlockState state, BlockGetter getter, BlockPos pos) {
+    public boolean propagatesSkylightDown(BlockState state) {
         return true;
     }
 
     public FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> blockStateBuilder) {
@@ -123,6 +120,6 @@ public class BoneRibsBlock extends HorizontalDirectionalBlock implements SimpleW
     }
 
     public PushReaction getPistonPushReaction(BlockState blockState) {
-        return PushReaction.DESTROY;
+        return PushReaction.POPPED;
     }
 }

@@ -9,10 +9,9 @@ import com.github.alexmodguy.alexscaves.lib.client.model.ModelAnimator;
 import com.github.alexmodguy.alexscaves.lib.client.model.basic.BasicModelPart;
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.model.ArmedModel;
 import net.minecraft.world.entity.HumanoidArm;
 
-public class DeepOneModel extends AdvancedEntityModel<DeepOneEntity> implements ArmedModel {
+public class DeepOneModel extends AdvancedEntityModel<DeepOneEntity> implements ClassicArmedModel {
     private final AdvancedModelBox body;
     private final AdvancedModelBox tail;
     private final AdvancedModelBox head;

@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.world.entity.InsideBlockEffectApplier;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.entity.item.ItemEntity;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.living.SweetishFishEntity;
@@ -42,7 +44,7 @@ public class PurpleSodaBlock extends LiquidBlock {
     }
 
     @Override
-    public void entityInside(BlockState blockState, Level level, BlockPos pos, Entity entity) {
+    public void entityInside(BlockState blockState, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise) {
         entity.fallDistance = 0.0F;
         // Movement sound implementation - plays sound based on entity movement speed
         if (entity instanceof LivingEntity living && !(entity instanceof SweetishFishEntity)) {
@@ -54,12 +56,12 @@ public class PurpleSodaBlock extends LiquidBlock {
                 entity.playSound(ACSoundRegistry.PURPLE_SODA_SWIM.get(), f1, 1.0F + (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.4F);
             }
         } else if (entity instanceof ItemEntity && pos.equals(entity.blockPosition())
-                && level.getFluidState(BlockPos.containing(entity.xo, entity.yo, entity.zo)).getFluidType() != blockState.getFluidState().getFluidType()) {
+                && level.getFluidState(BlockPos.containing(entity.xo, entity.yo, entity.zo)).getType() != blockState.getFluidState().getType()) {
             entity.playSound(ACSoundRegistry.PURPLE_SODA_SWIM.get(), 0.5F, 1.0F + (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.4F);
         }
     }
 
-    public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, BlockPos fromPos, boolean isMoving) {
+    public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, @javax.annotation.Nullable Orientation fromPos, boolean isMoving) {
         super.neighborChanged(state, worldIn, pos, blockIn, fromPos, isMoving);
         for (Direction direction : ACMath.HORIZONTAL_DIRECTIONS) {
             BlockPos offset = pos.relative(direction);

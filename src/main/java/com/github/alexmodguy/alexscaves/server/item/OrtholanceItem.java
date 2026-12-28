@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
+import net.minecraft.stats.Stats;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.enchantment.ACEnchantmentHelper;
 import com.github.alexmodguy.alexscaves.server.enchantment.ACEnchantmentRegistry;
@@ -25,12 +26,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 
 public class OrtholanceItem extends Item {
 
     public OrtholanceItem(Item.Properties properties) {
-        super(properties.attributes(createOrtholanceAttributes()));
+        super(properties.attributes(createOrtholanceAttributes()).enchantable(1));
     }
 
     private static ItemAttributeModifiers createOrtholanceAttributes() {
@@ -46,15 +46,11 @@ public class OrtholanceItem extends Item {
         return ItemUseAnimation.BOW;
     }
 
-    public int getEnchantmentValue() {
-        return 1;
-    }
-
     public int getUseDuration(ItemStack itemStack, LivingEntity entity) {
         return 72000;
     }
 
-    public void releaseUsing(ItemStack stack, Level level, LivingEntity livingEntity, int useTime) {
+    public boolean releaseUsing(ItemStack stack, Level level, LivingEntity livingEntity, int useTime) {
         int i = Math.clamp(this.getUseDuration(stack, livingEntity) - useTime, 0, 60);
         // same charge that already pays durability, so quick taps cannot fly
         int flinging = i >= 10 ? ACEnchantmentHelper.getEnchantmentLevel(level, ACEnchantmentRegistry.FLINGING, stack) : 0;
@@ -131,6 +127,7 @@ public class OrtholanceItem extends Item {
             }
             livingEntity.setDeltaMovement(vec3.add(0, (livingEntity.onGround() ? 0.2F : 0) + (flinging * 0.1F), 0));
         }
+        return false;
     }
 
     public InteractionResult use(Level level, Player player, InteractionHand interactionHand) {
@@ -143,7 +140,7 @@ public class OrtholanceItem extends Item {
         }
     }
 
-    public boolean hurtEnemy(ItemStack stack, LivingEntity hurt, LivingEntity player) {
+    public void hurtEnemy(ItemStack stack, LivingEntity hurt, LivingEntity player) {
         stack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
         Vec3 vec3 = player.getViewVector(1.0F);
         if(ACEnchantmentHelper.getEnchantmentLevel(player.level(), ACEnchantmentRegistry.SEA_SWING, stack) > 0){
@@ -153,7 +150,9 @@ public class OrtholanceItem extends Item {
             waveEntity.setYRot(-(float) (Mth.atan2(vec3.x, vec3.z) * (double) (180F / (float) Math.PI)));
             player.level().addFreshEntity(waveEntity);
         }
-        return true;
+        if (player instanceof Player attackingPlayer) {
+            attackingPlayer.awardStat(Stats.ITEM_USED.get(this));
+        }
     }
 
     public boolean mineBlock(ItemStack itemStack, Level level, BlockState state, BlockPos blockPos, LivingEntity livingEntity) {
@@ -165,8 +164,4 @@ public class OrtholanceItem extends Item {
     }
 
 
-    @Override
-    public void initializeClient(java.util.function.Consumer<IClientItemExtensions> consumer) {
-        consumer.accept((IClientItemExtensions) AlexsCaves.PROXY.getISTERProperties());
-    }
 }

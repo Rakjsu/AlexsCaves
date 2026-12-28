@@ -1,5 +1,9 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.Item;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.block.fluid.ACFluidRegistry;
@@ -8,34 +12,31 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.NeoForgeMod;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 
 import javax.annotation.Nullable;
 
-public class HazmatArmorItem extends ArmorItem {
+public class HazmatArmorItem extends Item {
 
     private final ACArmorMaterial acMaterial;
 
-    public HazmatArmorItem(ACArmorMaterial armorMaterial, Type slot) {
-        super(armorMaterial.getHolder(), slot, new Properties().durability(armorMaterial.getDurabilityForType(slot)));
+    public HazmatArmorItem(ACArmorMaterial armorMaterial, ArmorType slot, Item.Properties properties) {
+        super(armorMaterial.apply(properties, slot));
         this.acMaterial = armorMaterial;
     }
 
-    @SuppressWarnings("removal")
     @Override
-    public void initializeClient(java.util.function.Consumer<IClientItemExtensions> consumer) {
-        consumer.accept((IClientItemExtensions) AlexsCaves.PROXY.getArmorProperties());
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
+        // the breath particles are client side only, see clientInventoryTick
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
-        super.inventoryTick(stack, level, entity, slotId, isSelected);
+    public void clientInventoryTick(ItemStack stack, Level level, Entity entity, @Nullable EquipmentSlot slot) {
+        if (!(entity instanceof Player)) {
+            return;
+        }
         // Moved from onArmorTick - check if worn on head slot
         if (entity instanceof Player player && player.getItemBySlot(EquipmentSlot.HEAD) == stack) {
             if (stack.is(ACItemRegistry.HAZMAT_MASK.get()) && Math.cos(player.tickCount * 0.05F) >= 0.9F && !isSubmerged(player)) {
@@ -52,18 +53,8 @@ public class HazmatArmorItem extends ArmorItem {
         }
     }
 
-    @Override
-    @Nullable
-    public Identifier getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
-        if (slot == EquipmentSlot.LEGS) {
-            return Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/armor/hazmat_suit_1.png");
-        } else {
-            return Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/armor/hazmat_suit_0.png");
-        }
-    }
-
     public static boolean isSubmerged(LivingEntity entity) {
-        return entity.isEyeInFluidType(NeoForgeMod.WATER_TYPE.value()) || entity.isEyeInFluidType(ACFluidRegistry.ACID_FLUID_TYPE.get());
+        return entity.isEyeInFluid(FluidTags.WATER) || ACFluidRegistry.isEyeInAcid(entity);
     }
 
     public static int getWornAmount(LivingEntity entity) {

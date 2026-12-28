@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client.render.entity;
 
+import net.minecraft.world.phys.AABB;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.RelicheirusModel;
 import com.github.alexmodguy.alexscaves.client.render.entity.layer.RelicheirusHeldTrilocarisLayer;
@@ -20,6 +21,11 @@ public class RelicheirusRenderer extends MobRenderer<RelicheirusEntity, Relichei
     }
 
     protected void scale(RelicheirusEntity mob, PoseStack matrixStackIn, float partialTicks) {
+    }
+
+    @Override
+    protected AABB getBoundingBoxForCulling(RelicheirusEntity entity, float partialTicks) {
+        return entity.getBoundingBoxForCulling();
     }
 
     public Identifier getTextureLocation(RelicheirusEntity entity) {

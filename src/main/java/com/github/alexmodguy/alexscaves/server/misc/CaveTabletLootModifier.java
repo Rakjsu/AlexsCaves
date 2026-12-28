@@ -21,6 +21,7 @@ import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nonnull;
+import java.util.List;
 import java.util.function.Predicate;
 
 public class CaveTabletLootModifier implements IGlobalLootModifier {
@@ -32,21 +33,25 @@ public class CaveTabletLootModifier implements IGlobalLootModifier {
                     inst.group(
                                     ENTRY_CODEC.forGetter((configuration) -> configuration.biome),
                                     Codec.BOOL.fieldOf("replace").forGetter((configuration) -> configuration.replace),
-                                    LOOT_CONDITIONS_CODEC.fieldOf("conditions").forGetter(lm -> lm.conditions)
+                                    LootItemCondition.DIRECT_CODEC.listOf().fieldOf("conditions").forGetter(lm -> lm.conditions),
+                                    Codec.INT.optionalFieldOf("priority", DEFAULT_PRIORITY).forGetter(lm -> lm.priority)
                             )
                             .apply(inst, CaveTabletLootModifier::new));
 
     private final ResourceKey<Biome> biome;
     private final boolean replace;
 
-    private final LootItemCondition[] conditions;
+    private final List<LootItemCondition> conditions;
+
+    private final int priority;
 
     private final Predicate<LootContext> orConditions;
 
-    protected CaveTabletLootModifier(ResourceKey<Biome> biome, boolean replace, LootItemCondition[] conditionsIn) {
+    protected CaveTabletLootModifier(ResourceKey<Biome> biome, boolean replace, List<LootItemCondition> conditionsIn, int priority) {
         this.biome = biome;
         this.replace = replace;
         this.conditions = conditionsIn;
+        this.priority = priority;
         this.orConditions = (context) -> {
             for (LootItemCondition condition : conditionsIn) {
                 if (condition.test(context)) return true;
@@ -103,10 +108,15 @@ public class CaveTabletLootModifier implements IGlobalLootModifier {
         if (biome != null) {
             key = biome;
         }
-        tag.putString("CaveBiome", key.location().toString());
+        tag.putString("CaveBiome", key.identifier().toString());
         ItemStack stack = new ItemStack(ACItemRegistry.CAVE_TABLET.get());
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         return stack;
+    }
+
+    @Override
+    public int priority() {
+        return this.priority;
     }
 
     @Override

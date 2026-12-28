@@ -5,6 +5,7 @@ import com.github.alexmodguy.alexscaves.server.level.biome.ACBiomeRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
@@ -35,7 +36,7 @@ public abstract class FrogMixin extends Animal {
     }
 
     @Inject(
-            method = {"Lnet/minecraft/world/entity/animal/frog/Frog;checkFrogSpawnRules(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/world/entity/EntitySpawnReason;Lnet/minecraft/core/BlockPos;Lnet/minecraft/util/RandomSource;)Z"},
+            method = {"checkFrogSpawnRules(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/world/entity/EntitySpawnReason;Lnet/minecraft/core/BlockPos;Lnet/minecraft/util/RandomSource;)Z"},
             remap = true,
             cancellable = true,
             at = @At(value = "TAIL")
@@ -47,15 +48,14 @@ public abstract class FrogMixin extends Animal {
     }
 
     @Inject(
-            method = {"Lnet/minecraft/world/entity/animal/frog/Frog;finalizeSpawn(Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/world/DifficultyInstance;Lnet/minecraft/world/entity/EntitySpawnReason;Lnet/minecraft/world/entity/SpawnGroupData;)Lnet/minecraft/world/entity/SpawnGroupData;"},
+            method = {"finalizeSpawn(Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/world/DifficultyInstance;Lnet/minecraft/world/entity/EntitySpawnReason;Lnet/minecraft/world/entity/SpawnGroupData;)Lnet/minecraft/world/entity/SpawnGroupData;"},
             remap = true,
             at = @At(value = "TAIL")
     )
     private void ac_finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficultyIn, EntitySpawnReason reason, @javax.annotation.Nullable SpawnGroupData spawnDataIn, CallbackInfoReturnable<SpawnGroupData> cir) {
         Holder<Biome> holder = level.getBiome(this.blockPosition());
         if (holder.is(ACBiomeRegistry.PRIMORDIAL_CAVES)) {
-            // In 1.21, setVariant takes Holder<FrogVariant> - DeferredHolder already implements Holder
-            setVariant(ACFrogRegistry.PRIMORDIAL);
+            this.registryAccess().lookupOrThrow(Registries.FROG_VARIANT).get(ACFrogRegistry.PRIMORDIAL).ifPresent(this::setVariant);
         }
     }
 }

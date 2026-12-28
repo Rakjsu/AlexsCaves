@@ -33,7 +33,7 @@ public class VolcanoStructure extends Structure {
         int i = context.chunkPos().getBlockX(9);
         int j = context.chunkPos().getBlockZ(9);
 
-        for(Holder<Biome> holder : ACMath.getBiomesWithinAtY(context.biomeSource(), i, VOLCANO_Y_CENTER, j, 30, context.randomState().sampler())) {
+        for(Holder<Biome> holder : ACMath.getBiomesWithinAtY(context.biomeSource(), i, VOLCANO_Y_CENTER, j, 30, context.climateSampler())) {
             if (!holder.is(ACBiomeRegistry.PRIMORDIAL_CAVES)) {
                 return Optional.empty();
             }
@@ -54,7 +54,7 @@ public class VolcanoStructure extends Structure {
 
     public void generatePieces(StructurePiecesBuilder builder, GenerationContext context) {
         WorldgenRandom worldgenrandom = new WorldgenRandom(new LegacyRandomSource(0L));
-        worldgenrandom.setLargeFeatureSeed(context.seed(), context.chunkPos().x, context.chunkPos().z);
+        worldgenrandom.setLargeFeatureSeed(context.seed(), context.chunkPos().x(), context.chunkPos().z());
         int volcanoWidthRadius = 30 + context.random().nextInt(15);
         int volcanoHeight = volcanoWidthRadius + 8 + context.random().nextInt(5);
         int i = context.chunkPos().getMinBlockX();

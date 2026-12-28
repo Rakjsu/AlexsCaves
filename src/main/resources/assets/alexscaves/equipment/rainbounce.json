@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "alexscaves:rainbounce"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "alexscaves:rainbounce"
+      }
+    ]
+  }
+}

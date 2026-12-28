@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.server.level.ServerPlayer;
 import com.github.alexmodguy.alexscaves.server.entity.living.DinosaurEntity;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
 import net.minecraft.core.BlockPos;
@@ -71,7 +72,7 @@ public class DinosaurEggBlock extends Block {
     }
 
     @Override
-    public void fallOn(Level worldIn, BlockState state, BlockPos pos, Entity entityIn, float fallDistance) {
+    public void fallOn(Level worldIn, BlockState state, BlockPos pos, Entity entityIn, double fallDistance) {
         if (!(entityIn instanceof Zombie)) {
             this.tryTrample(worldIn, pos, entityIn, 3);
         }
@@ -125,11 +126,11 @@ public class DinosaurEggBlock extends Block {
         level.removeBlock(pos, false);
         for (int j = 0; j < getDinosaursBornFrom(state); ++j) {
             level.levelEvent(2001, pos, Block.getId(state));
-            Entity fromType = births.get().create(level);
+            Entity fromType = births.get().create(level, EntitySpawnReason.BREEDING);
             if (fromType instanceof Animal animal) {
                 animal.setAge(-24000);
             }
-            fromType.moveTo((double) pos.getX() + 0.3D + (double) j * 0.2D, pos.getY(), (double) pos.getZ() + 0.3D, 0.0F, 0.0F);
+            fromType.snapTo((double) pos.getX() + 0.3D + (double) j * 0.2D, pos.getY(), (double) pos.getZ() + 0.3D, 0.0F, 0.0F);
             if (!level.isClientSide()) {
                 Player closest = level.getNearestPlayer(pos.getX() + 0.5F, pos.getY() + 0.5F, pos.getZ() + 0.5F, 10, EntitySelector.NO_SPECTATORS);
                 if (closest != null) {
@@ -158,11 +159,11 @@ public class DinosaurEggBlock extends Block {
     }
 
     private boolean canTrample(Level worldIn, Entity trampler) {
-        if (!trampler.getType().is(ACTagRegistry.DINOSAURS)) {
+        if (!trampler.is(ACTagRegistry.DINOSAURS)) {
             if (!(trampler instanceof LivingEntity)) {
                 return false;
             } else {
-                return trampler instanceof Player || net.neoforged.neoforge.event.EventHooks.canEntityGrief(worldIn, trampler);
+                return trampler instanceof Player || net.neoforged.neoforge.event.EventHooks.canEntityGrief((ServerLevel) worldIn, trampler);
             }
         } else {
             return false;
@@ -179,7 +180,7 @@ public class DinosaurEggBlock extends Block {
         builder.add(HATCH, NEEDS_PLAYER);
     }
 
-    public void playerDestroy(Level worldIn, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity te, ItemStack stack) {
+    public void playerDestroy(ServerLevel worldIn, ServerPlayer player, BlockPos pos, BlockState state, @Nullable BlockEntity te, ItemStack stack) {
         super.playerDestroy(worldIn, player, pos, state, te, stack);
         this.removeOneEgg(worldIn, pos, state);
     }

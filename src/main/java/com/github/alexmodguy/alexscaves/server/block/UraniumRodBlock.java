@@ -1,5 +1,9 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelReader;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.block.fluid.ACFluidRegistry;
 import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
@@ -59,7 +63,7 @@ public class UraniumRodBlock extends RotatedPillarBlock implements SimpleWaterlo
     public static final IntegerProperty LIQUID_LOGGED = IntegerProperty.create("liquid_logged", 0, 2);
 
     public UraniumRodBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GREEN).strength(1.5F).lightLevel((state -> 9)).emissiveRendering((state, level, pos) -> true).sound(ACSoundTypes.URANIUM));
+        super(BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.COLOR_LIGHT_GREEN).strength(1.5F).lightLevel((state -> 9)).emissiveRendering(state -> true).sound(ACSoundTypes.URANIUM));
         this.registerDefaultState(this.defaultBlockState().setValue(LIQUID_LOGGED, 0).setValue(AXIS, Direction.Axis.Y));
     }
 
@@ -86,18 +90,18 @@ public class UraniumRodBlock extends RotatedPillarBlock implements SimpleWaterlo
         }
     }
 
-    public BlockState updateShape(BlockState state, Direction direction, BlockState state1, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos1) {
+    public BlockState updateShape(BlockState state, LevelReader levelAccessor, ScheduledTickAccess ticks, BlockPos blockPos, Direction direction, BlockPos blockPos1, BlockState state1, RandomSource random) {
         int liquidType = state.getValue(LIQUID_LOGGED);
         if (liquidType == 1) {
-            levelAccessor.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
+            ticks.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
         } else if (liquidType == 2) {
-            levelAccessor.scheduleTick(blockPos, ACFluidRegistry.ACID_FLUID_SOURCE.get(), ACFluidRegistry.ACID_FLUID_SOURCE.get().getTickDelay(levelAccessor));
+            ticks.scheduleTick(blockPos, ACFluidRegistry.ACID_FLUID_SOURCE.get(), ACFluidRegistry.ACID_FLUID_SOURCE.get().getTickDelay(levelAccessor));
         }
         if (!levelAccessor.isClientSide()) {
-            levelAccessor.scheduleTick(blockPos, this, 1);
+            ticks.scheduleTick(blockPos, this, 1);
         }
 
-        return super.updateShape(state, direction, state1, levelAccessor, blockPos, blockPos1);
+        return super.updateShape(state, levelAccessor, ticks, blockPos, direction, blockPos1, state1, random);
     }
 
     @Nullable
@@ -107,23 +111,23 @@ public class UraniumRodBlock extends RotatedPillarBlock implements SimpleWaterlo
         return super.getStateForPlacement(context).setValue(LIQUID_LOGGED, getLiquidType(levelaccessor.getFluidState(blockpos)));
     }
 
-    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise) {
         if (state.getValue(LIQUID_LOGGED) == 2) {
             AcidBlock.hurtInAcid(level, entity);
         }
     }
 
-    public boolean canPlaceLiquid(Player player, BlockGetter getter, BlockPos blockPos, BlockState blockState, Fluid fluid) {
-        return fluid == Fluids.WATER || fluid == ACFluidRegistry.ACID_FLUID_SOURCE.get();
+    public boolean canPlaceLiquid(@javax.annotation.Nullable LivingEntity player, BlockGetter getter, BlockPos blockPos, BlockState blockState, FluidState fluidState) {
+        return fluidState.isSourceOfType(Fluids.WATER) || fluidState.isSourceOfType(ACFluidRegistry.ACID_FLUID_SOURCE.get());
     }
 
     public boolean placeLiquid(LevelAccessor levelAccessor, BlockPos pos, BlockState blockState, FluidState fluidState) {
         int liquidType = blockState.getValue(LIQUID_LOGGED);
         if (liquidType == 0) {
             if (!levelAccessor.isClientSide()) {
-                if (fluidState.getType() == Fluids.WATER) {
+                if (fluidState.isSourceOfType(Fluids.WATER)) {
                     levelAccessor.setBlock(pos, blockState.setValue(LIQUID_LOGGED, 1), 3);
-                } else if (fluidState.getFluidType() == ACFluidRegistry.ACID_FLUID_TYPE.get()) {
+                } else if (ACFluidRegistry.isAcid(fluidState)) {
                     levelAccessor.setBlock(pos, blockState.setValue(LIQUID_LOGGED, 2), 3);
                 }
                 levelAccessor.scheduleTick(pos, fluidState.getType(), fluidState.getType().getTickDelay(levelAccessor));
@@ -135,7 +139,7 @@ public class UraniumRodBlock extends RotatedPillarBlock implements SimpleWaterlo
         }
     }
 
-    public ItemStack pickupBlock(Player player, LevelAccessor levelAccessor, BlockPos blockPos, BlockState state) {
+    public ItemStack pickupBlock(@javax.annotation.Nullable LivingEntity player, LevelAccessor levelAccessor, BlockPos blockPos, BlockState state) {
         int liquidType = state.getValue(LIQUID_LOGGED);
         if (liquidType > 0) {
             levelAccessor.setBlock(blockPos, state.setValue(LIQUID_LOGGED, 0), 3);
@@ -156,7 +160,7 @@ public class UraniumRodBlock extends RotatedPillarBlock implements SimpleWaterlo
 
     public FluidState getFluidState(BlockState state) {
         int liquidType = state.getValue(LIQUID_LOGGED);
-        return liquidType == 1 ? Fluids.WATER.getSource(false) : liquidType == 2 ? ACFluidRegistry.ACID_FLUID_SOURCE.get().getSource(false) : super.getFluidState(state);
+        return liquidType == 1 ? Fluids.WATER.getSource() : liquidType == 2 ? ACFluidRegistry.ACID_FLUID_SOURCE.get().getSource() : super.getFluidState(state);
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> blockStateBuilder) {
@@ -164,9 +168,9 @@ public class UraniumRodBlock extends RotatedPillarBlock implements SimpleWaterlo
     }
 
     public static int getLiquidType(FluidState fluidState) {
-        if (fluidState.getType() == Fluids.WATER) {
+        if (fluidState.isSourceOfType(Fluids.WATER)) {
             return 1;
-        } else if (fluidState.getFluidType() == ACFluidRegistry.ACID_FLUID_TYPE.get() && fluidState.isSource()) {
+        } else if (ACFluidRegistry.isAcid(fluidState) && fluidState.isSource()) {
             return 2;
         }
         return 0;

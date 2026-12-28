@@ -108,7 +108,6 @@ public class WatcherEntity extends Monster implements IAnimatedEntity, Possesses
         };
         flyingpathnavigation.setCanOpenDoors(false);
         flyingpathnavigation.setCanFloat(false);
-        flyingpathnavigation.setCanPassDoors(true);
         return flyingpathnavigation;
     }
 
@@ -295,11 +294,12 @@ public class WatcherEntity extends Monster implements IAnimatedEntity, Possesses
         AnimationHandler.INSTANCE.updateAnimations(this);
     }
 
-    public boolean causeFallDamage(float distance, float damageMultiplier, DamageSource source) {
+    public boolean causeFallDamage(double distance, float damageMultiplier, DamageSource source) {
         return false;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
+        this.resetFallDistance();
     }
 
     private boolean stopPossession(Entity possessed) {
@@ -311,9 +311,9 @@ public class WatcherEntity extends Monster implements IAnimatedEntity, Possesses
     public boolean canPossessTargetEntity(Entity entity) {
         if (entity instanceof Player player) {
             CompoundTag playerData = player.getPersistentData();
-            CompoundTag data = playerData.getCompound(Player.PERSISTED_NBT_TAG);
+            CompoundTag data = playerData.getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
             if (data != null) {
-                long timeElapsed = level().getGameTime() - data.getLong(LAST_POSSESSED_TIME_IDENTIFIER);
+                long timeElapsed = level().getGameTime() - data.getLongOr(LAST_POSSESSED_TIME_IDENTIFIER, 0L);
                 return timeElapsed >= AlexsCaves.COMMON_CONFIG.watcherPossessionCooldown.get();
             }
         }
@@ -347,7 +347,7 @@ public class WatcherEntity extends Monster implements IAnimatedEntity, Possesses
     public void calculateEntityAnimation(boolean flying) {
         float f1 = (float) Mth.length(this.getX() - this.xo, this.getY() - this.yo, this.getZ() - this.zo);
         float f2 = Math.min(f1 * 6.0F, 1.0F);
-        this.walkAnimation.update(f2, 0.4F);
+        this.walkAnimation.update(f2, 0.4F, 1.0F);
     }
 
     public float getShadeAmount(float partialTick) {
@@ -387,7 +387,7 @@ public class WatcherEntity extends Monster implements IAnimatedEntity, Possesses
 
     public static void setLastPossessedTimeFor(Player player){
         CompoundTag playerData = player.getPersistentData();
-        CompoundTag data = playerData.getCompound(Player.PERSISTED_NBT_TAG);
+        CompoundTag data = playerData.getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
         if (data != null) {
             data.putLong(LAST_POSSESSED_TIME_IDENTIFIER, player.level().getGameTime());
             playerData.put(Player.PERSISTED_NBT_TAG, data);
@@ -455,7 +455,7 @@ public class WatcherEntity extends Monster implements IAnimatedEntity, Possesses
 
         public void tick() {
             if (this.operation == MoveControl.Operation.MOVE_TO) {
-                Vec3 ed = this.mob.getNavigation().getTargetPos().getCenter();
+                Vec3 ed = Vec3.atCenterOf(this.mob.getNavigation().getTargetPos());
                 // ((ServerLevel)mob.level).sendParticles(ParticleTypes.HEART, ed.x, ed.y, ed.z, 0, 0, 0, 0, 1);
                 //((ServerLevel)mob.level).sendParticles(ParticleTypes.SNEEZE, wantedX, wantedY, wantedZ, 0, 0, 0, 0, 1);
                 double d1 = this.wantedY - this.mob.getY();

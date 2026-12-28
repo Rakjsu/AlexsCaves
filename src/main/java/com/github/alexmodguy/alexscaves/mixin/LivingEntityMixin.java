@@ -64,7 +64,7 @@ public abstract class LivingEntityMixin extends Entity implements HeadRotationEn
     // No longer need to define synched data here
 
     @Inject(
-            method = {"Lnet/minecraft/world/entity/LivingEntity;calculateEntityAnimation(Z)V"},
+            method = {"calculateEntityAnimation(Z)V"},
             remap = true,
             cancellable = true,
             at = @At(value = "HEAD")
@@ -74,12 +74,12 @@ public abstract class LivingEntityMixin extends Entity implements HeadRotationEn
             ci.cancel();
             float f1 = (float) Mth.length(this.getX() - this.xo, this.getY() - this.yo, this.getZ() - this.zo);
             float f2 = Math.min(f1 * 6, 1.0F);
-            this.walkAnimation.update(f2, 0.4F);
+            this.walkAnimation.update(f2, 0.4F, ((LivingEntity) (Entity) this).isBaby() ? 3.0F : 1.0F);
         }
     }
 
     @Inject(
-            method = {"Lnet/minecraft/world/entity/LivingEntity;tick()V"},
+            method = {"tick()V"},
             remap = true,
             at = @At(value = "TAIL")
     )
@@ -122,7 +122,7 @@ public abstract class LivingEntityMixin extends Entity implements HeadRotationEn
     public abstract MobEffectInstance removeEffectNoUpdate(Holder<MobEffect> effect);
 
     @Inject(
-            method = {"Lnet/minecraft/world/entity/LivingEntity;increaseAirSupply(I)I"},
+            method = {"increaseAirSupply(I)I"},
             remap = true,
             cancellable = true,
             at = @At(value = "HEAD")
@@ -144,7 +144,7 @@ public abstract class LivingEntityMixin extends Entity implements HeadRotationEn
                                        CallbackInfo ci) {
         if (attacker instanceof net.minecraft.world.entity.raid.Raider atk) {
             var self = (net.minecraft.world.entity.LivingEntity) (Object) this;
-            if (self instanceof net.minecraft.world.entity.raid.Raider || self instanceof net.minecraft.world.entity.monster.AbstractIllager) {
+            if (self instanceof net.minecraft.world.entity.raid.Raider || self instanceof net.minecraft.world.entity.monster.illager.AbstractIllager) {
                 if (isPossessed(atk)) {
                     if (self instanceof net.minecraft.world.entity.Mob mob) {
                         mob.setTarget(atk);
@@ -196,6 +196,6 @@ public abstract class LivingEntityMixin extends Entity implements HeadRotationEn
 
     @Unique
     private static boolean isPossessed(Entity e) {
-        return e.getPersistentData().getBoolean("TotemPossessed");
+        return e.getPersistentData().getBooleanOr("TotemPossessed", false);
     }
 }

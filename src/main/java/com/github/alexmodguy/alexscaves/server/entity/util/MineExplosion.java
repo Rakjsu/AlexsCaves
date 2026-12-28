@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.util;
 
+import net.minecraft.world.level.ServerExplosion;
+import net.minecraft.util.profiling.Profiler;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
@@ -225,9 +227,9 @@ public class MineExplosion {
                 BlockState blockstate = this.level.getBlockState(blockpos);
                 if (!blockstate.isAir()) {
                     BlockPos blockpos1 = blockpos.immutable();
-                    this.level.getProfiler().push("explosion_blocks");
-                    if (dummyExplosion == null) {
-                        dummyExplosion = new Explosion(level, null, this.x, this.y, this.z, this.radius, false, Explosion.BlockInteraction.KEEP);
+                    Profiler.get().push("explosion_blocks");
+                    if (dummyExplosion == null && level instanceof ServerLevel serverLevel) {
+                        dummyExplosion = new ServerExplosion(serverLevel, null, null, null, new Vec3(this.x, this.y, this.z), this.radius, false, Explosion.BlockInteraction.KEEP);
                     }
                     Level level1 = this.level;
                     if (level1 instanceof ServerLevel) {
@@ -238,15 +240,19 @@ public class MineExplosion {
                             lootcontext$builder.withParameter(LootContextParams.EXPLOSION_RADIUS, this.radius);
                         }
 
-                        blockstate.spawnAfterBreak(serverlevel, blockpos, ItemStack.EMPTY, flag1);
+                        blockstate.spawnAfterBreak(serverlevel, blockpos, ItemStack.EMPTY, flag1, this.source);
                         if (blockstate.canDropFromExplosion(level, blockpos, dummyExplosion)) {
                             blockstate.getDrops(lootcontext$builder).forEach((p_46074_) -> {
                                 addBlockDrops(objectarraylist, p_46074_, blockpos1);
                             });
                         }
                     }
-                    blockstate.onBlockExploded(level, blockpos, dummyExplosion);
-                    this.level.getProfiler().pop();
+                    if (this.level instanceof ServerLevel explodingLevel) {
+                        blockstate.onBlockExploded(explodingLevel, blockpos, dummyExplosion);
+                    } else {
+                        this.level.setBlock(blockpos, Blocks.AIR.defaultBlockState(), 3);
+                    }
+                    Profiler.get().pop();
                 }
             }
 

@@ -1,5 +1,11 @@
 package com.github.alexmodguy.alexscaves.client.render.entity.layer;
 
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.SubmittingBufferSource;
+import net.minecraft.util.ARGB;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.Lightmap;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.ClientProxy;
@@ -11,14 +17,11 @@ import com.github.alexmodguy.alexscaves.server.potion.ACEffectRegistry;
 import com.github.alexmodguy.alexscaves.server.potion.DarknessIncarnateEffect;
 import com.github.alexmodguy.alexscaves.server.potion.IrradiatedEffect;
 import com.github.alexmodguy.alexscaves.lib.client.shader.PostEffectRegistry;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import com.github.alexmodguy.alexscaves.lib.client.model.basic.BasicEntityModel;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.LightTexture;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.LivingEntityRenderer;
@@ -51,43 +54,39 @@ public class ACPotionEffectLayer extends RenderLayer {
         this.parent = parent;
     }
 
-    public static void renderBubbledFirstPerson(PoseStack poseStack) {
+    public static void renderBubbledFirstPerson(PoseStack poseStack, SubmitNodeCollector collector) {
         poseStack.pushPose();
-        renderBubbledFluid(Minecraft.getInstance(), poseStack, TEXTURE_BUBBLE, false);
-        renderBubbledFluid(Minecraft.getInstance(), poseStack, INSIDE_BUBBLE_TEXTURE, true);
+        renderBubbledFluid(Minecraft.getInstance(), poseStack, collector, TEXTURE_BUBBLE, false);
+        renderBubbledFluid(Minecraft.getInstance(), poseStack, collector, INSIDE_BUBBLE_TEXTURE, true);
         poseStack.popPose();
     }
 
-    public static void renderBubbledFluid(Minecraft p110726, PoseStack poseStack, Identifier texture,
+    public static void renderBubbledFluid(Minecraft p110726, PoseStack poseStack, SubmitNodeCollector collector, Identifier texture,
             boolean translate) {
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderTexture(0, texture);
         BlockPos blockpos = BlockPos.containing(p110726.player.getX(), p110726.player.getEyeY(), p110726.player.getZ());
-        float f = LightTexture.getBrightness(p110726.player.level().dimensionType(),
+        float f = Lightmap.getBrightness(p110726.player.level().dimensionType(),
                 p110726.player.level().getMaxLocalRawBrightness(blockpos));
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.setShaderColor(f, f, f, translate ? 0.3F : 1.0F);
-        Matrix4f matrix4f = poseStack.last().pose();
-        BufferBuilder bufferbuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,
-                DefaultVertexFormat.POSITION_TEX);
-        if (translate) {
-            float f7 = -p110726.player.getYRot() / 64.0F;
-            float f8 = p110726.player.getXRot() / 64.0F;
-            bufferbuilder.addVertex(matrix4f, -1.0F, -1.0F, -0.5F).setUv(4.0F + f7, 4.0F + f8);
-            bufferbuilder.addVertex(matrix4f, 1.0F, -1.0F, -0.5F).setUv(0.0F + f7, 4.0F + f8);
-            bufferbuilder.addVertex(matrix4f, 1.0F, 1.0F, -0.5F).setUv(0.0F + f7, 0.0F + f8);
-            bufferbuilder.addVertex(matrix4f, -1.0F, 1.0F, -0.5F).setUv(4.0F + f7, 0.0F + f8);
-        } else {
-            float min = -0.5F;
-            float max = 1.5F;
-            bufferbuilder.addVertex(matrix4f, -1.0F, -1.0F, -0.5F).setUv(max, max);
-            bufferbuilder.addVertex(matrix4f, 1.0F, -1.0F, -0.5F).setUv(min, max);
-            bufferbuilder.addVertex(matrix4f, 1.0F, 1.0F, -0.5F).setUv(min, min);
-            bufferbuilder.addVertex(matrix4f, -1.0F, 1.0F, -0.5F).setUv(max, min);
-
-        }
-        BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());
+        int color = ARGB.colorFromFloat(translate ? 0.3F : 1.0F, f, f, f);
+        float yRot = p110726.player.getYRot();
+        float xRot = p110726.player.getXRot();
+        collector.submitCustomGeometry(poseStack, RenderTypes.blockScreenEffect(texture), (pose, buffer) -> {
+            Matrix4f matrix4f = pose.pose();
+            if (translate) {
+                float f7 = -yRot / 64.0F;
+                float f8 = xRot / 64.0F;
+                buffer.addVertex(matrix4f, -1.0F, -1.0F, -0.5F).setUv(4.0F + f7, 4.0F + f8).setColor(color);
+                buffer.addVertex(matrix4f, 1.0F, -1.0F, -0.5F).setUv(0.0F + f7, 4.0F + f8).setColor(color);
+                buffer.addVertex(matrix4f, 1.0F, 1.0F, -0.5F).setUv(0.0F + f7, 0.0F + f8).setColor(color);
+                buffer.addVertex(matrix4f, -1.0F, 1.0F, -0.5F).setUv(4.0F + f7, 0.0F + f8).setColor(color);
+            } else {
+                float min = -0.5F;
+                float max = 1.5F;
+                buffer.addVertex(matrix4f, -1.0F, -1.0F, -0.5F).setUv(max, max).setColor(color);
+                buffer.addVertex(matrix4f, 1.0F, -1.0F, -0.5F).setUv(min, max).setColor(color);
+                buffer.addVertex(matrix4f, 1.0F, 1.0F, -0.5F).setUv(min, min).setColor(color);
+                buffer.addVertex(matrix4f, -1.0F, 1.0F, -0.5F).setUv(max, min).setColor(color);
+            }
+        });
     }
 
     @Override
@@ -101,7 +100,9 @@ public class ACPotionEffectLayer extends RenderLayer {
                 Identifier glowTexture = getTextureLocation(entity);
                 if (living instanceof GummyBearEntity gummyBear && parent instanceof GummyBearRenderer gummyBearRenderer) {
                     // the parent model is the stomach, which is invisible while empty
-                    glowModel.copyPropertiesTo(GummyBearRenderer.OUTSIDE_MODEL);
+                    GummyBearRenderer.OUTSIDE_MODEL.attackTime = glowModel.attackTime;
+                    GummyBearRenderer.OUTSIDE_MODEL.riding = glowModel.riding;
+                    GummyBearRenderer.OUTSIDE_MODEL.young = glowModel.young;
                     GummyBearRenderer.OUTSIDE_MODEL.setupAnim(gummyBear, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
                     glowModel = GummyBearRenderer.OUTSIDE_MODEL;
                     glowTexture = gummyBearRenderer.getOutsideTextureLocation(gummyBear);
@@ -117,23 +118,7 @@ public class ACPotionEffectLayer extends RenderLayer {
                         LivingEntityRenderer.getOverlayCoords((LivingEntity) entity, 0), ColorUtil.packColor(1.0F, 1.0F, 1.0F, alpha));
                 poseStack.popPose();
             }
-            // Check both the MobEffect (for local player) and client-side visual tracker (for remote entities)
-            if ((living.hasEffect(ACEffectRegistry.BUBBLED) || AlexsCaves.PROXY.hasBubbledEffectVisual(living.getId())) && living.isAlive()) {
-                float bodyYaw = Mth.rotLerp(partialTicks, living.yBodyRotO, living.yBodyRot);
-                poseStack.pushPose();
-                float size = (float) Math.ceil(Math.max(living.getBbHeight(), living.getBbWidth()));
-                poseStack.translate(0, 1.4 - size * 0.5F, 0);
-                poseStack.rotate(Axis.YP.rotationDegrees(180 - bodyYaw));
-                poseStack.scale(1.1F, 1.1F, 1.1F);
-                float waterAnimOffset = (float) (Math.round(ageInTicks * 0.4)) % 16.0F;
-                renderBubble(living, partialTicks, poseStack,
-                        bufferIn.getBuffer(ACRenderTypes.getBubbledCull(TEXTURE_WATER)), size - 0.1F, packedLightIn,
-                        size * 0.5F, size * 0.5F * 0.0625F, -0.0625F * waterAnimOffset, true);
-                renderBubble(living, partialTicks, poseStack,
-                        bufferIn.getBuffer(ACRenderTypes.getBubbledNoCull(TEXTURE_BUBBLE)), size, packedLightIn, 1, 1,
-                        0, false);
-                poseStack.popPose();
-            }
+            renderBubbled(living, partialTicks, ageInTicks, poseStack, bufferIn, packedLightIn);
             if (living.hasEffect(ACEffectRegistry.DARKNESS_INCARNATE)
                     && AlexsCaves.CLIENT_CONFIG.radiationGlowEffect.get() && living.isAlive()) {
                 VertexConsumer ivertexbuilder = bufferIn
@@ -144,11 +129,27 @@ public class ACPotionEffectLayer extends RenderLayer {
                         LivingEntityRenderer.getOverlayCoords((LivingEntity) entity, 0), ColorUtil.packColor(0.0F, 0.0F, 0.0F, alpha));
                 poseStack.popPose();
             }
-            if (living.hasEffect(ACEffectRegistry.SUGAR_RUSH) && getParentModel() instanceof HumanoidModel<?>) {
-                VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderTypes.entityCutout(TEXTURE_SUGAR_RUSH));
-                this.getParentModel().renderToBuffer(poseStack, ivertexbuilder, packedLightIn,
-                        LivingEntityRenderer.getOverlayCoords((LivingEntity) entity, 0), ColorUtil.packColor(1.0F, 1.0F, 1.0F, 1.0F));
-            }
+        }
+    }
+
+    private static void renderBubbled(LivingEntity living, float partialTicks, float ageInTicks, PoseStack poseStack,
+            MultiBufferSource bufferIn, int packedLightIn) {
+        // Check both the MobEffect (for local player) and client-side visual tracker (for remote entities)
+        if ((living.hasEffect(ACEffectRegistry.BUBBLED) || AlexsCaves.PROXY.hasBubbledEffectVisual(living.getId())) && living.isAlive()) {
+            float bodyYaw = Mth.rotLerp(partialTicks, living.yBodyRotO, living.yBodyRot);
+            poseStack.pushPose();
+            float size = (float) Math.ceil(Math.max(living.getBbHeight(), living.getBbWidth()));
+            poseStack.translate(0, 1.4 - size * 0.5F, 0);
+            poseStack.rotate(Axis.YP.rotationDegrees(180 - bodyYaw));
+            poseStack.scale(1.1F, 1.1F, 1.1F);
+            float waterAnimOffset = (float) (Math.round(ageInTicks * 0.4)) % 16.0F;
+            renderBubble(living, partialTicks, poseStack,
+                    bufferIn.getBuffer(ACRenderTypes.getBubbledCull(TEXTURE_WATER)), size - 0.1F, packedLightIn,
+                    size * 0.5F, size * 0.5F * 0.0625F, -0.0625F * waterAnimOffset, true);
+            renderBubble(living, partialTicks, poseStack,
+                    bufferIn.getBuffer(ACRenderTypes.getBubbledNoCull(TEXTURE_BUBBLE)), size, packedLightIn, 1, 1,
+                    0, false);
+            poseStack.popPose();
         }
     }
 
@@ -200,4 +201,44 @@ public class ACPotionEffectLayer extends RenderLayer {
                 .setUv((float) 0, (float) uvOffset).setOverlay(overlayCoords).setLight(packedLightIn)
                 .setNormal(0.0F, -1.0F, 0.0F);
     }
+    /** The same effects on the game's own renderers, which draw from a render state. */
+    public static class Vanilla<S extends LivingEntityRenderState, M extends EntityModel<? super S>> extends net.minecraft.client.renderer.entity.layers.RenderLayer<S, M> {
+        private final net.minecraft.client.renderer.entity.LivingEntityRenderer<?, S, M> renderer;
+
+        public Vanilla(net.minecraft.client.renderer.entity.LivingEntityRenderer<?, S, M> renderer) {
+            super(renderer);
+            this.renderer = renderer;
+        }
+
+        @Override
+        public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, S state, float yRot, float xRot) {
+            if (!(ClientProxy.getRenderedEntity(state) instanceof LivingEntity living)) {
+                return;
+            }
+            float partialTicks = state.partialTick;
+            int overlay = net.minecraft.client.renderer.entity.LivingEntityRenderer.getOverlayCoords(state, 0.0F);
+            if (living.hasEffect(ACEffectRegistry.IRRADIATED)
+                    && AlexsCaves.CLIENT_CONFIG.radiationGlowEffect.get() && !living.isInvisible()) {
+                Identifier glowTexture = this.renderer.getTextureLocation(state);
+                PostEffectRegistry.renderEffectForNextTick(ClientProxy.IRRADIATED_SHADER);
+                int level = living.getEffect(ACEffectRegistry.IRRADIATED).getAmplifier() + 1;
+                float alpha = level >= IrradiatedEffect.BLUE_LEVEL ? 0.9F : Math.min(level * 0.33F, 1F);
+                collector.order(1).submitModel(this.getParentModel(), state, poseStack, level >= IrradiatedEffect.BLUE_LEVEL
+                        ? ACRenderTypes.getBlueRadiationGlow(glowTexture)
+                        : ACRenderTypes.getRadiationGlow(glowTexture), lightCoords, overlay, ColorUtil.packColor(1.0F, 1.0F, 1.0F, alpha), null, state.outlineColor);
+            }
+            try (SubmittingBufferSource source = new SubmittingBufferSource(collector)) {
+                renderBubbled(living, partialTicks, state.ageInTicks, poseStack, source, lightCoords);
+            }
+            if (living.hasEffect(ACEffectRegistry.DARKNESS_INCARNATE)
+                    && AlexsCaves.CLIENT_CONFIG.radiationGlowEffect.get() && living.isAlive()) {
+                float alpha = DarknessIncarnateEffect.getIntensity(living, partialTicks, 25F);
+                collector.order(1).submitModel(this.getParentModel(), state, poseStack, RenderTypes.entityTranslucent(this.renderer.getTextureLocation(state)), 0, overlay, ColorUtil.packColor(0.0F, 0.0F, 0.0F, alpha), null, state.outlineColor);
+            }
+            if (living.hasEffect(ACEffectRegistry.SUGAR_RUSH) && this.getParentModel() instanceof HumanoidModel<?>) {
+                collector.order(1).submitModel(this.getParentModel(), state, poseStack, RenderTypes.entityCutout(TEXTURE_SUGAR_RUSH), lightCoords, overlay, ColorUtil.packColor(1.0F, 1.0F, 1.0F, 1.0F), null, state.outlineColor);
+            }
+        }
+    }
+
 }

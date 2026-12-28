@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client.render.entity.layer;
 
+import com.github.alexmodguy.alexscaves.client.render.entity.ClassicModels;
 import com.github.alexmodguy.alexscaves.client.model.BrainiacModel;
 import com.github.alexmodguy.alexscaves.client.render.entity.BrainiacRenderer;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
@@ -29,7 +30,7 @@ public class BrainiacBackBarrelLayer extends RenderLayer<BrainiacEntity, Brainia
             } else {
                 matrixStackIn.rotate(Axis.XP.rotationDegrees(-90));
             }
-            Minecraft.getInstance().getBlockRenderer().renderSingleBlock(ACBlockRegistry.WASTE_DRUM.get().defaultBlockState(), matrixStackIn, bufferIn, packedLightIn, OverlayTexture.NO_OVERLAY);
+            ClassicModels.renderBlock(ACBlockRegistry.WASTE_DRUM.get().defaultBlockState(), matrixStackIn, bufferIn, packedLightIn, OverlayTexture.NO_OVERLAY);
             matrixStackIn.popPose();
         }
     }

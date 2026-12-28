@@ -20,8 +20,8 @@ import net.minecraft.world.phys.Vec3;
 
 public class MothDustItem extends Item {
 
-    public MothDustItem() {
-        super(new Item.Properties());
+    public MothDustItem(Item.Properties properties) {
+        super(properties);
     }
 
     public ItemUseAnimation getUseAnimation(ItemStack stack) {
@@ -34,7 +34,7 @@ public class MothDustItem extends Item {
         return InteractionResult.CONSUME;
     }
 
-    public void releaseUsing(ItemStack itemStack, Level level, LivingEntity living, int time) {
+    public boolean releaseUsing(ItemStack itemStack, Level level, LivingEntity living, int time) {
         if (living instanceof Player player) {
             int i = this.getUseDuration(itemStack, living) - time;
             float strength = getPowerForTime(i);
@@ -51,8 +51,8 @@ public class MothDustItem extends Item {
                 if(target.canBeSeenAsEnemy()){
                     AABB hitBox = new AABB(vec31.add(-32, -32, -32), vec31.add(32, 32, 32));
                     for(Entity entity : level.getEntities(target, hitBox, Entity::canBeHitByProjectile)){
-                        if(!target.is(entity) && !target.isAlliedTo(entity) && !entity.isAlliedTo(target) && !entity.isPassengerOfSameVehicle(target)){
-                            if(entity.getType().is(ACTagRegistry.MOTH_DUST_ENRAGES) && entity instanceof Mob mob){
+                        if(target != entity && !target.isAlliedTo(entity) && !entity.isAlliedTo(target) && !entity.isPassengerOfSameVehicle(target)){
+                            if(entity.is(ACTagRegistry.MOTH_DUST_ENRAGES) && entity instanceof Mob mob){
                                 mob.setTarget(target);
                                 mob.setLastHurtByMob(target);
                             }
@@ -65,6 +65,7 @@ public class MothDustItem extends Item {
                 itemStack.shrink(1);
             }
         }
+        return false;
     }
 
     @Override

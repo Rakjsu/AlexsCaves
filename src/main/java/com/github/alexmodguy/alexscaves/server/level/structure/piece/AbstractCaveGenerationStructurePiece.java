@@ -21,9 +21,9 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.PalettedContainer;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
-import net.minecraft.world.level.levelgen.structure.StructurePieceAccessor;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 import net.neoforged.fml.util.ObfuscationReflectionHelper;
 
 import java.lang.reflect.Field;
@@ -56,7 +56,7 @@ public abstract class AbstractCaveGenerationStructurePiece extends StructurePiec
     }
 
     private static BoundingBox createBoundingBox(BlockPos origin, int minY, int maxY) {
-        ChunkPos chunkPos = new ChunkPos(origin);
+        ChunkPos chunkPos = ChunkPos.containing(origin);
         return new BoundingBox(chunkPos.getMinBlockX(), minY, chunkPos.getMinBlockZ(), chunkPos.getMaxBlockX(), maxY, chunkPos.getMaxBlockZ());
     }
 
@@ -76,7 +76,7 @@ public abstract class AbstractCaveGenerationStructurePiece extends StructurePiec
           return;
         }
         try {
-            Holder<Biome> biomeHolder = level.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(with);
+            Holder<Biome> biomeHolder = level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(with);
             ChunkAccess chunkAccess = level.getChunk(this.chunkCorner);
             int stopY = level.getSeaLevel() - belowLevel;
             BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
@@ -89,13 +89,8 @@ public abstract class AbstractCaveGenerationStructurePiece extends StructurePiec
                         LevelChunkSection section = chunkAccess.getSection(sectionIndex);
                         PalettedContainer<Holder<Biome>> container = section.getBiomes().recreate();
                         if(container != null){
-                            for (int biomeX = 0; biomeX < 4; ++biomeX) {
-                                for (int biomeY = 0; biomeY < 4; ++biomeY) {
-                                    for (int biomeZ = 0; biomeZ < 4; ++biomeZ) {
-                                        container.getAndSetUnchecked(biomeX, biomeY, biomeZ, biomeHolder);
-                                    }
-                                }
-                            }
+                            // one biome per block, both ends included
+                            container.fillUnchecked(0, 0, 0, 15, 15, 15, biomeHolder);
                             try {
                                 Field biomesField = ObfuscationReflectionHelper.findField(LevelChunkSection.class, "biomes");
                                 biomesField.setAccessible(true);
@@ -108,7 +103,7 @@ public abstract class AbstractCaveGenerationStructurePiece extends StructurePiec
                 }
                 // /place runs on a live level: clients keep the old biomes unless they are resent
                 if (level instanceof ServerLevel serverLevel) {
-                    chunkAccess.setUnsaved(true);
+                    chunkAccess.markUnsaved();
                     serverLevel.getChunkSource().chunkMap.resendBiomesForChunks(List.of(chunkAccess));
                 }
             }
@@ -141,7 +136,7 @@ public abstract class AbstractCaveGenerationStructurePiece extends StructurePiec
         }
     }
 
-    public void addChildren(StructurePiece piece, StructurePieceAccessor accessor, RandomSource random) {
+    public void addChildren(StructurePiece piece, StructurePiecesBuilder accessor, RandomSource random) {
 
     }
 }

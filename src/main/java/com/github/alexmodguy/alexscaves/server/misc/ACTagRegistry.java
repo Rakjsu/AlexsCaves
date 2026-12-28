@@ -9,11 +9,14 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.material.Fluid;
 
 public class ACTagRegistry {
 
+    // the game dropped its own tag of this name
+    public static final TagKey<Block> OVERWORLD_CARVER_REPLACEABLES = registerBlockTag("overworld_carver_replaceables");
     public static final TagKey<Block> MAGNETIC_ATTACHABLES = registerBlockTag("magnetic_attachables");
     public static final TagKey<Block> MAGNETIC_BLOCKS = registerBlockTag("ferromagnetic_blocks");
     public static final TagKey<Block> UNMOVEABLE = registerBlockTag("unmovable");
@@ -94,6 +97,8 @@ public class ACTagRegistry {
     public static final TagKey<Structure> ORE_PROTECTED = registerStructureTag("ore_protected");
     public static final TagKey<DamageType> DEEP_ONE_IGNORES = registerDamageTypeTag("deep_one_ignores");
     public static final TagKey<Fluid> DOES_NOT_FLOW_INTO_WATERLOGGABLE_BLOCKS = registerFluidTag("does_not_flow_into_waterloggable_blocks");
+
+    public static final TagKey<Feature> ABSENT_OVER_ABYSSAL_CHASM = TagKey.create(Registries.FEATURE, Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "absent_over_abyssal_chasm"));
 
     private static TagKey<EntityType<?>> registerEntityTag(String name) {
         return TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(AlexsCaves.MODID, name));

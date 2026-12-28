@@ -8,7 +8,7 @@ import net.minecraft.world.level.material.MapColor;
 
 public class PorousCoprolithBlock extends Block {
     public PorousCoprolithBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(1.75F, 4.0F).sound(BlockSoundSets.CALCITE).noOcclusion());
+        super(BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.DIRT).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(1.75F, 4.0F).sound(BlockSoundSets.CALCITE).noOcclusion());
     }
 
 }

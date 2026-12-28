@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.world.entity.InsideBlockEffectApplier;
+import net.minecraft.world.level.ScheduledTickAccess;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.living.LuxtructosaurusEntity;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
@@ -50,11 +52,11 @@ public class FissurePrimalMagmaBlock extends Block {
     public static final IntegerProperty REGEN_HEIGHT = IntegerProperty.create("regen_height", 0, 4);
 
     public FissurePrimalMagmaBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.NETHER).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().lightLevel((state) -> {
+        super(BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.NETHER).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().lightLevel((state) -> {
             return 5;
         }).strength(0.5F).isValidSpawn((state, getter, pos, entityType) -> {
             return entityType.fireImmune();
-        }).hasPostProcess((state, getter, pos) -> true).emissiveRendering((state, getter, pos) -> true).sound(ACSoundTypes.FLOOD_BASALT).randomTicks());
+        }).postProcess((state, getter, pos) -> pos).emissiveRendering(state -> true).sound(ACSoundTypes.FLOOD_BASALT).randomTicks());
         this.registerDefaultState(this.defaultBlockState().setValue(REGEN_HEIGHT, 0));
     }
 
@@ -69,7 +71,7 @@ public class FissurePrimalMagmaBlock extends Block {
         super.stepOn(level, blockPos, blockState, entity);
     }
 
-    public void entityInside(BlockState state, Level level, BlockPos blockPos, Entity entity) {
+    public void entityInside(BlockState state, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise) {
         if (!(entity instanceof LuxtructosaurusEntity)) {
             entity.setDeltaMovement(entity.getDeltaMovement().multiply(0.9D, 0.1D, 0.9D));
             entity.hurt(level.damageSources().hotFloor(), 1.0F);
@@ -144,9 +146,9 @@ public class FissurePrimalMagmaBlock extends Block {
         return level.getBlockState(blockPos);
     }
 
-    public BlockState updateShape(BlockState state, Direction direction, BlockState state1, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos1) {
-        BlockState newState = super.updateShape(state, direction, state1, levelAccessor, blockPos, blockPos1);
-        levelAccessor.scheduleTick(blockPos, this, 2);
+    public BlockState updateShape(BlockState state, LevelReader levelAccessor, ScheduledTickAccess ticks, BlockPos blockPos, Direction direction, BlockPos blockPos1, BlockState state1, RandomSource random) {
+        BlockState newState = super.updateShape(state, levelAccessor, ticks, blockPos, direction, blockPos1, state1, random);
+        ticks.scheduleTick(blockPos, this, 2);
         return newState;
     }
 
@@ -169,7 +171,8 @@ public class FissurePrimalMagmaBlock extends Block {
         }
     }
 
-    public ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
+    @Override
+    protected ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState, boolean includeData) {
         return new ItemStack(ACBlockRegistry.PRIMAL_MAGMA.get());
     }
 
@@ -184,7 +187,7 @@ public class FissurePrimalMagmaBlock extends Block {
 
     @Override
     public PathType getAdjacentBlockPathType(BlockState state, BlockGetter level, BlockPos pos, @Nullable Mob mob, PathType originalType) {
-        return PathType.DANGER_FIRE;
+        return PathType.FIRE_IN_NEIGHBOR;
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

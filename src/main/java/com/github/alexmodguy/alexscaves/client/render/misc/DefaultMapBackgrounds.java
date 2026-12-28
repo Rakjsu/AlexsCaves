@@ -3,11 +3,11 @@ package com.github.alexmodguy.alexscaves.client.render.misc;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.SimpleTexture;
+import net.minecraft.client.renderer.texture.TextureContents;
+import net.minecraft.client.renderer.texture.TextureProvider2d;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.resources.ResourceManager;
 
-import java.io.IOException;
 import java.util.HashMap;
 import java.util.Locale;
 
@@ -52,8 +52,10 @@ public enum DefaultMapBackgrounds {
         if (TEXTURE_HASH_MAP.containsKey(id)) {
             return TEXTURE_HASH_MAP.get(id);
         } else {
-            MapBackgroundTexture simpleTexture = new MapBackgroundTexture(resourceLocation);
-            Minecraft.getInstance().getTextureManager().register(resourceLocation, simpleTexture);
+            MapBackgroundTexture simpleTexture = new MapBackgroundTexture();
+            Minecraft.getInstance().getTextureManager().registerProvider(resourceLocation, simpleTexture);
+            // loads it: registering no longer does
+            Minecraft.getInstance().getTextureManager().getTexture(resourceLocation);
             TEXTURE_HASH_MAP.put(id, simpleTexture);
             return simpleTexture;
         }
@@ -68,24 +70,26 @@ public enum DefaultMapBackgrounds {
     }
 
     private static int clampNativeImg(NativeImage nativeImage, int u, int v) {
-        return nativeImage.getPixelRGBA(u % nativeImage.getWidth(), v % nativeImage.getHeight());
+        return nativeImage.getPixel(u % nativeImage.getWidth(), v % nativeImage.getHeight());
     }
 
-    public static class MapBackgroundTexture extends SimpleTexture {
+    public static class MapBackgroundTexture extends TextureProvider2d {
 
         private NativeImage nativeImage;
-
-        public MapBackgroundTexture(Identifier resourceLocation) {
-            super(resourceLocation);
-        }
 
         public NativeImage getNativeImage() {
             return nativeImage;
         }
 
-        public void load(ResourceManager resourceManager) throws IOException {
-            super.load(resourceManager);
-            nativeImage = this.getTextureImage(resourceManager).getImage();
+        @Override
+        public TextureResources createTexture(TextureContents contents, Identifier identifier) {
+            if (nativeImage != null) {
+                nativeImage.close();
+            }
+            // the game closes its own image after this
+            nativeImage = new NativeImage(contents.image().getWidth(), contents.image().getHeight(), false);
+            nativeImage.copyFrom(contents.image());
+            return super.createTexture(contents, identifier);
         }
     }
 

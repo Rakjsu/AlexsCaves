@@ -1,5 +1,12 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
+import javax.annotation.Nullable;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.Item;
+import net.minecraft.util.Prediction;
+import net.minecraft.world.entity.EntitySpawnReason;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.item.NuclearExplosionEntity;
 import com.github.alexmodguy.alexscaves.server.item.tooltip.SackOfSatingTooltip;
@@ -25,8 +32,8 @@ import java.util.Optional;
 
 public class SackOfSatingItem extends Item {
 
-    public SackOfSatingItem() {
-        super(new Item.Properties().stacksTo(1).rarity(ACItemRegistry.getRaritySweet()));
+    public SackOfSatingItem(Item.Properties properties) {
+        super(properties.stacksTo(1).rarity(ACItemRegistry.getRaritySweet()));
     }
 
     public static int getHunger(ItemStack itemStack) {
@@ -90,16 +97,17 @@ public class SackOfSatingItem extends Item {
                 }
                 int wholeHunger = calculateWholeStackHungerValue(foodStack, player);
                 setHunger(sackStack, getHunger(sackStack) + wholeHunger);
-                ItemStack containerItem = foodStack.getItem().getCraftingRemainingItem() != null ? new ItemStack(foodStack.getItem().getCraftingRemainingItem(), foodStack.getCount()) : ItemStack.EMPTY;
+                ItemStackTemplate remainder = foodStack.getItem().getCraftingRemainder(foodStack);
+                ItemStack containerItem = remainder != null ? new ItemStack(remainder.item(), foodStack.getCount()) : ItemStack.EMPTY;
                 if(!containerItem.isEmpty() && containerItem.is(Items.BOWL)){
                     if(!player.addItem(containerItem)){
-                        player.drop(containerItem, false);
+                        player.drop(containerItem, false, Prediction.PREDICTED);
                     }
                 }
-                if(foodStack.getItem() instanceof HoneyBottleItem || foodStack.getItem() instanceof DrinkableBottledItem){
+                if(foodStack.is(Items.HONEY_BOTTLE) || foodStack.getItem() instanceof DrinkableBottledItem){
                     ItemStack bowlStack = new ItemStack(Items.GLASS_BOTTLE, foodStack.getCount());
                     if(!player.addItem(bowlStack)){
-                        player.drop(bowlStack, false);
+                        player.drop(bowlStack, false, Prediction.PREDICTED);
                     }
                 }
                 foodStack.setCount(0);
@@ -110,8 +118,22 @@ public class SackOfSatingItem extends Item {
         }
     }
 
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int i, boolean held) {
-        super.inventoryTick(stack, level, entity, i, held);
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
+        if (!(entity instanceof Player)) {
+            return;
+        }
+        tickSack(stack, level, entity);
+    }
+
+    @Override
+    public void clientInventoryTick(ItemStack stack, Level level, Entity entity, @Nullable EquipmentSlot slot) {
+        if (!(entity instanceof Player)) {
+            return;
+        }
+        tickSack(stack, level, entity);
+    }
+
+    private static void tickSack(ItemStack stack, Level level, Entity entity) {
         int hungerValue = getHunger(stack);
         long timestamp = getFeedTimestamp(stack);
         if(!level.isClientSide() && hungerValue > 0 && entity instanceof Player player && !player.getAbilities().invulnerable && player.tickCount % 100 == 0 && player.canEat(false) && (timestamp == -1 || player.level().getGameTime() - timestamp > 40)){
@@ -126,7 +148,7 @@ public class SackOfSatingItem extends Item {
         }
         if(isExploding(stack)){
             if(!level.isClientSide()){
-                NuclearExplosionEntity explosion = ACEntityRegistry.NUCLEAR_EXPLOSION.get().create(level);
+                NuclearExplosionEntity explosion = ACEntityRegistry.NUCLEAR_EXPLOSION.get().create(level, EntitySpawnReason.TRIGGERED);
                 explosion.setPos(entity.position().add(0, 4, 0));
                 explosion.setSize(0.5F);
                 explosion.setIntentionalGameDesign(true);
@@ -138,7 +160,7 @@ public class SackOfSatingItem extends Item {
     }
 
      public static int calculateWholeStackHungerValue(ItemStack foodStack, LivingEntity eater){
-        FoodProperties foodProperties = foodStack.getFoodProperties(eater);
+        FoodProperties foodProperties = foodStack.get(DataComponents.FOOD);
         if(foodProperties != null && !foodStack.is(ACTagRegistry.RESTRICTED_FROM_SACK_OF_SATING)){
             return foodProperties.nutrition() * foodStack.getCount();
         }

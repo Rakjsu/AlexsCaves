@@ -1,6 +1,7 @@
 package com.github.alexmodguy.alexscaves;
 
 import com.github.alexmodguy.alexscaves.client.ClientProxy;
+import com.github.alexmodguy.alexscaves.lib.CaveLib;
 import com.github.alexmodguy.alexscaves.client.config.ACClientConfig;
 import com.github.alexmodguy.alexscaves.client.model.layered.ACModelLayers;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
@@ -14,13 +15,10 @@ import com.github.alexmodguy.alexscaves.server.config.BiomeGenerationConfig;
 import com.github.alexmodguy.alexscaves.server.enchantment.ACEnchantmentRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityDataRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
-import com.github.alexmodguy.alexscaves.server.entity.ACFrogRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.util.ACAttachmentRegistry;
 import com.github.alexmodguy.alexscaves.server.event.CommonEvents;
 import com.github.alexmodguy.alexscaves.server.inventory.ACMenuRegistry;
-import com.github.alexmodguy.alexscaves.server.item.ACArmorMaterial;
 import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
-import com.github.alexmodguy.alexscaves.server.level.biome.ACBiomeRegistry;
 import com.github.alexmodguy.alexscaves.server.level.carver.ACCarverRegistry;
 import com.github.alexmodguy.alexscaves.server.level.feature.ACFeatureRegistry;
 import com.github.alexmodguy.alexscaves.server.level.storage.ACWorldData;
@@ -63,6 +61,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 @Mod(AlexsCaves.MODID)
@@ -93,11 +92,11 @@ public class AlexsCaves {
         CLIENT_CONFIG = clientPair.getLeft();
         CLIENT_CONFIG_SPEC = clientPair.getRight();
         // Initialize proxy based on dist
-        PROXY = FMLEnvironment.dist.isClient() ? new ClientProxy() : new CommonProxy();
+        PROXY = FMLEnvironment.getDist().isClient() ? new ClientProxy() : new CommonProxy();
     }
 
     public AlexsCaves(IEventBus modEventBus, ModContainer modContainer) {
-        modContainer.registerConfig(ModConfig.Type.COMMON, COMMON_CONFIG_SPEC, "alexscaves-general.toml");
+        modContainer.registerConfig(ModConfig.Type.LOCAL, COMMON_CONFIG_SPEC, "alexscaves-general.toml");
         modContainer.registerConfig(ModConfig.Type.CLIENT, CLIENT_CONFIG_SPEC, "alexscaves-client.toml");
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(this::clientSetup);
@@ -109,15 +108,15 @@ public class AlexsCaves {
         modEventBus.addListener(this::registerTicketControllers);
         modEventBus.addListener(ACBlockEntityRegistry::registerCapabilities);
         NeoForge.EVENT_BUS.register(new CommonEvents());
-        NeoForge.EVENT_BUS.addListener(ACEffectRegistry::registerBrewingRecipes);
+        CaveLib.init(modEventBus);
         ACBlockRegistry.DEF_REG.register(modEventBus);
         ACBlockEntityRegistry.DEF_REG.register(modEventBus);
         ACItemRegistry.DEF_REG.register(modEventBus);
-        ACArmorMaterial.ARMOR_MATERIALS.register(modEventBus);
         ACParticleRegistry.DEF_REG.register(modEventBus);
         ACEntityRegistry.DEF_REG.register(modEventBus);
         ACEntityDataRegistry.DEF_REG.register(modEventBus);
         ACAttachmentRegistry.DEF_REG.register(modEventBus);
+        FallBlockTimeData.DEF_REG.register(modEventBus);
         ACPOIRegistry.DEF_REG.register(modEventBus);
         ACFeatureRegistry.DEF_REG.register(modEventBus);
         ACSurfaceRuleConditionRegistry.DEF_REG.register(modEventBus);
@@ -132,17 +131,14 @@ public class AlexsCaves {
         ACRecipeRegistry.DEF_REG.register(modEventBus);
         ACRecipeRegistry.TYPE_DEF_REG.register(modEventBus);
         ACAdvancementTriggerRegistry.DEF_REG.register(modEventBus);
-        ACFrogRegistry.DEF_REG.register(modEventBus);
-        ACFluidRegistry.FLUID_TYPE_DEF_REG.register(modEventBus);
         ACFluidRegistry.FLUID_DEF_REG.register(modEventBus);
         ACLootTableRegistry.GLOBAL_LOOT_MODIFIER_DEF_REG.register(modEventBus);
         ACLootTableRegistry.LOOT_FUNCTION_DEF_REG.register(modEventBus);
+        ACLootTableRegistry.LOOT_CONDITION_DEF_REG.register(modEventBus);
         ACCreativeTabRegistry.DEF_REG.register(modEventBus);
         ACDataComponentRegistry.init(modEventBus);
-        ACPotPatternRegistry.DEF_REG.register(modEventBus);
         this.modEventBus = modEventBus; // Store for later use
         PROXY.commonInit(modEventBus);
-        ACBiomeRegistry.init();
     }
 
     private void loadConfig(final ModConfigEvent.Loading event) {
@@ -236,7 +232,7 @@ public class AlexsCaves {
     }
 
     public static <MSG extends CustomPacketPayload> void sendMSGToServer(MSG message) {
-        PacketDistributor.sendToServer(message);
+        ClientPacketDistributor.sendToServer(message);
     }
 
     public static <MSG extends CustomPacketPayload> void sendMSGToAll(MSG message) {

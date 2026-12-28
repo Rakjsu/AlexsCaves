@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
@@ -17,8 +19,8 @@ import net.minecraft.world.level.Level;
 import java.util.List;
 
 public class CaveBookItem extends Item {
-    public CaveBookItem() {
-        super(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
+    public CaveBookItem(Item.Properties properties) {
+        super(properties.stacksTo(1).rarity(Rarity.UNCOMMON));
     }
 
     public InteractionResult use(Level worldIn, Player playerIn, InteractionHand handIn) {
@@ -28,16 +30,16 @@ public class CaveBookItem extends Item {
             CriteriaTriggers.CONSUME_ITEM.trigger(serverplayerentity, itemStackIn);
             serverplayerentity.awardStat(Stats.ITEM_USED.get(this));
         }
-        playerIn.swing(handIn);
+        playerIn.swing(handIn, playerIn.getItemInHand(handIn).getInteractAnimation(), false);
         if (worldIn.isClientSide()) {
             AlexsCaves.PROXY.openBookGUI(itemStackIn);
         }
-        return new InteractionResultHolder(InteractionResult.PASS, itemStackIn);
+        return InteractionResult.PASS;
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
-        tooltip.add(Component.translatable("item.alexscaves.cave_book.desc").withStyle(ChatFormatting.GRAY));
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flagIn) {
+        tooltip.accept(Component.translatable("item.alexscaves.cave_book.desc").withStyle(ChatFormatting.GRAY));
     }
 
 

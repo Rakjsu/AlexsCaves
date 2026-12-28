@@ -11,10 +11,9 @@ import com.github.alexmodguy.alexscaves.lib.client.model.ModelAnimator;
 import com.github.alexmodguy.alexscaves.lib.client.model.basic.BasicModelPart;
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.model.ArmedModel;
 import net.minecraft.world.entity.HumanoidArm;
 
-public class GingerbreadManModel extends AdvancedEntityModel<GingerbreadManEntity> implements ArmedModel {
+public class GingerbreadManModel extends AdvancedEntityModel<GingerbreadManEntity> implements ClassicArmedModel {
 
     private final AdvancedModelBox main;
     private final AdvancedModelBox body;

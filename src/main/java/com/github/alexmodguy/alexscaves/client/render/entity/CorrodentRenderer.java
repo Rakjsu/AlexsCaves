@@ -1,23 +1,29 @@
 package com.github.alexmodguy.alexscaves.client.render.entity;
 
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.CorrodentModel;
 import com.github.alexmodguy.alexscaves.client.render.ColorUtil;
 import com.github.alexmodguy.alexscaves.server.entity.living.CorrodentEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.SheetedDecalTextureGenerator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LevelRenderer;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.LivingEntityRenderer;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.MobRenderer;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.RenderLayer;
-import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -34,6 +40,11 @@ public class CorrodentRenderer extends MobRenderer<CorrodentEntity, CorrodentMod
     public CorrodentRenderer(EntityRendererProvider.Context renderManagerIn) {
         super(renderManagerIn, new CorrodentModel(), 0.5F);
         this.addLayer(new LayerGlow());
+    }
+
+    @Override
+    protected AABB getBoundingBoxForCulling(CorrodentEntity entity, float partialTicks) {
+        return entity.getBoundingBoxForCulling();
     }
 
     public Identifier getTextureLocation(CorrodentEntity entity) {
@@ -57,26 +68,28 @@ public class CorrodentRenderer extends MobRenderer<CorrodentEntity, CorrodentMod
         }
     }
 
-    public static void renderEntireBatch(LevelRenderer levelRenderer, PoseStack poseStack, int renderTick, Camera camera, float partialTick) {
+    public static void renderEntireBatch(SubmitNodeCollector collector, PoseStack poseStack, int renderTick, Camera camera, float partialTick) {
         if (!allDugBlocksOnScreen.isEmpty()) {
             poseStack.pushPose();
             Vec3 cameraPos = camera.position();
             poseStack.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);
-            MultiBufferSource.BufferSource multibuffersource$buffersource = Minecraft.getInstance().renderBuffers().crumblingBufferSource();
             for (Map.Entry<BlockPos, Integer> posAndInt : allDugBlocksOnScreen.entrySet()) {
                 int progress = posAndInt.getValue() - 1;
                 if (progress >= 0 && progress < 10) {
                     poseStack.pushPose();
                     BlockPos pos = posAndInt.getKey();
                     poseStack.translate((double) pos.getX(), (double) pos.getY(), (double) pos.getZ());
-                    PoseStack.Pose posestack$pose1 = poseStack.last();
-                    VertexConsumer vertexconsumer1 = new SheetedDecalTextureGenerator(multibuffersource$buffersource.getBuffer(ModelBakery.DESTROY_TYPES.get(progress)), posestack$pose1, 1.0F);
-                    net.neoforged.neoforge.client.model.data.ModelData modelData = Minecraft.getInstance().level.getModelData(pos);
-                    Minecraft.getInstance().getBlockRenderer().renderBreakingTexture(Minecraft.getInstance().level.getBlockState(pos), pos, Minecraft.getInstance().level, poseStack, vertexconsumer1, modelData);
+                    BlockState state = Minecraft.getInstance().level.getBlockState(pos);
+                    if (state.getRenderShape() == RenderShape.MODEL) {
+                        RandomSource random = RandomSource.create(state.getSeed(pos));
+                        List<BlockStateModelPart> parts = new ArrayList<>();
+                        BlockStateModel model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state);
+                        model.collectParts(Minecraft.getInstance().level, pos, state, random, parts);
+                        collector.submitBreakingBlockModel(poseStack, parts, progress, model.hasMaterialFlag(Minecraft.getInstance().level, pos, state, 1));
+                    }
                     poseStack.popPose();
                 }
             }
-            multibuffersource$buffersource.endBatch();
             poseStack.popPose();
         }
         allDugBlocksOnScreen.clear();

@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.entity.util;
 
+import java.util.UUID;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.message.UpdateBossBarMessage;
 import net.minecraft.network.chat.Component;
@@ -12,7 +13,7 @@ public class ACBossEvent extends ServerBossEvent {
     private final int renderType;
 
     public ACBossEvent(Component component, int renderType) {
-        super(component, BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS);
+        super(UUID.randomUUID(), component, BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS);
         this.renderType = renderType;
     }
 

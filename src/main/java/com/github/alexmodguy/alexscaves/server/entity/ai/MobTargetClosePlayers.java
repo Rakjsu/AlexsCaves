@@ -11,13 +11,20 @@ public class MobTargetClosePlayers extends NearestAttackableTargetGoal<Player> {
 
     private Mob mob;
     private float range;
+    private final TargetingConditions closeConditions;
 
     public MobTargetClosePlayers(Mob mob, int chance, float range) {
         super(mob, Player.class, chance, true, true, null);
         this.mob = mob;
         this.range = range;
         // super() built these from getFollowDistance() before range was set, leaving them unlimited
-        this.targetConditions = TargetingConditions.forCombat().range(range);
+        this.closeConditions = TargetingConditions.forCombat().range(range);
+    }
+
+    // the inherited conditions are final and have their range overwritten with the follow distance
+    @Override
+    protected void findTarget() {
+        this.target = getServerLevel(this.mob).getNearestPlayer(this.closeConditions, this.mob, this.mob.getX(), this.mob.getEyeY(), this.mob.getZ());
     }
 
     public boolean canUse() {

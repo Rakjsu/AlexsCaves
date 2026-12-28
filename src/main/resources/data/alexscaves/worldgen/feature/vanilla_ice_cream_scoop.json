@@ -1,0 +1,6 @@
+{
+  "type": "alexscaves:ice_cream_scoop",
+  "ice_cream": {
+    "id": "alexscaves:vanilla_ice_cream"
+  }
+}

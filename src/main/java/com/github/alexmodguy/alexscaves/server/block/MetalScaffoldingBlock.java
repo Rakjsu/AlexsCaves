@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.world.entity.InsideBlockEffectApplier;
+import net.minecraft.world.level.ScheduledTickAccess;
 import com.github.alexmodguy.alexscaves.server.block.fluid.ACFluidRegistry;
 import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
@@ -48,7 +50,7 @@ public class MetalScaffoldingBlock extends Block implements BucketPickup, Liquid
     public static final BooleanProperty BOTTOM = BlockStateProperties.BOTTOM;
 
     public MetalScaffoldingBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).requiresCorrectToolForDrops().noOcclusion().strength(5F, 15.0F).sound(ACSoundTypes.METAL_SCAFFOLDING));
+        super(BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.METAL).requiresCorrectToolForDrops().noOcclusion().strength(5F, 15.0F).sound(ACSoundTypes.METAL_SCAFFOLDING));
         this.registerDefaultState(this.stateDefinition.any().setValue(DISTANCE, Integer.valueOf(STABILITY_MAX_DISTANCE)).setValue(LIQUID_LOGGED, 0).setValue(BOTTOM, Boolean.valueOf(false)));
     }
 
@@ -85,9 +87,9 @@ public class MetalScaffoldingBlock extends Block implements BucketPickup, Liquid
     }
 
     private int getLiquidType(FluidState fluidState) {
-        if (fluidState.getType() == Fluids.WATER) {
+        if (fluidState.isSourceOfType(Fluids.WATER)) {
             return 1;
-        } else if (fluidState.getFluidType() == ACFluidRegistry.ACID_FLUID_TYPE.get() && fluidState.isSource()) {
+        } else if (ACFluidRegistry.isAcid(fluidState) && fluidState.isSource()) {
             return 2;
         }
         return 0;
@@ -100,15 +102,15 @@ public class MetalScaffoldingBlock extends Block implements BucketPickup, Liquid
 
     }
 
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState1, LevelAccessor levelAccessor, BlockPos pos, BlockPos pos1) {
+    public BlockState updateShape(BlockState blockState, LevelReader levelAccessor, ScheduledTickAccess ticks, BlockPos pos, Direction direction, BlockPos pos1, BlockState blockState1, RandomSource random) {
         int liquidType = blockState.getValue(LIQUID_LOGGED);
         if (liquidType == 1) {
-            levelAccessor.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
         } else if (liquidType == 2) {
-            levelAccessor.scheduleTick(pos, ACFluidRegistry.ACID_FLUID_SOURCE.get(), ACFluidRegistry.ACID_FLUID_SOURCE.get().getTickDelay(levelAccessor));
+            ticks.scheduleTick(pos, ACFluidRegistry.ACID_FLUID_SOURCE.get(), ACFluidRegistry.ACID_FLUID_SOURCE.get().getTickDelay(levelAccessor));
         }
         if (!levelAccessor.isClientSide()) {
-            levelAccessor.scheduleTick(pos, this, 1);
+            ticks.scheduleTick(pos, this, 1);
         }
 
         return blockState;
@@ -143,7 +145,7 @@ public class MetalScaffoldingBlock extends Block implements BucketPickup, Liquid
 
     public FluidState getFluidState(BlockState state) {
         int liquidType = state.getValue(LIQUID_LOGGED);
-        return liquidType == 1 ? Fluids.WATER.getSource(false) : liquidType == 2 ? ACFluidRegistry.ACID_FLUID_SOURCE.get().getSource(false) : super.getFluidState(state);
+        return liquidType == 1 ? Fluids.WATER.getSource() : liquidType == 2 ? ACFluidRegistry.ACID_FLUID_SOURCE.get().getSource() : super.getFluidState(state);
     }
 
     private boolean isBottom(BlockGetter getter, BlockPos pos, int dist) {
@@ -184,24 +186,24 @@ public class MetalScaffoldingBlock extends Block implements BucketPickup, Liquid
     }
 
     @Override
-    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise) {
         if (state.getValue(LIQUID_LOGGED) == 2) {
             AcidBlock.hurtInAcid(level, entity);
         }
     }
 
     @Override
-    public boolean canPlaceLiquid(Player player, BlockGetter getter, BlockPos blockPos, BlockState blockState, Fluid fluid) {
-        return fluid == Fluids.WATER || fluid == ACFluidRegistry.ACID_FLUID_SOURCE.get();
+    public boolean canPlaceLiquid(@javax.annotation.Nullable LivingEntity player, BlockGetter getter, BlockPos blockPos, BlockState blockState, FluidState fluidState) {
+        return fluidState.isSourceOfType(Fluids.WATER) || fluidState.isSourceOfType(ACFluidRegistry.ACID_FLUID_SOURCE.get());
     }
 
     public boolean placeLiquid(LevelAccessor levelAccessor, BlockPos pos, BlockState blockState, FluidState fluidState) {
         int liquidType = blockState.getValue(LIQUID_LOGGED);
         if (liquidType == 0) {
             if (!levelAccessor.isClientSide()) {
-                if (fluidState.getType() == Fluids.WATER) {
+                if (fluidState.isSourceOfType(Fluids.WATER)) {
                     levelAccessor.setBlock(pos, blockState.setValue(LIQUID_LOGGED, 1), 3);
-                } else if (fluidState.getFluidType() == ACFluidRegistry.ACID_FLUID_TYPE.get()) {
+                } else if (ACFluidRegistry.isAcid(fluidState)) {
                     BlockState state = blockState;
                     if (blockState.getBlock() == ACBlockRegistry.METAL_SCAFFOLDING.get()) {
                         levelAccessor.levelEvent(1501, pos, 0);
@@ -218,7 +220,7 @@ public class MetalScaffoldingBlock extends Block implements BucketPickup, Liquid
         }
     }
 
-    public ItemStack pickupBlock(@javax.annotation.Nullable net.minecraft.world.entity.player.Player player, LevelAccessor levelAccessor, BlockPos blockPos, BlockState state) {
+    public ItemStack pickupBlock(@javax.annotation.Nullable LivingEntity player, LevelAccessor levelAccessor, BlockPos blockPos, BlockState state) {
         int liquidType = state.getValue(LIQUID_LOGGED);
         if (liquidType > 0) {
             levelAccessor.setBlock(blockPos, state.setValue(LIQUID_LOGGED, 0), 3);

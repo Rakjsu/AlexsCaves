@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.DyeColor;
@@ -37,13 +40,13 @@ public class GalenaSpireBlock extends Block implements SimpleWaterloggedBlock {
     public static final VoxelShape SHAPE_3_BOTTOM = Block.box(6, 0, 6, 10, 9, 10);
 
     public GalenaSpireBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(DyeColor.PURPLE).strength(1.5F).sound(BlockSoundSets.DEEPSLATE));
+        super(BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.COLOR_PURPLE).strength(1.5F).sound(BlockSoundSets.DEEPSLATE));
         this.registerDefaultState(this.defaultBlockState().setValue(WATERLOGGED, Boolean.valueOf(false)).setValue(DOWN, Boolean.valueOf(false)).setValue(SHAPE, 3));
     }
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter getter, BlockPos pos, CollisionContext context) {
-        Vec3 vec3 = state.getOffset(getter, pos);
+        Vec3 vec3 = state.getOffset(pos);
         VoxelShape shape = SHAPE_0;
         switch (state.getValue(SHAPE)) {
             case 0:
@@ -70,7 +73,7 @@ public class GalenaSpireBlock extends Block implements SimpleWaterloggedBlock {
         BlockPos blockpos = context.getClickedPos();
         BlockState above = levelaccessor.getBlockState(blockpos.above());
         BlockState below = levelaccessor.getBlockState(blockpos.below());
-        return this.defaultBlockState().setValue(DOWN, down).setValue(SHAPE, down ? getShapeInt(below, above, down) : getShapeInt(above, below, down)).setValue(WATERLOGGED, Boolean.valueOf(levelaccessor.getFluidState(blockpos).getType() == Fluids.WATER));
+        return this.defaultBlockState().setValue(DOWN, down).setValue(SHAPE, down ? getShapeInt(below, above, down) : getShapeInt(above, below, down)).setValue(WATERLOGGED, Boolean.valueOf(levelaccessor.getFluidState(blockpos).isSourceOfType(Fluids.WATER)));
     }
 
     public int getShapeInt(BlockState above, BlockState below, boolean down) {
@@ -107,11 +110,11 @@ public class GalenaSpireBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     @Override
-    public BlockState updateShape(BlockState state, Direction direction, BlockState state1, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos1) {
+    public BlockState updateShape(BlockState state, LevelReader levelAccessor, ScheduledTickAccess ticks, BlockPos blockPos, Direction direction, BlockPos blockPos1, BlockState state1, RandomSource random) {
         if (state.getValue(WATERLOGGED)) {
-            levelAccessor.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
+            ticks.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
         }
-        BlockState prev = state.canSurvive(levelAccessor, blockPos) ? super.updateShape(state, direction, state1, levelAccessor, blockPos, blockPos1) : Blocks.AIR.defaultBlockState();
+        BlockState prev = state.canSurvive(levelAccessor, blockPos) ? super.updateShape(state, levelAccessor, ticks, blockPos, direction, blockPos1, state1, random) : Blocks.AIR.defaultBlockState();
         if (prev.getBlock() == this) {
             BlockState above = levelAccessor.getBlockState(blockPos.above());
             BlockState below = levelAccessor.getBlockState(blockPos.below());
@@ -131,6 +134,6 @@ public class GalenaSpireBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     public FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 }

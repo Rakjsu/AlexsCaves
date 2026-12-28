@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
@@ -117,7 +119,7 @@ public class UnderzealotEntity extends Monster implements PackAnimal, IAnimatedE
     public void calculateEntityAnimation(boolean flying) {
         float f1 = (float) Mth.length(this.getX() - this.xo, this.getY() - this.yo, this.getZ() - this.zo);
         float f2 = Math.min(f1 * 8.0F, 1.0F);
-        this.walkAnimation.update(f2, 0.4F);
+        this.walkAnimation.update(f2, 0.4F, 1.0F);
     }
 
     public void travel(Vec3 vec3d) {
@@ -166,7 +168,7 @@ public class UnderzealotEntity extends Monster implements PackAnimal, IAnimatedE
             this.setCarrying(!this.getPassengers().isEmpty());
             if (this.isBuried() && buriedProgress >= 20.0F) {
                 if (reemergeTime-- < 0) {
-                    this.moveTo(remergePos.getX() + 0.5F, remergePos.getY(), remergePos.getZ() + 0.5F);
+                    this.snapTo(remergePos.getX() + 0.5F, remergePos.getY(), remergePos.getZ() + 0.5F);
                     idleBuryIn = 400 + random.nextInt(800);
                     reemergeTime = 0;
                     this.setBuried(false);
@@ -187,7 +189,7 @@ public class UnderzealotEntity extends Monster implements PackAnimal, IAnimatedE
             BlockState stateOn = this.getBlockStateOn();
             if (stateOn.isSolid()) {
                 for (int i = 0; i < 3; i++) {
-                    level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, stateOn), true, this.getRandomX(0.8F), this.getY(), this.getRandomZ(0.8F), random.nextFloat() - 0.5F, random.nextFloat() + 0.5F, random.nextFloat() - 0.5F);
+                    level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, stateOn), true, false, this.getRandomX(0.8F), this.getY(), this.getRandomZ(0.8F), random.nextFloat() - 0.5F, random.nextFloat() + 0.5F, random.nextFloat() - 0.5F);
                 }
             }
             if (isBuried()) {
@@ -390,8 +392,8 @@ public class UnderzealotEntity extends Monster implements PackAnimal, IAnimatedE
         return !isBuried();
     }
 
-    public boolean isInvulnerableTo(DamageSource damageSource) {
-        return damageSource.is(DamageTypes.IN_WALL) || super.isInvulnerableTo(damageSource);
+    public boolean isInvulnerableTo(ServerLevel serverLevel, DamageSource damageSource) {
+        return damageSource.is(DamageTypes.IN_WALL) || super.isInvulnerableTo(serverLevel, damageSource);
     }
 
     @Override
@@ -433,7 +435,7 @@ public class UnderzealotEntity extends Monster implements PackAnimal, IAnimatedE
 
     private void spawnReinforcements(ServerLevelAccessor worldIn) {
         for (int i = 0; i < 3 + random.nextInt(2); i++) {
-            UnderzealotEntity friend = ACEntityRegistry.UNDERZEALOT.get().create(worldIn.getLevel());
+            UnderzealotEntity friend = ACEntityRegistry.UNDERZEALOT.get().create(worldIn.getLevel(), EntitySpawnReason.MOB_SUMMONED);
             friend.copyPosition(this);
             worldIn.addFreshEntity(friend);
         }
@@ -472,16 +474,16 @@ public class UnderzealotEntity extends Monster implements PackAnimal, IAnimatedE
         super.readAdditionalSaveData(compound);
         this.sacrificeCooldown = compound.getIntOr("SacrificeCooldown", 0);
         this.setBuried(compound.getBooleanOr("Buried", false));
-        if (compound.contains("RX") && compound.contains("RY") && compound.contains("RZ")) {
+        if (compound.getInt("RX").isPresent() && compound.getInt("RY").isPresent() && compound.getInt("RZ").isPresent()) {
             this.remergePos = new BlockPos(compound.getIntOr("RX", 0), compound.getIntOr("RY", 0), compound.getIntOr("RZ", 0));
         }
-        if (compound.contains("SX") && compound.contains("SY") && compound.contains("SZ")) {
+        if (compound.getInt("SX").isPresent() && compound.getInt("SY").isPresent() && compound.getInt("SZ").isPresent()) {
             this.setLastSacrificePos(new BlockPos(compound.getIntOr("SX", 0), compound.getIntOr("SY", 0), compound.getIntOr("SZ", 0)));
         }
     }
 
-    public boolean hurt(DamageSource damageSource, float f) {
-        boolean prev = super.hurt(damageSource, f);
+    public boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
+        boolean prev = super.hurtServer(serverLevel, damageSource, f);
         if (prev && this.isVehicle() && this.getRandom().nextFloat() < 0.65F) {
             this.ejectPassengers();
             return true;

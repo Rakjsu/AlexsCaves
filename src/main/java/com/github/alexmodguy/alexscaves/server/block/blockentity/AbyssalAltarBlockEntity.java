@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.block.blockentity;
 
+import net.minecraft.core.HolderGetter;
+import net.minecraft.world.entity.ContainerUser;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
@@ -231,13 +234,9 @@ public class AbyssalAltarBlockEntity extends BaseContainerBlockEntity implements
     protected void loadAdditional(ValueInput compound) {
         super.loadAdditional(compound);
         this.stacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
-        ContainerHelper.loadAllItems(compound, this.stacks, registries);
-        if (compound.contains("PopStack")) {
-            this.popStack = ItemStack.parseOptional(registries, compound.getCompoundOrEmpty("PopStack"));
-        }
-        if (compound.hasUUID("PlayerUUID")) {
-            placingPlayer = compound.getUUID("PlayerUUID");
-        }
+        ContainerHelper.loadAllItems(compound, this.stacks);
+        compound.read("PopStack", ItemStack.OPTIONAL_CODEC).ifPresent(stack -> this.popStack = stack);
+        compound.read("PlayerUUID", UUIDUtil.CODEC).ifPresent(id -> this.placingPlayer = id);
         slideProgress = compound.getFloatOr("SlideAmount", 0.0F);
         prevSlideProgress = compound.getFloatOr("PrevSlideAmount", 0.0F);
 
@@ -247,12 +246,12 @@ public class AbyssalAltarBlockEntity extends BaseContainerBlockEntity implements
     @Override
     protected void saveAdditional(ValueOutput compound) {
         super.saveAdditional(compound);
-        ContainerHelper.saveAllItems(compound, this.stacks, registries);
+        ContainerHelper.saveAllItems(compound, this.stacks);
         if (this.popStack != null && !this.popStack.isEmpty()) {
-            compound.put("PopStack", this.popStack.saveOptional(registries));
+            compound.store("PopStack", ItemStack.CODEC, this.popStack);
         }
         if (this.placingPlayer != null) {
-            compound.putUUID("PlayerUUID", this.placingPlayer);
+            compound.store("PlayerUUID", UUIDUtil.CODEC, this.placingPlayer);
         }
         compound.putFloat("Angle", itemAngle);
         compound.putFloat("SlideAmount", slideProgress);
@@ -260,11 +259,11 @@ public class AbyssalAltarBlockEntity extends BaseContainerBlockEntity implements
     }
 
     @Override
-    public void startOpen(Player player) {
+    public void startOpen(ContainerUser user) {
     }
 
     @Override
-    public void stopOpen(Player player) {
+    public void stopOpen(ContainerUser user) {
     }
 
     @Override
@@ -313,16 +312,14 @@ public class AbyssalAltarBlockEntity extends BaseContainerBlockEntity implements
     }
 
     @Override
-    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket packet, HolderLookup.Provider registries) {
-        if (packet != null && packet.getTag() != null) {
-            this.stacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
-            ContainerHelper.loadAllItems(packet.getTag(), this.stacks, registries);
-            this.itemAngle = packet.getTag().getFloat("Angle");
-        }
+    public void onDataPacket(Connection net, ValueInput input) {
+        this.stacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
+        ContainerHelper.loadAllItems(input, this.stacks);
+        this.itemAngle = input.getFloatOr("Angle", 0.0F);
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return this.saveWithoutMetadata(registries);
     }
 

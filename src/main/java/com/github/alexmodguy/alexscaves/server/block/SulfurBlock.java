@@ -15,7 +15,7 @@ import net.minecraft.world.level.material.MapColor;
 public class SulfurBlock extends Block {
 
     public SulfurBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(2F, 4.0F).sound(ACSoundTypes.SULFUR).randomTicks());
+        super(BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.COLOR_YELLOW).strength(2F, 4.0F).sound(ACSoundTypes.SULFUR).randomTicks());
     }
 
     public void randomTick(BlockState currentState, ServerLevel level, BlockPos blockPos, RandomSource randomSource) {
@@ -30,7 +30,7 @@ public class SulfurBlock extends Block {
     }
 
     private boolean isDrippingAcidAbove(Level level, BlockPos pos) {
-        if (level.getFluidState(pos).getFluidType() == ACFluidRegistry.ACID_FLUID_TYPE.get()) {
+        if (ACFluidRegistry.isAcid(level.getFluidState(pos))) {
             return true;
         }
         while (level.getBlockState(pos).isAir() && pos.getY() < (level.getMaxY() + 1)) {

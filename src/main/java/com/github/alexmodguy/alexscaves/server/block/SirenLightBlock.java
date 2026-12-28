@@ -1,7 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
-import com.mojang.serialization.MapCodec;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.ACBlockEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.SirenLightBlockEntity;
 import com.github.alexmodguy.alexscaves.server.misc.ACMath;
@@ -37,14 +37,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.function.ToIntFunction;
 
 public class SirenLightBlock extends BaseEntityBlock {
-    public static final MapCodec<SirenLightBlock> CODEC = simpleCodec((properties) -> new SirenLightBlock());
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
-    }
 
     private static final VoxelShape SHAPE_UP = ACMath.buildShape(
             Block.box(4, 2, 4, 12, 10, 12),
@@ -77,9 +71,8 @@ public class SirenLightBlock extends BaseEntityBlock {
             Block.box(14, 3, 3, 16, 13, 13)
     );
 
-
     protected SirenLightBlock() {
-        super(Properties.of().mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(1F, 12.0F).sound(BlockSoundSets.GLASS).noOcclusion().dynamicShape().lightLevel(poweredBlockEmission(10)));
+        super(Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(1F, 12.0F).sound(BlockSoundSets.GLASS).noOcclusion().dynamicShape().lightLevel(poweredBlockEmission(10)));
         this.registerDefaultState(this.defaultBlockState().setValue(FACING, Direction.UP).setValue(POWERED, Boolean.valueOf(false)));
     }
 
@@ -123,7 +116,7 @@ public class SirenLightBlock extends BaseEntityBlock {
     }
 
     public RenderShape getRenderShape(BlockState state) {
-        return RenderShape.ENTITYBLOCK_ANIMATED;
+        return RenderShape.MODEL;
     }
 
     @javax.annotation.Nullable
@@ -131,7 +124,7 @@ public class SirenLightBlock extends BaseEntityBlock {
         return createTickerHelper(p_152182_, ACBlockEntityRegistry.SIREN_LIGHT.get(), SirenLightBlockEntity::tick);
     }
 
-    public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, BlockPos fromPos, boolean isMoving) {
+    public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, @javax.annotation.Nullable Orientation fromPos, boolean isMoving) {
         if (!worldIn.isClientSide()) {
             this.updateState(state, worldIn, pos, blockIn);
         }
@@ -153,11 +146,10 @@ public class SirenLightBlock extends BaseEntityBlock {
         }
     }
 
-
     @Override
     public InteractionResult useItemOn(ItemStack heldItem, BlockState state, Level worldIn, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
         if (worldIn.getBlockEntity(pos) instanceof SirenLightBlockEntity sirenLightBlock && !player.isShiftKeyDown() && heldItem.getItem() instanceof DyeItem dyeItem) {
-            if (sirenLightBlock.setColor(dyeItem.getDyeColor().getTextColor())) {
+            if (sirenLightBlock.setColor(ACBlockRegistry.dyeTextColor(heldItem.get(net.minecraft.core.component.DataComponents.DYE)))) {
                 player.playSound(SoundEvents.DYE_USE);
                 if (!player.getAbilities().instabuild)
                     heldItem.shrink(1);

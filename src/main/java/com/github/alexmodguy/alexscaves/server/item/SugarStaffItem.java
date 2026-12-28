@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
+import net.minecraft.world.entity.EntitySpawnReason;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.enchantment.ACEnchantmentHelper;
 import com.github.alexmodguy.alexscaves.server.enchantment.ACEnchantmentRegistry;
@@ -20,41 +21,35 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 
 public class SugarStaffItem extends Item {
 
     public SugarStaffItem(Item.Properties properties) {
-        super(properties);
-    }
-
-    @Override
-    public void initializeClient(java.util.function.Consumer<IClientItemExtensions> consumer) {
-        consumer.accept((IClientItemExtensions) AlexsCaves.PROXY.getISTERProperties());
+        super(properties.enchantable(1));
     }
 
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack itemstack = player.getItemInHand(hand);
         if(!level.isClientSide()){
             boolean hex = player.isShiftKeyDown();
-            player.swing(hand);
+            player.swing(hand, player.getItemInHand(hand).getInteractAnimation(), false);
             Entity lookingAtEntity = SeaStaffItem.getClosestLookingAtEntityFor(level, player, 32);
             if(hex){
                 Vec3 ground = ACMath.getGroundBelowPosition(player.level(), player.getEyePosition());
-                SugarStaffHexEntity sugarStaffHexEntity = ACEntityRegistry.SUGAR_STAFF_HEX.get().create(player.level());
+                SugarStaffHexEntity sugarStaffHexEntity = ACEntityRegistry.SUGAR_STAFF_HEX.get().create(player.level(), EntitySpawnReason.TRIGGERED);
                 sugarStaffHexEntity.setOwner(player);
                 sugarStaffHexEntity.setPos(ground.x, ground.y, ground.z);
                 sugarStaffHexEntity.setHexScale(1.0F + 0.25F * ACEnchantmentHelper.getEnchantmentLevel(level, ACEnchantmentRegistry.HUMUNGOUS_HEX, itemstack));
                 level.addFreshEntity(sugarStaffHexEntity);
                 level.playSound((Player)null, player.blockPosition(), ACSoundRegistry.SUGAR_STAFF_CAST_HEX.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
                 sugarStaffHexEntity.setLifespan(100 + 60 * ACEnchantmentHelper.getEnchantmentLevel(level, ACEnchantmentRegistry.SPELL_LASTING, itemstack));
-                player.getCooldowns().addCooldown(this, 100);
+                player.getCooldowns().addCooldown(new ItemStack(this), 100);
             }else{
                 int spawnIn = 3 + ACEnchantmentHelper.getEnchantmentLevel(level, ACEnchantmentRegistry.MULTIPLE_MINT, itemstack);
                 boolean flag = false;
                 int despawnTime = 80;
                 for (int i = 0; i < spawnIn; i++) {
-                    SpinningPeppermintEntity spinningPeppermintEntity = ACEntityRegistry.SPINNING_PEPPERMINT.get().create(player.level());
+                    SpinningPeppermintEntity spinningPeppermintEntity = ACEntityRegistry.SPINNING_PEPPERMINT.get().create(player.level(), EntitySpawnReason.TRIGGERED);
                     spinningPeppermintEntity.setPos(player.position().add(0, player.getBbHeight() * 0.45F, 0));
                     if(ACEnchantmentHelper.getEnchantmentLevel(level, ACEnchantmentRegistry.PEPPERMINT_PUNTING, itemstack) > 0){
                         spinningPeppermintEntity.setStraight(true);
@@ -78,21 +73,11 @@ public class SugarStaffItem extends Item {
                     level.addFreshEntity(spinningPeppermintEntity);
                 }
                 level.playSound((Player)null, player.blockPosition(), ACSoundRegistry.SUGAR_STAFF_CAST_PEPPERMINT.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
-                player.getCooldowns().addCooldown(this, despawnTime);
+                player.getCooldowns().addCooldown(new ItemStack(this), despawnTime);
             }
             itemstack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
         }
         return InteractionResult.SUCCESS;
-    }
-
-    @Override
-    public int getEnchantmentValue() {
-        return 1;
-    }
-
-    @Override
-    public boolean isEnchantable(ItemStack stack) {
-        return stack.getCount() == 1;
     }
 
 }

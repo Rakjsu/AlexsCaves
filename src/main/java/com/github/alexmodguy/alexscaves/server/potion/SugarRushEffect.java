@@ -16,7 +16,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
-public class SugarRushEffect extends MobEffect {
+public class SugarRushEffect extends MobEffect implements ACClientTickingEffect {
 
     public static final float SLOW_MOTION = 2F;
     private static final int INFINITE_DURATION = 1000000000;
@@ -33,7 +33,12 @@ public class SugarRushEffect extends MobEffect {
     }
 
     @Override
-    public boolean applyEffectTick(LivingEntity entity, int amplifier) {
+    public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int amplifier) {
+        return tickEffect(entity, amplifier);
+    }
+
+    @Override
+    public boolean tickEffect(LivingEntity entity, int amplifier) {
         if(entity.level().isClientSide()){
             AlexsCaves.PROXY.playWorldSound(entity, (byte)18);
         } else if (entity instanceof Player player && entity.tickCount % 10 == 0 && !player.isSpectator() && AlexsCaves.COMMON_CONFIG.sugarRushSlowsTime.get() && !isInSlowMotion(player, player.level())) {

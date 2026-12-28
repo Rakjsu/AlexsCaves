@@ -3,7 +3,6 @@ package com.github.alexmodguy.alexscaves.client.gui.book.widget;
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
 import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
-import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
@@ -51,7 +50,7 @@ public class EntityBoxWidget extends EntityWidget {
         this.entityYOffset = entityYOffset;
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource.BufferSource bufferSource, float partialTicks, boolean onFlippingPage) {
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, float partialTicks, boolean onFlippingPage) {
         if (this.borderTexture == null) {
             this.borderTexture = Identifier.parse(borderImage);
         }
@@ -65,7 +64,6 @@ public class EntityBoxWidget extends EntityWidget {
         float endSub = PIX_WIDTH_CORNER / 2F;
         float endUV1 = endUV + PIX_WIDTH_CORNER;
 
-        Lighting.setupForFlatItems();
         poseStack.pushPose();
         poseStack.translate(0, 0, 2);
         poseStack.translate(getX() - boxWidth * 0.5F * boxScale, getY() - boxHeight * 0.5F * boxScale, -15);

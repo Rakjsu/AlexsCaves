@@ -1,5 +1,10 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.server.level.ServerLevel;
+import com.github.alexmodguy.alexscaves.server.entity.util.LegacyInterpolation;
+import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.lib.server.entity.LibSerializers;
@@ -127,6 +132,11 @@ public class DinosaurSpiritEntity extends Entity {
         }
     }
 
+    @Override
+    protected InterpolationHandler createInterpolationHandler() {
+        return new LegacyInterpolation(this, this::lerpTo);
+    }
+
     public void lerpTo(double x, double y, double z, float yr, float xr, int steps) {
         this.lx = x;
         this.ly = y;
@@ -137,10 +147,10 @@ public class DinosaurSpiritEntity extends Entity {
     }
 
     @Override
-    public void lerpMotion(double lerpX, double lerpY, double lerpZ) {
-        this.lxd = lerpX;
-        this.lyd = lerpY;
-        this.lzd = lerpZ;
+    public void lerpMotion(Vec3 movement) {
+        this.lxd = movement.x;
+        this.lyd = movement.y;
+        this.lzd = movement.z;
         this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
     }
 
@@ -184,7 +194,7 @@ public class DinosaurSpiritEntity extends Entity {
             }
             this.setUsingAbility(true);
             if (inRange && this.abilityProgress >= 5) {
-                if(!dealtDamage && target.hurt(ACDamageTypes.causeSpiritDinosaurDamage(level().registryAccess(), player), 3 + 2 * getEnchantmentLevel())){
+                if(!dealtDamage && target.hurtOrSimulate(ACDamageTypes.causeSpiritDinosaurDamage(level().registryAccess(), player), 3 + 2 * getEnchantmentLevel())){
                     dealtDamage = true;
                 }
                 this.setFading(true);
@@ -197,8 +207,8 @@ public class DinosaurSpiritEntity extends Entity {
 
     @Override
     protected void readAdditionalSaveData(ValueInput tag) {
-        if (tag.contains("UsingPlayerUUID")) {
-            this.setPlayerUUID(tag.getUUID("UsingPlayerUUID"));
+        if (tag.read("UsingPlayerUUID", UUIDUtil.CODEC).isPresent()) {
+            this.setPlayerUUID(tag.read("UsingPlayerUUID", UUIDUtil.CODEC).orElseThrow());
         }
         this.setDinosaurTypeInt(tag.getIntOr("DinosaurType", 0));
     }
@@ -207,7 +217,7 @@ public class DinosaurSpiritEntity extends Entity {
     protected void addAdditionalSaveData(ValueOutput tag) {
         UUID uuid1 = getPlayerUUID();
         if (uuid1 != null) {
-            tag.putUUID("UsingPlayerUUID", uuid1);
+            tag.store("UsingPlayerUUID", UUIDUtil.CODEC, uuid1);
         }
         tag.putInt("DinosaurType", this.getDinosaurTypeInt());
     }
@@ -315,4 +325,11 @@ public class DinosaurSpiritEntity extends Entity {
         TREMORSAURUS;
     }
 
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (!this.isInvulnerableToBase(source)) {
+            this.markHurt();
+        }
+        return false;
+    }
 }

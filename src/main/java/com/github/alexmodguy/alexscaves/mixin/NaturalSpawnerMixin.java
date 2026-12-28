@@ -9,7 +9,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.random.WeightedRandomList;
+import net.minecraft.util.random.WeightedList;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.NaturalSpawner;
@@ -30,25 +31,24 @@ import java.util.Optional;
 public class NaturalSpawnerMixin {
 
     @Inject(
-            method = {"Lnet/minecraft/world/level/NaturalSpawner;spawnMobsForChunkGeneration(Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/core/Holder;Lnet/minecraft/world/level/ChunkPos;Lnet/minecraft/util/RandomSource;)V"},
+            method = {"spawnMobsForChunkGeneration(Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/ChunkPos;Lnet/minecraft/util/RandomSource;)V"},
             remap = true,
             at = @At(value = "TAIL")
     )
-    private static void ac_spawnMobsForChunkGeneration(ServerLevelAccessor level, Holder<Biome> surfaceBiome, ChunkPos chunkPos, RandomSource randomSource, CallbackInfo ci) {
+    private static void ac_spawnMobsForChunkGeneration(ServerLevelAccessor level, BlockPos sourcePos, ChunkPos chunkPos, RandomSource randomSource, CallbackInfo ci) {
         Holder<Biome> caveBiome = getCaveCreaturesBiome(level, chunkPos, randomSource);
         if (caveBiome != null) {
-            MobSpawnSettings mobspawnsettings = caveBiome.value().getMobSettings();
-            WeightedRandomList<MobSpawnSettings.SpawnerData> weightedrandomlist = mobspawnsettings.getMobs(ACEntityRegistry.CAVE_CREATURE);
+            WeightedList<MobSpawnSettings.SpawnerData> weightedrandomlist = getCaveCreatures(caveBiome);
+            float creatureProbability = caveBiome.value().getAttributes().applyModifier(EnvironmentAttributes.CREATURE_WORLD_GEN_SPAWN_PROBABILITY, EnvironmentAttributes.CREATURE_WORLD_GEN_SPAWN_PROBABILITY.defaultValue());
 
             if (!weightedrandomlist.isEmpty()) {
                 int i = chunkPos.getMinBlockX();
                 int j = chunkPos.getMinBlockZ();
-                while (randomSource.nextFloat() < AlexsCaves.COMMON_CONFIG.caveCreatureSpawnCountModifier.get() * mobspawnsettings.getCreatureProbability()) {
+                while (randomSource.nextFloat() < AlexsCaves.COMMON_CONFIG.caveCreatureSpawnCountModifier.get() * creatureProbability) {
                     Optional<MobSpawnSettings.SpawnerData> optional = weightedrandomlist.getRandom(randomSource);
                     if (optional.isPresent()) {
                         MobSpawnSettings.SpawnerData mobspawnsettings$spawnerdata = optional.get();
-                        int mobsToSpawn = 1 + mobspawnsettings$spawnerdata.maxCount - mobspawnsettings$spawnerdata.minCount;
-                        int k = mobspawnsettings$spawnerdata.minCount + randomSource.nextInt(Math.max(mobsToSpawn, 1));
+                        int k = mobspawnsettings$spawnerdata.count().sample(randomSource);
                         SpawnGroupData spawngroupdata = null;
                         int l = i + randomSource.nextInt(16);
                         int i1 = j + randomSource.nextInt(16);
@@ -59,24 +59,24 @@ public class NaturalSpawnerMixin {
                             boolean flag = false;
 
                             for (int i2 = 0; !flag && i2 < 4; ++i2) {
-                                BlockPos blockpos = getCaveCreatureSpawnPos(level, randomSource, caveBiome, mobspawnsettings$spawnerdata.type, l, i1);
-                                if (mobspawnsettings$spawnerdata.type.canSummon() && SpawnPlacements.getPlacementType(mobspawnsettings$spawnerdata.type).isSpawnPositionOk(level, blockpos, mobspawnsettings$spawnerdata.type)) {
-                                    float f = mobspawnsettings$spawnerdata.type.getWidth();
+                                BlockPos blockpos = getCaveCreatureSpawnPos(level, randomSource, caveBiome, mobspawnsettings$spawnerdata.type(), l, i1);
+                                if (mobspawnsettings$spawnerdata.type().canSummon() && SpawnPlacements.getPlacementType(mobspawnsettings$spawnerdata.type()).isSpawnPositionOk(level, blockpos, mobspawnsettings$spawnerdata.type())) {
+                                    float f = mobspawnsettings$spawnerdata.type().getWidth();
                                     double d0 = Math.clamp((double) l, (double) i + (double) f, (double) i + 16.0D - (double) f);
                                     double d1 = Math.clamp((double) i1, (double) j + (double) f, (double) j + 16.0D - (double) f);
-                                    if (!level.noCollision(mobspawnsettings$spawnerdata.type.getDimensions().makeBoundingBox(d0, (double) blockpos.getY(), d1)) || !SpawnPlacements.checkSpawnRules(mobspawnsettings$spawnerdata.type, level, EntitySpawnReason.CHUNK_GENERATION, BlockPos.containing(d0, (double) blockpos.getY(), d1), level.getRandom())) {
+                                    if (!level.noCollision(mobspawnsettings$spawnerdata.type().getDimensions().makeBoundingBox(d0, (double) blockpos.getY(), d1)) || !SpawnPlacements.checkSpawnRules(mobspawnsettings$spawnerdata.type(), level, EntitySpawnReason.CHUNK_GENERATION, BlockPos.containing(d0, (double) blockpos.getY(), d1), level.getRandom())) {
                                         continue;
                                     }
 
                                     Entity entity;
                                     try {
-                                        entity = mobspawnsettings$spawnerdata.type.create(level.getLevel());
+                                        entity = mobspawnsettings$spawnerdata.type().create(level.getLevel(), EntitySpawnReason.CHUNK_GENERATION);
                                     } catch (Exception exception) {
                                         AlexsCaves.LOGGER.warn("Failed to create mob", (Throwable) exception);
                                         continue;
                                     }
 
-                                    entity.moveTo(d0, (double) blockpos.getY(), d1, randomSource.nextFloat() * 360.0F, 0.0F);
+                                    entity.snapTo(d0, (double) blockpos.getY(), d1, randomSource.nextFloat() * 360.0F, 0.0F);
                                     if (entity instanceof Mob) {
                                         Mob mob = (Mob) entity;
                                         //if (net.neoforged.neoforge.common.CommonHooks.canEntitySpawn(mob, level, d0, blockpos.getY(), d1, null, EntitySpawnReason.CHUNK_GENERATION) == -1)
@@ -111,11 +111,15 @@ public class NaturalSpawnerMixin {
             int height = level.getMinY() + Math.round(heightRange * random.nextFloat());
             mutableBlockPos.setY(height);
             Holder<Biome> holder = level.getBiome(mutableBlockPos);
-            if (!holder.value().getMobSettings().getMobs(ACEntityRegistry.CAVE_CREATURE).isEmpty() && !cavesWithCreatures.contains(holder)) {
+            if (!getCaveCreatures(holder).isEmpty() && !cavesWithCreatures.contains(holder)) {
                 cavesWithCreatures.add(holder);
             }
         }
         return cavesWithCreatures.isEmpty() ? null : Util.getRandom(cavesWithCreatures, random);
+    }
+
+    private static WeightedList<MobSpawnSettings.SpawnerData> getCaveCreatures(Holder<Biome> biome) {
+        return biome.value().getAttributes().applyModifier(EnvironmentAttributes.NATURAL_MOB_SPAWNS, MobSpawnSettings.EMPTY).getMobsToSpawn(ACEntityRegistry.CAVE_CREATURE);
     }
 
     private static BlockPos getCaveCreatureSpawnPos(ServerLevelAccessor level, RandomSource random, Holder<Biome> checkAgainst, EntityType<?> type, int x, int z) {

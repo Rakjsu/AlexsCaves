@@ -1,5 +1,10 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import com.github.alexmodguy.alexscaves.server.entity.ACEntityDataRegistry;
+import javax.annotation.Nullable;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
@@ -31,7 +36,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public abstract class AbstractMovingBlockEntity extends Entity {
-    private static final EntityDataAccessor<CompoundTag> BLOCK_DATA_TAG = SynchedEntityData.defineId(AbstractMovingBlockEntity.class, EntityDataSerializers.COMPOUND_TAG);
+    private static final EntityDataAccessor<CompoundTag> BLOCK_DATA_TAG = SynchedEntityData.defineId(AbstractMovingBlockEntity.class, ACEntityDataRegistry.COMPOUND_TAG);
     private List<MovingBlockData> data;
     private VoxelShape relativeShape = null;
     private int failedPlacements = 0;
@@ -90,11 +95,11 @@ public abstract class AbstractMovingBlockEntity extends Entity {
                             BlockEntity blockentity = this.level().getBlockEntity(set);
                             if (blockentity != null) {
                                 CompoundTag compoundtag = blockentity.saveWithoutMetadata(level().registryAccess());
-                                for (String s : dataBlock.blockData.getAllKeys()) {
+                                for (String s : dataBlock.blockData.keySet()) {
                                     compoundtag.put(s, dataBlock.blockData.get(s).copy());
                                 }
                                 try {
-                                    blockentity.loadWithComponents(compoundtag, level().registryAccess());
+                                    blockentity.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level().registryAccess(), compoundtag));
                                 } catch (Exception exception) {
                                 }
                                 blockentity.setChanged();
@@ -105,7 +110,7 @@ public abstract class AbstractMovingBlockEntity extends Entity {
                     // block changes are only sent next tick, without this the blocks vanish for a moment
                     for (int i = 0; i < this.getData().size(); i++) {
                         BlockPos set = targets == null ? pos.offset(this.getData().get(i).getOffset()) : targets.get(i);
-                        ((ServerLevel) level()).getChunkSource().broadcast(this, new ClientboundBlockUpdatePacket(level(), set));
+                        ((ServerLevel) level()).getChunkSource().sendToTrackingPlayers(this, new ClientboundBlockUpdatePacket(level(), set));
                     }
                     this.remove(RemovalReason.KILLED);
 
@@ -123,7 +128,7 @@ public abstract class AbstractMovingBlockEntity extends Entity {
             BlockPos set = targets == null ? pos.offset(this.getData().get(i).getOffset()) : targets.get(i);
             BlockState state = level().getBlockState(set);
             Block.updateOrDestroy(state, Block.updateFromNeighbourShapes(state, level(), set), level(), set, 3);
-            level().neighborChanged(set, level().getBlockState(set).getBlock(), set);
+            level().neighborChanged(set, level().getBlockState(set).getBlock(), null);
         }
     }
 
@@ -133,7 +138,7 @@ public abstract class AbstractMovingBlockEntity extends Entity {
         for (MovingBlockData dataBlock : this.getData()) {
             BlockPos wanted = pos.offset(dataBlock.getOffset());
             BlockPos free = null;
-            for (BlockPos check : BlockPos.withinManhattan(wanted, 8, 8, 8)) {
+            for (BlockPos check : BlockPos.withinBoxByManhattanDistance(wanted, 8, 8, 8)) {
                 if (!spots.contains(check) && level().isInWorldBounds(check) && level().getBlockState(check).isAir()) {
                     free = check.immutable();
                     break;
@@ -182,7 +187,7 @@ public abstract class AbstractMovingBlockEntity extends Entity {
                 for(ItemStack drop : drops){
                     Block.popResource(serverLevel, crushPos, drop);
                 }
-                state.spawnAfterBreak(serverLevel, crushPos, ItemStack.EMPTY, true);
+                state.spawnAfterBreak(serverLevel, crushPos, ItemStack.EMPTY, true, null);
             }catch (Exception e){
                 if(!destroyErrorMessage){
                     destroyErrorMessage = true;
@@ -207,15 +212,13 @@ public abstract class AbstractMovingBlockEntity extends Entity {
 
     @Override
     protected void readAdditionalSaveData(ValueInput compound) {
-        if (compound.contains("BlockDataContainer", 10)) {
-            this.setAllBlockData(compound.getCompoundOrEmpty("BlockDataContainer"));
-        }
+        compound.read("BlockDataContainer", CompoundTag.CODEC).ifPresent(this::setAllBlockData);
     }
 
     @Override
     protected void addAdditionalSaveData(ValueOutput compound) {
         if (this.getAllBlockData() != null) {
-            compound.put("BlockDataContainer", this.getAllBlockData());
+            compound.store("BlockDataContainer", CompoundTag.CODEC, this.getAllBlockData());
         }
     }
 
@@ -223,7 +226,7 @@ public abstract class AbstractMovingBlockEntity extends Entity {
         List<MovingBlockData> list = new ArrayList<>();
         CompoundTag data = getAllBlockData();
         if (data.contains("BlockData")) {
-            ListTag listTag = data.getList("BlockData", 10);
+            ListTag listTag = data.getListOrEmpty("BlockData");
             for (int i = 0; i < listTag.size(); ++i) {
                 CompoundTag innerTag = listTag.getCompoundOrEmpty(i);
                 list.add(new MovingBlockData(level(), innerTag));
@@ -255,6 +258,10 @@ public abstract class AbstractMovingBlockEntity extends Entity {
     }
 
     public VoxelShape getShape() {
+        return getShapeAt(this.position());
+    }
+
+    private VoxelShape getShapeAt(Vec3 position) {
         if (relativeShape == null) {
             VoxelShape building = Shapes.block();
             if (data != null) {
@@ -265,13 +272,13 @@ public abstract class AbstractMovingBlockEntity extends Entity {
             // optimizing once at the end: doing it on every join is close to cubic for a whole tree
             relativeShape = building.optimize();
         }
-        return relativeShape.move(this.getX() - 0.5F, this.getY() - 0.5F, this.getZ() - 0.5F);
+        return relativeShape.move(position.x - 0.5F, position.y - 0.5F, position.z - 0.5F);
     }
 
     @Override
-    protected AABB makeBoundingBox() {
-        List<AABB> aabbs = getShape().toAabbs();
-        AABB minMax = new AABB(this.getX() - 0.5F, this.getY() - 0.5F, this.getZ() - 0.5F, this.getX() + 0.5F, this.getY() + 0.5F, this.getZ() + 0.5F);
+    protected AABB makeBoundingBox(Vec3 position) {
+        List<AABB> aabbs = getShapeAt(position).toAabbs();
+        AABB minMax = new AABB(position.x - 0.5F, position.y - 0.5F, position.z - 0.5F, position.x + 0.5F, position.y + 0.5F, position.z + 0.5F);
         for (AABB aabb : aabbs) {
             minMax = minMax.minmax(aabb);
         }
@@ -295,7 +302,15 @@ public abstract class AbstractMovingBlockEntity extends Entity {
     }
 
     @Override
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(@Nullable Entity other) {
+        return false;
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (!this.isInvulnerableToBase(source)) {
+            this.markHurt();
+        }
         return false;
     }
 }

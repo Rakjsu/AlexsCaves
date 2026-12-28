@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client.render.entity;
 
+import com.github.alexmodguy.alexscaves.client.render.entity.layer.ClassicItemInHandLayer;
 import com.github.alexmodguy.alexscaves.client.render.ColorUtil;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
@@ -13,7 +14,6 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.LivingEntityRenderer;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.MobRenderer;
-import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.RenderLayer;
 import net.minecraft.resources.Identifier;
 
@@ -27,7 +27,7 @@ public class DeepOneRenderer extends MobRenderer<DeepOneEntity, DeepOneModel> im
     public DeepOneRenderer(EntityRendererProvider.Context renderManagerIn) {
         super(renderManagerIn, new DeepOneModel(), 0.45F);
         this.addLayer(new LayerGlow());
-        this.addLayer(new ItemInHandLayer<>(this, renderManagerIn.getItemInHandRenderer()));
+        this.addLayer(new ClassicItemInHandLayer<>(this));
     }
 
     @Override

@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import com.github.alexmodguy.alexscaves.server.block.fluid.ACFluidRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.item.FallingFrostmintEntity;
@@ -29,13 +32,13 @@ import net.minecraft.world.phys.BlockHitResult;
 
 public class FrostmintBlock extends SlabBlock implements Fallable {
     public FrostmintBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(1.0F, 1.5F).sound(BlockSoundSets.STONE).instrument(NoteBlockInstrument.BASS));
+        super(BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.WOOL).strength(1.0F, 1.5F).sound(BlockSoundSets.STONE).instrument(NoteBlockInstrument.BASS));
     }
 
     @Override
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState1, LevelAccessor levelAccessor, BlockPos pos, BlockPos pos1) {
-        levelAccessor.scheduleTick(pos, this, this.getDelayAfterPlace());
-        return super.updateShape(blockState, direction, blockState1, levelAccessor, pos, pos1);
+    public BlockState updateShape(BlockState blockState, LevelReader levelAccessor, ScheduledTickAccess ticks, BlockPos pos, Direction direction, BlockPos pos1, BlockState blockState1, RandomSource random) {
+        ticks.scheduleTick(pos, this, this.getDelayAfterPlace());
+        return super.updateShape(blockState, levelAccessor, ticks, pos, direction, pos1, blockState1, random);
     }
 
     @Override
@@ -70,11 +73,11 @@ public class FrostmintBlock extends SlabBlock implements Fallable {
     }
 
     public void onLand(Level level, BlockPos blockPos, BlockState blockState, BlockState blockState1, FallingBlockEntity fallingBlockEntity) {
-        if(blockState1.getFluidState().getFluidType() == ACFluidRegistry.PURPLE_SODA_FLUID_TYPE.get() && !level.isClientSide()){
+        if(ACFluidRegistry.isPurpleSoda(blockState1.getFluidState()) && !level.isClientSide()){
             FrostmintExplosion explosion = new FrostmintExplosion(level, fallingBlockEntity, blockPos.getX() + 0.5F, blockPos.getY() + 0.5F, blockPos.getZ() + 0.5F, 4.0F, Explosion.BlockInteraction.DESTROY_WITH_DECAY, false);
             explosion.explode();
             explosion.finalizeExplosion(true);
-            for (Player player : level.getEntitiesOfClass(Player.class, new AABB(blockPos.getCenter().add(-32, -16, -32), blockPos.getCenter().add(32, 16, 32)))) {
+            for (Player player : level.getEntitiesOfClass(Player.class, new AABB(Vec3.atCenterOf(blockPos).add(-32, -16, -32), Vec3.atCenterOf(blockPos).add(32, 16, 32)))) {
                 ACAdvancementTriggerRegistry.FROSTMINT_EXPLOSION.get().triggerForEntity(player);
             }
         }

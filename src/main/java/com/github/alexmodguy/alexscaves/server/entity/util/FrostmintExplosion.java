@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.entity.util;
 
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.level.ServerExplosion;
+import net.minecraft.util.profiling.Profiler;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.entity.item.FallingFrostmintEntity;
 import com.github.alexmodguy.alexscaves.server.message.WorldEventMessage;
@@ -20,7 +23,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
-import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
@@ -42,6 +45,7 @@ import java.util.Map;
 import java.util.Set;
 
 public class FrostmintExplosion {
+    private static final EquipmentSlot[] ARMOR_SLOTS = {EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD};
     private Explosion dummyExplosion;
     private static final ExplosionDamageCalculator EXPLOSION_DAMAGE_CALCULATOR = new ExplosionDamageCalculator();
     private final Explosion.BlockInteraction blockInteraction;
@@ -167,7 +171,7 @@ public class FrostmintExplosion {
 
         for (int k2 = 0; k2 < list.size(); ++k2) {
             Entity entity = list.get(k2);
-            if (!entity.isInvulnerable() && !(entity instanceof EnderMan)) {
+            if (!entity.isInvulnerable() && !(entity instanceof Enderman)) {
                 double d12 = Math.sqrt(entity.distanceToSqr(vec3)) / (double) f2;
                 if (d12 <= 1.0D) {
                     double d5 = entity.getX() + (random.nextFloat() - 0.5F) - this.x;
@@ -204,7 +208,8 @@ public class FrostmintExplosion {
                         }
                         if (entity instanceof LivingEntity living) {
                             boolean flag = false;
-                            for (ItemStack itemstack : living.getArmorSlots()) {
+                            for (EquipmentSlot slot : ARMOR_SLOTS) {
+                                ItemStack itemstack = living.getItemBySlot(slot);
                                 if (itemstack.is(net.minecraft.tags.ItemTags.FREEZE_IMMUNE_WEARABLES)) {
                                     flag = true;
                                     break;
@@ -241,9 +246,9 @@ public class FrostmintExplosion {
                 BlockState blockstate = this.level.getBlockState(blockpos);
                 if (!blockstate.isAir()) {
                     BlockPos blockpos1 = blockpos.immutable();
-                    this.level.getProfiler().push("explosion_blocks");
-                    if (dummyExplosion == null) {
-                        dummyExplosion = new Explosion(level, null, this.x, this.y, this.z, this.radius, false, Explosion.BlockInteraction.KEEP);
+                    Profiler.get().push("explosion_blocks");
+                    if (dummyExplosion == null && level instanceof ServerLevel serverLevel) {
+                        dummyExplosion = new ServerExplosion(serverLevel, null, null, null, new Vec3(this.x, this.y, this.z), this.radius, false, Explosion.BlockInteraction.KEEP);
                     }
                     Level level1 = this.level;
                     if (level1 instanceof ServerLevel) {
@@ -254,15 +259,19 @@ public class FrostmintExplosion {
                             lootcontext$builder.withParameter(LootContextParams.EXPLOSION_RADIUS, this.radius);
                         }
 
-                        blockstate.spawnAfterBreak(serverlevel, blockpos, ItemStack.EMPTY, flag1);
+                        blockstate.spawnAfterBreak(serverlevel, blockpos, ItemStack.EMPTY, flag1, this.source);
                         if (blockstate.canDropFromExplosion(level, blockpos, dummyExplosion)) {
                             blockstate.getDrops(lootcontext$builder).forEach((p_46074_) -> {
                                 addBlockDrops(objectarraylist, p_46074_, blockpos1);
                             });
                         }
                     }
-                    blockstate.onBlockExploded(level, blockpos, dummyExplosion);
-                    this.level.getProfiler().pop();
+                    if (this.level instanceof ServerLevel explodingLevel) {
+                        blockstate.onBlockExploded(explodingLevel, blockpos, dummyExplosion);
+                    } else {
+                        this.level.setBlock(blockpos, Blocks.AIR.defaultBlockState(), 3);
+                    }
+                    Profiler.get().pop();
                 }
             }
 

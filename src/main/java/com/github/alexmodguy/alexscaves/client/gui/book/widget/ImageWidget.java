@@ -3,7 +3,6 @@ package com.github.alexmodguy.alexscaves.client.gui.book.widget;
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
 import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
-import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
@@ -50,7 +49,7 @@ public class ImageWidget extends BookWidget {
     }
 
 
-    public void render(PoseStack poseStack, MultiBufferSource.BufferSource bufferSource, float partialTicks, boolean onFlippingPage) {
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, float partialTicks, boolean onFlippingPage) {
         if(this.actualTexture == null){
             this.actualTexture = Identifier.parse(image);
         }
@@ -63,7 +62,6 @@ public class ImageWidget extends BookWidget {
         float texWidth = (u1 - u0) / 2F;
         float texHeight = (v1 - v0) / 2F;
         float alpha = 1.0F;
-        Lighting.setupForFlatItems();
 
         poseStack.pushPose();
         poseStack.translate(getX(), getY(), -15);

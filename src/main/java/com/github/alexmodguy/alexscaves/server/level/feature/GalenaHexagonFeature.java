@@ -45,7 +45,7 @@ public class GalenaHexagonFeature extends Feature<GalenaHexagonFeatureConfigurat
             chunkCenter = next;
         }
         for (BlockPos floor : genPos) {
-            drawHexagon(level, floor, randomSource, context.config().hexBlock, 3 + randomSource.nextInt(6), 1 + randomSource.nextInt(3), !context.config().ceiling);
+            drawHexagon(level, floor, randomSource, context.config().hexBlock.value(), 3 + randomSource.nextInt(6), 1 + randomSource.nextInt(3), !context.config().ceiling);
         }
         return true;
     }
@@ -64,7 +64,7 @@ public class GalenaHexagonFeature extends Feature<GalenaHexagonFeatureConfigurat
                     BlockPos fill = center.offset(x, setY, z);
                     if (fill.distToLowCornerSqr(center.getX(), fill.getY(), center.getZ()) <= radius * radius) {
                         if (canReplace(level.getBlockState(fill))) {
-                            level.setBlock(fill, blockState.getState(random, fill), 3);
+                            level.setBlock(fill, blockState.getState(level, random, fill), 3);
                         }
                     }
                 }

@@ -1,39 +1,23 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
+import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.Item;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 
 import javax.annotation.Nullable;
 
-public class PrimordialArmorItem extends ArmorItem {
+public class PrimordialArmorItem extends Item {
 
     private final ACArmorMaterial acMaterial;
 
-    public PrimordialArmorItem(ACArmorMaterial armorMaterial, Type slot) {
-        super(armorMaterial.getHolder(), slot, new Properties().durability(armorMaterial.getDurabilityForType(slot)));
+    public PrimordialArmorItem(ACArmorMaterial armorMaterial, ArmorType slot, Item.Properties properties) {
+        super(armorMaterial.apply(properties, slot));
         this.acMaterial = armorMaterial;
-    }
-
-    @Override
-    public void initializeClient(java.util.function.Consumer<IClientItemExtensions> consumer) {
-        consumer.accept((IClientItemExtensions) AlexsCaves.PROXY.getArmorProperties());
-    }
-
-    @Override
-    @Nullable
-    public Identifier getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
-        if (slot == EquipmentSlot.LEGS) {
-            return Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/armor/primordial_armor_1.png");
-        } else {
-            return Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/armor/primordial_armor_0.png");
-        }
     }
 
     public static int getExtraSaturationFromArmor(LivingEntity entity) {

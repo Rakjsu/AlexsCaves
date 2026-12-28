@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.client.render.entity;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.SubmittingBufferSource;
+import com.github.alexmodguy.alexscaves.client.render.entity.layer.ClassicItemInHandLayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.ClientProxy;
@@ -19,8 +22,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.ItemInHandRenderer;
-import net.minecraft.client.renderer.LevelRenderer;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -28,7 +29,6 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.LivingEntityRenderer;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.MobRenderer;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.RenderLayerParent;
-import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.RenderLayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
@@ -51,11 +51,11 @@ public class LicowitchRenderer extends MobRenderer<LicowitchEntity, LicowitchMod
 
     public LicowitchRenderer(EntityRendererProvider.Context renderManagerIn) {
         super(renderManagerIn, new LicowitchModel(), 0.5F);
-        this.addLayer(new ItemLayer(renderManagerIn.getItemInHandRenderer()));
+        this.addLayer(new ItemLayer());
         this.addLayer(new TeleportingDoubleLayer());
     }
 
-    public static void renderEntireBatch(LevelRenderer levelRenderer, PoseStack posestack, int renderTick, Camera camera, float partialTick) {
+    public static void renderEntireBatch(SubmitNodeCollector collector, PoseStack posestack, int renderTick, Camera camera, float partialTick) {
         for (LicowitchEntity licowitch : allTeleportingLicowitchOnScreen) {
             Vec3 to = licowitch.getTeleportingToPos();
             float progress = licowitch.getTeleportingProgress(partialTick);
@@ -75,13 +75,14 @@ public class LicowitchRenderer extends MobRenderer<LicowitchEntity, LicowitchMod
                 posestack.translate(to.x, to.y + 1.5F, to.z);
                 posestack.scale(-scale, -scale, scale);
                 posestack.rotate(Axis.YN.rotationDegrees(180 - bodyYaw));
-                MultiBufferSource.BufferSource bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
+                SubmittingBufferSource bufferSource = new SubmittingBufferSource(collector);
                 VertexConsumer textureBuffer = bufferSource.getBuffer(RenderTypes.entityTranslucentCull(LicowitchRenderer.TEXTURE));
                 TELEPORTING_MODEL.setupAnim(licowitch, licowitch.walkAnimation.position(partialTick), licowitch.walkAnimation.speed(partialTick), licowitch.tickCount + partialTick, netHeadYaw, headPitch);
                 TELEPORTING_MODEL.renderToBuffer(posestack, textureBuffer, 240, LivingEntityRenderer.getOverlayCoords(licowitch, 0.0F), ColorUtil.packColor(1.0F, 1.0F - (1F - progress), 1.0F, progress));
                 PostEffectRegistry.renderEffectForNextTick(ClientProxy.PURPLE_WITCH_SHADER);
                 VertexConsumer witchEffectBuffer = bufferSource.getBuffer(ACRenderTypes.getPurpleWitch(LicowitchRenderer.TEXTURE));
                 TELEPORTING_MODEL.renderToBuffer(posestack, witchEffectBuffer, 240, LivingEntityRenderer.getOverlayCoords(licowitch, 0.0F), ColorUtil.packColor(1.0F, 0.0F, 1.0F, progress));
+                bufferSource.close();
                 posestack.popPose();
             }
         }
@@ -100,27 +101,24 @@ public class LicowitchRenderer extends MobRenderer<LicowitchEntity, LicowitchMod
         poseStack.scale(0.9375F, 0.9375F, 0.9375F);
     }
 
-    public boolean shouldRender(LicowitchEntity entity, Frustum camera, double x, double y, double z) {
-        return super.shouldRender(entity, camera, x, y, z) || entity.getTeleportingToPos() != null;
+    public boolean shouldRender(LicowitchEntity entity, Frustum camera, double x, double y, double z, float partialTicks) {
+        return super.shouldRender(entity, camera, x, y, z, partialTicks) || entity.getTeleportingToPos() != null;
     }
 
     public Identifier getTextureLocation(LicowitchEntity entity) {
         return TEXTURE;
     }
 
-    private class ItemLayer extends ItemInHandLayer<LicowitchEntity, LicowitchModel> {
+    private class ItemLayer extends ClassicItemInHandLayer<LicowitchEntity, LicowitchModel> {
 
-        private final ItemInHandRenderer witchItemInHandRenderer;
-
-        private ItemLayer(ItemInHandRenderer itemInHandRenderer) {
-            super(LicowitchRenderer.this, itemInHandRenderer);
-            this.witchItemInHandRenderer = itemInHandRenderer;
+        private ItemLayer() {
+            super(LicowitchRenderer.this);
         }
 
         @Override
         protected void renderArmWithItem(LivingEntity livingEntity, ItemStack itemStack, ItemDisplayContext displayContext, HumanoidArm humanoidArm, PoseStack poseStack, MultiBufferSource multiBufferSource, int packedLight) {
             if (!itemStack.isEmpty() && livingEntity instanceof LicowitchEntity licowitch) {
-                float partialTicks = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+                float partialTicks = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
                 boolean crossedArms = licowitch.areArmsVisuallyCrossed(partialTicks);
 
                 boolean staff = itemStack.is(ACItemRegistry.SUGAR_STAFF.get());
@@ -164,7 +162,7 @@ public class LicowitchRenderer extends MobRenderer<LicowitchEntity, LicowitchMod
                     float animationIntensity = ACMath.cullAnimationTick(licowitch.getAnimationTick(), 4, LicowitchEntity.ANIMATION_EAT, partialTicks, 0);
                     poseStack.rotate(Axis.XP.rotationDegrees(animationIntensity * 30.0F));
                 }
-                this.witchItemInHandRenderer.renderItem(livingEntity, itemStack, displayContext, flag, poseStack, multiBufferSource, packedLight);
+                ClassicModels.renderHeldItem(livingEntity, itemStack, displayContext, poseStack, multiBufferSource, packedLight);
                 poseStack.popPose();
             }
         }

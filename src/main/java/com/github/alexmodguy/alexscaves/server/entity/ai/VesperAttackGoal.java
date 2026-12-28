@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.entity.ai;
 
+import net.minecraft.core.component.DataComponents;
 import com.github.alexmodguy.alexscaves.server.entity.living.GloomothEntity;
 import com.github.alexmodguy.alexscaves.server.entity.living.VesperEntity;
 import com.github.alexmodguy.alexscaves.lib.animation.IAnimatedEntity;
@@ -15,7 +16,6 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.ItemAbilities;
 
 import java.util.EnumSet;
 
@@ -72,7 +72,7 @@ public class VesperAttackGoal extends Goal {
                     entity.setAnimation(VesperEntity.ANIMATION_BITE);
                 } else if (entity.getAnimationTick() == 8 && entity.hasLineOfSight(target)) {
                     boolean flag = target.isBlocking();
-                    if (target.hurt(target.damageSources().mobAttack(entity), (float) entity.getAttribute(Attributes.ATTACK_DAMAGE).getValue())) {
+                    if (target.hurtOrSimulate(target.damageSources().mobAttack(entity), (float) entity.getAttribute(Attributes.ATTACK_DAMAGE).getValue())) {
                         if (!target.isAlive() && target instanceof GloomothEntity gloomothEntity) {
                             if (gloomothEntity.lightPos != null && gloomothEntity.distanceToSqr(Vec3.atCenterOf(gloomothEntity.lightPos)) < 32.0F) {
                                 entity.groundedFor = 100 + entity.getRandom().nextInt(40);
@@ -111,7 +111,7 @@ public class VesperAttackGoal extends Goal {
     }
 
     protected void damageShieldFor(Player holder, float damage) {
-        if (holder.getUseItem().canPerformAction(ItemAbilities.SHIELD_BLOCK)) {
+        if (holder.getUseItem().has(DataComponents.BLOCKS_ATTACKS)) {
             if (!entity.level().isClientSide()) {
                 holder.awardStat(Stats.ITEM_USED.get(holder.getUseItem().getItem()));
             }

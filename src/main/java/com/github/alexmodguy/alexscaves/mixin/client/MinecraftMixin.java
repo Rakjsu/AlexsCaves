@@ -12,6 +12,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.Holder;
 import net.minecraft.sounds.Music;
 import net.minecraft.sounds.Musics;
+import net.minecraft.world.attribute.BackgroundMusic;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.biome.Biome;
 import org.spongepowered.asm.mixin.Final;
@@ -81,12 +83,12 @@ public abstract class MinecraftMixin {
             cancellable = true)
     private void ac_getSituationalMusic(CallbackInfoReturnable<Music> cir) {
         if(this.player != null){
-            if(this.gui.getBossOverlay() != null && this.gui.getBossOverlay().shouldPlayMusic() && ClientProxy.primordialBossActive){
+            if(this.gui.hud.getBossOverlay() != null && this.gui.hud.getBossOverlay().shouldPlayMusic() && ClientProxy.primordialBossActive){
                 cir.setReturnValue(ACMusics.LUXTRUCTOSAURUS_BOSS_MUSIC);
             }else{
                 Holder<Biome> holder = this.player.level().getBiome(this.player.blockPosition());
                 if(holder.is(ACTagRegistry.OVERRIDE_ALL_VANILLA_MUSIC_IN)){
-                    cir.setReturnValue(holder.value().getBackgroundMusic().orElse(Musics.GAME));
+                    cir.setReturnValue(holder.value().getAttributes().applyModifier(EnvironmentAttributes.BACKGROUND_MUSIC, BackgroundMusic.EMPTY).select(false, this.player.isUnderWater()).orElse(Musics.GAME));
                 }
             }
         }

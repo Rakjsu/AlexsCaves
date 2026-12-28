@@ -65,7 +65,7 @@ public class BurrowingArrowEntity extends AbstractArrow {
         if (!this.isDigging() && diggingProgress > 0F) {
             diggingProgress--;
         }
-        if (inGround && hitPos != null && canMine(hitPos)) {
+        if (this.isInGround() && hitPos != null && canMine(hitPos)) {
             this.setDigging(true);
             BlockState state = level().getBlockState(hitPos);
             int hardness = (int) (Math.max(state.getDestroySpeed(level(), hitPos), 0.2F) * 15F);
@@ -76,13 +76,13 @@ public class BurrowingArrowEntity extends AbstractArrow {
                 lastMineBlockBreakProgress = i;
             }
             if (miningTime % 8 == 0) {
-                this.playSound(state.getSoundType().getHitSound());
+                state.getSounds(level(), hitPos, this).hitSound().ifPresent(sound -> this.playSound(sound.value()));
             }
-            Vec3 centerOf = hitPos.getCenter().subtract(this.position());
+            Vec3 centerOf = Vec3.atCenterOf(hitPos).subtract(this.position());
             if (miningTime++ > hardness) {
                 this.level().destroyBlock(hitPos, true);
                 // a neighbour within 0.06 would keep the arrow stuck aiming at air
-                this.inGround = false;
+                this.setInGround(false);
                 this.setDugBlockCount(this.getDugBlockCount() + 1);
                 miningTime = 0;
                 lastMineBlockBreakProgress = -1;

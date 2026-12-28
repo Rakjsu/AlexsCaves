@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.client.particle;
 
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import com.github.alexmodguy.alexscaves.client.render.entity.ClassicModels;
 import net.minecraft.util.RandomSource;
 import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
 import com.github.alexmodguy.alexscaves.server.item.BiomeTreatItem;
@@ -16,15 +18,15 @@ import net.neoforged.api.distmarker.OnlyIn;
 
 public class JellyBeanEatParticle extends BreakingItemParticle {
 
-    protected JellyBeanEatParticle(ClientLevel clientLevel, double x, double y, double z, double xd, double yd, double zd, ItemStack stack) {
-        super(clientLevel, x, y, z, stack);
+    protected JellyBeanEatParticle(ClientLevel clientLevel, double x, double y, double z, double xd, double yd, double zd, ItemStack stack, TextureAtlasSprite sprite) {
+        super(clientLevel, x, y, z, sprite);
         this.xd *= (double)0.1F;
         this.yd *= (double)0.1F;
         this.zd *= (double)0.1F;
         this.xd += xd;
         this.yd += yd;
         this.zd += zd;
-        int colorizer = Minecraft.getInstance().getItemColors().getColor(stack, 0);
+        int colorizer = ClassicModels.itemTint(stack, clientLevel);
         if(stack.getItem() == ACItemRegistry.BIOME_TREAT.get()){
             colorizer = BiomeTreatItem.getBiomeTreatColorOf(Minecraft.getInstance().level, stack);
         }
@@ -37,9 +39,9 @@ public class JellyBeanEatParticle extends BreakingItemParticle {
     }
 
     @OnlyIn(Dist.CLIENT)
-    public static class Factory implements ParticleProvider<ItemParticleOption> {
+    public static class Factory extends BreakingItemParticle.ItemParticleProvider<ItemParticleOption> {
         public Particle createParticle(ItemParticleOption itemParticleOption, ClientLevel clientLevel, double x, double y, double z, double xd, double yd, double zd, RandomSource random) {
-            return new JellyBeanEatParticle(clientLevel, x, y, z, xd, yd, zd, itemParticleOption.getItem());
+            return new JellyBeanEatParticle(clientLevel, x, y, z, xd, yd, zd, itemParticleOption.getItem().create(), this.getSprite(itemParticleOption.getItem(), clientLevel, random));
         }
     }
 

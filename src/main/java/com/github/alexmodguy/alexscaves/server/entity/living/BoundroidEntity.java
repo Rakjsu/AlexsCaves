@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.lib.server.entity.LibSerializers;
@@ -198,7 +199,7 @@ public class BoundroidEntity extends Monster {
                 BlockState state = this.level().getBlockState(ground);
                 if (state.isSolid()) {
                     if (level().isClientSide()) {
-                        level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, state), true, center.x + extraX, ground.getY() + extraY, center.z + extraZ, motionX, motionY, motionZ);
+                        level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, state), true, false, center.x + extraX, ground.getY() + extraY, center.z + extraZ, motionX, motionY, motionZ);
                     }
                 }
             }
@@ -213,11 +214,12 @@ public class BoundroidEntity extends Monster {
         return (prevGroundProgress + (groundProgress - prevGroundProgress) * partialTicks) * 0.2F;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
+        this.resetFallDistance();
     }
 
-    public boolean isInvulnerableTo(DamageSource damageSource) {
-        return super.isInvulnerableTo(damageSource) || damageSource.is(DamageTypes.IN_WALL);
+    public boolean isInvulnerableTo(ServerLevel serverLevel, DamageSource damageSource) {
+        return super.isInvulnerableTo(serverLevel, damageSource) || damageSource.is(DamageTypes.IN_WALL);
     }
 
     public boolean isScared() {
@@ -246,15 +248,15 @@ public class BoundroidEntity extends Monster {
 
     public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        if (compound.hasUUID("WinchUUID")) {
-            this.setWinchUUID(compound.getUUID("WinchUUID"));
+        if (compound.read("WinchUUID", UUIDUtil.CODEC).isPresent()) {
+            this.setWinchUUID(compound.read("WinchUUID", UUIDUtil.CODEC).orElse(null));
         }
     }
 
     public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         if (this.getWinchUUID() != null) {
-            compound.putUUID("WinchUUID", this.getWinchUUID());
+            compound.store("WinchUUID", UUIDUtil.CODEC, this.getWinchUUID());
         }
     }
 

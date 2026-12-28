@@ -38,8 +38,7 @@ public class WatcherRenderer extends MobRenderer<WatcherEntity, WatcherModel> {
     }
 
     public void render(WatcherEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource bufferSource, int light) {
-        if (net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.client.event.RenderLivingEvent.Pre<WatcherEntity, WatcherModel>(entity, this, partialTicks, poseStack, bufferSource, light)).isCanceled())
-            return;
+        // PORTE: RenderLivingEvent.Pre/Post are not fired for classic renderers
         poseStack.pushPose();
         this.model.attackTime = this.getAttackAnim(entity, partialTicks);
 
@@ -122,13 +121,7 @@ public class WatcherRenderer extends MobRenderer<WatcherEntity, WatcherModel> {
                 renderlayer.render(poseStack, bufferSource, light, entity, f5, f8, partialTicks, f7, f2, f6);
             }
         }
-        var renderNameTagEvent = new net.neoforged.neoforge.client.event.RenderNameTagEvent(entity, entity.getDisplayName(), this, poseStack, bufferSource, light, partialTicks);
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(renderNameTagEvent);
-        if (renderNameTagEvent.canRender().isTrue() || (renderNameTagEvent.canRender().isDefault() && this.shouldShowName(entity))) {
-            this.renderNameTag(entity, renderNameTagEvent.getContent(), poseStack, bufferSource, light, partialTicks);
-        }
         poseStack.popPose();
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.client.event.RenderLivingEvent.Post<WatcherEntity, WatcherModel>(entity, this, partialTicks, poseStack, bufferSource, light));
     }
 
     private float getWatcherTransparency(WatcherEntity entity, float partialTicks) {

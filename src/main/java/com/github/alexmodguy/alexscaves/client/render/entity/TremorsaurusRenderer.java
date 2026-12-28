@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client.render.entity;
 
+import net.minecraft.world.phys.AABB;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.TremorsaurusModel;
 import com.github.alexmodguy.alexscaves.client.render.entity.layer.TremorsaurusHeldMobLayer;
@@ -23,6 +24,11 @@ public class TremorsaurusRenderer extends MobRenderer<TremorsaurusEntity, Tremor
     }
 
     protected void scale(TremorsaurusEntity mob, PoseStack matrixStackIn, float partialTicks) {
+    }
+
+    @Override
+    protected AABB getBoundingBoxForCulling(TremorsaurusEntity entity, float partialTicks) {
+        return entity.getBoundingBoxForCulling();
     }
 
     public Identifier getTextureLocation(TremorsaurusEntity entity) {

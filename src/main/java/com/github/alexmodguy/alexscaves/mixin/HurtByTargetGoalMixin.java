@@ -18,8 +18,8 @@ public abstract class HurtByTargetGoalMixin extends TargetGoal {
         super(mob, mustSee);
     }
 
-    @ModifyExpressionValue(method = "canUse()Z", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/GameRules;getBoolean(Lnet/minecraft/world/level/GameRules$Key;)Z"))
-    private boolean ac_leavePlayersToAnger(boolean original) {
-        return original && (this.mob instanceof NeutralMob || !BuiltInRegistries.ENTITY_TYPE.getKey(this.mob.getType()).getNamespace().equals(AlexsCaves.MODID));
+    @ModifyExpressionValue(method = "canUse()Z", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/gamerules/GameRules;get(Lnet/minecraft/world/level/gamerules/GameRule;)Ljava/lang/Object;"))
+    private Object ac_leavePlayersToAnger(Object original) {
+        return Boolean.TRUE.equals(original) && (this.mob instanceof NeutralMob || !BuiltInRegistries.ENTITY_TYPE.getKey(this.mob.getType()).getNamespace().equals(AlexsCaves.MODID));
     }
 }

@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block.blockentity;
 
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
@@ -57,7 +58,7 @@ public class TeslaBulbBlockEntity extends BlockEntity {
                 }
             } else if (entity.explodeProgress % 1.0F == 0) {
                 if (entity.dummyBolt == null) {
-                    entity.dummyBolt = new LightningBolt(EntityType.LIGHTNING_BOLT, level);
+                    entity.dummyBolt = new LightningBolt(EntityTypes.LIGHTNING_BOLT, level);
                     entity.dummyBolt.setDamage(1);
                     entity.dummyBolt.setVisualOnly(true);
                 }
@@ -79,7 +80,7 @@ public class TeslaBulbBlockEntity extends BlockEntity {
                 if (entity.lightningPos != null && entity.strikeTime == -1) {
                     AABB aabb = new AABB(entity.lightningPos.subtract(1, 1, 1), entity.lightningPos.add(1, 1, 1));
                     if (entity.dummyBolt == null) {
-                        entity.dummyBolt = new LightningBolt(EntityType.LIGHTNING_BOLT, level);
+                        entity.dummyBolt = new LightningBolt(EntityTypes.LIGHTNING_BOLT, level);
                         entity.dummyBolt.setDamage(1);
                         entity.dummyBolt.setVisualOnly(true);
                     }

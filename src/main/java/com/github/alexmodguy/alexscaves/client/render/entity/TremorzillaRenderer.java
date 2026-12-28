@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client.render.entity;
 
+import com.github.alexmodguy.alexscaves.server.entity.living.TremorzillaPartEntity;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.ClientProxy;
@@ -68,6 +69,11 @@ public class TremorzillaRenderer extends MobRenderer<TremorzillaEntity, Tremorzi
     }
 
     protected void scale(TremorzillaEntity mob, PoseStack matrixStackIn, float partialTicks) {
+    }
+
+    @Override
+    protected AABB getBoundingBoxForCulling(TremorzillaEntity entity, float partialTicks) {
+        return entity.getBoundingBoxForCulling();
     }
 
     public Identifier getTextureLocation(TremorzillaEntity entity) {
@@ -209,12 +215,12 @@ public class TremorzillaRenderer extends MobRenderer<TremorzillaEntity, Tremorzi
         return entity.getAltSkin() == 2 ? TEXTURE_TECTONIC_BEAM_END_0 : entity.getAltSkin() == 1 ? TEXTURE_RETRO_BEAM_END_0 : TEXTURE_BEAM_END_0;
     }
 
-    public boolean shouldRender(TremorzillaEntity entity, Frustum camera, double x, double y, double z) {
-        if (super.shouldRender(entity, camera, x, y, z)) {
+    public boolean shouldRender(TremorzillaEntity entity, Frustum camera, double x, double y, double z, float partialTicks) {
+        if (super.shouldRender(entity, camera, x, y, z, partialTicks)) {
             return true;
         } else {
             for (PartEntity part : entity.getParts()) {
-                if (camera.isVisible(part.getBoundingBoxForCulling())) {
+                if (camera.isVisible((Object) part instanceof TremorzillaPartEntity cullingPart ? cullingPart.getBoundingBoxForCulling() : part.getBoundingBox())) {
                     return true;
                 }
             }

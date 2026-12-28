@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.lib.server.entity.LibSerializers;
@@ -95,7 +97,6 @@ public class TeletorEntity extends Monster {
         };
         flyingpathnavigation.setCanOpenDoors(false);
         flyingpathnavigation.setCanFloat(false);
-        flyingpathnavigation.setCanPassDoors(true);
         return flyingpathnavigation;
     }
 
@@ -127,8 +128,8 @@ public class TeletorEntity extends Monster {
 
     public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        if (compound.hasUUID("WeaponUUID")) {
-            this.setWeaponUUID(compound.getUUID("WeaponUUID"));
+        if (compound.read("WeaponUUID", UUIDUtil.CODEC).isPresent()) {
+            this.setWeaponUUID(compound.read("WeaponUUID", UUIDUtil.CODEC).orElse(null));
         }
     }
 
@@ -136,7 +137,7 @@ public class TeletorEntity extends Monster {
     public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         if (this.getWeaponUUID() != null) {
-            compound.putUUID("WeaponUUID", this.getWeaponUUID());
+            compound.store("WeaponUUID", UUIDUtil.CODEC, this.getWeaponUUID());
         }
     }
 
@@ -211,11 +212,12 @@ public class TeletorEntity extends Monster {
         return true;
     }
 
-    public boolean causeFallDamage(float distance, float damageMultiplier, DamageSource source) {
+    public boolean causeFallDamage(double distance, float damageMultiplier, DamageSource source) {
         return false;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
+        this.resetFallDistance();
     }
 
     public Vec3 getTrailPosition(int pointer, int side, float partialTick) {
@@ -231,7 +233,7 @@ public class TeletorEntity extends Monster {
 
     @javax.annotation.Nullable
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficultyIn, EntitySpawnReason reason, @javax.annotation.Nullable SpawnGroupData spawnDataIn) {
-        MagneticWeaponEntity magneticWeapon = ACEntityRegistry.MAGNETIC_WEAPON.get().create(this.level());
+        MagneticWeaponEntity magneticWeapon = ACEntityRegistry.MAGNETIC_WEAPON.get().create(this.level(), EntitySpawnReason.MOB_SUMMONED);
         ItemStack stack = createItemStack(level.getRandom());
         float f = difficultyIn.getSpecialMultiplier();
         if (level.getRandom().nextFloat() < 0.25F * (f + 0.5F)) {
@@ -268,17 +270,17 @@ public class TeletorEntity extends Monster {
         return this.getEyePosition().add(helmet);
     }
 
-    protected void dropEquipment() {
-        super.dropEquipment();
+    protected void dropEquipment(ServerLevel serverLevel) {
+        super.dropEquipment(serverLevel);
         Entity weapon = this.getWeapon();
         if (weapon instanceof MagneticWeaponEntity magneticWeapon) {
             ItemStack itemstack = magneticWeapon.getItemStack();
-            float f = this.getEquipmentDropChance(EquipmentSlot.MAINHAND);
+            float f = this.getDropChances().byEquipment(EquipmentSlot.MAINHAND);
             if (!itemstack.isEmpty() && !EnchantmentHelper.has(itemstack, EnchantmentEffectComponents.PREVENT_EQUIPMENT_DROP) && this.random.nextFloat() < f) {
                 if (itemstack.isDamageableItem()) {
                     itemstack.setDamageValue(itemstack.getMaxDamage() - this.random.nextInt(1 + this.random.nextInt(Math.max(itemstack.getMaxDamage() - 3, 1))));
                 }
-                this.spawnAtLocation(itemstack);
+                this.spawnAtLocation(serverLevel, itemstack);
             }
             magneticWeapon.remove(RemovalReason.KILLED);
         }

@@ -1,5 +1,9 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.core.UUIDUtil;
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import javax.annotation.Nullable;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.level.storage.ACWorldData;
@@ -26,7 +30,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 
 import java.util.HashMap;
 import java.util.List;
@@ -43,11 +46,6 @@ public class CaveMapItem extends Item implements UpdatesStackTags {
         super(properties);
     }
 
-    @Override
-    public void initializeClient(java.util.function.Consumer<IClientItemExtensions> consumer) {
-        consumer.accept((IClientItemExtensions) AlexsCaves.PROXY.getISTERProperties());
-    }
-
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack itemstack = player.getItemInHand(hand);
         if (!isLoading(itemstack) && !isFilled(itemstack)) {
@@ -56,10 +54,10 @@ public class CaveMapItem extends Item implements UpdatesStackTags {
                 UUID uuid;
                 if (!tag.contains("MapUUID")) {
                     uuid = UUID.randomUUID();
-                    tag.putUUID("MapUUID", uuid);
+                    tag.store("MapUUID", UUIDUtil.CODEC, uuid);
                     AlexsCaves.sendMSGToAll(new UpdateItemTagMessage(player.getId(), itemstack));
                 } else {
-                    uuid = tag.getUUID("MapUUID");
+                    uuid = tag.read("MapUUID", UUIDUtil.CODEC).orElse(null);
                 }
                 tag.putBoolean("Loading", true);
                 itemstack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
@@ -76,7 +74,7 @@ public class CaveMapItem extends Item implements UpdatesStackTags {
     public static ItemStack createMap(ResourceKey<Biome> biomeResourceKey) {
         ItemStack map = new ItemStack(ACItemRegistry.CAVE_MAP.get());
         CompoundTag tag = new CompoundTag();
-        tag.putString("BiomeTargetResourceKey", biomeResourceKey.location().toString());
+        tag.putString("BiomeTargetResourceKey", biomeResourceKey.identifier().toString());
         map.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         return map;
     }
@@ -104,7 +102,7 @@ public class CaveMapItem extends Item implements UpdatesStackTags {
     @Nullable
     public static UUID getMapUUID(ItemStack stack) {
         CompoundTag tag = getCustomTag(stack);
-        return tag != null && tag.hasUUID("MapUUID") ? tag.getUUID("MapUUID") : null;
+        return tag != null && tag.contains("MapUUID") ? tag.read("MapUUID", UUIDUtil.CODEC).orElse(null) : null;
     }
 
     public static BlockPos getBiomeBlockPos(ItemStack stack) {
@@ -115,8 +113,11 @@ public class CaveMapItem extends Item implements UpdatesStackTags {
         return BlockPos.ZERO;
     }
 
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int i, boolean held) {
-        super.inventoryTick(stack, level, entity, i, held);
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
+        if (!(entity instanceof Player)) {
+            return;
+        }
+        boolean held = slot == EquipmentSlot.MAINHAND;
         if (!level.isClientSide() && isLoading(stack) && entity.tickCount % 20 == 0) {
             ACWorldData acWorldData = ACWorldData.get(level);
             if (acWorldData != null && !acWorldData.isSearchingForMap(getMapUUID(stack))) {
@@ -141,14 +142,14 @@ public class CaveMapItem extends Item implements UpdatesStackTags {
                         CompoundTag tag = getOrCreateCustomTag(stack);
                         if (!tag.contains("MapUUID")) {
                             uuid = UUID.randomUUID();
-                            tag.putUUID("MapUUID", uuid);
+                            tag.store("MapUUID", UUIDUtil.CODEC, uuid);
                             stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
                             AlexsCaves.sendMSGToAll(new UpdateItemTagMessage(entity.getId(), stack));
                         } else {
-                            uuid = tag.getUUID("MapUUID");
+                            uuid = tag.read("MapUUID", UUIDUtil.CODEC).orElse(null);
                         }
-                        String currentBiomeName = currentBiome.unwrapKey().isPresent() ? currentBiome.unwrapKey().get().location().toString() : "NULL";
-                        String wantedBiomeName = biomeResourceKey == null ? "NULL" : biomeResourceKey.location().toString();
+                        String currentBiomeName = currentBiome.unwrapKey().isPresent() ? currentBiome.unwrapKey().get().identifier().toString() : "NULL";
+                        String wantedBiomeName = biomeResourceKey == null ? "NULL" : biomeResourceKey.identifier().toString();
                         AlexsCaves.LOGGER.info("regenerating cave biome map, incorrect biome {} found at {} {} {}, should be {}", currentBiomeName, biomePos.getX(), biomePos.getY(), biomePos.getZ(), wantedBiomeName);
                         acWorldData.fillOutCaveMap(uuid, stack, (ServerLevel) level, entity.getRootVehicle().blockPosition(), (Player) entity);
                     }
@@ -162,7 +163,7 @@ public class CaveMapItem extends Item implements UpdatesStackTags {
         CompoundTag tag = getCustomTag(stack);
         String dimension = tag == null ? "" : tag.getStringOr("BiomeDimension", "");
         // maps filled before the dimension was stored are taken as overworld ones
-        return level.dimension().location().toString().equals(dimension.isEmpty() ? Level.OVERWORLD.location().toString() : dimension);
+        return level.dimension().identifier().toString().equals(dimension.isEmpty() ? Level.OVERWORLD.identifier().toString() : dimension);
     }
 
     public static int[] createBiomeArray(ItemStack stack) {
@@ -174,7 +175,7 @@ public class CaveMapItem extends Item implements UpdatesStackTags {
                 CompoundTag innerTag = listTag.getCompoundOrEmpty(i);
                 integerByteMap.put(innerTag.getByteOr("BiomeHash", (byte) 0), innerTag.getIntOr("BiomeID", 0));
             }
-            byte[] byteArray = tag.getByteArray("MapBiomes");
+            byte[] byteArray = tag.getByteArray("MapBiomes").orElse(new byte[0]);
             int[] intArray = new int[128 * 128];
             int j = Math.min(intArray.length, byteArray.length);
             if (j > 0) {
@@ -196,13 +197,13 @@ public class CaveMapItem extends Item implements UpdatesStackTags {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flagIn) {
         ResourceKey<Biome> biomeResourceKey = getBiomeTarget(stack);
         if (biomeResourceKey != null) {
-            String biomeName = "biome." + biomeResourceKey.location().toString().replace(":", ".");
-            tooltip.add(Component.translatable(biomeName).withStyle(ChatFormatting.GRAY));
+            String biomeName = "biome." + biomeResourceKey.identifier().toString().replace(":", ".");
+            tooltip.accept(Component.translatable(biomeName).withStyle(ChatFormatting.GRAY));
         }
-        super.appendHoverText(stack, context, tooltip, flagIn);
+        super.appendHoverText(stack, context, display, tooltip, flagIn);
     }
 
     public static ResourceKey<Biome> getBiomeTarget(ItemStack stack) {

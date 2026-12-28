@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.util;
 
+import net.minecraft.world.level.ServerExplosion;
+import net.minecraft.util.profiling.Profiler;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.block.FissurePrimalMagmaBlock;
@@ -228,9 +230,9 @@ public class TephraExplosion {
                 BlockState blockstate = this.level.getBlockState(blockpos);
                 if (!blockstate.isAir()) {
                     BlockPos blockpos1 = blockpos.immutable();
-                    this.level.getProfiler().push("explosion_blocks");
-                    if (dummyExplosion == null) {
-                        dummyExplosion = new Explosion(level, null, this.x, this.y, this.z, this.radius, false, Explosion.BlockInteraction.KEEP);
+                    Profiler.get().push("explosion_blocks");
+                    if (dummyExplosion == null && level instanceof ServerLevel serverLevel) {
+                        dummyExplosion = new ServerExplosion(serverLevel, null, null, null, new Vec3(this.x, this.y, this.z), this.radius, false, Explosion.BlockInteraction.KEEP);
                     }
                     Level level1 = this.level;
                     boolean setToAir = true;
@@ -242,7 +244,7 @@ public class TephraExplosion {
                             lootcontext$builder.withParameter(LootContextParams.EXPLOSION_RADIUS, this.radius);
                         }
 
-                        blockstate.spawnAfterBreak(serverlevel, blockpos, ItemStack.EMPTY, flag1);
+                        blockstate.spawnAfterBreak(serverlevel, blockpos, ItemStack.EMPTY, flag1, this.source);
                         if (blockstate.is(ACTagRegistry.REGENERATES_AFTER_PRIMORDIAL_BOSS_FIGHT)) {
                             setToAir = false;
                         } else if (blockstate.canDropFromExplosion(level, blockpos, dummyExplosion)) {
@@ -253,12 +255,16 @@ public class TephraExplosion {
                     }
                     if (blockstate.getFluidState().isEmpty() && !blockstate.is(ACBlockRegistry.FISSURE_PRIMAL_MAGMA.get())) {
                         if (setToAir) {
-                            blockstate.onBlockExploded(level, blockpos, dummyExplosion);
+                            if (this.level instanceof ServerLevel explodingLevel) {
+                                blockstate.onBlockExploded(explodingLevel, blockpos, dummyExplosion);
+                            } else {
+                                this.level.setBlock(blockpos, Blocks.AIR.defaultBlockState(), 3);
+                            }
                         } else {
                             level.setBlock(blockpos, ACBlockRegistry.FISSURE_PRIMAL_MAGMA.get().defaultBlockState().setValue(FissurePrimalMagmaBlock.REGEN_HEIGHT, 0), 3);
                         }
                     }
-                    this.level.getProfiler().pop();
+                    Profiler.get().pop();
                 }
             }
 
@@ -267,7 +273,7 @@ public class TephraExplosion {
             }
         }
         for (BlockPos blockpos2 : this.toBlow) {
-            if (this.random.nextInt(3) == 0 && this.level.getBlockState(blockpos2).isAir() && this.level.getBlockState(blockpos2.below()).isSolidRender(this.level, blockpos2.below())) {
+            if (this.random.nextInt(3) == 0 && this.level.getBlockState(blockpos2).isAir() && this.level.getBlockState(blockpos2.below()).isSolidRender()) {
                 this.level.setBlockAndUpdate(blockpos2, BaseFireBlock.getState(this.level, blockpos2));
             }
         }

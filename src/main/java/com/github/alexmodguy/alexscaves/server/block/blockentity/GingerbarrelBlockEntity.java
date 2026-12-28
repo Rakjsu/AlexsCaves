@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.block.blockentity;
 
+import java.util.List;
+import net.minecraft.world.entity.ContainerUser;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
@@ -42,7 +45,7 @@ public class GingerbarrelBlockEntity extends RandomizableContainerBlockEntity {
         protected void openerCountChanged(Level p_155066_, BlockPos p_155067_, BlockState p_155068_, int p_155069_, int p_155070_) {
         }
 
-        protected boolean isOwnContainer(Player p_155060_) {
+        public boolean isOwnContainer(Player p_155060_) {
             if (p_155060_.containerMenu instanceof ChestMenu) {
                 Container container = ((ChestMenu) p_155060_.containerMenu).getContainer();
                 return container == GingerbarrelBlockEntity.this;
@@ -59,22 +62,20 @@ public class GingerbarrelBlockEntity extends RandomizableContainerBlockEntity {
     protected void saveAdditional(ValueOutput p_187459_) {
         super.saveAdditional(p_187459_);
         if (this.customName != null) {
-            p_187459_.putString("CustomName", Component.Serializer.toJson(this.customName, registries));
+            p_187459_.store("CustomName", ComponentSerialization.CODEC, this.customName);
         }
         if (!this.trySaveLootTable(p_187459_)) {
-            ContainerHelper.saveAllItems(p_187459_, this.items, registries);
+            ContainerHelper.saveAllItems(p_187459_, this.items);
         }
 
     }
 
     protected void loadAdditional(ValueInput p_155055_) {
         super.loadAdditional(p_155055_);
-        if (p_155055_.contains("CustomName", 8)) {
-            this.customName = Component.Serializer.fromJson(p_155055_.getString("CustomName"), registries);
-        }
+        this.customName = parseCustomNameSafe(p_155055_, "CustomName");
         this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
         if (!this.tryLoadLootTable(p_155055_)) {
-            ContainerHelper.loadAllItems(p_155055_, this.items, registries);
+            ContainerHelper.loadAllItems(p_155055_, this.items);
         }
 
     }
@@ -113,18 +114,21 @@ public class GingerbarrelBlockEntity extends RandomizableContainerBlockEntity {
         return new ChestMenu(MenuType.GENERIC_9x1, p_58598_, p_58599_, this, 1);
     }
 
-    public void startOpen(Player p_58616_) {
-        if (!this.remove && !p_58616_.isSpectator()) {
-            this.openersCounter.incrementOpeners(p_58616_, this.getLevel(), this.getBlockPos(), this.getBlockState());
+    public void startOpen(ContainerUser user) {
+        if (!this.remove && !user.getLivingEntity().isSpectator()) {
+            this.openersCounter.incrementOpeners(user.getLivingEntity(), this.getLevel(), this.getBlockPos(), this.getBlockState(), user.getContainerInteractionRange());
         }
-
     }
 
-    public void stopOpen(Player p_58614_) {
-        if (!this.remove && !p_58614_.isSpectator()) {
-            this.openersCounter.decrementOpeners(p_58614_, this.getLevel(), this.getBlockPos(), this.getBlockState());
+    public void stopOpen(ContainerUser user) {
+        if (!this.remove && !user.getLivingEntity().isSpectator()) {
+            this.openersCounter.decrementOpeners(user.getLivingEntity(), this.getLevel(), this.getBlockPos(), this.getBlockState());
         }
+    }
 
+    @Override
+    public List<ContainerUser> getEntitiesWithContainerOpen() {
+        return this.openersCounter.getEntitiesWithContainerOpen(this.getLevel(), this.getBlockPos());
     }
 
     public void recheckOpen() {
@@ -139,7 +143,7 @@ public class GingerbarrelBlockEntity extends RandomizableContainerBlockEntity {
     }
 
     private void playSound(BlockState p_58601_, SoundEvent p_58602_) {
-        Vec3i vec3i = p_58601_.getValue(BarrelBlock.FACING).getNormal();
+        Vec3i vec3i = p_58601_.getValue(BarrelBlock.FACING).getUnitVec3i();
         double d0 = (double) this.worldPosition.getX() + 0.5D + (double) vec3i.getX() / 2.0D;
         double d1 = (double) this.worldPosition.getY() + 0.5D + (double) vec3i.getY() / 2.0D;
         double d2 = (double) this.worldPosition.getZ() + 0.5D + (double) vec3i.getZ() / 2.0D;

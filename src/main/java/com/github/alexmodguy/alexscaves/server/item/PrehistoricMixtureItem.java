@@ -1,5 +1,11 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
+import net.minecraft.world.item.consume_effects.ConsumeEffect;
+import net.minecraft.world.item.component.Consumable;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.util.Prediction;
 import com.github.alexmodguy.alexscaves.server.entity.living.VallumraptorEntity;
 import com.github.alexmodguy.alexscaves.server.entity.living.DinosaurEntity;
 import com.github.alexmodguy.alexscaves.server.entity.living.RelicheirusEntity;
@@ -26,13 +32,18 @@ public class PrehistoricMixtureItem extends ACBowlFoodItem {
     }
 
     public InteractionResult interactLivingEntity(ItemStack itemStack, Player player, LivingEntity livingEntity, InteractionHand hand) {
-        FoodProperties foodProperties = itemStack.getFoodProperties(livingEntity);
+        FoodProperties foodProperties = itemStack.get(DataComponents.FOOD);
         if (!livingEntity.level().isClientSide() && livingEntity instanceof Mob && canFeedMob(player, (Mob) livingEntity) && foodProperties != null) {
             livingEntity.heal(foodProperties.nutrition());
             if (!(livingEntity instanceof DinosaurEntity dinosaur && dinosaur.onFeedMixture(itemStack, player))) {
-                if (!foodProperties.effects().isEmpty()) {
-                    for (FoodProperties.PossibleEffect possibleEffect : foodProperties.effects()) {
-                        livingEntity.addEffect(possibleEffect.effect());
+                Consumable consumable = itemStack.get(DataComponents.CONSUMABLE);
+                if (consumable != null) {
+                    for (ConsumeEffect consumeEffect : consumable.onConsumeEffects()) {
+                        if (consumeEffect instanceof ApplyStatusEffectsConsumeEffect applied) {
+                            for (MobEffectInstance effect : applied.effects()) {
+                                livingEntity.addEffect(new MobEffectInstance(effect));
+                            }
+                        }
                     }
                 }
                 if (this == ACItemRegistry.SERENE_SALAD.get()) {
@@ -40,12 +51,12 @@ public class PrehistoricMixtureItem extends ACBowlFoodItem {
                 }
             }
             for (int i = 0; i < 4 + livingEntity.getRandom().nextInt(3); i++) {
-                ((ServerLevel) livingEntity.level()).sendParticles(new ItemParticleOption(ParticleTypes.ITEM, itemStack), livingEntity.getRandomX(0.8F), livingEntity.getRandomY(), livingEntity.getRandomZ(0.8F), 0, 0, 0, 0, 0);
+                ((ServerLevel) livingEntity.level()).sendParticles(new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(itemStack)), livingEntity.getRandomX(0.8F), livingEntity.getRandomY(), livingEntity.getRandomZ(0.8F), 0, 0, 0, 0, 0);
             }
             if (!player.isCreative()) {
                 itemStack.shrink(1);
                 if (!player.addItem(new ItemStack(Items.BOWL))) {
-                    player.drop(new ItemStack(Items.BOWL), true);
+                    player.drop(new ItemStack(Items.BOWL), true, Prediction.PREDICTED);
                 }
             }
             return InteractionResult.SUCCESS;
@@ -72,6 +83,6 @@ public class PrehistoricMixtureItem extends ACBowlFoodItem {
             return true;
         }
         LivingEntity target = mob.getTarget();
-        return target == null || !target.is(player);
+        return target == null || target != player;
     }
 }

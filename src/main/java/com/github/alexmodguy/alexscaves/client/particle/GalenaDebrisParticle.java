@@ -1,10 +1,8 @@
 package com.github.alexmodguy.alexscaves.client.particle;
 
-import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import com.github.alexmodguy.alexscaves.lib.client.particle.TextureSheetParticle;
 import net.minecraft.util.RandomSource;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -53,10 +51,6 @@ public class GalenaDebrisParticle extends TextureSheetParticle {
             this.move(this.xd, this.yd, this.zd);
             this.yd -= (double) this.gravity;
         }
-    }
-
-    public void render(MultiBufferSource source, Camera camera, float partialTick) {
-        super.render(source, camera, partialTick);
     }
 
     @Override

@@ -107,7 +107,7 @@ public abstract class AbstractTrailParticle extends CustomParticle {
         }
     }
 
-    protected VertexConsumer getVetrexConsumer(MultiBufferSource.BufferSource source) {
+    protected VertexConsumer getVetrexConsumer(MultiBufferSource source) {
         return source.getBuffer(RenderTypes.entityTranslucentCull(getTrailTexture()));
     }
 

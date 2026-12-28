@@ -1,13 +1,13 @@
 package com.github.alexmodguy.alexscaves.client.render.entity.layer;
 
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.player.PlayerModelType;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.google.common.collect.ImmutableList;
 import net.minecraft.client.player.AbstractClientPlayer;
-import com.github.alexmodguy.alexscaves.lib.client.render.classic.EntityRenderer;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.LivingEntityRenderer;
-import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.neoforged.api.distmarker.Dist;
@@ -35,25 +35,27 @@ public class ClientLayerRegistry {
         entityTypes.forEach((entityType -> {
             addLayerIfApplicable(entityType, event);
         }));
-        for (PlayerSkin.Model modelType : event.getSkins()) {
-            EntityRenderer<? extends Player> renderer = event.getSkin(modelType);
-            if (renderer instanceof LivingEntityRenderer<?, ?> livingRenderer) {
-                livingRenderer.addLayer(new ACPotionEffectLayer(livingRenderer));
+        for (PlayerModelType modelType : event.getSkins()) {
+            AvatarRenderer<AbstractClientPlayer> renderer = event.getPlayerRenderer(modelType);
+            if (renderer != null) {
+                renderer.addLayer(new ACPotionEffectLayer.Vanilla<>(renderer));
             }
         }
     }
 
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings({"unchecked", "rawtypes"})
     private static void addLayerIfApplicable(EntityType<? extends LivingEntity> entityType, EntityRenderersEvent.AddLayers event) {
-        LivingEntityRenderer renderer = null;
-        if (entityType != EntityType.ENDER_DRAGON) {
+        if (entityType != EntityTypes.ENDER_DRAGON) {
+            Object renderer = null;
             try {
-                renderer = (LivingEntityRenderer) event.getRenderer(entityType);
+                renderer = event.getRenderer((EntityType) entityType);
             } catch (Exception e) {
                 AlexsCaves.LOGGER.warn("Could not apply radiation glow layer to " + BuiltInRegistries.ENTITY_TYPE.getKey(entityType) + ", has custom renderer that is not LivingEntityRenderer.");
             }
-            if (renderer != null) {
-                renderer.addLayer(new ACPotionEffectLayer(renderer));
+            if (renderer instanceof LivingEntityRenderer classicRenderer) {
+                classicRenderer.addLayer(new ACPotionEffectLayer(classicRenderer));
+            } else if (renderer instanceof net.minecraft.client.renderer.entity.LivingEntityRenderer vanillaRenderer) {
+                vanillaRenderer.addLayer(new ACPotionEffectLayer.Vanilla(vanillaRenderer));
             }
         }
     }

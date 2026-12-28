@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import net.minecraft.server.level.ServerLevel;
+import com.github.alexmodguy.alexscaves.server.entity.util.LegacyInterpolation;
+import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
@@ -227,10 +230,15 @@ public class QuarrySmasherEntity extends Entity {
     @Override
     protected void addPassenger(Entity passenger) {
         super.addPassenger(passenger);
-        if (this.isControlledByLocalInstance() && this.lSteps > 0) {
+        if (this.isLocalInstanceAuthoritative() && this.lSteps > 0) {
             this.lSteps = 0;
-            this.absMoveTo(this.lx, this.ly, this.lz, (float) this.lyr, (float) this.lxr);
+            this.absSnapTo(this.lx, this.ly, this.lz, (float) this.lyr, (float) this.lxr);
         }
+    }
+
+    @Override
+    protected InterpolationHandler createInterpolationHandler() {
+        return new LegacyInterpolation(this, this::lerpTo);
     }
 
     public void lerpTo(double x, double y, double z, float yr, float xr, int steps) {
@@ -244,10 +252,10 @@ public class QuarrySmasherEntity extends Entity {
     }
 
     @Override
-    public void lerpMotion(double lerpX, double lerpY, double lerpZ) {
-        this.lxd = lerpX;
-        this.lyd = lerpY;
-        this.lzd = lerpZ;
+    public void lerpMotion(Vec3 movement) {
+        this.lxd = movement.x;
+        this.lyd = movement.y;
+        this.lzd = movement.z;
         this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
     }
 
@@ -410,8 +418,13 @@ public class QuarrySmasherEntity extends Entity {
     }
 
     @Override
-    public boolean hurt(DamageSource damageSource, float damageValue) {
-        if (this.isInvulnerableTo(damageSource)) {
+    public boolean hurtClient(DamageSource damageSource) {
+        return !this.isInvulnerableToBase(damageSource);
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float damageValue) {
+        if (this.isInvulnerableToBase(damageSource)) {
             return false;
         } else {
             damageSustained += damageValue;
@@ -420,10 +433,10 @@ public class QuarrySmasherEntity extends Entity {
                 this.playSound(SoundEvents.ITEM_BREAK);
                 if (!this.isRemoved()) {
                     for (int i = 0; i < 1 + random.nextInt(1); i++) {
-                        this.spawnAtLocation(ACItemRegistry.AZURE_NEODYMIUM_INGOT.get());
+                        this.spawnAtLocation(serverLevel, ACItemRegistry.AZURE_NEODYMIUM_INGOT.get());
                     }
                     for (int i = 0; i < 1 + random.nextInt(1); i++) {
-                        this.spawnAtLocation(ACItemRegistry.SCARLET_NEODYMIUM_INGOT.get());
+                        this.spawnAtLocation(serverLevel, ACItemRegistry.SCARLET_NEODYMIUM_INGOT.get());
                     }
                 }
                 this.remove(RemovalReason.KILLED);

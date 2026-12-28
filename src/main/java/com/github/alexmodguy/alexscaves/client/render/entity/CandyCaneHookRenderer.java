@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client.render.entity;
 
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.CandyCaneHookModel;
@@ -10,7 +11,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LightTexture;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -45,8 +45,8 @@ public class CandyCaneHookRenderer extends EntityRenderer<CandyCaneHookEntity> {
         super(context);
     }
 
-    public boolean shouldRender(CandyCaneHookEntity entity, Frustum camera, double x, double y, double z) {
-        if (super.shouldRender(entity, camera, x, y, z)) {
+    public boolean shouldRender(CandyCaneHookEntity entity, Frustum camera, double x, double y, double z, float partialTicks) {
+        if (super.shouldRender(entity, camera, x, y, z, partialTicks)) {
             return true;
         } else {
             Entity owner = entity.getOwner();
@@ -82,7 +82,7 @@ public class CandyCaneHookRenderer extends EntityRenderer<CandyCaneHookEntity> {
             } else if (entity.getHandLaunchedFrom() == InteractionHand.OFF_HAND) {
                 i = player.getMainArm() == HumanoidArm.LEFT ? 1 : -1;
             }
-            float f = player.getAttackAnim(partialTicks);
+            float f = player.getSwingAnimation(partialTicks);
             float f1 = Mth.sin(Mth.sqrt(f) * (float) Math.PI);
             float f2 = Mth.lerp(partialTicks, player.yBodyRotO, player.yBodyRot) * ((float) Math.PI / 180F);
             boolean wormRiding = player.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof CandyCaneHookItem && CandyCaneHookItem.isActive(player.getItemInHand(InteractionHand.MAIN_HAND)) && player.getItemInHand(InteractionHand.OFF_HAND).getItem() instanceof CandyCaneHookItem && CandyCaneHookItem.isActive(player.getItemInHand(InteractionHand.OFF_HAND)) && player.getVehicle() instanceof GumWormSegmentEntity;
@@ -99,7 +99,7 @@ public class CandyCaneHookRenderer extends EntityRenderer<CandyCaneHookEntity> {
             float f3;
             if ((this.entityRenderDispatcher.options == null || this.entityRenderDispatcher.options.getCameraType().isFirstPerson()) && player == Minecraft.getInstance().player) {
                 double d7 = 960.0D / (double) this.entityRenderDispatcher.options.fov().get().intValue();
-                Vec3 vec3 = this.entityRenderDispatcher.camera.getNearPlane().getPointOnPlane((float) i * 0.7F, -0.5F);
+                Vec3 vec3 = this.entityRenderDispatcher.camera.getNearPlane(Minecraft.getInstance().options.fov().get().intValue()).getPointOnPlane((float) i * 0.7F, -0.5F);
                 vec3 = vec3.scale(d7);
                 vec3 = vec3.yRot(f1 * 0.5F);
                 vec3 = vec3.xRot(-f1 * 0.7F);
@@ -158,7 +158,7 @@ public class CandyCaneHookRenderer extends EntityRenderer<CandyCaneHookEntity> {
         float f = (float) vertIndex / 32.0F;
         int i = (int) Mth.lerp(f, (float) blockLightFrom, (float) blockLightTo);
         int j = (int) Mth.lerp(f, (float) skyLightFrom, (float) skyLightTo);
-        int k = LightTexture.pack(i, j);
+        int k = LightCoordsUtil.pack(i, j);
         boolean colorScheme = vertIndex % 2 == 0;
         float f2 = colorScheme ? LICORICE_COLOR_1_R : LICORICE_COLOR_2_R;
         float f3 = colorScheme ? LICORICE_COLOR_1_G : LICORICE_COLOR_2_G;

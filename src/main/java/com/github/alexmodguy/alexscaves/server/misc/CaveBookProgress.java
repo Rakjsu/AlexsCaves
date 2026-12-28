@@ -11,6 +11,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.biome.Biome;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.Arrays;
@@ -48,7 +49,7 @@ public class CaveBookProgress {
         if (!player.level().isClientSide()) {
             PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new PropertiesMessage("LibTagUpdate", tag, player.getId()));
         } else {
-            PacketDistributor.sendToServer(new PropertiesMessage("LibTagUpdate", tag, player.getId()));
+            ClientPacketDistributor.sendToServer(new PropertiesMessage("LibTagUpdate", tag, player.getId()));
         }
     }
 
@@ -134,12 +135,12 @@ public class CaveBookProgress {
 
         public static boolean canUnlockNext(String category, int currentLevel){
             Subcategory next = getByOrdinal(currentLevel + 1);
-            return next.limitedTo.length == 0 || Arrays.stream(next.limitedTo).anyMatch(biomeResourceKey -> biomeResourceKey.location().toString().equals(category));
+            return next.limitedTo.length == 0 || Arrays.stream(next.limitedTo).anyMatch(biomeResourceKey -> biomeResourceKey.identifier().toString().equals(category));
         }
 
         public static Subcategory getLastUnlockableFor(String category){
             Subcategory subcategory = SECRETS;
-            if(subcategory.limitedTo.length > 0 && Arrays.stream(subcategory.limitedTo).anyMatch(biomeResourceKey -> biomeResourceKey.location().toString().equals(category))){
+            if(subcategory.limitedTo.length > 0 && Arrays.stream(subcategory.limitedTo).anyMatch(biomeResourceKey -> biomeResourceKey.identifier().toString().equals(category))){
                 return subcategory;
             }else{
                 return getByOrdinal(subcategory.ordinal() - 1);

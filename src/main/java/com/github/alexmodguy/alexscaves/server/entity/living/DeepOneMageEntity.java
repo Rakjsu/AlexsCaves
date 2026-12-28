@@ -165,11 +165,12 @@ public class DeepOneMageEntity extends DeepOneBaseEntity {
         return !this.isDeepOneSwimming() || super.isNoGravity();
     }
 
-    public boolean causeFallDamage(float distance, float damageMultiplier, DamageSource source) {
+    public boolean causeFallDamage(double distance, float damageMultiplier, DamageSource source) {
         return false;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
+        this.resetFallDistance();
     }
 
     public void useMagicAttack(LivingEntity target) {
@@ -260,7 +261,6 @@ public class DeepOneMageEntity extends DeepOneBaseEntity {
         };
         flyingpathnavigation.setCanOpenDoors(false);
         flyingpathnavigation.setCanFloat(false);
-        flyingpathnavigation.setCanPassDoors(true);
         return flyingpathnavigation;
     }
 

@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.client.render.blockentity;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.SubmittingBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.AmbersolBlockEntity;
@@ -8,7 +10,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LevelRenderer;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.BlockEntityRenderer;
@@ -40,21 +41,22 @@ public class AmbersolBlockRenderer<T extends AmbersolBlockEntity> implements Blo
     public AmbersolBlockRenderer(BlockEntityRendererProvider.Context rendererDispatcherIn) {
     }
 
-    public static void renderEntireBatch(LevelRenderer levelRenderer, PoseStack poseStack, int renderTick, Camera camera, float partialTick) {
+    public static void renderEntireBatch(SubmitNodeCollector collector, PoseStack poseStack, int renderTick, Camera camera, float partialTick) {
         if (!allOnScreen.isEmpty()) {
             List<BlockPos> sortedPoses = new ArrayList<BlockPos>(allOnScreen.keySet());
             Collections.sort(sortedPoses, (blockPos1, blockPos2) -> sortBlockPos(camera, blockPos1, blockPos2));
             poseStack.pushPose();
             Vec3 cameraPos = camera.position();
             poseStack.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);
-            MultiBufferSource.BufferSource multibuffersource$buffersource = Minecraft.getInstance().renderBuffers().bufferSource();
+            SubmittingBufferSource source = new SubmittingBufferSource(collector);
             for (BlockPos pos : sortedPoses) {
                 Vec3 blockAt = Vec3.atCenterOf(pos);
                 poseStack.pushPose();
                 poseStack.translate(blockAt.x, blockAt.y, blockAt.z);
-                renderAt(allOnScreen.get(pos), partialTick, poseStack, multibuffersource$buffersource);
+                renderAt(allOnScreen.get(pos), partialTick, poseStack, source);
                 poseStack.popPose();
             }
+            source.close();
             poseStack.popPose();
         }
         allOnScreen.clear();
@@ -84,7 +86,7 @@ public class AmbersolBlockRenderer<T extends AmbersolBlockEntity> implements Blo
             time = Minecraft.getInstance().getCameraEntity().tickCount + partialTicks;
         }
         if (scale > 0.0F) {
-            Quaternionf camera = Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation();
+            Quaternionf camera = Minecraft.getInstance().getEntityRenderDispatcher().camera.rotation();
             float time1 = time * ambersol.getRotSpeed() * 0.3F;
             float time2 = time * 0.1F;
             matrixStackIn.pushPose();

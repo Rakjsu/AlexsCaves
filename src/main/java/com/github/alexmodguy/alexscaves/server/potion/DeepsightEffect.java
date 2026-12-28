@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.potion;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -10,7 +11,7 @@ import net.minecraft.world.entity.player.Player;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-public class DeepsightEffect extends MobEffect {
+public class DeepsightEffect extends MobEffect implements ACClientTickingEffect {
 
     private final Map<LivingEntity, Integer> entityStartDurations = new WeakHashMap<>();
 
@@ -28,7 +29,12 @@ public class DeepsightEffect extends MobEffect {
     }
 
     @Override
-    public boolean applyEffectTick(LivingEntity entity, int amplifier) {
+    public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int amplifier) {
+        return tickEffect(entity, amplifier);
+    }
+
+    @Override
+    public boolean tickEffect(LivingEntity entity, int amplifier) {
         if (!entity.level().isClientSide()) {
             return true;
         }

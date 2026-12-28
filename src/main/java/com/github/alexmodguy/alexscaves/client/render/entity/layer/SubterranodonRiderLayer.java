@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client.render.entity.layer;
 
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.ClassicEntities;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.SubterranodonModel;
 import com.github.alexmodguy.alexscaves.client.render.entity.SubterranodonRenderer;
@@ -11,7 +12,6 @@ import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.client.Minecraft;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
-import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.RenderLayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
@@ -48,9 +48,8 @@ public class SubterranodonRiderLayer extends RenderLayer<SubterranodonEntity, Su
     }
 
     public static <E extends Entity> void renderPassenger(E entityIn, double x, double y, double z, float yaw, float partialTicks, PoseStack matrixStack, MultiBufferSource bufferIn, int packedLight) {
-        EntityRenderDispatcher manager = Minecraft.getInstance().getEntityRenderDispatcher();
         try {
-            manager.render(entityIn, x, y, z, yaw, partialTicks, matrixStack, bufferIn, packedLight);
+            ClassicEntities.render(entityIn, partialTicks, matrixStack, bufferIn, packedLight);
         } catch (Throwable throwable3) {
             CrashReport crashreport = CrashReport.forThrowable(throwable3, "Rendering entity in world");
             CrashReportCategory crashreportcategory = crashreport.addCategory("Entity being rendered");

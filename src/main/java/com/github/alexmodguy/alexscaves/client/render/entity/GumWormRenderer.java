@@ -48,6 +48,11 @@ public class GumWormRenderer extends MobRenderer<GumWormEntity, GumWormModel> {
         }
     }
 
+    @Override
+    protected AABB getBoundingBoxForCulling(GumWormEntity entity, float partialTicks) {
+        return entity.getBoundingBoxForCulling();
+    }
+
     public Identifier getTextureLocation(GumWormEntity entity) {
         return TEXTURE;
     }

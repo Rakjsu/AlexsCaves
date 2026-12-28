@@ -13,16 +13,24 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.CrashReport;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.MobRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.LivingEntityRenderer;
+import net.neoforged.fml.util.ObfuscationReflectionHelper;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.renderer.entity.state.TropicalFishRenderState;
+import net.minecraft.client.renderer.entity.state.SkeletonRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.client.model.animal.fish.TropicalFishLargeModel;
+import net.minecraft.client.model.animal.fish.TropicalFishSmallModel;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.client.Minecraft;
 import com.github.alexmodguy.alexscaves.lib.client.model.basic.BasicEntityModel;
-import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.monster.skeleton.SkeletonModel;
 import net.minecraft.client.model.monster.slime.SlimeModel;
 import net.minecraft.client.model.animal.golem.SnowGolemModel;
-import net.minecraft.client.model.TropicalFishModelA;
-import net.minecraft.client.model.TropicalFishModelB;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
@@ -60,8 +68,8 @@ public class NotorRenderer extends MobRenderer<NotorEntity, NotorModel> {
         this.addLayer(new NotorRenderer.LayerGlow());
     }
 
-    public boolean shouldRender(NotorEntity entity, Frustum camera, double x, double y, double z) {
-        if (super.shouldRender(entity, camera, x, y, z)) {
+    public boolean shouldRender(NotorEntity entity, Frustum camera, double x, double y, double z, float partialTicks) {
+        if (super.shouldRender(entity, camera, x, y, z, partialTicks)) {
             return true;
         } else {
             if (entity.getBeamProgress(1.0F) > 0) {
@@ -126,13 +134,10 @@ public class NotorRenderer extends MobRenderer<NotorEntity, NotorModel> {
     public static <E extends Entity> void renderEntityInHologram(E entityIn, double x, double y, double z, float yaw, float partialTicks, PoseStack matrixStack, MultiBufferSource bufferIn, int packedLight) {
         PostEffectRegistry.renderEffectForNextTick(ClientProxy.HOLOGRAM_SHADER);
 
-        EntityRenderer<? super E> render = null;
+        net.minecraft.client.renderer.entity.EntityRenderer<? super E, ?> render = null;
         EntityRenderDispatcher manager = Minecraft.getInstance().getEntityRenderDispatcher();
         try {
             render = manager.getRenderer(entityIn);
-            float animSpeed = 0;
-            float animSpeedOld = 0;
-            float animPos = 0;
             float xRot = entityIn.getXRot();
             float xRotOld = entityIn.xRotO;
             float yRot = entityIn.getYRot();
@@ -154,83 +159,15 @@ public class NotorRenderer extends MobRenderer<NotorEntity, NotorModel> {
                 entityIn.xRotO = 0;
                 entityIn.setYRot(0);
                 entityIn.yRotO = 0;
-                if (render instanceof LivingEntityRenderer renderer && renderer.getModel() != null) {
-                    BasicEntityModel model = renderer.getModel();
-                    Identifier texture = render.getTextureLocation(entityIn);
-                    int color = -1;
-                    if(entityIn instanceof DeepOneMageEntity){
-                        texture = DeepOneMageRenderer.TEXTURE;
-                    }else if(entityIn instanceof GummyBearEntity gummyBearEntity && renderer instanceof GummyBearRenderer gummyBearRenderer){
-                        texture = gummyBearRenderer.getOutsideTextureLocation(gummyBearEntity);
-                        model = GummyBearRenderer.OUTSIDE_MODEL;
-                    }else if(entityIn instanceof TropicalFish fish && renderer instanceof TropicalFishRenderer){
-                        // the renderer keeps the model of the last fish it has drawn
-                        model = isSmallFish(fish) ? HologramLayers.FISH_SMALL : HologramLayers.FISH_LARGE;
-                        color = fish.getBaseColor().getTextureDiffuseColor();
-                    }
-                    VertexConsumer ivertexbuilder = bufferIn.getBuffer(ACRenderTypes.getHologram(texture));
-                    matrixStack.pushPose();
-                    boolean shouldSit = entityIn.isPassenger() && (entityIn.getVehicle() != null && entityIn.getVehicle().shouldRiderSit());
-                    model.young = living.isBaby();
-                    model.riding = shouldSit;
-                    model.attackTime = living.getAttackAnim(partialTicks);
-                    boolean prevCrouching = false;
-                    if (model instanceof HumanoidModel<?> humanoidModel) {
-                        prevCrouching = humanoidModel.crouching;
-                        humanoidModel.crouching = false;
-                    }
-                    if(model instanceof UnderzealotModel underzealotModel){
-                        underzealotModel.noBurrowing = true;
-                    }
-                    if(model instanceof HullbreakerModel hullbreakerModel){
-                        hullbreakerModel.straighten = true;
-                    }
-                    if(model instanceof SauropodBaseModel sauropodBaseModel){
-                        sauropodBaseModel.straighten = true;
-                    }
-                    if(model instanceof TremorzillaModel tremorzillaModel){
-                        tremorzillaModel.straighten = true;
-                    }
-                    model.setupAnim(living, 0.0F, 0.0F, -0.1F, 0.0F, 0.0F);
-
-                    if(model instanceof UnderzealotModel underzealotModel){
-                        underzealotModel.noBurrowing = false;
-                    }
-                    if(model instanceof HullbreakerModel hullbreakerModel){
-                        hullbreakerModel.straighten = false;
-                    }
-                    if(model instanceof SauropodBaseModel sauropodBaseModel){
-                        sauropodBaseModel.straighten = false;
-                    }
-                    if(model instanceof TremorzillaModel tremorzillaModel){
-                        tremorzillaModel.straighten = false;
-                    }
-                    if(model instanceof GummyBearModel gummyBearModel){
-                        gummyBearModel.ignoreColor = true;
-                    }
-                    matrixStack.translate(0, -1.5F, 0);
-                    matrixStack.scale(-living.getScale(), -living.getScale(), living.getScale());
-                    ((LivingEntityRendererAccessor)renderer).scaleForHologram(living, matrixStack, partialTicks);
-                    // models are built 1.5 blocks above the ground, and that offset grows with the scale of the renderer
-                    matrixStack.translate(0, -1.501F, 0);
-                    if(entityIn instanceof CaramelCubeEntity caramelCubeEntity){
-                        float scaleBy = caramelCubeEntity.getSlimeSize() == 2 ? 4 : caramelCubeEntity.getSlimeSize() == 1 ? 2 : 1;
-                        matrixStack.translate(0, -scaleBy * 0.25F, 0);
-                    }
-                    model.renderToBuffer(matrixStack, ivertexbuilder, 240, OverlayTexture.NO_OVERLAY, color);
-                    renderLayerInHologram(living, renderer, model, matrixStack, bufferIn);
-                    matrixStack.popPose();
-                    if (model instanceof HumanoidModel<?> humanoidModel) {
-                        humanoidModel.crouching = prevCrouching;
-                    }
-                    if(model instanceof GummyBearModel gummyBearModel){
-                        gummyBearModel.ignoreColor = false;
-                    }
-                }else if(render instanceof FerrouslimeRenderer && living instanceof FerrouslimeEntity ferrouslime){
+                if ((Object) render instanceof LivingEntityRenderer renderer && renderer.getModel() != null) {
+                    renderClassicModelInHologram(living, renderer, partialTicks, matrixStack, bufferIn);
+                } else if ((Object) render instanceof net.minecraft.client.renderer.entity.LivingEntityRenderer renderer && renderer.getModel() != null) {
+                    renderGameModelInHologram(living, renderer, partialTicks, matrixStack, bufferIn);
+                } else if ((Object) render instanceof FerrouslimeRenderer ferrouslimeRenderer && living instanceof FerrouslimeEntity ferrouslime) {
                     matrixStack.pushPose();
                     matrixStack.translate(0, -1, 0);
                     matrixStack.scale(-living.getScale(), -living.getScale(), living.getScale());
-                    VertexConsumer ivertexbuilder = bufferIn.getBuffer(ACRenderTypes.getHologram(render.getTextureLocation(entityIn)));
+                    VertexConsumer ivertexbuilder = bufferIn.getBuffer(ACRenderTypes.getHologram(ferrouslimeRenderer.getTextureLocation(ferrouslime)));
                     FerrouslimeRenderer.FERROUSLIME_MODEL.setupAnim(ferrouslime, 0.0F, 0.0F, -0.1F, 0.0F, 0.0F);
                     FerrouslimeRenderer.FERROUSLIME_MODEL.renderToBuffer(matrixStack, ivertexbuilder, 240, OverlayTexture.NO_OVERLAY, -1);
                     matrixStack.popPose();
@@ -244,7 +181,6 @@ public class NotorRenderer extends MobRenderer<NotorEntity, NotorModel> {
                 living.yBodyRot = yBodyRot;
                 living.yBodyRotO = yBodyRotOld;
             }
-            Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
         } catch (Throwable throwable3) {
             CrashReport crashreport = CrashReport.forThrowable(throwable3, "Rendering entity in world");
             CrashReportCategory crashreportcategory = crashreport.addCategory("Entity being rendered");
@@ -257,33 +193,135 @@ public class NotorRenderer extends MobRenderer<NotorEntity, NotorModel> {
         }
     }
 
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void renderClassicModelInHologram(LivingEntity living, LivingEntityRenderer renderer, float partialTicks, PoseStack matrixStack, MultiBufferSource bufferIn) {
+        BasicEntityModel model = renderer.getModel();
+        Identifier texture = renderer.getTextureLocation(living);
+        if (living instanceof DeepOneMageEntity) {
+            texture = DeepOneMageRenderer.TEXTURE;
+        } else if (living instanceof GummyBearEntity gummyBearEntity && (Object) renderer instanceof GummyBearRenderer gummyBearRenderer) {
+            texture = gummyBearRenderer.getOutsideTextureLocation(gummyBearEntity);
+            model = GummyBearRenderer.OUTSIDE_MODEL;
+        }
+        VertexConsumer ivertexbuilder = bufferIn.getBuffer(ACRenderTypes.getHologram(texture));
+        matrixStack.pushPose();
+        boolean shouldSit = living.isPassenger() && (living.getVehicle() != null && living.getVehicle().shouldRiderSit());
+        model.young = living.isBaby();
+        model.riding = shouldSit;
+        model.attackTime = living.getSwingAnimation(partialTicks);
+        if(model instanceof UnderzealotModel underzealotModel){
+            underzealotModel.noBurrowing = true;
+        }
+        if(model instanceof HullbreakerModel hullbreakerModel){
+            hullbreakerModel.straighten = true;
+        }
+        if(model instanceof SauropodBaseModel sauropodBaseModel){
+            sauropodBaseModel.straighten = true;
+        }
+        if(model instanceof TremorzillaModel tremorzillaModel){
+            tremorzillaModel.straighten = true;
+        }
+        model.setupAnim(living, 0.0F, 0.0F, -0.1F, 0.0F, 0.0F);
+
+        if(model instanceof UnderzealotModel underzealotModel){
+            underzealotModel.noBurrowing = false;
+        }
+        if(model instanceof HullbreakerModel hullbreakerModel){
+            hullbreakerModel.straighten = false;
+        }
+        if(model instanceof SauropodBaseModel sauropodBaseModel){
+            sauropodBaseModel.straighten = false;
+        }
+        if(model instanceof TremorzillaModel tremorzillaModel){
+            tremorzillaModel.straighten = false;
+        }
+        if(model instanceof GummyBearModel gummyBearModel){
+            gummyBearModel.ignoreColor = true;
+        }
+        matrixStack.translate(0, -1.5F, 0);
+        matrixStack.scale(-living.getScale(), -living.getScale(), living.getScale());
+        ((LivingEntityRendererAccessor) (Object) renderer).scaleForHologram(living, matrixStack, partialTicks);
+        // models are built 1.5 blocks above the ground, and that offset grows with the scale of the renderer
+        matrixStack.translate(0, -1.501F, 0);
+        if(living instanceof CaramelCubeEntity caramelCubeEntity){
+            float scaleBy = caramelCubeEntity.getSlimeSize() == 2 ? 4 : caramelCubeEntity.getSlimeSize() == 1 ? 2 : 1;
+            matrixStack.translate(0, -scaleBy * 0.25F, 0);
+        }
+        model.renderToBuffer(matrixStack, ivertexbuilder, 240, OverlayTexture.NO_OVERLAY, -1);
+        matrixStack.popPose();
+        if(model instanceof GummyBearModel gummyBearModel){
+            gummyBearModel.ignoreColor = false;
+        }
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void renderGameModelInHologram(LivingEntity living, net.minecraft.client.renderer.entity.LivingEntityRenderer renderer, float partialTicks, PoseStack matrixStack, MultiBufferSource bufferIn) {
+        LivingEntityRenderState state = (LivingEntityRenderState) renderer.createRenderState(living, partialTicks);
+        state.walkAnimationPos = 0.0F;
+        state.walkAnimationSpeed = 0.0F;
+        state.ageInTicks = -0.1F;
+        state.yRot = 0.0F;
+        state.xRot = 0.0F;
+        state.bodyRot = 0.0F;
+        if (state instanceof HumanoidRenderState humanoidState) {
+            humanoidState.isCrouching = false;
+        }
+        EntityModel model = renderer.getModel();
+        int color = -1;
+        if (state instanceof TropicalFishRenderState fishState) {
+            // the renderer keeps the model of the last fish it has drawn
+            model = fishState.pattern.base() == TropicalFish.Base.SMALL ? HologramLayers.FISH_SMALL : HologramLayers.FISH_LARGE;
+            color = fishState.baseColor;
+        }
+        VertexConsumer ivertexbuilder = bufferIn.getBuffer(ACRenderTypes.getHologram(renderer.getTextureLocation(state)));
+        matrixStack.pushPose();
+        model.setupAnim(state);
+        matrixStack.translate(0, -1.5F, 0);
+        matrixStack.scale(-living.getScale(), -living.getScale(), living.getScale());
+        scaleForHologram(renderer, state, matrixStack);
+        // models are built 1.5 blocks above the ground, and that offset grows with the scale of the renderer
+        matrixStack.translate(0, -1.501F, 0);
+        model.renderToBuffer(matrixStack, ivertexbuilder, 240, OverlayTexture.NO_OVERLAY, color);
+        renderLayerInHologram(living, renderer, state, model, matrixStack, bufferIn);
+        matrixStack.popPose();
+    }
+
+    private static void scaleForHologram(net.minecraft.client.renderer.entity.LivingEntityRenderer<?, ?, ?> renderer, LivingEntityRenderState state, PoseStack matrixStack) {
+        try {
+            ObfuscationReflectionHelper.findMethod(net.minecraft.client.renderer.entity.LivingEntityRenderer.class, "scale", LivingEntityRenderState.class, PoseStack.class).invoke(renderer, state, matrixStack);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     /** What the vanilla renderers of these mobs draw in a layer, on top of their model. */
-    private static void renderLayerInHologram(LivingEntity living, LivingEntityRenderer renderer, BasicEntityModel model, PoseStack matrixStack, MultiBufferSource bufferIn) {
-        if (living instanceof TropicalFish fish && renderer instanceof TropicalFishRenderer) {
-            boolean small = isSmallFish(fish);
-            Identifier pattern = Identifier.withDefaultNamespace("textures/entity/fish/tropical_" + (small ? "a" : "b") + "_pattern_" + ((fish.getVariant().getPackedId() >> 8) + 1) + ".png");
-            BasicEntityModel patternModel = small ? HologramLayers.FISH_SMALL_PATTERN : HologramLayers.FISH_LARGE_PATTERN;
-            patternModel.setupAnim(fish, 0.0F, 0.0F, -0.1F, 0.0F, 0.0F);
-            patternModel.renderToBuffer(matrixStack, bufferIn.getBuffer(ACRenderTypes.getHologram(pattern)), 240, OverlayTexture.NO_OVERLAY, fish.getPatternColor().getTextureDiffuseColor());
-        } else if (renderer instanceof StrayRenderer && model instanceof HumanoidModel humanoidModel) {
-            humanoidModel.copyPropertiesTo(HologramLayers.STRAY_CLOTHES);
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void renderLayerInHologram(LivingEntity living, net.minecraft.client.renderer.entity.LivingEntityRenderer renderer, LivingEntityRenderState state, EntityModel model, PoseStack matrixStack, MultiBufferSource bufferIn) {
+        if (state instanceof TropicalFishRenderState fishState) {
+            boolean small = fishState.pattern.base() == TropicalFish.Base.SMALL;
+            Identifier pattern = Identifier.withDefaultNamespace("textures/entity/fish/tropical_" + (small ? "a" : "b") + "_pattern_" + ((fishState.pattern.getPackedId() >> 8) + 1) + ".png");
+            EntityModel<TropicalFishRenderState> patternModel = small ? HologramLayers.FISH_SMALL_PATTERN : HologramLayers.FISH_LARGE_PATTERN;
+            patternModel.setupAnim(fishState);
+            patternModel.renderToBuffer(matrixStack, bufferIn.getBuffer(ACRenderTypes.getHologram(pattern)), 240, OverlayTexture.NO_OVERLAY, fishState.patternColor);
+        } else if (renderer instanceof StrayRenderer && state instanceof SkeletonRenderState skeletonState) {
+            HologramLayers.STRAY_CLOTHES.setupAnim(skeletonState);
             HologramLayers.STRAY_CLOTHES.renderToBuffer(matrixStack, bufferIn.getBuffer(ACRenderTypes.getHologram(HologramLayers.STRAY_CLOTHES_TEXTURE)), 240, OverlayTexture.NO_OVERLAY, -1);
         } else if (renderer instanceof SlimeRenderer) {
-            HologramLayers.SLIME_OUTER.renderToBuffer(matrixStack, bufferIn.getBuffer(ACRenderTypes.getHologram(renderer.getTextureLocation(living))), 240, OverlayTexture.NO_OVERLAY, -1);
-        } else if (living instanceof SnowGolem snowGolem && snowGolem.hasPumpkin() && renderer instanceof SnowGolemRenderer && model instanceof SnowGolemModel<?> snowGolemModel) {
+            HologramLayers.SLIME_OUTER.setupAnim(state);
+            HologramLayers.SLIME_OUTER.renderToBuffer(matrixStack, bufferIn.getBuffer(ACRenderTypes.getHologram(renderer.getTextureLocation(state))), 240, OverlayTexture.NO_OVERLAY, -1);
+        } else if (living instanceof SnowGolem snowGolem && snowGolem.hasPumpkin() && renderer instanceof SnowGolemRenderer && model instanceof SnowGolemModel snowGolemModel) {
             matrixStack.pushPose();
             snowGolemModel.getHead().translateAndRotate(matrixStack);
             matrixStack.translate(0.0F, -0.34375F, 0.0F);
             matrixStack.rotate(Axis.YP.rotationDegrees(180.0F));
             matrixStack.scale(0.625F, -0.625F, -0.625F);
             matrixStack.translate(-0.5F, -0.5F, -0.5F);
-            Minecraft.getInstance().getBlockRenderer().renderSingleBlock(Blocks.CARVED_PUMPKIN.defaultBlockState(), matrixStack, renderType -> bufferIn.getBuffer(ACRenderTypes.getHologram(TextureAtlas.LOCATION_BLOCKS)), 240, OverlayTexture.NO_OVERLAY);
+            VertexConsumer pumpkin = bufferIn.getBuffer(ACRenderTypes.getHologram(TextureAtlas.LOCATION_BLOCKS));
+            for (BakedQuad quad : ClassicModels.blockQuads(Blocks.CARVED_PUMPKIN.defaultBlockState())) {
+                ClassicModels.putQuad(matrixStack.last(), pumpkin, quad, 1.0F, 1.0F, 1.0F, 1.0F, 240, OverlayTexture.NO_OVERLAY);
+            }
             matrixStack.popPose();
         }
-    }
-
-    private static boolean isSmallFish(TropicalFish fish) {
-        return fish.getVariant().base() == TropicalFish.Base.SMALL;
     }
 
     private static void shineOriginVertex(VertexConsumer p_114220_, Matrix4f p_114221_, float xOffset, float yOffset) {
@@ -306,12 +344,12 @@ public class NotorRenderer extends MobRenderer<NotorEntity, NotorModel> {
     /** Baked the first time one of these mobs is shown. */
     private static class HologramLayers {
         private static final Identifier STRAY_CLOTHES_TEXTURE = Identifier.withDefaultNamespace("textures/entity/skeleton/stray_overlay.png");
-        private static final BasicEntityModel<TropicalFish> FISH_SMALL = new TropicalFishModelA<>(bake(ModelLayers.TROPICAL_FISH_SMALL));
-        private static final BasicEntityModel<TropicalFish> FISH_LARGE = new TropicalFishModelB<>(bake(ModelLayers.TROPICAL_FISH_LARGE));
-        private static final BasicEntityModel<TropicalFish> FISH_SMALL_PATTERN = new TropicalFishModelA<>(bake(ModelLayers.TROPICAL_FISH_SMALL_PATTERN));
-        private static final BasicEntityModel<TropicalFish> FISH_LARGE_PATTERN = new TropicalFishModelB<>(bake(ModelLayers.TROPICAL_FISH_LARGE_PATTERN));
-        private static final SkeletonModel<?> STRAY_CLOTHES = new SkeletonModel<>(bake(ModelLayers.STRAY_OUTER_LAYER));
-        private static final SlimeModel<?> SLIME_OUTER = new SlimeModel<>(bake(ModelLayers.SLIME_OUTER));
+        private static final EntityModel<TropicalFishRenderState> FISH_SMALL = new TropicalFishSmallModel(bake(ModelLayers.TROPICAL_FISH_SMALL));
+        private static final EntityModel<TropicalFishRenderState> FISH_LARGE = new TropicalFishLargeModel(bake(ModelLayers.TROPICAL_FISH_LARGE));
+        private static final EntityModel<TropicalFishRenderState> FISH_SMALL_PATTERN = new TropicalFishSmallModel(bake(ModelLayers.TROPICAL_FISH_SMALL_PATTERN));
+        private static final EntityModel<TropicalFishRenderState> FISH_LARGE_PATTERN = new TropicalFishLargeModel(bake(ModelLayers.TROPICAL_FISH_LARGE_PATTERN));
+        private static final SkeletonModel<SkeletonRenderState> STRAY_CLOTHES = new SkeletonModel<>(bake(ModelLayers.STRAY_OUTER_LAYER));
+        private static final SlimeModel SLIME_OUTER = new SlimeModel(bake(ModelLayers.SLIME_OUTER));
 
         private static ModelPart bake(ModelLayerLocation location) {
             return Minecraft.getInstance().getEntityModels().bakeLayer(location);

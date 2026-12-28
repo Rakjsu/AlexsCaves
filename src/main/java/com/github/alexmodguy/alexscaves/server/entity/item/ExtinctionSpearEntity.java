@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.enchantment.ACEnchantmentRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
@@ -65,10 +68,10 @@ public class ExtinctionSpearEntity extends AbstractArrow {
     public void tick(){
         super.tick();
         Entity entity = this.getOwner();
-        if ((this.inGround || this.isNoPhysics()) && entity != null) {
+        if ((this.isInGround() || this.isNoPhysics()) && entity != null) {
             if (!this.isAcceptibleReturnOwner()) {
                 if (!this.level().isClientSide() && this.pickup == AbstractArrow.Pickup.ALLOWED) {
-                    this.spawnAtLocation(this.getPickupItem(), 0.1F);
+                    this.spawnAtLocation((ServerLevel) this.level(), this.getPickupItem(), 0.1F);
                 }
 
                 this.discard();
@@ -90,7 +93,7 @@ public class ExtinctionSpearEntity extends AbstractArrow {
                 this.setDeltaMovement(this.getDeltaMovement().scale(0.95D).add(vec3.normalize().scale(d0)));
             }
         }
-        if (this.level().isClientSide() && !this.inGround) {
+        if (this.level().isClientSide() && !this.isInGround()) {
             Vec3 center = this.position().add(0, 0.25F, 0);
             Vec3 vec3 = this.getDeltaMovement().scale(-0.2F);
             this.level().addAlwaysVisibleParticle(ACParticleRegistry.TEPHRA_FLAME.get(), true, center.x, center.y, center.z, vec3.x, vec3.y, vec3.z);
@@ -138,8 +141,8 @@ public class ExtinctionSpearEntity extends AbstractArrow {
         this.dealtDamage = true;
         SoundEvent soundevent = ACSoundRegistry.EXTINCTION_SPEAR_HIT.get();
         entity.igniteForSeconds(5);
-        if (entity.hurt(damagesource, f)) {
-            if (entity.getType() == EntityType.ENDERMAN) {
+        if (entity.hurtOrSimulate(damagesource, f)) {
+            if (entity.getType() == EntityTypes.ENDERMAN) {
                 return;
             }
             if (entity instanceof LivingEntity) {
@@ -149,7 +152,7 @@ public class ExtinctionSpearEntity extends AbstractArrow {
                 this.doPostHurtEffects(livingentity1);
             }
             if(entity1 != null){
-                DinosaurSpiritEntity dinosaurSpirit = ACEntityRegistry.DINOSAUR_SPIRIT.get().create(level());
+                DinosaurSpiritEntity dinosaurSpirit = ACEntityRegistry.DINOSAUR_SPIRIT.get().create(level(), EntitySpawnReason.MOB_SUMMONED);
                 dinosaurSpirit.setPos(entity.getX(), entity.getY() + entity.getBbHeight(), entity.getZ());
                 dinosaurSpirit.setDinosaurType(DinosaurSpiritEntity.DinosaurType.SUBTERRANODON);
                 dinosaurSpirit.setPlayerUUID(entity1.getUUID());

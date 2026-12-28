@@ -9,7 +9,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.boat.Boat;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
@@ -55,7 +55,7 @@ public class CaveBoatItem extends Item {
             }
 
             if (hitresult.getType() == HitResult.Type.BLOCK) {
-                Boat boat = this.hasChest ? new AlexsCavesChestBoatEntity(level, hitresult.getLocation(), type) : new AlexsCavesBoatEntity(level, hitresult.getLocation(), type);
+                AbstractBoat boat = this.hasChest ? new AlexsCavesChestBoatEntity(level, hitresult.getLocation(), type) : new AlexsCavesBoatEntity(level, hitresult.getLocation(), type);
                 boat.setYRot(player.getYRot());
 
                 if (!level.noCollision(boat, boat.getBoundingBox())) {

@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
+import net.minecraft.world.item.Item;
 import com.github.alexmodguy.alexscaves.server.entity.item.BurrowingArrowEntity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
@@ -10,8 +11,8 @@ import net.minecraft.world.level.Level;
 import javax.annotation.Nullable;
 
 public class BurrowingArrowItem extends ArrowItem {
-    public BurrowingArrowItem() {
-        super(new Properties());
+    public BurrowingArrowItem(Item.Properties properties) {
+        super(properties);
     }
 
     @Override

@@ -73,7 +73,7 @@ public class GumWormDestroyGobthumperGoal extends Goal {
             if(entity.isLeaping() && distance < 20.0F){
                 entity.attemptPlayAttackNoise();
                 Vec3 leapDelta = new Vec3(0, -0.2F, 1).yRot((float) -Math.toRadians(entity.yBodyRot));
-                if (net.neoforged.neoforge.event.EventHooks.canEntityGrief(entity.level(), entity)) {
+                if (net.neoforged.neoforge.event.EventHooks.canEntityGrief(getServerLevel(entity), entity)) {
                     entity.level().destroyBlock(gobthumperPos, false);
                 }
                 entity.setGobthumperPos(null);
@@ -83,7 +83,7 @@ public class GumWormDestroyGobthumperGoal extends Goal {
                 entity.setBiting(true);
             }
             if(distance < 200.0F){
-                Vec3 wiggleExtraVec = gobthumperPos.getCenter().subtract(entity.position()).normalize().scale(0.1F);
+                Vec3 wiggleExtraVec = Vec3.atCenterOf(gobthumperPos).subtract(entity.position()).normalize().scale(0.1F);
                 entity.setDeltaMovement(entity.getDeltaMovement().add(wiggleExtraVec));
             }
         }else if(continueLeapFor > 0 && entity.isLeaping()){

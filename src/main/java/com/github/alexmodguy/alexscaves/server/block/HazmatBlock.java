@@ -12,7 +12,7 @@ import org.jetbrains.annotations.Nullable;
 public class HazmatBlock extends RotatedPillarBlock {
 
     public HazmatBlock() {
-        super(Properties.of().mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(3.5F, 12.0F).sound(ACSoundTypes.HAZMAT_BLOCK));
+        super(Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(3.5F, 12.0F).sound(ACSoundTypes.HAZMAT_BLOCK));
     }
 
     @Override

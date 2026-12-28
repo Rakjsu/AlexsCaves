@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import net.minecraft.world.level.ServerExplosion;
+import com.mojang.serialization.Codec;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
@@ -110,7 +113,7 @@ public class NuclearExplosionEntity extends Entity {
             if (!level().isClientSide() && !askedToExplode) {
                 askedToExplode = true;
                 // land protection cancels explosions through this event
-                if (!isNoGriefing() && EventHooks.onExplosionStart(level(), new Explosion(level(), this, this.getX(), this.getY(), this.getZ(), 10.0F, false, Explosion.BlockInteraction.DESTROY))) {
+                if (!isNoGriefing() && EventHooks.onExplosionStart(level(), new ServerExplosion((ServerLevel) level(), this, null, null, this.position(), 10.0F, false, Explosion.BlockInteraction.DESTROY))) {
                     setNoGriefing(true);
                 }
             }
@@ -146,7 +149,7 @@ public class NuclearExplosionEntity extends Entity {
                 if (damage > 0) {
                     if (entity instanceof RaycatEntity) {
                         damage = 0;
-                    } else if (entity.getType().is(ACTagRegistry.RESISTS_RADIATION)) {
+                    } else if (entity.is(ACTagRegistry.RESISTS_RADIATION)) {
                         damage *= 0.25F;
                         playerFling *= 0.1F;
                         if(entity instanceof TremorzillaEntity){
@@ -184,7 +187,7 @@ public class NuclearExplosionEntity extends Entity {
         int dist = Math.max(getChunksAffected(), serverLevel.getServer().getPlayerList().getViewDistance() / 2);
         for (int i = -dist; i <= dist; i++) {
             for (int j = -dist; j <= dist; j++) {
-                chunkTickets.acquire(serverLevel, getUUID(), new ChunkPos(chunkPos.x + i, chunkPos.z + j));
+                chunkTickets.acquire(serverLevel, getUUID(), new ChunkPos(chunkPos.x() + i, chunkPos.z() + j));
             }
         }
     }
@@ -261,7 +264,7 @@ public class NuclearExplosionEntity extends Entity {
             return;
         }
         if (dummyExplosion == null) {
-            dummyExplosion = new Explosion(level(), null, this.getX(), this.getY(), this.getZ(), 10.0F, false, Explosion.BlockInteraction.KEEP);
+            dummyExplosion = new ServerExplosion((ServerLevel) level(), null, null, null, this.position(), 10.0F, false, Explosion.BlockInteraction.KEEP);
         }
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
@@ -281,7 +284,7 @@ public class NuclearExplosionEntity extends Entity {
                                 // telling the neighbors would make the liquid around run into what is already carved
                                 level().setBlock(carve, Blocks.AIR.defaultBlockState(), REMOVE_FLUID_QUIETLY);
                             } else {
-                                state.onBlockExploded(level(), carve, dummyExplosion);
+                                state.onBlockExploded((ServerLevel) level(), carve, dummyExplosion);
                             }
                         }
                     }
@@ -351,7 +354,7 @@ public class NuclearExplosionEntity extends Entity {
     @Override
     protected void readAdditionalSaveData(ValueInput compoundTag) {
         // A restored explosion acquires its own tickets on its first tick.
-        if (compoundTag.contains("Size")) {
+        if (compoundTag.read("Size", Codec.FLOAT).isPresent()) {
             this.entityData.set(SIZE, compoundTag.getFloatOr("Size", 0.0F));
         }
         this.entityData.set(NO_GRIEFING, compoundTag.getBooleanOr("NoGriefing", false));
@@ -363,5 +366,13 @@ public class NuclearExplosionEntity extends Entity {
         compoundTag.putFloat("Size", this.entityData.get(SIZE));
         compoundTag.putBoolean("NoGriefing", this.entityData.get(NO_GRIEFING));
         compoundTag.putBoolean("IntentionalGameDesign", this.entityData.get(INTENTIONAL_GAME_DESIGN));
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (!this.isInvulnerableToBase(source)) {
+            this.markHurt();
+        }
+        return false;
     }
 }

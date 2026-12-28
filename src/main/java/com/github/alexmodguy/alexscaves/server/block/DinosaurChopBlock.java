@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import com.github.alexmodguy.alexscaves.server.item.PrimordialArmorItem;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
@@ -49,7 +52,7 @@ public class DinosaurChopBlock extends Block implements SimpleWaterloggedBlock {
     private final float saturationAmount;
 
     public DinosaurChopBlock(int foodAmount, float saturationAmount) {
-        super(Properties.of().mapColor(MapColor.COLOR_RED).strength(1F, 1.0F).sound(BlockSoundSets.CANDLE).noOcclusion().dynamicShape().randomTicks());
+        super(Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.COLOR_RED).strength(1F, 1.0F).sound(BlockSoundSets.CANDLE).noOcclusion().dynamicShape().randomTicks());
         this.registerDefaultState(this.defaultBlockState().setValue(FACING, Direction.UP).setValue(BITES, Integer.valueOf(0)).setValue(WATERLOGGED, false));
         this.foodAmount = foodAmount;
         this.saturationAmount = saturationAmount;
@@ -125,7 +128,7 @@ public class DinosaurChopBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     public FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> blockStateBuilder) {
@@ -133,14 +136,14 @@ public class DinosaurChopBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     public PushReaction getPistonPushReaction(BlockState blockState) {
-        return PushReaction.DESTROY;
+        return PushReaction.POPPED;
     }
 
-    public BlockState updateShape(BlockState state, Direction direction, BlockState state1, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos1) {
+    public BlockState updateShape(BlockState state, LevelReader levelAccessor, ScheduledTickAccess ticks, BlockPos blockPos, Direction direction, BlockPos blockPos1, BlockState state1, RandomSource random) {
         if (state.getValue(WATERLOGGED)) {
-            levelAccessor.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
+            ticks.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
         }
-        return super.updateShape(state, direction, state1, levelAccessor, blockPos, blockPos1);
+        return super.updateShape(state, levelAccessor, ticks, blockPos, direction, blockPos1, state1, random);
     }
 
     @Override
@@ -199,7 +202,7 @@ public class DinosaurChopBlock extends Block implements SimpleWaterloggedBlock {
         return true;
     }
 
-    public int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos) {
+    public int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos, Direction direction) {
         return getOutputSignal(blockState.getValue(BITES));
     }
 
@@ -207,11 +210,11 @@ public class DinosaurChopBlock extends Block implements SimpleWaterloggedBlock {
         return (7 - i) * 2;
     }
 
-    public boolean canPlaceLiquid(Player player, BlockGetter blockGetter, BlockPos pos, BlockState blockState, Fluid fluid) {
-        return blockState.getValue(BITES) != 0 && fluid == Fluids.WATER;
+    public boolean canPlaceLiquid(@javax.annotation.Nullable LivingEntity player, BlockGetter blockGetter, BlockPos pos, BlockState blockState, FluidState fluidState) {
+        return blockState.getValue(BITES) != 0 && fluidState.isSourceOfType(Fluids.WATER);
     }
 
-    public ItemStack pickupBlock(Player player, LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
+    public ItemStack pickupBlock(@javax.annotation.Nullable LivingEntity player, LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
         if (blockState.getValue(BITES) != 0 && blockState.getValue(BlockStateProperties.WATERLOGGED)) {
             levelAccessor.setBlock(blockPos, blockState.setValue(BlockStateProperties.WATERLOGGED, Boolean.valueOf(false)), 3);
             if (!blockState.canSurvive(levelAccessor, blockPos)) {

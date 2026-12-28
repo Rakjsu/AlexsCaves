@@ -1,7 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.level.Level;
@@ -16,16 +15,10 @@ import net.minecraft.world.level.block.state.properties.RailShape;
 
 public class MagneticLevitationRailBlock extends BaseRailBlock {
 
-    public static final MapCodec<MagneticLevitationRailBlock> CODEC = simpleCodec((properties) -> new MagneticLevitationRailBlock());
     public static final EnumProperty<RailShape> SHAPE = BlockStateProperties.RAIL_SHAPE_STRAIGHT;
 
-    @Override
-    protected MapCodec<? extends BaseRailBlock> codec() {
-        return CODEC;
-    }
-
     public MagneticLevitationRailBlock() {
-        super(true, BlockBehaviour.Properties.of().noCollision().strength(0.7F).sound(BlockSoundSets.METAL).lightLevel((i) -> 3).emissiveRendering((state, level, pos) -> true));
+        super(true, BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).noCollision().strength(0.7F).sound(BlockSoundSets.METAL).lightLevel((i) -> 3).emissiveRendering(state -> true));
         this.registerDefaultState(this.defaultBlockState().setValue(SHAPE, RailShape.NORTH_SOUTH).setValue(WATERLOGGED, Boolean.valueOf(false)));
     }
 
@@ -153,7 +146,8 @@ public class MagneticLevitationRailBlock extends BaseRailBlock {
         return super.mirror(state, mirror);
     }
 
+    // PORTE: rails no longer have a speed hook, the game does not call this
     public float getRailMaxSpeed(BlockState state, Level level, BlockPos pos, AbstractMinecart cart) {
-        return super.getRailMaxSpeed(state, level, pos, cart) + 0.3F;
+        return (cart.isInWater() ? 0.2F : 0.4F) + 0.3F;
     }
 }

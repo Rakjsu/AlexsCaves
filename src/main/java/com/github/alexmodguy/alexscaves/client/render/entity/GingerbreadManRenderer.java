@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client.render.entity;
 
+import com.github.alexmodguy.alexscaves.client.render.entity.layer.ClassicItemInHandLayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.CaniacModel;
@@ -16,13 +17,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.ItemInHandRenderer;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.LivingEntityRenderer;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.MobRenderer;
-import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.RenderLayer;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -54,7 +53,7 @@ public class GingerbreadManRenderer extends MobRenderer<GingerbreadManEntity, Gi
 
     public GingerbreadManRenderer(EntityRendererProvider.Context renderManagerIn) {
         super(renderManagerIn, new GingerbreadManModel(), 0.25F);
-        this.addLayer(new ItemLayer(renderManagerIn.getItemInHandRenderer()));
+        this.addLayer(new ItemLayer());
         this.addLayer(new TeamOverlayLayer());
         this.addLayer(new LicowitchPossessionLayer<>(this));
     }
@@ -148,19 +147,16 @@ public class GingerbreadManRenderer extends MobRenderer<GingerbreadManEntity, Gi
         }
     }
 
-    private class ItemLayer extends ItemInHandLayer<GingerbreadManEntity, GingerbreadManModel> {
+    private class ItemLayer extends ClassicItemInHandLayer<GingerbreadManEntity, GingerbreadManModel> {
 
-        private final ItemInHandRenderer witchItemInHandRenderer;
-
-        private ItemLayer(ItemInHandRenderer itemInHandRenderer) {
-            super(GingerbreadManRenderer.this, itemInHandRenderer);
-            this.witchItemInHandRenderer = itemInHandRenderer;
+        private ItemLayer() {
+            super(GingerbreadManRenderer.this);
         }
 
         @Override
         protected void renderArmWithItem(LivingEntity livingEntity, ItemStack itemStack, ItemDisplayContext displayContext, HumanoidArm humanoidArm, PoseStack poseStack, MultiBufferSource multiBufferSource, int packedLight) {
             if (!itemStack.isEmpty() && livingEntity instanceof GingerbreadManEntity gingerbreadMan) {
-                float partialTicks = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+                float partialTicks = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
                 float carryItemProgress = gingerbreadMan.getCarryItemProgress(partialTicks);
                 boolean flag = humanoidArm == HumanoidArm.LEFT;
                 poseStack.pushPose();
@@ -171,7 +167,7 @@ public class GingerbreadManRenderer extends MobRenderer<GingerbreadManEntity, Gi
                 poseStack.rotate(Axis.YP.rotationDegrees(180.0F));
                 poseStack.rotate(Axis.YP.rotationDegrees(carryItemProgress * 90F));
                 poseStack.translate(0, 0, -0.1F * carryItemProgress);
-                this.witchItemInHandRenderer.renderItem(livingEntity, itemStack, displayContext, flag, poseStack, multiBufferSource, packedLight);
+                ClassicModels.renderHeldItem(livingEntity, itemStack, displayContext, poseStack, multiBufferSource, packedLight);
                 poseStack.popPose();
             }
         }

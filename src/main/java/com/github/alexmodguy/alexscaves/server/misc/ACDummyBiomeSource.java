@@ -5,6 +5,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Climate;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
 
 import java.util.stream.Stream;
 
@@ -28,7 +29,7 @@ public class ACDummyBiomeSource extends BiomeSource {
     }
 
     @Override
-    public Holder<Biome> getNoiseBiome(int p_204238_, int p_204239_, int p_204240_, Climate.Sampler p_204241_) {
-        return null;
+    public NoiseBiomeResolver createResolver(Climate.Sampler sampler) {
+        return (quartX, quartY, quartZ) -> null;
     }
 }

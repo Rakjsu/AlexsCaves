@@ -112,8 +112,8 @@ public class SubterranodonAttackGoal extends Goal {
 
         if (distanceToTarget <= attackReach && this.ticksUntilNextAttack <= 0) {
             this.ticksUntilNextAttack = ATTACK_INTERVAL;
-            entity.swing(InteractionHand.MAIN_HAND);
-            entity.doHurtTarget(target);
+            entity.swingForAttack(InteractionHand.MAIN_HAND);
+            entity.doHurtTarget(getServerLevel(entity), target);
         }
     }
 

@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client.render.entity;
 
+import net.minecraft.world.phys.AABB;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.MagnetronModel;
@@ -98,7 +99,7 @@ public class MagnetronRenderer extends MobRenderer<MagnetronEntity, MagnetronMod
                         rotateHandFor(poseStack, part, entityIn.getPrevAttackPose(), priorPoseProgress);
                         poseStack.translate(-0.5D, -0.5D, -0.5D);
                     }
-                    Minecraft.getInstance().getBlockRenderer().renderSingleBlock(blockstate, poseStack, bufferIn, packedLightIn, OverlayTexture.NO_OVERLAY);
+                    ClassicModels.renderBlock(blockstate, poseStack, bufferIn, packedLightIn, OverlayTexture.NO_OVERLAY);
                     poseStack.popPose();
                 }
                 if (part.getJoint() == MagnetronJoint.SHOULDER) {
@@ -205,6 +206,11 @@ public class MagnetronRenderer extends MobRenderer<MagnetronEntity, MagnetronMod
             lightningRenderMap.put(uuid, new LightningRender());
         }
         return lightningRenderMap.get(uuid);
+    }
+
+    @Override
+    protected AABB getBoundingBoxForCulling(MagnetronEntity entity, float partialTicks) {
+        return entity.getBoundingBoxForCulling();
     }
 
     @Override

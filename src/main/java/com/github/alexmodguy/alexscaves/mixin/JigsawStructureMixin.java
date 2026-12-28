@@ -22,7 +22,7 @@ public class JigsawStructureMixin {
     @Shadow @Final private Optional<Identifier> startJigsawName;
 
     @Inject(
-            method = {"Lnet/minecraft/world/level/levelgen/structure/structures/JigsawStructure;findGenerationPoint(Lnet/minecraft/world/level/levelgen/structure/Structure$GenerationContext;)Ljava/util/Optional;"},
+            method = {"findGenerationPoint(Lnet/minecraft/world/level/levelgen/structure/Structure$GenerationContext;)Ljava/util/Optional;"},
             remap = true,
             cancellable = true,
             at = @At(value = "HEAD")
@@ -32,7 +32,7 @@ public class JigsawStructureMixin {
             int i = context.chunkPos().getBlockX(9);
             int j = context.chunkPos().getBlockZ(9);
 
-            for (Holder<Biome> holder : ACMath.getBiomesWithinAtY(context.biomeSource(), i, context.chunkGenerator().getSeaLevel() - 80, j, 80, context.randomState().sampler())) {
+            for (Holder<Biome> holder : ACMath.getBiomesWithinAtY(context.biomeSource(), i, context.chunkGenerator().getSeaLevel() - 80, j, 80, context.climateSampler())) {
                 if (holder.is(ACTagRegistry.HAS_NO_ANCIENT_CITIES_IN)) {
                     cir.setReturnValue(Optional.empty());
                 }

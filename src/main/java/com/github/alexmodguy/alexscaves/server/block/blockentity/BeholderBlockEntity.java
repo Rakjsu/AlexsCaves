@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.block.blockentity;
 
+import net.minecraft.core.HolderGetter;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
@@ -51,7 +53,7 @@ public class BeholderBlockEntity extends BlockEntity  {
         }
         if(entity.soundCooldown-- <= 0){
             entity.soundCooldown = level.getRandom().nextInt(100) + 100;
-            Vec3 vec3 = entity.getBlockPos().getCenter();
+            Vec3 vec3 = Vec3.atCenterOf(entity.getBlockPos());
             level.playSound((Player)null, vec3.x, vec3.y, vec3.z, entity.currentlyUsingEntityId == -1 ? ACSoundRegistry.BEHOLDER_IDLE.get() : ACSoundRegistry.BEHOLDER_VIEW_IDLE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
         }
         if(!level.isClientSide()){
@@ -77,12 +79,12 @@ public class BeholderBlockEntity extends BlockEntity  {
     }
 
     public void startObserving(Level level, Player player) {
-        BeholderEyeEntity beholderEyeEntity = ACEntityRegistry.BEHOLDER_EYE.get().create(level);
+        BeholderEyeEntity beholderEyeEntity = ACEntityRegistry.BEHOLDER_EYE.get().create(level, EntitySpawnReason.TRIGGERED);
         double dist = Math.sqrt(this.getBlockPos().distSqr(player.blockPosition()));
         if(dist > 1000){
             ACAdvancementTriggerRegistry.BEHOLDER_FAR_AWAY.get().triggerForEntity(player);
         }
-        Vec3 vec = this.getBlockPos().getCenter().add(0, -0.15, 0);
+        Vec3 vec = Vec3.atCenterOf(this.getBlockPos()).add(0, -0.15, 0);
         beholderEyeEntity.setPos(vec);
         beholderEyeEntity.setUsingPlayerUUID(player.getUUID());
         beholderEyeEntity.setYRot(player.getYRot());
@@ -109,12 +111,12 @@ public class BeholderBlockEntity extends BlockEntity  {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return this.saveWithoutMetadata(registries);
     }
 
     @Override
-    public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
+    public void handleUpdateTag(ValueInput tag) {
         this.currentlyUsingEntityId = tag.getIntOr("UsingEntityID", 0);
     }
 

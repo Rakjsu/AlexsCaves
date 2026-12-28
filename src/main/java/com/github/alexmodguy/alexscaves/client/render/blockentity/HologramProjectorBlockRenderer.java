@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.client.render.blockentity;
 
+import net.minecraft.world.entity.player.PlayerModelType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.SubmittingBufferSource;
 import com.github.alexmodguy.alexscaves.client.ClientProxy;
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.HologramProjectorBlockEntity;
@@ -13,16 +16,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraft.client.renderer.LevelRenderer;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.EntityRenderer;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.LivingEntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.DefaultPlayerSkin;
-import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
@@ -48,7 +48,7 @@ public class HologramProjectorBlockRenderer<T extends HologramProjectorBlockEnti
     public HologramProjectorBlockRenderer(BlockEntityRendererProvider.Context rendererDispatcherIn) {
     }
 
-    public static void renderEntireBatch(LevelRenderer levelRenderer, PoseStack poseStack, int renderTick, Camera camera, float partialTick) {
+    public static void renderEntireBatch(SubmitNodeCollector collector, PoseStack poseStack, int renderTick, Camera camera, float partialTick) {
         if (!allOnScreen.isEmpty()) {
             List<BlockPos> sortedPoses = new ArrayList<BlockPos>(allOnScreen.keySet());
             Collections.sort(sortedPoses, (blockPos1, blockPos2) -> sortBlockPos(camera, blockPos1, blockPos2));
@@ -56,13 +56,13 @@ public class HologramProjectorBlockRenderer<T extends HologramProjectorBlockEnti
             Vec3 cameraPos = camera.position();
             poseStack.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);
             for (BlockPos pos : sortedPoses) {
-                MultiBufferSource.BufferSource multibuffersource$buffersource = Minecraft.getInstance().renderBuffers().bufferSource();
                 Vec3 blockAt = Vec3.atCenterOf(pos);
                 poseStack.pushPose();
                 poseStack.translate(blockAt.x, blockAt.y, blockAt.z);
-                renderAt(allOnScreen.get(pos), partialTick, poseStack, multibuffersource$buffersource);
+                try (SubmittingBufferSource source = new SubmittingBufferSource(collector)) {
+                    renderAt(allOnScreen.get(pos), partialTick, poseStack, source);
+                }
                 poseStack.popPose();
-                multibuffersource$buffersource.endBatch();
             }
             poseStack.popPose();
         }
@@ -147,40 +147,33 @@ public class HologramProjectorBlockRenderer<T extends HologramProjectorBlockEnti
     }
 
     private static String getPlayerModelName(PlayerInfo playerInfo, UUID uuid) {
-        return playerInfo == null ? DefaultPlayerSkin.get(uuid).model().id() : playerInfo.getSkin().model().id();
+        return playerInfo == null ? DefaultPlayerSkin.get(uuid).model().getSerializedName() : playerInfo.getSkin().model().getSerializedName();
     }
 
-    private static PlayerSkin.Model getPlayerSkinModel(PlayerInfo playerInfo, UUID uuid) {
+    private static PlayerModelType getPlayerSkinModel(PlayerInfo playerInfo, UUID uuid) {
         return playerInfo == null ? DefaultPlayerSkin.get(uuid).model() : playerInfo.getSkin().model();
     }
 
 
     private static Identifier getPlayerSkinTextureLocation(PlayerInfo playerInfo, UUID uuid) {
-        return playerInfo == null ? DefaultPlayerSkin.get(uuid).texture() : playerInfo.getSkin().texture();
+        return playerInfo == null ? DefaultPlayerSkin.get(uuid).body().texturePath() : playerInfo.getSkin().body().texturePath();
     }
 
     private static void renderPlayerHologram(UUID lastPlayerUUID, float partialTicks, PoseStack poseStack, MultiBufferSource bufferIn, int i) {
         PostEffectRegistry.renderEffectForNextTick(ClientProxy.HOLOGRAM_SHADER);
         PlayerInfo playerInfo = getPlayerInfo(lastPlayerUUID);
-        // In 1.21, getSkinMap() uses PlayerSkin.Model enum as key, not String
-        PlayerSkin.Model skinModel = getPlayerSkinModel(playerInfo, lastPlayerUUID);
-        EntityRenderDispatcher manager = Minecraft.getInstance().getEntityRenderDispatcher();
-        EntityRenderer<? extends Player> renderer = manager.getSkinMap().get(skinModel);
+        PlayerModelType skinModel = getPlayerSkinModel(playerInfo, lastPlayerUUID);
         if(playerModel == null || slimPlayerModel == null){
             playerModel = new PlayerModel(Minecraft.getInstance().getEntityModels().bakeLayer(ModelLayers.PLAYER), false);
             slimPlayerModel = new PlayerModel(Minecraft.getInstance().getEntityModels().bakeLayer(ModelLayers.PLAYER_SLIM), true);
         }
-        PlayerModel model = skinModel == PlayerSkin.Model.SLIM ? slimPlayerModel : playerModel;
-        model.young = false;
-        if (renderer instanceof LivingEntityRenderer livingEntityRenderer) {
-            Identifier skinTexture = getPlayerSkinTextureLocation(playerInfo, lastPlayerUUID);
-            VertexConsumer ivertexbuilder = bufferIn.getBuffer(ACRenderTypes.getHologram(skinTexture));
-            poseStack.pushPose();
-            poseStack.scale(-1F, -1F, 1F);
-            model.renderToBuffer(poseStack, ivertexbuilder, 240, OverlayTexture.NO_OVERLAY, -1);
-            poseStack.popPose();
-        }
-        Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
+        PlayerModel model = skinModel == PlayerModelType.SLIM ? slimPlayerModel : playerModel;
+        Identifier skinTexture = getPlayerSkinTextureLocation(playerInfo, lastPlayerUUID);
+        VertexConsumer ivertexbuilder = bufferIn.getBuffer(ACRenderTypes.getHologram(skinTexture));
+        poseStack.pushPose();
+        poseStack.scale(-1F, -1F, 1F);
+        model.renderToBuffer(poseStack, ivertexbuilder, 240, OverlayTexture.NO_OVERLAY, -1);
+        poseStack.popPose();
     }
 
 

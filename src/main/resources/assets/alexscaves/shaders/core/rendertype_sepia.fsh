@@ -1,24 +1,22 @@
-#version 150
+#version 330
+#extension GL_ARB_separate_shader_objects : require
 
-#moj_import <fog.glsl>
+#include <minecraft:fog.glsl>
+#include <minecraft:dynamictransforms.glsl>
+#include <alexscaves:translucent_output.glsl>
 
 uniform sampler2D Sampler0;
 
-uniform vec4 ColorModulator;
-uniform float FogStart;
-uniform float FogEnd;
-
-in float vertexDistance;
-in vec2 texCoord0;
-
-out vec4 fragColor;
+layout(location = 0) in float sphericalVertexDistance;
+layout(location = 1) in float cylindricalVertexDistance;
+layout(location = 2) in vec2 texCoord0;
 
 void main() {
     vec4 color = texture(Sampler0, texCoord0) * ColorModulator;
     if (color.a < 0.1) {
         discard;
     }
-    float fade = linear_fog_fade(vertexDistance, FogStart, FogEnd);
+    float fade = 1.0 - total_fog_value(sphericalVertexDistance, cylindricalVertexDistance, FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd);
 
     float rr = .3;
     float rg = .7;
@@ -39,5 +37,5 @@ void main() {
     float green = (gr * color.r) + (gb * color.b) + (gg * color.g) + (ga * color.a);
     float blue = (br * color.r) + (bb * color.b) + (bg * color.g) + (ba * color.a);
 
-    fragColor = vec4(red * fade, green * fade, blue * fade, color.a);
+    write_translucent(vec4(red * fade, green * fade, blue * fade, color.a));
 }

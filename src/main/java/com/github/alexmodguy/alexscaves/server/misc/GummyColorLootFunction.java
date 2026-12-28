@@ -6,16 +6,17 @@ import com.github.alexmodguy.alexscaves.server.entity.util.HasGummyColors;
 import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.Holder;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemConditionalFunction;
-import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.List;
+import java.util.Optional;
 
 public class GummyColorLootFunction extends LootItemConditionalFunction {
 
@@ -23,13 +24,13 @@ public class GummyColorLootFunction extends LootItemConditionalFunction {
         commonFields(instance).apply(instance, GummyColorLootFunction::new)
     );
 
-    protected GummyColorLootFunction(List<LootItemCondition> conditions) {
-        super(conditions);
+    protected GummyColorLootFunction(Optional<Holder<LootItemCondition>> condition) {
+        super(condition);
     }
 
     @Override
     protected ItemStack run(ItemStack stack, @NotNull LootContext context) {
-        if(stack.is(ACTagRegistry.GUMMY_ITEMS) && context.hasParam(LootContextParams.THIS_ENTITY) && context.getParam(LootContextParams.THIS_ENTITY) instanceof HasGummyColors hasGummyColors){
+        if(stack.is(ACTagRegistry.GUMMY_ITEMS) && context.hasParameter(LootContextParams.THIS_ENTITY) && context.getOptional(LootContextParams.THIS_ENTITY) instanceof HasGummyColors hasGummyColors){
             GummyColors color = hasGummyColors.getGummyColor();
             Item replaceItem = stack.getItem();
             if(stack.is(ACItemRegistry.SWEETISH_FISH_RED_BUCKET.get()) || stack.is(ACItemRegistry.SWEETISH_FISH_GREEN_BUCKET.get()) || stack.is(ACItemRegistry.SWEETISH_FISH_YELLOW_BUCKET.get()) || stack.is(ACItemRegistry.SWEETISH_FISH_BLUE_BUCKET.get()) || stack.is(ACItemRegistry.SWEETISH_FISH_PINK_BUCKET.get())){
@@ -112,7 +113,11 @@ public class GummyColorLootFunction extends LootItemConditionalFunction {
 
 
     @Override
-    public @NotNull LootItemFunctionType<GummyColorLootFunction> getType() {
-        return ACLootTableRegistry.GUMMY_COLORS_LOOT_FUNCTION.get();
+    public @NotNull MapCodec<GummyColorLootFunction> codec() {
+        return CODEC;
+    }
+
+    @Override
+    protected void validateCustom(ValidationContext context) {
     }
 }

@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
@@ -74,7 +76,7 @@ public class VallumraptorEntity extends DinosaurEntity implements IAnimatedEntit
     private static final EntityDataAccessor<Float> PUZZLED_HEAD_ROT = SynchedEntityData.defineId(VallumraptorEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> RELAXED_FOR = SynchedEntityData.defineId(VallumraptorEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> HIDING_FOR = SynchedEntityData.defineId(VallumraptorEntity.class, EntityDataSerializers.INT);
-    private static final Predicate<LivingEntity> VALLUMRAPTOR_TARGETS = living -> living.getType().is(ACTagRegistry.VALLUMRAPTOR_TARGETS);
+    private static final Predicate<LivingEntity> VALLUMRAPTOR_TARGETS = living -> living.is(ACTagRegistry.VALLUMRAPTOR_TARGETS);
     private Animation currentAnimation;
     private int animationTick;
     private float leapProgress;
@@ -111,7 +113,6 @@ public class VallumraptorEntity extends DinosaurEntity implements IAnimatedEntit
     protected PathNavigation createNavigation(Level level) {
         GroundPathNavigation navigation = new GroundPathNavigatorNoSpin(this, level);
         navigation.setCanOpenDoors(true);
-        navigation.setCanPassDoors(true);
         return navigation;
     }
 
@@ -162,7 +163,7 @@ public class VallumraptorEntity extends DinosaurEntity implements IAnimatedEntit
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob mob) {
-        return ACEntityRegistry.VALLUMRAPTOR.get().create(level);
+        return ACEntityRegistry.VALLUMRAPTOR.get().create(level, EntitySpawnReason.BREEDING);
     }
 
     public int getMaxFallDistance() {
@@ -325,7 +326,7 @@ public class VallumraptorEntity extends DinosaurEntity implements IAnimatedEntit
             if (!itemstack.isEmpty()) {
                 for (int i = 0; i < 8; ++i) {
                     Vec3 headPos = (new Vec3(0D, 0.1D, 0.7D)).xRot(-this.getXRot() * ((float) Math.PI / 180F)).yRot(-this.yBodyRot * ((float) Math.PI / 180F));
-                    this.level().addParticle(new ItemParticleOption(ParticleTypes.ITEM, itemstack), this.getX() + headPos.x, this.getY(0.5) + headPos.y, this.getZ() + headPos.z, (random.nextFloat() - 0.5F) * 0.1F, random.nextFloat() * 0.15F, (random.nextFloat() - 0.5F) * 0.1F);
+                    this.level().addParticle(new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(itemstack)), this.getX() + headPos.x, this.getY(0.5) + headPos.y, this.getZ() + headPos.z, (random.nextFloat() - 0.5F) * 0.1F, random.nextFloat() * 0.15F, (random.nextFloat() - 0.5F) * 0.1F);
                 }
             }
         } else {
@@ -473,7 +474,7 @@ public class VallumraptorEntity extends DinosaurEntity implements IAnimatedEntit
     public void calculateEntityAnimation(boolean flying) {
         float f1 = (float) Mth.length(this.getX() - this.xo, this.getY() - this.yo, this.getZ() - this.zo);
         float f2 = Math.min(f1 * 6.0F, 1.0F);
-        this.walkAnimation.update(f2, 0.4F);
+        this.walkAnimation.update(f2, 0.4F, 1.0F);
     }
 
     public void playAmbientSound() {
@@ -585,8 +586,8 @@ public class VallumraptorEntity extends DinosaurEntity implements IAnimatedEntit
             this.setAnimation(ANIMATION_GRAB);
         }
         if (this.getAnimation() == ANIMATION_GRAB && this.getAnimationTick() > 15) {
-            if (!this.getItemInHand(InteractionHand.MAIN_HAND).isEmpty() && !this.level().isClientSide()) {
-                this.spawnAtLocation(this.getItemInHand(InteractionHand.MAIN_HAND), 0.0F);
+            if (!this.getItemInHand(InteractionHand.MAIN_HAND).isEmpty() && this.level() instanceof ServerLevel serverLevel) {
+                this.spawnAtLocation(serverLevel, this.getItemInHand(InteractionHand.MAIN_HAND), 0.0F);
             }
             this.take(e, 1);
             ItemStack duplicate = e.getItem().copy();

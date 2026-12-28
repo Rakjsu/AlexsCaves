@@ -1,5 +1,9 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import com.github.alexmodguy.alexscaves.server.entity.util.ACMultipartEntity;
+import net.minecraft.core.UUIDUtil;
+import com.github.alexmodguy.alexscaves.server.entity.util.LegacyInterpolation;
+import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
@@ -237,14 +241,14 @@ public class SpinningPeppermintEntity extends Entity {
     @Override
     protected void readAdditionalSaveData(ValueInput compoundTag) {
         this.setStraight(compoundTag.getBooleanOr("Straight", false));
-        if (compoundTag.contains("DespawnsIn")) {
+        if (compoundTag.getInt("DespawnsIn").isPresent()) {
             this.despawnsIn = compoundTag.getIntOr("DespawnsIn", 0);
         }
         this.setLifespan(compoundTag.getIntOr("Lifespan", 0));
-        if (compoundTag.hasUUID("Owner")) {
-            this.ownerUUID = compoundTag.getUUID("Owner");
+        if (compoundTag.read("Owner", UUIDUtil.CODEC).isPresent()) {
+            this.ownerUUID = compoundTag.read("Owner", UUIDUtil.CODEC).orElseThrow();
         }
-        if (compoundTag.contains("AroundX") && compoundTag.contains("AroundY") && compoundTag.contains("AroundZ")) {
+        if (compoundTag.getString("AroundX").isPresent() && compoundTag.getString("AroundY").isPresent() && compoundTag.getString("AroundZ").isPresent()) {
             this.setSpinAroundPosition(new Vec3(compoundTag.getDoubleOr("AroundX", 0.0D), compoundTag.getDoubleOr("AroundZ", 0.0D), compoundTag.getDoubleOr("AroundZ", 0.0D)));
         }
         this.setSpinSpeed(compoundTag.getFloatOr("SpinSpeed", 0.0F));
@@ -258,7 +262,7 @@ public class SpinningPeppermintEntity extends Entity {
         compoundTag.putInt("DespawnsIn", this.despawnsIn);
         compoundTag.putBoolean("Straight", this.isStraight());
         if (this.ownerUUID != null) {
-            compoundTag.putUUID("Owner", this.ownerUUID);
+            compoundTag.store("Owner", UUIDUtil.CODEC, this.ownerUUID);
         }
         Vec3 vec3 = getSpinAroundPosition();
         if (vec3 != null) {
@@ -278,10 +282,10 @@ public class SpinningPeppermintEntity extends Entity {
         DamageSource source = damageSources().mobProjectile(this, owner);
         boolean flag = false;
         for (LivingEntity entity : this.level().getEntitiesOfClass(LivingEntity.class, bashBox)) {
-            if (!isAlliedTo(entity) && (owner != null && !entity.is(owner) && (!(owner instanceof LicowitchEntity) && !entity.isAlliedTo(owner) || owner instanceof LicowitchEntity licowitch && !licowitch.isFriendlyFire(entity)))) {
-                if (entity.hurt(source, 3.0F)) {
+            if (!isAlliedTo(entity) && (owner != null && !ACMultipartEntity.isSameOrPartOf(entity, owner) && (!(owner instanceof LicowitchEntity) && !entity.isAlliedTo(owner) || owner instanceof LicowitchEntity licowitch && !licowitch.isFriendlyFire(entity)))) {
+                if (entity.hurtOrSimulate(source, 3.0F)) {
                     flag = true;
-                    entity.knockback(0.3F, this.getX() - entity.getX(), this.getZ() - entity.getZ());
+                    entity.knockback(0.3F, this.getX() - entity.getX(), this.getZ() - entity.getZ(), source, 3.0F);
                 }
             }
         }
@@ -291,6 +295,10 @@ public class SpinningPeppermintEntity extends Entity {
     }
 
     @Override
+    protected InterpolationHandler createInterpolationHandler() {
+        return new LegacyInterpolation(this, this::lerpTo);
+    }
+
     public void lerpTo(double x, double y, double z, float yr, float xr, int steps) {
         this.lx = x;
         this.ly = y;
@@ -302,10 +310,18 @@ public class SpinningPeppermintEntity extends Entity {
     }
 
     @Override
-    public void lerpMotion(double lerpX, double lerpY, double lerpZ) {
-        this.lxd = lerpX;
-        this.lyd = lerpY;
-        this.lzd = lerpZ;
+    public void lerpMotion(Vec3 movement) {
+        this.lxd = movement.x;
+        this.lyd = movement.y;
+        this.lzd = movement.z;
         this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (!this.isInvulnerableToBase(source)) {
+            this.markHurt();
+        }
+        return false;
     }
 }

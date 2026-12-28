@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
@@ -349,7 +350,7 @@ public class AtlatitanEntity extends SauropodBaseEntity implements KeybindUsingM
         return new Vec3(this.getX(), this.getBoundingBox().minY, this.getZ());
     }
 
-    public int getBaseExperienceReward() {
+    public int getBaseExperienceReward(ServerLevel level) {
         return 30;
     }
 
@@ -373,10 +374,11 @@ public class AtlatitanEntity extends SauropodBaseEntity implements KeybindUsingM
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob mob) {
-        return ACEntityRegistry.ATLATITAN.get().create(level);
+        return ACEntityRegistry.ATLATITAN.get().create(level, EntitySpawnReason.BREEDING);
     }
 
-    public float getScale() {
+    @Override
+    protected float sanitizeScale(float attributeScale) {
         return this.isBaby() ? 0.15F : 1.0F;
     }
 

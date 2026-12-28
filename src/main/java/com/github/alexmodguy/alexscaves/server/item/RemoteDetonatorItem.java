@@ -1,5 +1,10 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.util.Prediction;
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.entity.item.TransientChunkTickets;
 import com.github.alexmodguy.alexscaves.server.misc.ACAdvancementTriggerRegistry;
@@ -41,8 +46,8 @@ public class RemoteDetonatorItem extends Item {
     public static final TicketController TICKET_CONTROLLER = new TicketController(
             Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "remote_detonator"), TransientChunkTickets::clearLegacyBlockTickets);
 
-    public RemoteDetonatorItem() {
-        super(new Item.Properties().stacksTo(1));
+    public RemoteDetonatorItem(Item.Properties properties) {
+        super(properties.stacksTo(1));
     }
 
     public static boolean isActive(ItemStack itemStack) {
@@ -61,7 +66,7 @@ public class RemoteDetonatorItem extends Item {
         if (flag && flag1) {
             Optional<ResourceKey<Level>> optional = getBombDimension(tag);
             if (optional.isPresent()) {
-                Optional<BlockPos> blockposOpt = NbtUtils.readBlockPos(tag, "BombPos");
+                Optional<BlockPos> blockposOpt = tag.read("BombPos", BlockPos.CODEC);
                 if (blockposOpt.isPresent()) {
                     return GlobalPos.of(optional.get(), blockposOpt.get());
                 }
@@ -82,8 +87,8 @@ public class RemoteDetonatorItem extends Item {
                     TransientChunkTickets.loadForRemoteUse(dimensionLevel, globalPos.pos());
                     BlockState blockState = dimensionLevel.getBlockState(globalPos.pos());
                     if(blockState.is(ACTagRegistry.REMOTE_DETONATOR_ACTIVATES)){
-                        blockState.onCaughtFire(dimensionLevel, globalPos.pos(), Direction.UP, player);
-                        if(player.distanceToSqr(globalPos.pos().getCenter()) > 1000){
+                        blockState.onCaughtFire(dimensionLevel, globalPos.pos(), Direction.UP, player, ItemStack.EMPTY);
+                        if(player.distanceToSqr(Vec3.atCenterOf(globalPos.pos())) > 1000){
                             ACAdvancementTriggerRegistry.REMOTE_DETONATION.get().triggerForEntity(player);
                         }
                         tag.remove("BombDimension");
@@ -99,7 +104,10 @@ public class RemoteDetonatorItem extends Item {
     }
 
 
-    public void inventoryTick(ItemStack itemStack, Level level, Entity entity, int i, boolean b) {
+    public void inventoryTick(ItemStack itemStack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
+        if (!(entity instanceof Player)) {
+            return;
+        }
         if (!level.isClientSide()) {
             if (isActive(itemStack)) {
                 CompoundTag compoundtag = itemStack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
@@ -108,7 +116,7 @@ public class RemoteDetonatorItem extends Item {
                 }
                 Optional<ResourceKey<Level>> optional = getBombDimension(compoundtag);
                 if (optional.isPresent() && optional.get() == level.dimension() && compoundtag.contains("BombPos")) {
-                    Optional<BlockPos> blockposOpt = NbtUtils.readBlockPos(compoundtag, "BombPos");
+                    Optional<BlockPos> blockposOpt = compoundtag.read("BombPos", BlockPos.CODEC);
                     if (blockposOpt.isEmpty()) return;
                     BlockPos blockpos = blockposOpt.get();
                     boolean flag = false;
@@ -148,7 +156,7 @@ public class RemoteDetonatorItem extends Item {
                 itemstack1.set(DataComponents.CUSTOM_DATA, CustomData.of(compoundtag));
                 itemstack.shrink(1);
                 if (!player.getInventory().add(itemstack1)) {
-                    player.drop(itemstack1, false);
+                    player.drop(itemstack1, false, Prediction.PREDICTED);
                 }
             }
 
@@ -157,7 +165,7 @@ public class RemoteDetonatorItem extends Item {
     }
 
     private void addBombTags(ResourceKey<Level> levelResourceKey, BlockPos blockPos, CompoundTag tag) {
-        tag.put("BombPos", NbtUtils.writeBlockPos(blockPos));
+        tag.store("BombPos", BlockPos.CODEC, blockPos);
         Level.RESOURCE_KEY_CODEC.encodeStart(NbtOps.INSTANCE, levelResourceKey).result().ifPresent((p_40731_) -> {
             tag.put("BombDimension", p_40731_);
         });
@@ -166,17 +174,17 @@ public class RemoteDetonatorItem extends Item {
 
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flagIn) {
         CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         if (tag.contains("BombPos")) {
             Optional<ResourceKey<Level>> optional = getBombDimension(tag);
-            Optional<BlockPos> blockposOpt = NbtUtils.readBlockPos(tag, "BombPos");
+            Optional<BlockPos> blockposOpt = tag.read("BombPos", BlockPos.CODEC);
             if (optional.isPresent() && blockposOpt.isPresent()) {
                 BlockPos blockpos = blockposOpt.get();
                 Component untranslated = Component.translatable("item.alexscaves.remote_detonator.desc", blockpos.getX(), blockpos.getY(), blockpos.getZ()).withStyle(ChatFormatting.GRAY);
-                tooltip.add(untranslated);
+                tooltip.accept(untranslated);
             }
         }
-        super.appendHoverText(stack, context, tooltip, flagIn);
+        super.appendHoverText(stack, context, display, tooltip, flagIn);
     }
 }

@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client.render.entity;
 
+import com.github.alexmodguy.alexscaves.server.entity.living.GossamerWormPartEntity;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.GossamerWormModel;
@@ -25,12 +26,12 @@ public class GossamerWormRenderer extends MobRenderer<GossamerWormEntity, Gossam
         super(renderManagerIn, new GossamerWormModel(), 0.9F);
     }
 
-    public boolean shouldRender(GossamerWormEntity entity, Frustum camera, double x, double y, double z) {
-        if (super.shouldRender(entity, camera, x, y, z)) {
+    public boolean shouldRender(GossamerWormEntity entity, Frustum camera, double x, double y, double z, float partialTicks) {
+        if (super.shouldRender(entity, camera, x, y, z, partialTicks)) {
             return true;
         } else {
             for (PartEntity part : entity.getParts()) {
-                if (camera.isVisible(part.getBoundingBoxForCulling())) {
+                if (camera.isVisible((Object) part instanceof GossamerWormPartEntity cullingPart ? cullingPart.getBoundingBoxForCulling() : part.getBoundingBox())) {
                     return true;
                 }
             }

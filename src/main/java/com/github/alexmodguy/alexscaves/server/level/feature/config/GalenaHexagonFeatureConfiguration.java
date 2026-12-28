@@ -2,6 +2,7 @@ package com.github.alexmodguy.alexscaves.server.level.feature.config;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.Holder;
 import com.github.alexmodguy.alexscaves.lib.server.generation.feature.FeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 
@@ -13,10 +14,10 @@ public class GalenaHexagonFeatureConfiguration implements FeatureConfiguration {
             return otherConfig.ceiling;
         })).apply(config, GalenaHexagonFeatureConfiguration::new);
     });
-    public final BlockStateProvider hexBlock;
+    public final Holder<BlockStateProvider> hexBlock;
     public final boolean ceiling;
 
-    public GalenaHexagonFeatureConfiguration(BlockStateProvider hexBlock, boolean ceiling) {
+    public GalenaHexagonFeatureConfiguration(Holder<BlockStateProvider> hexBlock, boolean ceiling) {
         this.hexBlock = hexBlock;
         this.ceiling = ceiling;
     }

@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client.render.entity;
 
+import net.minecraft.world.phys.AABB;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.VesperModel;
 import com.github.alexmodguy.alexscaves.server.entity.living.VesperEntity;
@@ -12,6 +13,11 @@ public class VesperRenderer extends MobRenderer<VesperEntity, VesperModel> {
 
     public VesperRenderer(EntityRendererProvider.Context renderManagerIn) {
         super(renderManagerIn, new VesperModel(), 0.35F);
+    }
+
+    @Override
+    protected AABB getBoundingBoxForCulling(VesperEntity entity, float partialTicks) {
+        return entity.getBoundingBoxForCulling();
     }
 
     public Identifier getTextureLocation(VesperEntity entity) {

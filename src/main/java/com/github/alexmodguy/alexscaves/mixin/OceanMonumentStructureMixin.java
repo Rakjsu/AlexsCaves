@@ -16,7 +16,7 @@ import java.util.Optional;
 public class OceanMonumentStructureMixin {
 
     @Inject(
-            method = {"Lnet/minecraft/world/level/levelgen/structure/structures/OceanMonumentStructure;findGenerationPoint(Lnet/minecraft/world/level/levelgen/structure/Structure$GenerationContext;)Ljava/util/Optional;"},
+            method = {"findGenerationPoint(Lnet/minecraft/world/level/levelgen/structure/Structure$GenerationContext;)Ljava/util/Optional;"},
             remap = true,
             cancellable = true,
             at = @At(value = "HEAD")
@@ -25,7 +25,7 @@ public class OceanMonumentStructureMixin {
         int i = context.chunkPos().getBlockX(9);
         int j = context.chunkPos().getBlockZ(9);
 
-        for (Holder<Biome> holder : context.biomeSource().getBiomesWithin(i, context.chunkGenerator().getSeaLevel() - 80, j, 29, context.randomState().sampler())) {
+        for (Holder<Biome> holder : context.noiseBiomeResolver().getBiomesWithin(i, context.chunkGenerator().getSeaLevel() - 80, j, 29)) {
             if (holder.is(ACBiomeRegistry.ABYSSAL_CHASM)) {
                 cir.setReturnValue(Optional.empty());
             }

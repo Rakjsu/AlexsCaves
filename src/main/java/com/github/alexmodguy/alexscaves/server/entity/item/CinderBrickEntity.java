@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.ItemStack;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
@@ -22,18 +24,18 @@ public class CinderBrickEntity extends ThrowableItemProjectile {
     }
 
     public CinderBrickEntity(Level level, LivingEntity thrower) {
-        super(ACEntityRegistry.CINDER_BRICK.get(), thrower, level);
+        super(ACEntityRegistry.CINDER_BRICK.get(), thrower, level, new ItemStack(ACItemRegistry.CINDER_BRICK.get()));
     }
 
     public CinderBrickEntity(Level level, double x, double y, double z) {
-        super(ACEntityRegistry.CINDER_BRICK.get(), x, y, z, level);
+        super(ACEntityRegistry.CINDER_BRICK.get(), x, y, z, level, new ItemStack(ACItemRegistry.CINDER_BRICK.get()));
     }
 
     public void handleEntityEvent(byte message) {
         if (message == 3) {
             double d0 = 0.08D;
             for (int i = 0; i < 8; ++i) {
-                this.level().addParticle(new ItemParticleOption(ParticleTypes.ITEM, this.getItem()), this.getX(), this.getY(), this.getZ(), ((double) this.random.nextFloat() - 0.5D) * 0.08D, ((double) this.random.nextFloat() - 0.5D) * 0.08D, ((double) this.random.nextFloat() - 0.5D) * 0.08D);
+                this.level().addParticle(new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(this.getItem())), this.getX(), this.getY(), this.getZ(), ((double) this.random.nextFloat() - 0.5D) * 0.08D, ((double) this.random.nextFloat() - 0.5D) * 0.08D, ((double) this.random.nextFloat() - 0.5D) * 0.08D);
             }
         }
     }

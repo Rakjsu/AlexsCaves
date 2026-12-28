@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.lib.server.entity.LibSerializers;
@@ -56,7 +57,7 @@ public class NotorEntity extends PathfinderMob {
     private static final EntityDataAccessor<Integer> HOLOGRAM_ENTITY_ID = SynchedEntityData.defineId(NotorEntity.class, EntityDataSerializers.INT);
 
     public static final Predicate<LivingEntity> SCAN_TARGET = (mob) -> {
-        return mob.isAlive() && !mob.getType().is(ACTagRegistry.NOTOR_IGNORES) && !mob.isInvisible();
+        return mob.isAlive() && !mob.is(ACTagRegistry.NOTOR_IGNORES) && !mob.isInvisible();
     };
     private int flyingSoundTimer;
 
@@ -183,13 +184,14 @@ public class NotorEntity extends PathfinderMob {
     protected void playStepSound(BlockPos pos, BlockState state) {
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
+        this.resetFallDistance();
     }
 
     public void calculateEntityAnimation(boolean flying) {
         float f1 = (float) Mth.length(this.getX() - this.xo, this.getY() - this.yo, this.getZ() - this.zo);
         float f2 = Math.min(f1 * 6.0F, 1.0F);
-        this.walkAnimation.update(f2, 0.4F);
+        this.walkAnimation.update(f2, 0.4F, 1.0F);
 
     }
 
@@ -279,7 +281,7 @@ public class NotorEntity extends PathfinderMob {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("ShowingHologram", this.showingHologram());
         if (this.getHologramUUID() != null) {
-            compound.putUUID("HologramUUID", this.getHologramUUID());
+            compound.store("HologramUUID", UUIDUtil.CODEC, this.getHologramUUID());
         }
         compound.putInt("StopScanningTime", stopScanningFor);
     }
@@ -287,8 +289,8 @@ public class NotorEntity extends PathfinderMob {
     public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
         this.setShowingHologram(compound.getBooleanOr("ShowingHologram", false));
-        if (compound.hasUUID("HologramUUID")) {
-            this.setHologramUUID(compound.getUUID("HologramUUID"));
+        if (compound.read("HologramUUID", UUIDUtil.CODEC).isPresent()) {
+            this.setHologramUUID(compound.read("HologramUUID", UUIDUtil.CODEC).orElse(null));
         }
         stopScanningFor = compound.getIntOr("StopScanningTime", 0);
     }

@@ -1,5 +1,10 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.resources.ResourceKey;
+import java.util.Optional;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import com.google.common.collect.Maps;
 import net.minecraft.util.Util;
@@ -51,12 +56,12 @@ public class PewenBranchBlock extends Block implements SimpleWaterloggedBlock {
     public static final IntegerProperty ROTATION = IntegerProperty.create("rotation", 0, 7);
 
     public PewenBranchBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(DyeColor.GREEN).strength(1.0F).sound(ACSoundTypes.PEWEN_BRANCH).randomTicks());
+        super(BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.COLOR_GREEN).strength(1.0F).sound(ACSoundTypes.PEWEN_BRANCH).randomTicks());
         this.registerDefaultState(this.stateDefinition.any().setValue(WATERLOGGED, Boolean.valueOf(false)).setValue(ROTATION, Integer.valueOf(0)).setValue(PINES, true));
     }
 
-    public SoundType getSoundType(BlockState state, LevelReader level, BlockPos pos, @Nullable Entity entity) {
-        return state.getValue(PINES) ? BlockSoundSets.GRASS : super.getSoundType(state, level, pos, entity);
+    public Optional<ResourceKey<BlockSoundSet>> getSounds(BlockState state, LevelReader level, BlockPos pos, @Nullable Entity entity) {
+        return state.getValue(PINES) ? Optional.of(BlockSoundSets.GRASS) : super.getSounds(state, level, pos, entity);
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter getter, BlockPos pos, CollisionContext context) {
@@ -81,7 +86,7 @@ public class PewenBranchBlock extends Block implements SimpleWaterloggedBlock {
             checkPos = blockpos.offset(getOffsetConnectToPos(rot));
             loops++;
         }
-        return this.defaultBlockState().setValue(ROTATION, Integer.valueOf(rot)).setValue(PINES, hasPines(rot, levelaccessor, blockpos)).setValue(WATERLOGGED, Boolean.valueOf(levelaccessor.getFluidState(blockpos).getType() == Fluids.WATER));
+        return this.defaultBlockState().setValue(ROTATION, Integer.valueOf(rot)).setValue(PINES, hasPines(rot, levelaccessor, blockpos)).setValue(WATERLOGGED, Boolean.valueOf(levelaccessor.getFluidState(blockpos).isSourceOfType(Fluids.WATER)));
     }
 
     public BlockState rotate(BlockState state, Rotation rotation) {
@@ -121,22 +126,22 @@ public class PewenBranchBlock extends Block implements SimpleWaterloggedBlock {
         return false;
     }
 
-    public BlockState updateShape(BlockState state, Direction direction, BlockState state1, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos1) {
+    public BlockState updateShape(BlockState state, LevelReader levelAccessor, ScheduledTickAccess ticks, BlockPos blockPos, Direction direction, BlockPos blockPos1, BlockState state1, RandomSource random) {
         if (!state.canSurvive(levelAccessor, blockPos)) {
-            levelAccessor.scheduleTick(blockPos, this, 1);
+            ticks.scheduleTick(blockPos, this, 1);
         }
         if (state.getValue(WATERLOGGED)) {
-            levelAccessor.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
+            ticks.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
         }
         boolean shouldHavePines = hasPines(state.getValue(ROTATION), levelAccessor, blockPos);
         if (shouldHavePines != state.getValue(PINES)) {
             return state.setValue(PINES, shouldHavePines);
         }
-        return super.updateShape(state, direction, state1, levelAccessor, blockPos, blockPos1);
+        return super.updateShape(state, levelAccessor, ticks, blockPos, direction, blockPos1, state1, random);
     }
 
     public FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

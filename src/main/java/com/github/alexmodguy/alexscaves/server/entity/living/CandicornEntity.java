@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
@@ -126,6 +128,12 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
         return new GroundPathNavigatorNoSpin(this, level);
     }
 
+    // babies keep a scale of 1 here: the renderer already speeds up their legs
+    @Override
+    protected void updateWalkAnimation(float distance) {
+        this.walkAnimation.update(Math.min(distance * 4.0F, 1.0F), 0.4F, 1.0F);
+    }
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
@@ -187,7 +195,7 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        CandicornEntity candicornEntity = ACEntityRegistry.CANDICORN.get().create(serverLevel);
+        CandicornEntity candicornEntity = ACEntityRegistry.CANDICORN.get().create(serverLevel, EntitySpawnReason.BREEDING);
         candicornEntity.setVariant(this.getVariant());
         return candicornEntity;
     }
@@ -237,15 +245,18 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
     }
 
     @Override
+    public net.minecraft.core.Holder<SoundEvent> getSaddleEquipSound() {
+        return SoundEvents.PIG_SADDLE;
+    }
+
     public boolean isSaddleable() {
         return this.isAlive() && !this.isBaby() && this.isTame() ;
     }
 
-    @Override
     public void equipSaddle(ItemStack saddle, @Nullable SoundSource soundSource) {
         this.setSaddled(true);
         if (soundSource != null) {
-            this.level().playSound((Player)null, this, SoundEvents.PIG_SADDLE, soundSource, 0.5F, 1.0F);
+            this.level().playSound((Player)null, this, SoundEvents.PIG_SADDLE.value(), soundSource, 0.5F, 1.0F);
         }
     }
 
@@ -349,7 +360,7 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
                 if (!(this.isTame() && isAlliedTo(entity)) && !entity.isPassengerOfSameVehicle(this) && !(entity instanceof CandicornEntity) && entity != this && dist < 7.0F) {
                     float dmgExtra = 7.0F - dist;
                     entity.hurt(this.damageSources().mobAttack(this), 7.0F + dmgExtra);
-                    entity.knockback(2.0F, chargeFocalPoint.x - entity.getX(), chargeFocalPoint.z - entity.getZ());
+                    entity.knockback(2.0F, chargeFocalPoint.x - entity.getX(), chargeFocalPoint.z - entity.getZ(), this.damageSources().mobAttack(this), 7.0F + dmgExtra);
                 }
             }
             if(!this.isVehicle()){
@@ -558,7 +569,9 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
                 itemstack.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
                 this.level().playSound((Player) null, this, SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1.0F, 1.0F);
                 this.setSaddled(false);
-                this.spawnAtLocation(Items.SADDLE);
+                if (level() instanceof ServerLevel serverLevel) {
+                    this.spawnAtLocation(serverLevel, Items.SADDLE);
+                }
                 return InteractionResult.SUCCESS;
             } else if (isTame() && isOwnedBy(player) && !isFood(itemstack)) {
                 if (player.isShiftKeyDown()) {
@@ -637,16 +650,16 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
         return new Vec3(player.xxa * 0.35F, 0.0D, player.zza * 0.8F * f);
     }
 
-    protected int calculateFallDamage(float f1, float f2) {
+    protected int calculateFallDamage(double f1, float f2) {
         return Mth.ceil((f1 * 0.33F - 5.0F) * f2);
     }
 
     @Override
-    public boolean causeFallDamage(float f1, float f2, DamageSource damageSource) {
-        float[] ret = net.neoforged.neoforge.common.CommonHooks.onLivingFall(this, f1, f2);
-        if (ret == null) return false;
-        f1 = ret[0];
-        f2 = ret[1];
+    public boolean causeFallDamage(double f1, float f2, DamageSource damageSource) {
+        net.neoforged.neoforge.event.entity.living.LivingFallEvent event = net.neoforged.neoforge.common.CommonHooks.onLivingFall(this, f1, f2);
+        if (event.isCanceled()) return false;
+        f1 = event.getDistance();
+        f2 = event.getDamageMultiplier();
 
         boolean flag = causeInternalFallDamage(f1, f2, damageSource);
         int i = this.calculateFallDamage(f1, f2);
@@ -660,11 +673,11 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
         }
     }
 
-    private boolean causeInternalFallDamage(float f1, float f2, DamageSource damageSource) {
-        float[] ret = net.neoforged.neoforge.common.CommonHooks.onLivingFall(this, f1, f2);
-        if (ret == null) return false;
-        f1 = ret[0];
-        f2 = ret[1];
+    private boolean causeInternalFallDamage(double f1, float f2, DamageSource damageSource) {
+        net.neoforged.neoforge.event.entity.living.LivingFallEvent event = net.neoforged.neoforge.common.CommonHooks.onLivingFall(this, f1, f2);
+        if (event.isCanceled()) return false;
+        f1 = event.getDistance();
+        f2 = event.getDamageMultiplier();
 
         int i = this.calculateFallDamage(f1, f2);
         if (i > 0) {
@@ -672,7 +685,7 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
             this.hurt(damageSource, (float)i);
             return true;
         } else {
-            return this.getType().is(EntityTypeTags.FALL_DAMAGE_IMMUNE);
+            return this.is(EntityTypeTags.FALL_DAMAGE_IMMUNE);
         }
     }
 
@@ -723,10 +736,10 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
     }
 
     @Override
-    protected void dropEquipment() {
-        super.dropEquipment();
+    protected void dropEquipment(ServerLevel serverLevel) {
+        super.dropEquipment(serverLevel);
         if (this.isSaddled()) {
-            this.spawnAtLocation(Items.SADDLE);
+            this.spawnAtLocation(serverLevel, Items.SADDLE);
         }
     }
 
@@ -803,8 +816,8 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
     }
 
     @Override
-    protected boolean shouldDropLoot() {
-        return super.shouldDropLoot() && getPossessedByLicowitchId() == -1;
+    protected boolean shouldDropLoot(ServerLevel level) {
+        return super.shouldDropLoot(level) && getPossessedByLicowitchId() == -1;
     }
 
     @Override
@@ -824,19 +837,19 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
     protected void playStepSound(BlockPos blockPos, BlockState blockState) {
         if (!blockState.liquid()) {
             BlockState blockstate = this.level().getBlockState(blockPos.above());
-            SoundType soundtype = blockState.getSoundType(level(), blockPos, this);
+            BlockSoundSet soundtype = blockState.getSounds(level(), blockPos, this);
             if (blockstate.is(Blocks.SNOW)) {
-                soundtype = blockstate.getSoundType(level(), blockPos, this);
+                soundtype = blockstate.getSounds(level(), blockPos, this);
             }
             if (this.isVehicle()) {
                 ++this.gallopSoundCounter;
                 if (this.gallopSoundCounter > 5 && this.gallopSoundCounter % 6 == 0) {
-                    this.playSound(ACSoundRegistry.CANDICORN_GALLOP.get(), soundtype.getVolume() * 0.2F, soundtype.getPitch());
+                    this.playSound(ACSoundRegistry.CANDICORN_GALLOP.get(), soundtype.volume() * 0.2F, soundtype.pitch());
                 } else if (this.gallopSoundCounter <= 10) {
-                    this.playSound(ACSoundRegistry.CANDICORN_STEP.get(), soundtype.getVolume() * 0.15F, soundtype.getPitch());
+                    this.playSound(ACSoundRegistry.CANDICORN_STEP.get(), soundtype.volume() * 0.15F, soundtype.pitch());
                 }
             } else {
-                this.playSound(ACSoundRegistry.CANDICORN_STEP.get(), soundtype.getVolume() * 0.15F, soundtype.getPitch());
+                this.playSound(ACSoundRegistry.CANDICORN_STEP.get(), soundtype.volume() * 0.15F, soundtype.pitch());
             }
 
         }

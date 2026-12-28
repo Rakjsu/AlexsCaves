@@ -1,17 +1,22 @@
 package com.github.alexmodguy.alexscaves.client.render.misc;
 
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
-import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.SubmittingBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraft.client.renderer.state.level.PlayerRenderState;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.client.ClientHooks;
 import org.joml.Matrix4f;
 
 public class CaveMapRenderHelper {
@@ -83,21 +88,33 @@ public class CaveMapRenderHelper {
     }
 
     private static void renderMapHand(PoseStack poseStack, MultiBufferSource bufferSource, int i, HumanoidArm humanoidArm) {
-        RenderSystem.setShaderTexture(0, Minecraft.getInstance().player.getSkin().texture());
-        PlayerRenderer playerrenderer = (PlayerRenderer)Minecraft.getInstance().getEntityRenderDispatcher().<AbstractClientPlayer>getRenderer(Minecraft.getInstance().player);
         poseStack.pushPose();
         float f = humanoidArm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
         poseStack.rotate(Axis.YP.rotationDegrees(92.0F));
         poseStack.rotate(Axis.XP.rotationDegrees(45.0F));
         poseStack.rotate(Axis.ZP.rotationDegrees(f * -41.0F));
         poseStack.translate(f * 0.3F, -1.1F, 0.45F);
-        if (humanoidArm == HumanoidArm.RIGHT) {
-            playerrenderer.renderRightHand(poseStack, bufferSource, i, Minecraft.getInstance().player);
-        } else {
-            playerrenderer.renderLeftHand(poseStack, bufferSource, i, Minecraft.getInstance().player);
-        }
-
+        renderHand(poseStack, bufferSource, i, humanoidArm);
         poseStack.popPose();
+    }
+
+    private static void renderHand(PoseStack poseStack, MultiBufferSource bufferSource, int light, HumanoidArm arm) {
+        AbstractClientPlayer player = Minecraft.getInstance().player;
+        AvatarRenderer<?> renderer = (AvatarRenderer<?>) Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player);
+        SubmitNodeCollector collector = SubmittingBufferSource.collector(bufferSource);
+        PlayerRenderState playerState = Minecraft.getInstance().gameRenderer.gameRenderState().levelRenderState.playerRenderState;
+        Identifier skin = player.getSkin().body().texturePath();
+        if (arm == HumanoidArm.RIGHT) {
+            boolean sleeve = player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE);
+            if (!ClientHooks.renderSpecificFirstPersonArm(poseStack, collector, light, skin, sleeve, playerState, arm, renderer.getModel().rightArm)) {
+                renderer.submitRightHand(poseStack, collector, light, skin, sleeve);
+            }
+        } else {
+            boolean sleeve = player.isModelPartShown(PlayerModelPart.LEFT_SLEEVE);
+            if (!ClientHooks.renderSpecificFirstPersonArm(poseStack, collector, light, skin, sleeve, playerState, arm, renderer.getModel().leftArm)) {
+                renderer.submitLeftHand(poseStack, collector, light, skin, sleeve);
+            }
+        }
     }
 
     private static void renderPlayerArm(PoseStack poseStack, MultiBufferSource bufferSource, int i, float animation1, float animation2, HumanoidArm humanoidArm) {
@@ -113,20 +130,12 @@ public class CaveMapRenderHelper {
         float f6 = Mth.sin(f1 * (float)Math.PI);
         poseStack.rotate(Axis.YP.rotationDegrees(f * f6 * 70.0F));
         poseStack.rotate(Axis.ZP.rotationDegrees(f * f5 * -20.0F));
-        AbstractClientPlayer abstractclientplayer = Minecraft.getInstance().player;
-        RenderSystem.setShaderTexture(0, abstractclientplayer.getSkin().texture());
         poseStack.translate(f * -1.0F, 3.6F, 3.5F);
         poseStack.rotate(Axis.ZP.rotationDegrees(f * 120.0F));
         poseStack.rotate(Axis.XP.rotationDegrees(200.0F));
         poseStack.rotate(Axis.YP.rotationDegrees(f * -135.0F));
         poseStack.translate(f * 5.6F, 0.0F, 0.0F);
-        PlayerRenderer playerrenderer = (PlayerRenderer)Minecraft.getInstance().getEntityRenderDispatcher().<AbstractClientPlayer>getRenderer(abstractclientplayer);
-        if (flag) {
-            playerrenderer.renderRightHand(poseStack, bufferSource, i, abstractclientplayer);
-        } else {
-            playerrenderer.renderLeftHand(poseStack, bufferSource, i, abstractclientplayer);
-        }
-
+        renderHand(poseStack, bufferSource, i, humanoidArm);
     }
 
     private static float calculateMapTilt(float pitch) {

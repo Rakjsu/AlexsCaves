@@ -1,10 +1,10 @@
 package com.github.alexmodguy.alexscaves.server.level.biome;
 
 import net.minecraft.core.Holder;
+import net.minecraft.core.QuartPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.phys.Vec3;
 
 public class BiomeSampler {
@@ -28,7 +28,6 @@ public class BiomeSampler {
         double d2 = quartPos.z() - (double)k;
         double d3 = 0.0D;
         Vec3 vec3 = Vec3.ZERO;
-        BiomeManager biomeManager = level.getBiomeManager();
 
         for(int l = 0; l < 6; ++l) {
             double d4 = Mth.lerp(d0, GAUSSIAN_SAMPLE_KERNEL[l + 1], GAUSSIAN_SAMPLE_KERNEL[l]);
@@ -43,7 +42,7 @@ public class BiomeSampler {
                     int i2 = k - 2 + l1;
                     double d7 = d4 * d5 * d6;
                     d3 += d7;
-                    vec3 = vec3.add(vec3Fetcher.fetch(biomeManager.getNoiseBiomeAtQuart(i1, k1, i2)).scale(d7));
+                    vec3 = vec3.add(vec3Fetcher.fetch(getBiomeAtQuart(level, i1, k1, i2)).scale(d7));
                 }
             }
         }
@@ -60,7 +59,6 @@ public class BiomeSampler {
         double d2 = quartPos.z() - (double)k;
         double d3 = 0.0D;
         float f = 0;
-        BiomeManager biomeManager = level.getBiomeManager();
 
         for(int l = 0; l < 6; ++l) {
             double d4 = Mth.lerp(d0, GAUSSIAN_SAMPLE_KERNEL[l + 1], GAUSSIAN_SAMPLE_KERNEL[l]);
@@ -75,12 +73,17 @@ public class BiomeSampler {
                     int i2 = k - 2 + l1;
                     double d7 = d4 * d5 * d6;
                     d3 += d7;
-                    f +=  floatFetcher.fetch(biomeManager.getNoiseBiomeAtQuart(i1, k1, i2)) * d7;
+                    f +=  floatFetcher.fetch(getBiomeAtQuart(level, i1, k1, i2)) * d7;
                 }
             }
         }
 
         return f / (float) d3;
+    }
+
+    // chunks keep one biome per block now, the middle of the quart stands for all of it
+    private static Holder<Biome> getBiomeAtQuart(LevelReader level, int x, int y, int z) {
+        return level.getBiome(QuartPos.toBlock(x) + 2, QuartPos.toBlock(y) + 2, QuartPos.toBlock(z) + 2);
     }
 
     @FunctionalInterface

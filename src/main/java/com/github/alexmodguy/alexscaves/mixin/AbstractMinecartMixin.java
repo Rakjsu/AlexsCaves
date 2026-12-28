@@ -1,13 +1,14 @@
 package com.github.alexmodguy.alexscaves.mixin;
 
-import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.block.MagneticLevitationRailBlock;
 import com.github.alexmodguy.alexscaves.server.entity.util.MinecartAccessor;
+import com.github.alexmodguy.alexscaves.server.misc.MagLevMinecart;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
@@ -16,6 +17,7 @@ import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.minecart.OldMinecartBehavior;
 import net.minecraft.world.entity.vehicle.VehicleEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseRailBlock;
@@ -28,47 +30,15 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import javax.annotation.Nullable;
 import java.util.List;
 
 @Mixin(AbstractMinecart.class)
-public abstract class AbstractMinecartMixin extends VehicleEntity implements MinecartAccessor {
+public abstract class AbstractMinecartMixin extends VehicleEntity implements MinecartAccessor, MagLevMinecart {
 
     @Shadow
     private boolean flipped;
-
-    @Shadow
-    private int lerpSteps;
-    @Shadow
-    private double lerpX;
-    @Shadow
-    private double lerpY;
-    @Shadow
-    private double lerpZ;
-    @Shadow
-    private double lerpYRot;
-    @Shadow
-    private double lerpXRot;
-
-    @Shadow
-    @Nullable
-    public abstract Vec3 getPos(double p_38180_, double p_38181_, double p_38182_);
-
-    @Shadow
-    private static Pair<Vec3i, Vec3i> exits(RailShape p_38126_) {
-        return null;
-    }
-
-    @Shadow
-    protected abstract void applyNaturalSlowdown();
-
-    @Shadow
-    protected abstract boolean isRedstoneConductor(BlockPos p_38130_);
-
-    @Shadow
-    public abstract boolean isOnRails();
 
     private BlockPos lastMagLevCheck = null;
     private BlockPos magLevBelow = null;
@@ -81,7 +51,7 @@ public abstract class AbstractMinecartMixin extends VehicleEntity implements Min
     }
 
     @Inject(
-            method = {"Lnet/minecraft/world/entity/vehicle/AbstractMinecart;tick()V"},
+            method = {"tick()V"},
             at = @At(value = "HEAD"),
             cancellable = true
     )
@@ -123,17 +93,7 @@ public abstract class AbstractMinecartMixin extends VehicleEntity implements Min
                 this.checkBelowWorld();
                 this.handlePortal();
                 if (this.level().isClientSide()) {
-                    if (this.lerpSteps > 0) {
-                        double d5 = this.getX() + (this.lerpX - this.getX()) / (double) this.lerpSteps;
-                        double d6 = this.getY() + (this.lerpY - this.getY()) / (double) this.lerpSteps;
-                        double d7 = this.getZ() + (this.lerpZ - this.getZ()) / (double) this.lerpSteps;
-                        double d2 = Mth.wrapDegrees(this.lerpYRot - (double) this.getYRot());
-                        this.setYRot(this.getYRot() + (float) d2 / (float) this.lerpSteps);
-                        this.setXRot(this.getXRot() + (float) (this.lerpXRot - (double) this.getXRot()) / (float) this.lerpSteps);
-                        --this.lerpSteps;
-                        this.setPos(d5, d6, d7);
-                        this.setRot(this.getYRot(), this.getXRot());
-                    } else {
+                    if (!this.getInterpolation().hasActiveInterpolation()) {
                         this.reapplyPosition();
                         this.setRot(this.getYRot(), this.getXRot());
                     }
@@ -145,7 +105,7 @@ public abstract class AbstractMinecartMixin extends VehicleEntity implements Min
 
                     this.moveAlongMagLev(magLevBelow, magLevBlockState);
 
-                    this.checkInsideBlocks();
+                    this.applyEffectsFromBlocks();
                     this.setXRot(0.0F);
                     double d1 = this.xo - this.getX();
                     double d3 = this.zo - this.getZ();
@@ -164,7 +124,7 @@ public abstract class AbstractMinecartMixin extends VehicleEntity implements Min
 
                     this.setRot(this.getYRot(), this.getXRot());
                     AABB box = this.getBoundingBox().inflate(0.2F, 0.0D, 0.2F);
-                    if (((AbstractMinecart) (Entity) this).canBeRidden() && this.getDeltaMovement().horizontalDistanceSqr() > 0.01D) {
+                    if (((AbstractMinecart) (Entity) this).isRideable() && this.getDeltaMovement().horizontalDistanceSqr() > 0.01D) {
                         List<Entity> list = this.level().getEntities(this, box, EntitySelector.pushableBy(this));
                         if (!list.isEmpty()) {
                             for (int l = 0; l < list.size(); ++l) {
@@ -184,8 +144,9 @@ public abstract class AbstractMinecartMixin extends VehicleEntity implements Min
                         }
                     }
 
-                    this.updateInWaterStateAndDoFluidPushing();
+                    this.updateFluidInteraction();
                     if (this.isInLava()) {
+                        this.lavaIgnite();
                         this.lavaHurt();
                         this.fallDistance *= 0.5F;
                     }
@@ -195,36 +156,40 @@ public abstract class AbstractMinecartMixin extends VehicleEntity implements Min
             }
 
             if (level().isClientSide() && random.nextFloat() < 0.4F) {
-                Vec3 randomLightningFrom = magLevBelow.getCenter().add(random.nextFloat() - 0.5F, -0.4F, random.nextFloat() - 0.5F);
+                Vec3 randomLightningFrom = Vec3.atCenterOf(magLevBelow).add(random.nextFloat() - 0.5F, -0.4F, random.nextFloat() - 0.5F);
                 Vec3 vec3 = this.position().add(getDeltaMovement()).add(new Vec3(random.nextFloat() - 0.5F, 0.2F, random.nextFloat() - 0.5F));
                 this.level().addParticle(ACParticleRegistry.AZURE_SHIELD_LIGHTNING.get(), randomLightningFrom.x, randomLightningFrom.y, randomLightningFrom.z, vec3.x, vec3.y, vec3.z);
             }
         } else {
             if (magLevProgress > 0.0F) {
                 magLevProgress -= 0.2F;
-                if (!this.isOnRails()) {
+                if (!((AbstractMinecart) (Entity) this).isOnRails()) {
                     this.setDeltaMovement(this.getDeltaMovement().multiply(1.5F, 1F, 1.5F).add(0, 0.1F, 0));
                 }
             }
         }
     }
 
+    @Nullable
+    private Vec3 getPosOnRail(double x, double y, double z) {
+        return ((AbstractMinecart) (Entity) this).getBehavior() instanceof OldMinecartBehavior behavior ? behavior.getPos(x, y, z) : null;
+    }
+
     private void moveAlongMagLev(BlockPos railPos, BlockState railState) {
-        boolean doRailFunctions = ((AbstractMinecart) (Entity) this).shouldDoRailFunctions();
         this.resetFallDistance();
         double d0 = this.getX();
         double d1 = this.getY();
         double d2 = this.getZ();
-        Vec3 vec3 = this.getPos(d0, d1, d2);
+        Vec3 vec3 = this.getPosOnRail(d0, d1, d2);
         boolean flag = true;
         boolean flag1 = true;
-        double d3 = ((AbstractMinecart) (Entity) this).getSlopeAdjustment();
+        double d3 = 0.0078125D;
         if (this.isInWater()) {
             d3 *= 0.2D;
         }
 
         Vec3 vec31 = this.getDeltaMovement();
-        RailShape railshape = ((BaseRailBlock) railState.getBlock()).getRailDirection(railState, this.level(), railPos, ((AbstractMinecart) (Entity) this));
+        RailShape railshape = ((BaseRailBlock) railState.getBlock()).getRailShape(railState, this.level(), railPos, ((AbstractMinecart) (Entity) this));
         switch (railshape) {
             case ASCENDING_EAST:
                 this.setDeltaMovement(vec31.add(-d3, 0.0D, 0.0D));
@@ -244,7 +209,7 @@ public abstract class AbstractMinecartMixin extends VehicleEntity implements Min
         }
 
         vec31 = this.getDeltaMovement();
-        Pair<Vec3i, Vec3i> pair = exits(railshape);
+        Pair<Vec3i, Vec3i> pair = AbstractMinecart.exits(railshape);
         Vec3i vec3i = pair.getFirst();
         Vec3i vec3i1 = pair.getSecond();
         double d4 = (double) (vec3i1.getX() - vec3i.getX());
@@ -260,17 +225,17 @@ public abstract class AbstractMinecartMixin extends VehicleEntity implements Min
         vec31 = new Vec3(d8 * d4 / d6, vec31.y, d8 * d5 / d6);
         this.setDeltaMovement(vec31);
         Entity entity = this.getFirstPassenger();
-        if (entity instanceof Player) {
-            Vec3 vec32 = entity.getDeltaMovement();
-            double d9 = vec32.horizontalDistanceSqr();
+        if (entity instanceof ServerPlayer player) {
+            // same push as OldMinecartBehavior.moveAlongTrack, the server no longer knows how fast a rider tries to walk
+            Vec3 vec32 = player.getLastClientMoveIntent();
             double d11 = this.getDeltaMovement().horizontalDistanceSqr();
-            if (d9 > 1.0E-4D && d11 < 0.01D) {
-                this.setDeltaMovement(this.getDeltaMovement().add(vec32.x * 0.1D, 0.0D, vec32.z * 0.1D));
+            if (vec32.lengthSqr() > 0.0D && d11 < 0.01D) {
+                this.setDeltaMovement(this.getDeltaMovement().add(vec32.x * 0.001D, 0.0D, vec32.z * 0.001D));
                 flag1 = false;
             }
         }
 
-        if (flag1 && doRailFunctions) {
+        if (flag1) {
             double d22 = this.getDeltaMovement().horizontalDistance();
             if (d22 < 0.03D) {
                 this.setDeltaMovement(Vec3.ZERO);
@@ -311,7 +276,7 @@ public abstract class AbstractMinecartMixin extends VehicleEntity implements Min
             this.setPos(this.getX(), this.getY() + (double) vec3i1.getY(), this.getZ());
         }
 
-        Vec3 vec33 = this.getPos(this.getX(), this.getY(), this.getZ());
+        Vec3 vec33 = this.getPosOnRail(this.getX(), this.getY(), this.getZ());
         if (vec33 != null && vec3 != null) {
             double d17 = (vec3.y - vec33.y) * 0.05D;
             Vec3 vec34 = this.getDeltaMovement();
@@ -329,10 +294,7 @@ public abstract class AbstractMinecartMixin extends VehicleEntity implements Min
             this.setDeltaMovement(d26 * (double) (j - railPos.getX()), vec35.y, d26 * (double) (i - railPos.getZ()));
         }
 
-        if (doRailFunctions)
-            ((BaseRailBlock) railState.getBlock()).onMinecartPass(railState, level(), railPos, ((AbstractMinecart) (Entity) this));
-
-        if (flag && doRailFunctions) {
+        if (flag) {
             Vec3 vec36 = this.getDeltaMovement();
             double d27 = vec36.horizontalDistance();
             if (d27 > 0.01D) {
@@ -343,9 +305,9 @@ public abstract class AbstractMinecartMixin extends VehicleEntity implements Min
                 double d20 = vec37.x;
                 double d21 = vec37.z;
                 if (railshape == RailShape.EAST_WEST) {
-                    if (this.isRedstoneConductor(railPos.west())) {
+                    if (((AbstractMinecart) (Entity) this).isRedstoneConductor(railPos.west())) {
                         d20 = 0.02D;
-                    } else if (this.isRedstoneConductor(railPos.east())) {
+                    } else if (((AbstractMinecart) (Entity) this).isRedstoneConductor(railPos.east())) {
                         d20 = -0.02D;
                     }
                 } else {
@@ -353,9 +315,9 @@ public abstract class AbstractMinecartMixin extends VehicleEntity implements Min
                         return;
                     }
 
-                    if (this.isRedstoneConductor(railPos.north())) {
+                    if (((AbstractMinecart) (Entity) this).isRedstoneConductor(railPos.north())) {
                         d21 = 0.02D;
-                    } else if (this.isRedstoneConductor(railPos.south())) {
+                    } else if (((AbstractMinecart) (Entity) this).isRedstoneConductor(railPos.south())) {
                         d21 = -0.02D;
                     }
                 }
@@ -366,36 +328,9 @@ public abstract class AbstractMinecartMixin extends VehicleEntity implements Min
 
     }
 
-    @Inject(
-            method = {"Lnet/minecraft/world/entity/vehicle/AbstractMinecart;getPos(DDD)Lnet/minecraft/world/phys/Vec3;"},
-            remap = true,
-            at = @At(value = "RETURN"),
-            cancellable = true
-    )
-    public void ac_getPos(double x, double y, double z, CallbackInfoReturnable<Vec3> cir) {
-        double magLevAmount = prevMagLevProgress + (magLevProgress - prevMagLevProgress) * AlexsCaves.PROXY.getPartialTicks();
-        if (magLevAmount >= 0.0F) {
-            double yClientSide = yOld + (this.getY() - yOld) * AlexsCaves.PROXY.getPartialTicks();
-            Vec3 prev = cir.getReturnValue();
-            Vec3 modified = prev == null ? this.getPosition(AlexsCaves.PROXY.getPartialTicks()) : new Vec3(prev.x, prev.y + (yClientSide - prev.y) * magLevAmount, prev.z);
-            cir.setReturnValue(modified);
-        }
-    }
-
-    @Inject(
-            method = {"Lnet/minecraft/world/entity/vehicle/AbstractMinecart;getPosOffs(DDDD)Lnet/minecraft/world/phys/Vec3;"},
-            remap = true,
-            at = @At(value = "RETURN"),
-            cancellable = true
-    )
-    public void ac_getPosOffs(double x, double y, double z, double offset, CallbackInfoReturnable<Vec3> cir) {
-        double magLevAmount = prevMagLevProgress + (magLevProgress - prevMagLevProgress) * AlexsCaves.PROXY.getPartialTicks();
-        if (magLevAmount >= 0.0F) {
-            double yClientSide = yOld + (this.getY() - yOld) * AlexsCaves.PROXY.getPartialTicks();
-            Vec3 prev = cir.getReturnValue();
-            Vec3 modified = prev == null ? this.getPosition(AlexsCaves.PROXY.getPartialTicks()) : new Vec3(prev.x, prev.y + (yClientSide - prev.y) * magLevAmount, prev.z);
-            cir.setReturnValue(modified);
-        }
+    @Override
+    public float getMagLevProgress(float partialTicks) {
+        return prevMagLevProgress + (magLevProgress - prevMagLevProgress) * partialTicks;
     }
 
     public void moveMinecartOnMagLev(BlockPos pos) { //Non-default because getMaximumSpeed is protected

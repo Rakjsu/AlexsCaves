@@ -1,7 +1,14 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
-import com.mojang.serialization.MapCodec;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.ACBlockEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.HologramProjectorBlockEntity;
 import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
@@ -38,18 +45,12 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 
 public class HologramProjectorBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
-    public static final MapCodec<HologramProjectorBlock> CODEC = simpleCodec((properties) -> new HologramProjectorBlock());
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
     public static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 4, 16);
 
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
-    }
-
     public HologramProjectorBlock() {
-        super(Properties.of().mapColor(DyeColor.WHITE).strength(1.0F, 5.0F).sound(BlockSoundSets.METAL).lightLevel((i) -> 10));
+        super(Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.SNOW).strength(1.0F, 5.0F).sound(BlockSoundSets.METAL).lightLevel((i) -> 10));
         this.registerDefaultState(this.defaultBlockState().setValue(WATERLOGGED, Boolean.valueOf(false)));
     }
 
@@ -58,11 +59,11 @@ public class HologramProjectorBlock extends BaseEntityBlock implements SimpleWat
     }
 
     @Override
-    public BlockState updateShape(BlockState state, Direction direction, BlockState state1, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos1) {
+    public BlockState updateShape(BlockState state, LevelReader levelAccessor, ScheduledTickAccess ticks, BlockPos blockPos, Direction direction, BlockPos blockPos1, BlockState state1, RandomSource random) {
         if (state.getValue(WATERLOGGED)) {
-            levelAccessor.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
+            ticks.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
         }
-        return state.canSurvive(levelAccessor, blockPos) ? super.updateShape(state, direction, state1, levelAccessor, blockPos, blockPos1) : Blocks.AIR.defaultBlockState();
+        return state.canSurvive(levelAccessor, blockPos) ? super.updateShape(state, levelAccessor, ticks, blockPos, direction, blockPos1, state1, random) : Blocks.AIR.defaultBlockState();
     }
 
     public InteractionResult useWithoutItem(BlockState state, Level worldIn, BlockPos pos, Player player, BlockHitResult hit) {
@@ -77,7 +78,7 @@ public class HologramProjectorBlock extends BaseEntityBlock implements SimpleWat
                 CompoundTag tag = customData.copyTag();
                 if (tag.contains("BoundEntityTag")) {
                     CompoundTag entity = tag.getCompoundOrEmpty("BoundEntityTag");
-                    Optional<EntityType<?>> optional = EntityType.by(entity);
+                    Optional<EntityType<?>> optional = EntityType.by(TagValueInput.create(ProblemReporter.DISCARDING, player.registryAccess(), entity));
                     if (optional.isPresent()) {
                         entityType = optional.get();
                         entityTag = entity;
@@ -86,9 +87,9 @@ public class HologramProjectorBlock extends BaseEntityBlock implements SimpleWat
                 }
             }
             if (!flag) {
-                entityType = EntityType.PLAYER;
+                entityType = EntityTypes.PLAYER;
                 CompoundTag playerTag = new CompoundTag();
-                playerTag.putUUID("UUID", player.getUUID());
+                playerTag.store("UUID", UUIDUtil.CODEC, player.getUUID());
                 String s = player.getEncodeId();
                 if (s != null) {
                     playerTag.putString("id", s);
@@ -104,7 +105,6 @@ public class HologramProjectorBlock extends BaseEntityBlock implements SimpleWat
         }
         return InteractionResult.PASS;
     }
-
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter getter, BlockPos pos, CollisionContext context) {
@@ -123,7 +123,7 @@ public class HologramProjectorBlock extends BaseEntityBlock implements SimpleWat
     }
 
     public FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> blockStateBuilder) {

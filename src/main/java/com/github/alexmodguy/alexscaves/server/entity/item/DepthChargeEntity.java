@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.ItemStack;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.util.MineExplosion;
 import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
@@ -28,18 +31,18 @@ public class DepthChargeEntity extends ThrowableItemProjectile {
     }
 
     public DepthChargeEntity(Level level, LivingEntity thrower) {
-        super(ACEntityRegistry.DEPTH_CHARGE.get(), thrower, level);
+        super(ACEntityRegistry.DEPTH_CHARGE.get(), thrower, level, new ItemStack(ACItemRegistry.DEPTH_CHARGE.get()));
     }
 
     public DepthChargeEntity(Level level, double x, double y, double z) {
-        super(ACEntityRegistry.DEPTH_CHARGE.get(), x, y, z, level);
+        super(ACEntityRegistry.DEPTH_CHARGE.get(), x, y, z, level, new ItemStack(ACItemRegistry.DEPTH_CHARGE.get()));
     }
 
     public void handleEntityEvent(byte message) {
         if (message == 3) {
             double d0 = 0.08D;
             for (int i = 0; i < 8; ++i) {
-                this.level().addParticle(new ItemParticleOption(ParticleTypes.ITEM, this.getItem()), this.getX(), this.getY(), this.getZ(), ((double) this.random.nextFloat() - 0.5D) * 0.08D, ((double) this.random.nextFloat() - 0.5D) * 0.08D, ((double) this.random.nextFloat() - 0.5D) * 0.08D);
+                this.level().addParticle(new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(this.getItem())), this.getX(), this.getY(), this.getZ(), ((double) this.random.nextFloat() - 0.5D) * 0.08D, ((double) this.random.nextFloat() - 0.5D) * 0.08D, ((double) this.random.nextFloat() - 0.5D) * 0.08D);
             }
         }
     }
@@ -56,7 +59,7 @@ public class DepthChargeEntity extends ThrowableItemProjectile {
 
     public void tick(){
         this.baseTick();
-        this.checkInsideBlocks();
+        this.applyEffectsFromBlocks();
         if(!this.isNoGravity()){
             this.setDeltaMovement(this.getDeltaMovement().add(0, -0.05F, 0));
         }
@@ -82,7 +85,7 @@ public class DepthChargeEntity extends ThrowableItemProjectile {
 
     private void explode() {
         this.remove(RemovalReason.KILLED);
-        Explosion.BlockInteraction blockinteraction = net.neoforged.neoforge.event.EventHooks.canEntityGrief(level(), this) ? level().getGameRules().getBoolean(GameRules.RULE_MOB_EXPLOSION_DROP_DECAY) ? Explosion.BlockInteraction.DESTROY_WITH_DECAY : Explosion.BlockInteraction.DESTROY : Explosion.BlockInteraction.KEEP;
+        Explosion.BlockInteraction blockinteraction = net.neoforged.neoforge.event.EventHooks.canEntityGrief((ServerLevel) level(), this) ? ((ServerLevel) level()).getGameRules().get(GameRules.MOB_EXPLOSION_DROP_DECAY) ? Explosion.BlockInteraction.DESTROY_WITH_DECAY : Explosion.BlockInteraction.DESTROY : Explosion.BlockInteraction.KEEP;
         BlockState feetBlockState = level().getBlockState(blockPosition());
         boolean inWater = feetBlockState != null && feetBlockState.getFluidState().is(FluidTags.WATER);
         MineExplosion explosion = new MineExplosion(level(), this, this.getX(), this.getY(0.5), this.getZ(), 2.0F, inWater, blockinteraction);

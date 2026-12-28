@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import com.github.alexmodguy.alexscaves.server.entity.util.ACMultipartEntity;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
@@ -108,12 +110,12 @@ public class SugarStaffHexEntity extends Entity {
 
     @Override
     protected void readAdditionalSaveData(ValueInput compoundTag) {
-        if (compoundTag.contains("DespawnsIn")) {
+        if (compoundTag.getInt("DespawnsIn").isPresent()) {
             this.despawnsIn = compoundTag.getIntOr("DespawnsIn", 0);
         }
         this.setLifespan(compoundTag.getIntOr("Lifespan", 0));
-        if (compoundTag.hasUUID("Owner")) {
-            this.ownerUUID = compoundTag.getUUID("Owner");
+        if (compoundTag.read("Owner", UUIDUtil.CODEC).isPresent()) {
+            this.ownerUUID = compoundTag.read("Owner", UUIDUtil.CODEC).orElseThrow();
         }
     }
 
@@ -123,17 +125,17 @@ public class SugarStaffHexEntity extends Entity {
         compoundTag.putInt("DespawnsIn", this.despawnsIn);
         compoundTag.putInt("Lifespan", this.getLifespan());
         if (this.ownerUUID != null) {
-            compoundTag.putUUID("Owner", this.ownerUUID);
+            compoundTag.store("Owner", UUIDUtil.CODEC, this.ownerUUID);
         }
     }
 
     private void hurtEntities(boolean finalExplosion) {
         AABB bashBox = this.getBoundingBox();
         for (LivingEntity entity : this.level().getEntitiesOfClass(LivingEntity.class, bashBox)) {
-            if (!isAlliedTo(entity) && entity.distanceTo(this) <= 4.0F && (owner != null && !entity.is(owner) && (!(owner instanceof LicowitchEntity) && !entity.isAlliedTo(owner) || owner instanceof LicowitchEntity licowitch && !licowitch.isFriendlyFire(entity)))) {
+            if (!isAlliedTo(entity) && entity.distanceTo(this) <= 4.0F && (owner != null && !ACMultipartEntity.isSameOrPartOf(entity, owner) && (!(owner instanceof LicowitchEntity) && !entity.isAlliedTo(owner) || owner instanceof LicowitchEntity licowitch && !licowitch.isFriendlyFire(entity)))) {
                 entity.hurt(this.damageSources().indirectMagic(this, owner), finalExplosion ? 6.0F : 1.0F);
                 if(finalExplosion){
-                    entity.knockback(0.9F, this.getX() - entity.getX(), this.getZ() - entity.getZ());
+                    entity.knockback(0.9F, this.getX() - entity.getX(), this.getZ() - entity.getZ(), damageSources().mobAttack(owner instanceof LivingEntity livingOwner ? livingOwner : null), 0.0F);
                 }
             }
         }
@@ -162,5 +164,13 @@ public class SugarStaffHexEntity extends Entity {
     }
     public float getYRenderOffset() {
         return yRenderOffset;
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (!this.isInvulnerableToBase(source)) {
+            this.markHurt();
+        }
+        return false;
     }
 }

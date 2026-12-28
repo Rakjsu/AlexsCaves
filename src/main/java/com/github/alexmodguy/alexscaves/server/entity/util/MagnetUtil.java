@@ -35,8 +35,8 @@ public class MagnetUtil {
 
     private static void getNearbyMagnets(BlockPos blockpos, ServerLevel world, int range, List<BlockPos> attracting, List<BlockPos> repelling) {
         PoiManager pointofinterestmanager = world.getPoiManager();
-        ResourceKey<PoiType> attractingKey = ACPOIRegistry.ATTRACTING_MAGNETS.getKey();
-        ResourceKey<PoiType> repellingKey = ACPOIRegistry.REPELLING_MAGNETS.getKey();
+        ResourceKey<PoiType> attractingKey = ACPOIRegistry.ATTRACTING_MAGNETS.unwrapKey().orElseThrow();
+        ResourceKey<PoiType> repellingKey = ACPOIRegistry.REPELLING_MAGNETS.unwrapKey().orElseThrow();
         pointofinterestmanager.getInRange(poiTypeHolder -> poiTypeHolder.is(attractingKey) || poiTypeHolder.is(repellingKey), blockpos, range, PoiManager.Occupancy.ANY).forEach(poiRecord -> {
             if (poiRecord.getPoiType().is(attractingKey)) {
                 attracting.add(poiRecord.getPos());
@@ -278,14 +278,14 @@ public class MagnetUtil {
         } else if (entity instanceof FallingBlockEntity block) {
             return block.getBlockState() != null && block.getBlockState().is(ACTagRegistry.MAGNETIC_BLOCKS);
         }
-        return entity.getType().is(ACTagRegistry.MAGNETIC_ENTITIES);
+        return entity.is(ACTagRegistry.MAGNETIC_ENTITIES);
     }
 
     public static boolean attachesToMagnets(Entity entity) {
         if (entity instanceof LivingEntity living && isDynamicallyMagnetic(living, true) && !living.isShiftKeyDown()) {
             return true;
         }
-        return entity.getType().is(ACTagRegistry.MAGNETIC_ENTITIES);
+        return entity.is(ACTagRegistry.MAGNETIC_ENTITIES);
     }
 
     public static void rotateHead(LivingEntity entity) {

@@ -21,7 +21,7 @@ public abstract class ItemEntityMixin extends Entity {
     // No longer need to define synched data here
 
     @Inject(
-            method = {"Lnet/minecraft/world/entity/item/ItemEntity;tick()V"},
+            method = {"tick()V"},
             remap = true,
             at = @At(value = "TAIL")
     )

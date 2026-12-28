@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.lib.server.entity.LibSerializers;
@@ -88,19 +90,19 @@ public class BoundroidWinchEntity extends Monster {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float damage) {
+    public boolean hurtServer(ServerLevel serverLevel, DamageSource source, float damage) {
         Entity body = this.getHead();
-        if (isInvulnerableTo(source)) {
+        if (isInvulnerableTo(serverLevel, source)) {
             return false;
         }
-        if (body != null && !body.isInvulnerableTo(source)) {
-            boolean flag = body.hurt(source, damage);
+        if (body != null && !(body instanceof LivingEntity living && living.isInvulnerableTo(serverLevel, source))) {
+            boolean flag = body.hurtServer(serverLevel, source, damage);
             if (flag) {
                 noLatchCooldown = 60 + random.nextInt(60);
             }
             return flag;
         }
-        return super.hurt(source, damage);
+        return super.hurtServer(serverLevel, source, damage);
     }
 
 
@@ -120,8 +122,8 @@ public class BoundroidWinchEntity extends Monster {
 
     public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        if (compound.hasUUID("HeadUUID")) {
-            this.setHeadUUID(compound.getUUID("HeadUUID"));
+        if (compound.read("HeadUUID", UUIDUtil.CODEC).isPresent()) {
+            this.setHeadUUID(compound.read("HeadUUID", UUIDUtil.CODEC).orElse(null));
         }
     }
 
@@ -129,7 +131,7 @@ public class BoundroidWinchEntity extends Monster {
     public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         if (this.getHeadUUID() != null) {
-            compound.putUUID("HeadUUID", this.getHeadUUID());
+            compound.store("HeadUUID", UUIDUtil.CODEC, this.getHeadUUID());
         }
     }
 
@@ -180,7 +182,7 @@ public class BoundroidWinchEntity extends Monster {
             if (tickCount - lastStepTimestamp > 6) {
                 lastStepTimestamp = tickCount;
                 BlockState state = level().getBlockState(BlockPos.containing(this.getX(), this.getBoundingBox().maxY + 0.5, this.getZ()));
-                this.playSound(state.getSoundType().getStepSound(), 1F, 0.5F);
+                state.getSounds(level(), this.blockPosition(), this).stepSound().ifPresent(sound -> this.playSound(sound.value(), 1F, 0.5F));
             }
         }
         if (!level().isClientSide()) {
@@ -280,7 +282,8 @@ public class BoundroidWinchEntity extends Monster {
         return (prevLatchProgress + (latchProgress - prevLatchProgress) * partialTicks) * 0.2F;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
+        this.resetFallDistance();
     }
 
     public float getChainLength(float partialTick) {

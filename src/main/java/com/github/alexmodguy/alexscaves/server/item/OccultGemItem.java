@@ -1,5 +1,9 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.util.Prediction;
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.entity.item.TransientChunkTickets;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
@@ -39,8 +43,8 @@ public class OccultGemItem extends Item {
     public static final TicketController TICKET_CONTROLLER = new TicketController(
             Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "occult_gem"), TransientChunkTickets::clearLegacyBlockTickets);
 
-    public OccultGemItem() {
-        super(new Properties());
+    public OccultGemItem(Item.Properties properties) {
+        super(properties);
     }
 
     public static boolean isActive(ItemStack itemStack) {
@@ -59,7 +63,7 @@ public class OccultGemItem extends Item {
         if (flag && flag1) {
             Optional<ResourceKey<Level>> optional = getBeholderDimension(tag);
             if (optional.isPresent()) {
-                Optional<BlockPos> blockposOpt = NbtUtils.readBlockPos(tag, "BeholderPos");
+                Optional<BlockPos> blockposOpt = tag.read("BeholderPos", BlockPos.CODEC);
                 if (blockposOpt.isPresent()) {
                     return GlobalPos.of(optional.get(), blockposOpt.get());
                 }
@@ -92,7 +96,10 @@ public class OccultGemItem extends Item {
     }
 
 
-    public void inventoryTick(ItemStack itemStack, Level level, Entity entity, int i, boolean b) {
+    public void inventoryTick(ItemStack itemStack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
+        if (!(entity instanceof Player)) {
+            return;
+        }
         if (!level.isClientSide()) {
             if (isActive(itemStack)) {
                 CompoundTag compoundtag = itemStack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
@@ -101,7 +108,7 @@ public class OccultGemItem extends Item {
                 }
                 Optional<ResourceKey<Level>> optional = getBeholderDimension(compoundtag);
                 if (optional.isPresent() && optional.get() == level.dimension() && compoundtag.contains("BeholderPos")) {
-                    Optional<BlockPos> blockposOpt = NbtUtils.readBlockPos(compoundtag, "BeholderPos");
+                    Optional<BlockPos> blockposOpt = compoundtag.read("BeholderPos", BlockPos.CODEC);
                     if (blockposOpt.isPresent()) {
                         BlockPos blockpos = blockposOpt.get();
                         boolean flag = false;
@@ -145,7 +152,7 @@ public class OccultGemItem extends Item {
                 }
 
                 if (!player.getInventory().add(itemstack1)) {
-                    player.drop(itemstack1, false);
+                    player.drop(itemstack1, false, Prediction.PREDICTED);
                 }
             }
 
@@ -154,7 +161,7 @@ public class OccultGemItem extends Item {
     }
 
     private void addBeholderTags(ResourceKey<Level> levelResourceKey, BlockPos blockPos, CompoundTag tag) {
-        tag.put("BeholderPos", NbtUtils.writeBlockPos(blockPos));
+        tag.store("BeholderPos", BlockPos.CODEC, blockPos);
         Level.RESOURCE_KEY_CODEC.encodeStart(NbtOps.INSTANCE, levelResourceKey).result().ifPresent((p_40731_) -> {
             tag.put("BeholderDimension", p_40731_);
         });
@@ -165,24 +172,24 @@ public class OccultGemItem extends Item {
         CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         if (!tag.isEmpty() && tag.contains("BeholderPos")) {
             Optional<ResourceKey<Level>> optional = getBeholderDimension(tag);
-            Optional<BlockPos> blockposOpt = NbtUtils.readBlockPos(tag, "BeholderPos");
+            Optional<BlockPos> blockposOpt = tag.read("BeholderPos", BlockPos.CODEC);
             return optional.isPresent() && blockposOpt.isPresent();
         }
         return super.isFoil(stack);
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flagIn) {
         CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         if (!tag.isEmpty() && tag.contains("BeholderPos")) {
             Optional<ResourceKey<Level>> optional = getBeholderDimension(tag);
-            Optional<BlockPos> blockposOpt = NbtUtils.readBlockPos(tag, "BeholderPos");
+            Optional<BlockPos> blockposOpt = tag.read("BeholderPos", BlockPos.CODEC);
             if (optional.isPresent() && blockposOpt.isPresent()) {
                 BlockPos blockpos = blockposOpt.get();
                 Component untranslated = Component.translatable("item.alexscaves.occult_gem.desc", blockpos.getX(), blockpos.getY(), blockpos.getZ()).withStyle(ChatFormatting.GRAY);
-                tooltip.add(untranslated);
+                tooltip.accept(untranslated);
             }
         }
-        super.appendHoverText(stack, context, tooltip, flagIn);
+        super.appendHoverText(stack, context, display, tooltip, flagIn);
     }
 }

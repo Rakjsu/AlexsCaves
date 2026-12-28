@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.block.blockentity;
 
+import net.minecraft.core.HolderGetter;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.server.level.ServerLevel;
@@ -102,14 +104,14 @@ public class MagnetBlockEntity extends BlockEntity {
                             for (BlockPos pos : gathered) {
                                 level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
                             }
-                            MovingMetalBlockEntity metalBlockEntity = ACEntityRegistry.MOVING_METAL_BLOCK.get().create(level);
-                            metalBlockEntity.moveTo(Vec3.atCenterOf(checkMetalAt));
+                            MovingMetalBlockEntity metalBlockEntity = ACEntityRegistry.MOVING_METAL_BLOCK.get().create(level, EntitySpawnReason.TRIGGERED);
+                            metalBlockEntity.snapTo(Vec3.atCenterOf(checkMetalAt));
                             metalBlockEntity.setAllBlockData(MovingMetalBlockEntity.createTagFromData(allData));
                             metalBlockEntity.setPlacementCooldown(1);
                             level.addFreshEntity(metalBlockEntity);
                             // the entity is sent right away and the block changes next tick: they would overlap for a moment
                             for (BlockPos pos : gathered) {
-                                ((ServerLevel) level).getChunkSource().broadcast(metalBlockEntity, new ClientboundBlockUpdatePacket(level, pos));
+                                ((ServerLevel) level).getChunkSource().sendToTrackingPlayers(metalBlockEntity, new ClientboundBlockUpdatePacket(level, pos));
                             }
                         }
                     }
@@ -291,7 +293,7 @@ public class MagnetBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return saveWithoutMetadata(registries);
     }
 
@@ -344,5 +346,10 @@ public class MagnetBlockEntity extends BlockEntity {
             itemEntity.setDefaultPickUpDelay();
             level.addFreshEntity(itemEntity);
         }
+    }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        dropIngots(state.is(ACBlockRegistry.AZURE_MAGNET.get()));
     }
 }

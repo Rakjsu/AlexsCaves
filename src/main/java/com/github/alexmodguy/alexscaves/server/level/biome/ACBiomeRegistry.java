@@ -1,7 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.level.biome;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
-import com.github.alexmodguy.alexscaves.lib.server.world.ExpandedBiomes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -9,7 +8,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
@@ -28,15 +26,6 @@ public class ACBiomeRegistry {
     private static final Vec3 ABYSSAL_CHASM_LIGHT_COLOR = new Vec3(0.5, 0.5, 1);
     private static final Vec3 FORLORN_HOLLOWS_LIGHT_COLOR = new Vec3(0.35, 0.32, 0.3);
     private static final Vec3 CANDY_CAVITY_LIGHT_COLOR = new Vec3(1.1, 0.9, 1.0);
-
-    public static void init() {
-        ExpandedBiomes.addExpandedBiome(MAGNETIC_CAVES, LevelStem.OVERWORLD);
-        ExpandedBiomes.addExpandedBiome(PRIMORDIAL_CAVES, LevelStem.OVERWORLD);
-        ExpandedBiomes.addExpandedBiome(TOXIC_CAVES, LevelStem.OVERWORLD);
-        ExpandedBiomes.addExpandedBiome(ABYSSAL_CHASM, LevelStem.OVERWORLD);
-        ExpandedBiomes.addExpandedBiome(FORLORN_HOLLOWS, LevelStem.OVERWORLD);
-        ExpandedBiomes.addExpandedBiome(CANDY_CAVITY, LevelStem.OVERWORLD);
-    }
 
     public static float getBiomeAmbientLight(Holder<Biome> value) {
         if (value.is(PRIMORDIAL_CAVES)) {

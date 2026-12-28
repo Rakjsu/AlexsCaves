@@ -1,5 +1,12 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
+import javax.annotation.Nullable;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.tags.TagKey;
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.stats.Stats;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.enchantment.ACEnchantmentHelper;
 import com.github.alexmodguy.alexscaves.server.enchantment.ACEnchantmentRegistry;
@@ -23,12 +30,11 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 
 public class PrimitiveClubItem extends Item {
 
     public PrimitiveClubItem(Item.Properties properties) {
-        super(properties);
+        super(properties.enchantable(1).repairable(TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "repairs_primitive_club"))));
     }
 
     private static ItemAttributeModifiers createDefaultAttributes() {
@@ -49,21 +55,11 @@ public class PrimitiveClubItem extends Item {
     }
 
     @Override
-    public int getEnchantmentValue() {
-        return 1;
+    public boolean canDestroyBlock(ItemStack stack, BlockState state, Level level, BlockPos pos, LivingEntity user) {
+        return !(user instanceof Player player && player.isCreative());
     }
 
-    @Override
-    public boolean isEnchantable(ItemStack stack) {
-        return stack.getCount() == 1;
-    }
-
-    @Override
-    public boolean canAttackBlock(BlockState state, Level level, BlockPos pos, Player player) {
-        return !player.isCreative();
-    }
-
-    public boolean hurtEnemy(ItemStack stack, LivingEntity hurtEntity, LivingEntity player) {
+    public void hurtEnemy(ItemStack stack, LivingEntity hurtEntity, LivingEntity player) {
         stack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
         if (!hurtEntity.level().isClientSide()) {
             SoundEvent soundEvent = ACSoundRegistry.PRIMITIVE_CLUB_MISS.get();
@@ -83,7 +79,7 @@ public class PrimitiveClubItem extends Item {
                         float f = dazingEdgeLevel + 1.2F;
                         AABB aabb = AABB.ofSize(hurtEntity.position(), f, f, f);
                         for (Entity entity : hurtEntity.level().getEntities(player, aabb, Entity::canBeHitByProjectile)) {
-                            if (!entity.is(hurtEntity) && !entity.isAlliedTo(player) && entity.distanceTo(hurtEntity) <= f && entity instanceof LivingEntity inflict) {
+                            if (entity != hurtEntity && !entity.isAlliedTo(player) && entity.distanceTo(hurtEntity) <= f && entity instanceof LivingEntity inflict) {
                                 int aoeStunDuration = 80 + hurtEntity.getRandom().nextInt(80);
                                 MobEffectInstance existingAoeStun = inflict.getEffect(ACEffectRegistry.STUNNED);
                                 if (existingAoeStun != null) {
@@ -102,7 +98,9 @@ public class PrimitiveClubItem extends Item {
             player.level().playSound((Player) null, player.getX(), player.getY(), player.getZ(), soundEvent, player.getSoundSource(), 1.0F, 1.0F);
 
         }
-        return true;
+        if (player instanceof Player attackingPlayer) {
+            attackingPlayer.awardStat(Stats.ITEM_USED.get(this));
+        }
     }
 
     public boolean mineBlock(ItemStack itemStack, Level level, BlockState state, BlockPos blockPos, LivingEntity
@@ -112,10 +110,6 @@ public class PrimitiveClubItem extends Item {
         }
 
         return true;
-    }
-
-    public boolean isValidRepairItem(ItemStack item, ItemStack repairItem) {
-        return repairItem.is(ACItemRegistry.HEAVY_BONE.get()) || super.isValidRepairItem(item, repairItem);
     }
 
     @Override
@@ -128,31 +122,41 @@ public class PrimitiveClubItem extends Item {
     }
 
     @Override
-    public void initializeClient(java.util.function.Consumer<IClientItemExtensions> consumer) {
-        consumer.accept((IClientItemExtensions) AlexsCaves.PROXY.getISTERProperties());
-    }
-
-    @Override
     public boolean onLeftClickEntity(ItemStack stack, Player player, Entity entity) {
-        return player.getAttackStrengthScale(0) < 0.95 || player.attackAnim != 0;
+        return player.getAttackStrengthScale(0) < 0.95 || player.getSwingAnimation(1.0F) != 0;
     }
 
     @Override
-    public boolean onEntitySwing(ItemStack stack, LivingEntity entity) {
+    public boolean onEntitySwing(ItemStack stack, LivingEntity entity, InteractionHand hand) {
         if (entity instanceof Player player) {
-            if (player.getAttackStrengthScale(0) < 1 && player.attackAnim > 0) {
+            if (player.getAttackStrengthScale(0) < 1 && player.getSwingAnimation(1.0F) > 0) {
                 return true;
             } else {
-                player.swingTime = -1;
+                player.swingState.ticks = 0;
             }
         }
         return false;
     }
 
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int i, boolean held) {
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
+        if (!(entity instanceof Player)) {
+            return;
+        }
+        tickSwing(entity, slot == EquipmentSlot.MAINHAND);
+    }
+
+    @Override
+    public void clientInventoryTick(ItemStack stack, Level level, Entity entity, @Nullable EquipmentSlot slot) {
+        if (!(entity instanceof Player)) {
+            return;
+        }
+        tickSwing(entity, slot == EquipmentSlot.MAINHAND);
+    }
+
+    private static void tickSwing(Entity entity, boolean held) {
         if (entity instanceof Player player && held) {
-            if (player.getAttackStrengthScale(0) < 0.95 && player.attackAnim > 0) {
-                player.swingTime--;
+            if (player.getAttackStrengthScale(0) < 0.95 && player.getSwingAnimation(1.0F) > 0) {
+                player.swingState.ticks = Math.max(0, player.swingState.ticks - 1);
             }
         }
     }

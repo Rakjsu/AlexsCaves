@@ -11,6 +11,7 @@ import com.github.alexmodguy.alexscaves.client.render.entity.CorrodentRenderer;
 import com.github.alexmodguy.alexscaves.client.render.entity.LicowitchRenderer;
 import com.github.alexmodguy.alexscaves.client.render.entity.SubmarineRenderer;
 import com.github.alexmodguy.alexscaves.client.render.item.RaygunRenderHelper;
+import com.github.alexmodguy.alexscaves.client.render.misc.CaveMapRenderer;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.block.fluid.ACFluidRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.item.BeholderEyeEntity;
@@ -26,19 +27,19 @@ import com.github.alexmodguy.alexscaves.server.potion.ACEffectRegistry;
 import com.github.alexmodguy.alexscaves.server.potion.DarknessIncarnateEffect;
 import com.github.alexmodguy.alexscaves.server.potion.DeepsightEffect;
 import com.github.alexmodguy.alexscaves.lib.client.event.EventGetOutlineColor;
-import com.github.alexmodguy.alexscaves.lib.client.event.EventLivingRenderer;
 import com.github.alexmodguy.alexscaves.lib.client.event.EventPosePlayerHand;
-import com.github.alexmodguy.alexscaves.lib.client.event.EventRenderSplashText;
 import com.github.alexmodguy.alexscaves.lib.client.tick.ClientTickRateTracker;
 import com.github.alexmodguy.alexscaves.lib.server.tick.TickRateTracker;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.datafixers.util.Either;
 import com.mojang.math.Axis;
+import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.advancements.AdvancementTab;
 import net.minecraft.client.gui.screens.advancements.AdvancementWidget;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
@@ -47,25 +48,35 @@ import net.minecraft.advancements.AdvancementHolder;
 import com.github.alexmodguy.alexscaves.mixin.client.AdvancementTabAccessor;
 import com.github.alexmodguy.alexscaves.mixin.client.AdvancementWidgetAccessor;
 import com.github.alexmodguy.alexscaves.mixin.client.AdvancementsScreenAccessor;
-import net.minecraft.client.renderer.fog.FogRenderer;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.state.ItemFrameRenderState;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.SubmittingBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.shader.PostEffectRegistry;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+import net.minecraft.world.attribute.EnvironmentAttribute;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.FogType;
@@ -77,8 +88,8 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.client.event.*;
-import net.minecraft.client.gui.Gui;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.minecraft.client.gui.Hud;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.common.NeoForge;
 // NeoForge 1.21 tick events are now in net.neoforged.neoforge.event.tick.*
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
@@ -87,9 +98,10 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.minecraft.util.TriState;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
+import org.joml.Vector3fc;
 
 import com.github.alexmodguy.alexscaves.mixin.client.CameraAccessor;
-import com.github.alexmodguy.alexscaves.mixin.client.GameRendererAccessor;
+import com.github.alexmodguy.alexscaves.mixin.client.HudAccessor;
 
 import java.util.Arrays;
 import java.util.UUID;
@@ -107,11 +119,11 @@ public class ClientEvents {
     private static final Identifier ARMOR_HUD_OVERLAYS = Identifier.fromNamespaceAndPath(AlexsCaves.MODID,
             "textures/misc/armor_hud_overlays.png");
     private static final Identifier SUBMARINE_SHADER = Identifier.fromNamespaceAndPath(AlexsCaves.MODID,
-            "shaders/post/submarine_light.json");
+            "submarine_light");
     private static final Identifier WATCHER_SHADER = Identifier.fromNamespaceAndPath(AlexsCaves.MODID,
-            "shaders/post/watcher_perspective.json");
+            "watcher_perspective");
     private static final Identifier SUGAR_RUSH_SHADER = Identifier.fromNamespaceAndPath(AlexsCaves.MODID,
-            "shaders/post/sugar_rush.json");
+            "sugar_rush");
     private static final Identifier TRAIL_TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID,
             "textures/particle/teletor_trail.png");
 
@@ -121,71 +133,76 @@ public class ClientEvents {
     private static Vec3 lastSampledWaterFogColor = Vec3.ZERO;
 
     public static PoseStack lastVanillaMapPoseStack;
-    public static MultiBufferSource lastVanillaMapRenderBuffer;
+    public static SubmitNodeCollector lastVanillaMapRenderBuffer;
     public static int lastVanillaMapRenderPackedLight;
     private static final RenderType UNDERGROUND_CABIN_MAP_ICONS = RenderTypes.text(
             Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/misc/underground_cabin_map_icons.png"));
 
-    @SubscribeEvent
-    public void setupEntityRotations(EventLivingRenderer.SetupRotations event) {
-        if (event.getEntity() instanceof MagneticEntityAccessor magnetic) {
-            float width = event.getEntity().getBbWidth();
-            float height = event.getEntity().getBbHeight();
-            float progress = magnetic.getAttachmentProgress(event.getPartialTicks());
+    /** Called after the game rotates the body of a living entity. */
+    public static void setupEntityRotations(LivingEntity entity, PoseStack poseStack, float bodyYRot, float partialTicks) {
+        if (entity instanceof MagneticEntityAccessor magnetic) {
+            float width = entity.getBbWidth();
+            float height = entity.getBbHeight();
+            float progress = magnetic.getAttachmentProgress(partialTicks);
             float prevProg = 1F - progress;
-            float bodyRot = 180.0F - event.getBodyYRot();
+            float bodyRot = 180.0F - bodyYRot;
             if (magnetic.getMagneticAttachmentFace().getAxis() != Direction.Axis.Y) {
-                event.getPoseStack().rotate(Axis.YN.rotationDegrees(bodyRot));
+                poseStack.rotate(Axis.YN.rotationDegrees(bodyRot));
             }
-            rotateForAngle(event.getEntity(), event.getPoseStack(), magnetic.getPrevMagneticAttachmentFace(), prevProg,
+            rotateForAngle(entity, poseStack, magnetic.getPrevMagneticAttachmentFace(), prevProg,
                     width, height);
-            rotateForAngle(event.getEntity(), event.getPoseStack(), magnetic.getMagneticAttachmentFace(), progress,
+            rotateForAngle(entity, poseStack, magnetic.getMagneticAttachmentFace(), progress,
                     width, height);
         }
     }
 
     /** Hidden players are cancelled here already, or listeners of the player event still draw what they attach to them. */
     @SubscribeEvent(priority = EventPriority.HIGH)
-    public void preRenderPlayer(RenderPlayerEvent.Pre event) {
-        Player player = event.getEntity();
-        if (ClientProxy.blockedEntityRenders.contains(player.getUUID()) && !AlexsCaves.PROXY.isFirstPersonPlayer(player)) {
-            if (player instanceof HeadRotationEntityAccessor magnetic) {
-                magnetic.setMagnetHeadRotation();
-            }
-            NeoForge.EVENT_BUS.post(new RenderLivingEvent.Post(player, event.getRenderer(), event.getPartialTick(),
-                    event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight()));
+    public void preRenderPlayer(RenderPlayerEvent.Pre<?> event) {
+        if (ClientProxy.getRenderedEntity(event.getRenderState()) instanceof Player player && ClientProxy.blockedEntityRenders.contains(player.getUUID()) && !AlexsCaves.PROXY.isFirstPersonPlayer(player)) {
+            postLivingEvent(event);
             ClientProxy.blockedEntityRenders.remove(player.getUUID());
             event.setCanceled(true);
         }
     }
 
     @SubscribeEvent
-    public void preRenderLiving(RenderLivingEvent.Pre event) {
-        if (event.getEntity() instanceof HeadRotationEntityAccessor magnetic) {
-            magnetic.setMagnetHeadRotation();
-        }
-
-        if (ClientProxy.blockedEntityRenders.contains(event.getEntity().getUUID())) {
-            if (!AlexsCaves.PROXY.isFirstPersonPlayer(event.getEntity())) {
-                NeoForge.EVENT_BUS
-                        .post(new RenderLivingEvent.Post(event.getEntity(), event.getRenderer(), event.getPartialTick(),
-                                event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight()));
-                event.setCanceled(true);
-            }
-            ClientProxy.blockedEntityRenders.remove(event.getEntity().getUUID());
+    public void preRenderLiving(RenderLivingEvent.Pre<?, ?, ?> event) {
+        if (ClientProxy.getRenderedEntity(event.getRenderState()) instanceof LivingEntity entity && shouldHideLiving(entity)) {
+            postLivingEvent(event);
+            event.setCanceled(true);
         }
     }
 
-    @SubscribeEvent
-    public void postRenderLiving(RenderLivingEvent.Post event) {
-        LivingEntity entity = event.getEntity();
-        float partialTick = event.getPartialTick();
-        if (entity instanceof HeadRotationEntityAccessor magnetic) {
-            magnetic.resetMagnetHeadRotation();
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void postLivingEvent(RenderLivingEvent event) {
+        NeoForge.EVENT_BUS.post(new RenderLivingEvent.Post(event.getRenderState(), event.getRenderer(), event.getPartialTick(), event.getPoseStack(), event.getSubmitNodeCollector()));
+    }
+
+    /** Whether something else draws the entity in this frame. Asking takes it out of the hidden ones. */
+    public static boolean shouldHideLiving(LivingEntity entity) {
+        if (ClientProxy.blockedEntityRenders.contains(entity.getUUID())) {
+            boolean hidden = !AlexsCaves.PROXY.isFirstPersonPlayer(entity);
+            ClientProxy.blockedEntityRenders.remove(entity.getUUID());
+            return hidden;
         }
+        return false;
+    }
+
+    @SubscribeEvent
+    public void postRenderLiving(RenderLivingEvent.Post<?, ?, ?> event) {
+        if (ClientProxy.getRenderedEntity(event.getRenderState()) instanceof LivingEntity entity) {
+            try (SubmittingBufferSource source = new SubmittingBufferSource(event.getSubmitNodeCollector())) {
+                renderLivingEffects(entity, event.getPartialTick(), event.getPoseStack(), source, event.getRenderState().lightCoords);
+            }
+        }
+    }
+
+    /** The raygun ray and the darkness trail of an entity that was just drawn. */
+    public static void renderLivingEffects(LivingEntity entity, float partialTick, PoseStack poseStack, MultiBufferSource source, int packedLightIn) {
         if (entity != Minecraft.getInstance().getCameraEntity() || !Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
-            RaygunRenderHelper.renderRaysFor(entity, entity.getPosition(partialTick), event.getPoseStack(),
-                    event.getMultiBufferSource(), partialTick, false, 0);
+            RaygunRenderHelper.renderRaysFor(entity, entity.getPosition(partialTick), poseStack,
+                    source, partialTick, false, 0);
         }
         if (entity.hasEffect(ACEffectRegistry.DARKNESS_INCARNATE) && entity.isAlive()) {
             Vec3 trailOffset = new Vec3(0, entity.getBbHeight() * 0.5F, 0);
@@ -198,10 +215,9 @@ public class ClientEvents {
             Vec3 topAngleVec = new Vec3(0, trailHeight, 0);
             Vec3 bottomAngleVec = new Vec3(0, -trailHeight, 0);
             Vec3 drawFrom = trailOffset;
-            VertexConsumer vertexconsumer = event.getMultiBufferSource()
+            VertexConsumer vertexconsumer = source
                     .getBuffer(RenderTypes.entityTranslucent(TRAIL_TEXTURE));
             float trailA = DarknessIncarnateEffect.getIntensity(entity, partialTick, 20F);
-            int packedLightIn = event.getPackedLight();
             while (samples < sampleSize) {
                 Vec3 sample = AlexsCaves.PROXY.getDarknessTrailPosFor(entity, samples + 5, partialTick)
                         .subtract(x, y, z).add(trailOffset);
@@ -211,7 +227,7 @@ public class ClientEvents {
                 Vec3 draw1 = drawFrom;
                 Vec3 draw2 = sample;
 
-                PoseStack.Pose posestack$pose = event.getPoseStack().last();
+                PoseStack.Pose posestack$pose = poseStack.last();
                 Matrix4f matrix4f = posestack$pose.pose();
                 Matrix3f matrix3f = posestack$pose.normal();
 
@@ -241,93 +257,63 @@ public class ClientEvents {
         }
     }
 
-    private static void attemptLoadShader(Identifier resourceLocation) {
+    private static void updateShader(Identifier resourceLocation, boolean active) {
         GameRenderer renderer = Minecraft.getInstance().gameRenderer;
-        if (ClientProxy.shaderLoadAttemptCooldown <= 0) {
-            renderer.loadEffect(resourceLocation);
-            if (!((GameRendererAccessor) renderer).isEffectActive()) {
-                ClientProxy.shaderLoadAttemptCooldown = 12000;
-                AlexsCaves.LOGGER.warn(
-                        "Alex's Caves could not load the shader {}, will attempt to load shader in 30 seconds",
-                        resourceLocation);
-            }
+        boolean loaded = resourceLocation.equals(renderer.spectatedEntityPostEffect());
+        if (active && !loaded) {
+            renderer.setSpectatedEntityPostEffect(resourceLocation);
+        } else if (!active && loaded) {
+            renderer.checkEntityPostEffect(null);
         }
     }
 
     @SubscribeEvent
-    public void postRenderStage(RenderLevelStageEvent event) {
+    public void preRenderFrame(RenderFrameEvent.Pre event) {
         Entity player = Minecraft.getInstance().getCameraEntity();
+        if (Minecraft.getInstance().level == null || player == null) {
+            return;
+        }
         boolean firstPerson = Minecraft.getInstance().options.getCameraType().isFirstPerson();
-        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) {
-            if (firstPerson && player instanceof LivingEntity living) {
-                MultiBufferSource.BufferSource multibuffersource$buffersource = Minecraft.getInstance().renderBuffers()
-                        .bufferSource();
-                Vec3 cameraPos = event.getCamera().getPosition();
-                RaygunRenderHelper.renderRaysFor(living, cameraPos, event.getPoseStack(),
-                        multibuffersource$buffersource, event.getPartialTick().getGameTimeDeltaPartialTick(false), true,
-                        2);
-            }
-            GameRenderer renderer = Minecraft.getInstance().gameRenderer;
-            if (firstPerson && player.isPassenger() && player.getVehicle() instanceof SubmarineEntity submarine
-                    && SubmarineRenderer.isFirstPersonFloodlightsMode(submarine)) {
-                if (renderer.currentEffect() == null
-                        || !SUBMARINE_SHADER.toString().equals(renderer.currentEffect().getName())) {
-                    attemptLoadShader(SUBMARINE_SHADER);
-                }
-            } else if (renderer.currentEffect() != null
-                    && SUBMARINE_SHADER.toString().equals(renderer.currentEffect().getName())) {
-                renderer.checkEntityPostEffect(null);
-            } else if (firstPerson && player instanceof PossessesCamera || player instanceof LivingEntity afflicted
-                    && afflicted.hasEffect(ACEffectRegistry.DARKNESS_INCARNATE)) {
-                if (renderer.currentEffect() == null
-                        || !WATCHER_SHADER.toString().equals(renderer.currentEffect().getName())) {
-                    attemptLoadShader(WATCHER_SHADER);
-                }
-            } else if (renderer.currentEffect() != null
-                    && WATCHER_SHADER.toString().equals(renderer.currentEffect().getName())) {
-                renderer.checkEntityPostEffect(null);
-            } else if (player instanceof LivingEntity afflicted && afflicted.hasEffect(ACEffectRegistry.SUGAR_RUSH)
-                    && AlexsCaves.CLIENT_CONFIG.sugarRushSaturationEffect.get()) {
-                if (renderer.currentEffect() == null
-                        || !SUGAR_RUSH_SHADER.toString().equals(renderer.currentEffect().getName())) {
-                    attemptLoadShader(SUGAR_RUSH_SHADER);
-                }
-            } else if (renderer.currentEffect() != null
-                    && SUGAR_RUSH_SHADER.toString().equals(renderer.currentEffect().getName())) {
-                renderer.checkEntityPostEffect(null);
+        boolean submarine = firstPerson && player.isPassenger() && player.getVehicle() instanceof SubmarineEntity submarineEntity
+                && SubmarineRenderer.isFirstPersonFloodlightsMode(submarineEntity);
+        boolean watcher = !submarine && (firstPerson && player instanceof PossessesCamera || player instanceof LivingEntity afflicted
+                && afflicted.hasEffect(ACEffectRegistry.DARKNESS_INCARNATE));
+        boolean sugarRush = !submarine && !watcher && player instanceof LivingEntity afflicted && afflicted.hasEffect(ACEffectRegistry.SUGAR_RUSH)
+                && AlexsCaves.CLIENT_CONFIG.sugarRushSaturationEffect.get();
+        if (submarine) {
+            PostEffectRegistry.renderLevelEffectForNextTick(SUBMARINE_SHADER);
+        }
+        updateShader(WATCHER_SHADER, watcher);
+        updateShader(SUGAR_RUSH_SHADER, sugarRush);
+    }
+
+    @SubscribeEvent
+    public void submitLevelGeometry(SubmitCustomGeometryEvent event) {
+        Entity player = Minecraft.getInstance().getCameraEntity();
+        Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
+        SubmitNodeCollector collector = event.getSubmitNodeCollector();
+        PoseStack poseStack = event.getPoseStack();
+        float partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        int renderTick = (int) Minecraft.getInstance().level.getGameTime();
+        if (Minecraft.getInstance().options.getCameraType().isFirstPerson() && player instanceof LivingEntity living) {
+            try (SubmittingBufferSource source = new SubmittingBufferSource(collector)) {
+                Vec3 cameraPos = camera.position();
+                RaygunRenderHelper.renderRaysFor(living, cameraPos, poseStack, source, partialTick, true, 2);
+                RaygunRenderHelper.renderRaysFor(living, cameraPos, poseStack, source, partialTick, true, 1);
             }
         }
-        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
-            if (firstPerson && player instanceof LivingEntity living) {
-                MultiBufferSource.BufferSource multibuffersource$buffersource = Minecraft.getInstance().renderBuffers()
-                        .bufferSource();
-                Vec3 cameraPos = event.getCamera().getPosition();
-                RaygunRenderHelper.renderRaysFor(living, cameraPos, event.getPoseStack(),
-                        multibuffersource$buffersource, event.getPartialTick().getGameTimeDeltaPartialTick(false), true,
-                        1);
-            }
-            RenderSystem.runAsFancy(() -> HologramProjectorBlockRenderer.renderEntireBatch(event.getLevelRenderer(),
-                    event.getPoseStack(), event.getRenderTick(), event.getCamera(),
-                    event.getPartialTick().getGameTimeDeltaPartialTick(false)));
-            RenderSystem.runAsFancy(() -> CorrodentRenderer.renderEntireBatch(event.getLevelRenderer(),
-                    event.getPoseStack(), event.getRenderTick(), event.getCamera(),
-                    event.getPartialTick().getGameTimeDeltaPartialTick(false)));
-            RenderSystem.runAsFancy(() -> LicowitchRenderer.renderEntireBatch(event.getLevelRenderer(),
-                    event.getPoseStack(), event.getRenderTick(), event.getCamera(),
-                    event.getPartialTick().getGameTimeDeltaPartialTick(false)));
-        }
-        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS
-                && AlexsCaves.CLIENT_CONFIG.ambersolShines.get()) {
-            RenderSystem.runAsFancy(() -> AmbersolBlockRenderer.renderEntireBatch(event.getLevelRenderer(),
-                    event.getPoseStack(), event.getRenderTick(), event.getCamera(),
-                    event.getPartialTick().getGameTimeDeltaPartialTick(false)));
+        HologramProjectorBlockRenderer.renderEntireBatch(collector, poseStack, renderTick, camera, partialTick);
+        CorrodentRenderer.renderEntireBatch(collector, poseStack, renderTick, camera, partialTick);
+        LicowitchRenderer.renderEntireBatch(collector, poseStack, renderTick, camera, partialTick);
+        if (AlexsCaves.CLIENT_CONFIG.ambersolShines.get()) {
+            AmbersolBlockRenderer.renderEntireBatch(collector, poseStack, renderTick, camera, partialTick);
         }
     }
 
     @SubscribeEvent
     public void computeCameraAngles(ViewportEvent.ComputeCameraAngles event) {
         Entity player = Minecraft.getInstance().getCameraEntity();
-        float partialTick = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+        float partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
         if (player instanceof PossessesCamera watcherEntity) {
             Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
         }
@@ -412,25 +398,29 @@ public class ClientEvents {
     }
 
     @SubscribeEvent
-    public void onPreRenderGuiOverlay(RenderGuiLayerEvent.Pre event) {
+    public void onPreRenderGuiOverlay(RenderHudLayerEvent.Pre event) {
         Entity player = Minecraft.getInstance().getCameraEntity();
-        if (player instanceof PossessesCamera && (event.getName().equals(VanillaGuiLayers.CROSSHAIR)
-                || event.getName().equals(VanillaGuiLayers.EXPERIENCE_BAR)
-                || event.getName().equals(VanillaGuiLayers.JUMP_METER)
-                || event.getName().equals(VanillaGuiLayers.SELECTED_ITEM_NAME))) {
+        if (player instanceof PossessesCamera && (event.getName().equals(VanillaHudLayers.CROSSHAIR)
+                || isContextualBar(event.getName())
+                || event.getName().equals(VanillaHudLayers.SELECTED_ITEM_NAME))) {
             event.setCanceled(true);
         }
+        // the jump meter is shown in the same layer as the experience bar
         if (player != null && player.getVehicle() instanceof RidingMeterMount dinosaur && dinosaur.hasRidingMeter()
-                && event.getName().equals(VanillaGuiLayers.EXPERIENCE_BAR)) {
+                && isContextualBar(event.getName()) && Minecraft.getInstance().player.jumpableVehicle() == null) {
             event.setCanceled(true);
         }
+    }
+
+    private static boolean isContextualBar(Identifier layer) {
+        return layer.equals(VanillaHudLayers.CONTEXTUAL_INFO_BAR_BACKGROUND) || layer.equals(VanillaHudLayers.CONTEXTUAL_INFO_BAR);
     }
 
     @SubscribeEvent
     @OnlyIn(Dist.CLIENT)
     public void onPoseHand(EventPosePlayerHand event) {
         LivingEntity player = (LivingEntity) event.getEntityIn();
-        float f = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+        float f = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
         float rightHandResistorShieldUseProgress = 0.0F;
         float leftHandResistorShieldUseProgress = 0.0F;
         float rightHandGalenaGauntletUseProgress = 0.0F;
@@ -529,7 +519,7 @@ public class ClientEvents {
             float useProgress = Math.min(10F, leftHandResistorShieldUseProgress) / 10F;
             float useProgressTurn = Math.min(useProgress * 4F, 1F);
             float useProgressUp = (float) Math.sin(useProgress * Math.PI);
-            float armTilt = event.getModel().crouching ? 120F : 80F;
+            float armTilt = player.isCrouching() ? 120F : 80F;
             event.getModel().leftArm.xRot = -(float) Math.toRadians(armTilt)
                     - (float) Math.toRadians(80F) * useProgressUp;
             event.getModel().leftArm.yRot = (float) Math.toRadians(20F) * useProgressTurn;
@@ -539,7 +529,7 @@ public class ClientEvents {
             float useProgress = Math.min(10F, rightHandResistorShieldUseProgress) / 10F;
             float useProgressTurn = Math.min(useProgress * 4F, 1F);
             float useProgressUp = (float) Math.sin(useProgress * Math.PI);
-            float armTilt = event.getModel().crouching ? 120F : 80F;
+            float armTilt = player.isCrouching() ? 120F : 80F;
             event.getModel().rightArm.xRot = -(float) Math.toRadians(armTilt)
                     - (float) Math.toRadians(80F) * useProgressUp;
             event.getModel().rightArm.yRot = -(float) Math.toRadians(20F) * useProgressTurn;
@@ -690,18 +680,18 @@ public class ClientEvents {
     }
 
     @SubscribeEvent
-    public void onPostRenderGuiOverlay(RenderGuiLayerEvent.Post event) {
+    public void onPostRenderGuiOverlay(RenderHudLayerEvent.Post event) {
         // with F1 and a screen open the layers are skipped, but this event still fires
-        if (Minecraft.getInstance().options.hideGui) {
+        if (Minecraft.getInstance().gui.hud.isHidden()) {
             return;
         }
         Player player = AlexsCaves.PROXY.getClientSidePlayer();
         int hudY = 0;
-        if (event.getName().equals(VanillaGuiLayers.HOTBAR) && player.getVehicle() instanceof RidingMeterMount mount
+        if (event.getName().equals(VanillaHudLayers.HOTBAR) && player.getVehicle() instanceof RidingMeterMount mount
                 && mount.hasRidingMeter()) {
             int screenWidth = Minecraft.getInstance().getWindow().getGuiScaledWidth();
             int screenHeight = Minecraft.getInstance().getWindow().getGuiScaledHeight();
-            Gui gui = Minecraft.getInstance().gui;
+            Hud gui = Minecraft.getInstance().gui.hud;
             int forgeGuiY = Math.max(gui.leftHeight, gui.rightHeight);
             if (player.getArmorValue() > 0 && mount instanceof SubterranodonEntity) {
                 forgeGuiY += 25;
@@ -744,18 +734,16 @@ public class ClientEvents {
             } else {
                 hudY = 40;
             }
-            event.getGuiGraphics().pose().pushPose();
-            event.getGuiGraphics().blit(DINOSAUR_HUD_OVERLAYS, j, k, 50, uOffset, vOffset + dinoHeight, 43, dinoHeight,
+            event.getGuiGraphics().blit(GuiPipeline.TEXTURED, DINOSAUR_HUD_OVERLAYS, j, k, uOffset, vOffset + dinoHeight, 43, dinoHeight,
                     128, 512);
-            event.getGuiGraphics().blit(DINOSAUR_HUD_OVERLAYS, j, k, 50, uOffset, vOffset, 43,
+            event.getGuiGraphics().blit(GuiPipeline.TEXTURED, DINOSAUR_HUD_OVERLAYS, j, k, uOffset, vOffset, 43,
                     (int) Math.floor(dinoHeight * invProgress), 128, 512);
-            event.getGuiGraphics().pose().popPose();
         }
-        if (event.getName().equals(VanillaGuiLayers.HOTBAR) && DarknessArmorItem.hasMeter(player)) {
+        if (event.getName().equals(VanillaHudLayers.HOTBAR) && DarknessArmorItem.hasMeter(player)) {
             ItemStack stack = player.getItemBySlot(EquipmentSlot.CHEST);
             int screenWidth = Minecraft.getInstance().getWindow().getGuiScaledWidth();
             int screenHeight = Minecraft.getInstance().getWindow().getGuiScaledHeight();
-            int forgeGuiY = Math.max(Minecraft.getInstance().gui.leftHeight, Minecraft.getInstance().gui.rightHeight);
+            int forgeGuiY = Math.max(Minecraft.getInstance().gui.hud.leftHeight, Minecraft.getInstance().gui.hud.rightHeight);
             if (forgeGuiY < 53) {
                 forgeGuiY = 53;
             }
@@ -764,20 +752,18 @@ public class ClientEvents {
             float f = DarknessArmorItem.getMeterProgress(stack);
             float invProgress = 1 - f;
             int uvOffset = DarknessArmorItem.canChargeUp(stack) && f >= 1.0F ? 0 : 18;
-            event.getGuiGraphics().pose().pushPose();
-            event.getGuiGraphics().blit(ARMOR_HUD_OVERLAYS, j, k, 50, uvOffset, 19, 18, 19, 128, 128);
-            event.getGuiGraphics().blit(ARMOR_HUD_OVERLAYS, j, k, 50, 0, 0, 18, (int) Math.floor(19 * invProgress), 128,
+            event.getGuiGraphics().blit(GuiPipeline.TEXTURED, ARMOR_HUD_OVERLAYS, j, k, uvOffset, 19, 18, 19, 128, 128);
+            event.getGuiGraphics().blit(GuiPipeline.TEXTURED, ARMOR_HUD_OVERLAYS, j, k, 0, 0, 18, (int) Math.floor(19 * invProgress), 128,
                     128);
-            event.getGuiGraphics().pose().popPose();
         }
-        if (event.getName().equals(VanillaGuiLayers.PLAYER_HEALTH) && Minecraft.getInstance().gameMode.canHurtPlayer()
+        if (event.getName().equals(VanillaHudLayers.PLAYER_HEALTH) && Minecraft.getInstance().gameMode.canHurtPlayer()
                 && Minecraft.getInstance().getCameraEntity() instanceof Player
                 && player.hasEffect(ACEffectRegistry.IRRADIATED)) {
             int leftHeight = 39;
             int width = Minecraft.getInstance().getWindow().getGuiScaledWidth();
             int height = Minecraft.getInstance().getWindow().getGuiScaledHeight();
             int health = Mth.ceil(player.getHealth());
-            int forgeGuiTick = Minecraft.getInstance().gui.getGuiTicks();
+            int forgeGuiTick = ((HudAccessor) Minecraft.getInstance().gui.hud).getTickCount();
             AttributeInstance attrMaxHealth = player.getAttribute(Attributes.MAX_HEALTH);
             float healthMax = (float) attrMaxHealth.getValue();
             float absorb = Mth.ceil(player.getAbsorptionAmount());
@@ -795,10 +781,6 @@ public class ClientEvents {
             final int heartV = player.level().getLevelData().isHardcore() ? 9 : 0;
             int heartU = 0;
             float absorbRemaining = absorb;
-            event.getGuiGraphics().pose().pushPose();
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            RenderSystem.setShader(GameRenderer::getPositionTexShader);
-            RenderSystem.setShaderTexture(0, POTION_EFFECT_HUD_OVERLAYS);
             for (int i = Mth.ceil((healthMax + absorb) / 2.0F) - 1; i >= 0; --i) {
                 int row = Mth.ceil((float) (i + 1) / 10.0F) - 1;
                 int x = left + i % 10 * 8;
@@ -809,31 +791,30 @@ public class ClientEvents {
                 if (i == regen) {
                     y -= 2;
                 }
-                event.getGuiGraphics().blit(POTION_EFFECT_HUD_OVERLAYS, x, y, 50, heartU, heartV + 18, 9, 9, 32, 32);
+                event.getGuiGraphics().blit(GuiPipeline.TEXTURED, POTION_EFFECT_HUD_OVERLAYS, x, y, heartU, heartV + 18, 9, 9, 32, 32);
                 if (absorbRemaining > 0.0F) {
                     if (absorbRemaining == absorb && absorb % 2.0F == 1.0F) {
-                        event.getGuiGraphics().blit(POTION_EFFECT_HUD_OVERLAYS, x, y, 50, heartU + 9, heartV, 9, 9, 32,
+                        event.getGuiGraphics().blit(GuiPipeline.TEXTURED, POTION_EFFECT_HUD_OVERLAYS, x, y, heartU + 9, heartV, 9, 9, 32,
                                 32);
                         absorbRemaining -= 1.0F;
                     } else {
-                        event.getGuiGraphics().blit(POTION_EFFECT_HUD_OVERLAYS, x, y, 50, heartU, heartV, 9, 9, 32, 32);
+                        event.getGuiGraphics().blit(GuiPipeline.TEXTURED, POTION_EFFECT_HUD_OVERLAYS, x, y, heartU, heartV, 9, 9, 32, 32);
                         absorbRemaining -= 2.0F;
                     }
                 } else {
                     if (i * 2 + 1 < health) {
-                        event.getGuiGraphics().blit(POTION_EFFECT_HUD_OVERLAYS, x, y, 50, heartU, heartV, 9, 9, 32, 32);
+                        event.getGuiGraphics().blit(GuiPipeline.TEXTURED, POTION_EFFECT_HUD_OVERLAYS, x, y, heartU, heartV, 9, 9, 32, 32);
                     } else if (i * 2 + 1 == health) {
-                        event.getGuiGraphics().blit(POTION_EFFECT_HUD_OVERLAYS, x, y, 50, heartU + 9, heartV, 9, 9, 32,
+                        event.getGuiGraphics().blit(GuiPipeline.TEXTURED, POTION_EFFECT_HUD_OVERLAYS, x, y, heartU + 9, heartV, 9, 9, 32,
                                 32);
                     }
                 }
             }
-            event.getGuiGraphics().pose().popPose();
         }
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public void renderBossOverlay(CustomizeGuiOverlayEvent.BossEventProgress event) {
+    public void renderBossOverlay(CustomizeHudOverlayEvent.BossEventProgress event) {
         if (ClientProxy.bossBarRenderTypes.containsKey(event.getBossEvent().getId())) {
             int renderTypeFor = ClientProxy.bossBarRenderTypes.get(event.getBossEvent().getId());
             int i = event.getGuiGraphics().guiWidth();
@@ -841,53 +822,47 @@ public class ClientEvents {
             Component component = event.getBossEvent().getName();
             if (renderTypeFor == 0) {
                 event.setCanceled(true);
-                event.getGuiGraphics().blit(BOSS_BAR_HUD_OVERLAYS, event.getX(), event.getY(), 0, 0, 182, 15);
+                event.getGuiGraphics().blit(GuiPipeline.TEXTURED, BOSS_BAR_HUD_OVERLAYS, event.getX(), event.getY(), 0, 0, 182, 15, 256, 256);
                 int progressScaled = (int) (event.getBossEvent().getProgress() * 183.0F);
-                event.getGuiGraphics().blit(BOSS_BAR_HUD_OVERLAYS, event.getX(), event.getY(), 0, 15, progressScaled,
-                        15);
+                event.getGuiGraphics().blit(GuiPipeline.TEXTURED, BOSS_BAR_HUD_OVERLAYS, event.getX(), event.getY(), 0, 15, progressScaled,
+                        15, 256, 256);
                 int l = Minecraft.getInstance().font.width(component);
                 int i1 = i / 2 - l / 2;
                 int j1 = j - 9;
-                PoseStack poseStack = event.getGuiGraphics().pose();
-                poseStack.pushPose();
-                poseStack.translate(i1, j1, 0);
-                Minecraft.getInstance().font.drawInBatch8xOutline(component.getVisualOrderText(), 0.0F, 0.0F, 0XFF5100,
-                        0X361515, poseStack.last().pose(), event.getGuiGraphics().bufferSource(), 240);
-                poseStack.popPose();
+                drawTextWithOutline(event.getGuiGraphics(), component.getVisualOrderText(), i1, j1, 0XFFFF5100, 0XFF361515);
                 event.setIncrement(event.getIncrement() + 7);
             }
         }
     }
 
+    private static void drawTextWithOutline(GuiGraphicsExtractor guiGraphics, FormattedCharSequence text, int x, int y, int color, int outlineColor) {
+        Font font = Minecraft.getInstance().font;
+        FormattedCharSequence outline = sink -> text.accept((position, style, codePoint) -> sink.accept(position, style.withColor(outlineColor), codePoint));
+        for (int xOffset = -1; xOffset <= 1; xOffset++) {
+            for (int yOffset = -1; yOffset <= 1; yOffset++) {
+                if (xOffset != 0 || yOffset != 0) {
+                    guiGraphics.text(font, outline, x + xOffset, y + yOffset, outlineColor, false);
+                }
+            }
+        }
+        guiGraphics.text(font, text, x, y, color, false);
+    }
+
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void fogRender(ViewportEvent.RenderFog event) {
-        if (event.isCanceled()) {
-            // another mod has cancelled fog rendering.
-            return;
-        }
-        // some mods incorrectly set the RenderSystem fog start and end directly, so
-        // this will have to do as a band-aid...
-        float defaultFarPlaneDistance = RenderSystem.getShaderFogEnd();
-        float defaultNearPlaneDistance = RenderSystem.getShaderFogStart();
-
         Entity player = Minecraft.getInstance().getCameraEntity();
-        FluidState fluidstate = player.level().getFluidState(event.getCamera().getBlockPosition());
-        BlockState blockState = player.level().getBlockState(event.getCamera().getBlockPosition());
-        if (!fluidstate.isEmpty()
-                && fluidstate.getType().getFluidType().equals(ACFluidRegistry.ACID_FLUID_TYPE.get())) {
-            event.setCanceled(true);
+        FluidState fluidstate = player.level().getFluidState(event.getCamera().blockPosition());
+        BlockState blockState = player.level().getBlockState(event.getCamera().blockPosition());
+        if (ACFluidRegistry.isAcid(fluidstate)) {
             float farness = 10.0F;
             if (Minecraft.getInstance().player.hasEffect(ACEffectRegistry.DEEPSIGHT)) {
                 farness *= 1.0F + 1.5F
                         * DeepsightEffect.getIntensity(Minecraft.getInstance().player, (float) event.getPartialTick());
             }
-            event.setFarPlaneDistance(farness);
-            event.setNearPlaneDistance(0.0F);
+            setFog(event, 0.0F, farness);
             return;
         }
-        if (!fluidstate.isEmpty()
-                && fluidstate.getType().getFluidType().equals(ACFluidRegistry.PURPLE_SODA_FLUID_TYPE.get())) {
-            event.setCanceled(true);
+        if (ACFluidRegistry.isPurpleSoda(fluidstate)) {
             float farness = 20.0F;
             float nearness = -8.0F;
             if (Minecraft.getInstance().player.hasEffect(ACEffectRegistry.DEEPSIGHT)) {
@@ -895,23 +870,20 @@ public class ClientEvents {
                 farness *= 1.0F + 1.5F * f;
                 nearness *= 1.0F - f;
             }
-            event.setFarPlaneDistance(farness);
-            event.setNearPlaneDistance(nearness);
+            setFog(event, nearness, farness);
             return;
         }
         if (blockState.is(ACBlockRegistry.PRIMAL_MAGMA.get())
                 || blockState.is(ACBlockRegistry.FISSURE_PRIMAL_MAGMA.get())) {
-            event.setCanceled(true);
             float farness = 2.0F;
             if (Minecraft.getInstance().player.hasEffect(ACEffectRegistry.DEEPSIGHT)) {
                 farness *= 1.0F + 1.5F
                         * DeepsightEffect.getIntensity(Minecraft.getInstance().player, (float) event.getPartialTick());
             }
-            event.setFarPlaneDistance(farness);
-            event.setNearPlaneDistance(0.0F);
+            setFog(event, 0.0F, farness);
             return;
         }
-        if (event.getCamera().getFluidInCamera() == FogType.WATER
+        if (event.getCamera().getFogType() == FogType.WATER
                 && AlexsCaves.CLIENT_CONFIG.biomeWaterFogOverrides.get()) {
             float farness = lastSampledWaterFogFarness;
             if (Minecraft.getInstance().player.hasEffect(ACEffectRegistry.DEEPSIGHT)) {
@@ -919,10 +891,9 @@ public class ClientEvents {
                         * DeepsightEffect.getIntensity(Minecraft.getInstance().player, (float) event.getPartialTick());
             }
             if (farness != 1.0F) {
-                event.setCanceled(true);
-                event.setFarPlaneDistance(defaultFarPlaneDistance * farness);
+                setFog(event, event.getNearPlaneDistance(), event.getFarPlaneDistance() * farness);
             }
-        } else if (event.getMode() == FogRenderer.FogMode.FOG_TERRAIN
+        } else if (event.getType() == FogType.ATMOSPHERIC
                 && AlexsCaves.CLIENT_CONFIG.biomeSkyFogOverrides.get()) {
             float nearness = lastSampledFogNearness;
             float primordialBossAmount = AlexsCaves.PROXY.getPrimordialBossActiveAmount((float) event.getPartialTick());
@@ -932,32 +903,37 @@ public class ClientEvents {
                 nearness *= (1.0F - primordialBossAmount * 0.75F);
             }
             if (flag) {
-                event.setCanceled(true);
-                event.setNearPlaneDistance(defaultNearPlaneDistance * nearness);
+                // the fog at the edge of the render distance, the one the game had before
+                event.getFogData().renderDistanceStart *= nearness;
             }
         }
+    }
+
+    private static void setFog(ViewportEvent.RenderFog event, float near, float far) {
+        event.setNearPlaneDistance(near);
+        event.setFarPlaneDistance(far);
+        event.getFogData().skyEnd = far;
+        event.getFogData().cloudEnd = far;
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void fogColor(ViewportEvent.ComputeFogColor event) {
         Entity player = Minecraft.getInstance().player;
-        BlockState blockState = player.level().getBlockState(event.getCamera().getBlockPosition());
+        BlockState blockState = player.level().getBlockState(event.getCamera().blockPosition());
         if (blockState.is(ACBlockRegistry.PRIMAL_MAGMA.get())
                 || blockState.is(ACBlockRegistry.FISSURE_PRIMAL_MAGMA.get())) {
             event.setRed(1F);
             event.setGreen(0.4F);
             event.setBlue((float) (0));
-        } else if (player.getEyeInFluidType() != null
-                && player.getEyeInFluidType().equals(ACFluidRegistry.ACID_FLUID_TYPE.get())) {
+        } else if (ACFluidRegistry.isEyeInAcid(player)) {
             event.setRed((float) (0));
             event.setGreen((float) (1));
             event.setBlue((float) (0));
-        } else if (player.getEyeInFluidType() != null
-                && player.getEyeInFluidType().equals(ACFluidRegistry.PURPLE_SODA_FLUID_TYPE.get())) {
+        } else if (ACFluidRegistry.isEyeInPurpleSoda(player)) {
             event.setRed(0.6F);
             event.setGreen(0.1F);
             event.setBlue(0.85F);
-        } else if (event.getCamera().getFluidInCamera() == FogType.NONE
+        } else if (event.getCamera().getFogType() == FogType.NONE
                 && AlexsCaves.CLIENT_CONFIG.biomeSkyFogOverrides.get()) {
             float override = ClientProxy.acSkyOverrideAmount;
             float setR = event.getRed();
@@ -984,7 +960,7 @@ public class ClientEvents {
                 event.setGreen(setG);
                 event.setBlue(setB);
             }
-        } else if (event.getCamera().getFluidInCamera() == FogType.WATER
+        } else if (event.getCamera().getFogType() == FogType.WATER
                 && AlexsCaves.CLIENT_CONFIG.biomeWaterFogOverrides.get()) {
             int i = Minecraft.getInstance().options.biomeBlendRadius().get();
             float override = ClientProxy.acSkyOverrideAmount;
@@ -997,7 +973,7 @@ public class ClientEvents {
         }
     }
 
-    private void rotateForAngle(LivingEntity entity, PoseStack matrixStackIn, Direction rotate, float f, float width,
+    private static void rotateForAngle(LivingEntity entity, PoseStack matrixStackIn, Direction rotate, float f, float width,
             float height) {
         boolean down = entity.zza < 0.0F;
         switch (rotate) {
@@ -1087,32 +1063,26 @@ public class ClientEvents {
     }
 
     private static Vec3 calculateBiomeFogColor(Entity player) {
-        int i = Minecraft.getInstance().options.biomeBlendRadius().get();
-        Vec3 vec3;
-        if (i == 0) {
-            vec3 = ((ClientLevel) player.level()).effects().getBrightnessDependentFogColor(Vec3.fromRGB24(player.level()
-                    .getBiomeManager().getNoiseBiomeAtPosition(player.blockPosition()).value().getFogColor()), 1.0F);
-        } else {
-            vec3 = ((ClientLevel) player.level()).effects()
-                    .getBrightnessDependentFogColor(BiomeSampler.sampleBiomesVec3(player.level(), player.position(),
-                            biomeHolder -> Vec3.fromRGB24(biomeHolder.value().getFogColor())), 1.0F);
-        }
-        return vec3;
+        return calculateBiomeColor(player, EnvironmentAttributes.FOG_COLOR, 0XC0D8FF);
     }
 
     private Vec3 calculateBiomeWaterFogColor(Entity player) {
+        return calculateBiomeColor(player, EnvironmentAttributes.WATER_FOG_COLOR, 0X050533);
+    }
+
+    /** @param defaultColor for the biomes that leave it to the dimension */
+    private static Vec3 calculateBiomeColor(Entity player, EnvironmentAttribute<Vector3fc> attribute, int defaultColor) {
         int i = Minecraft.getInstance().options.biomeBlendRadius().get();
-        Vec3 vec3;
         if (i == 0) {
-            vec3 = ((ClientLevel) player.level()).effects().getBrightnessDependentFogColor(Vec3.fromRGB24(player.level()
-                    .getBiomeManager().getNoiseBiomeAtPosition(player.blockPosition()).value().getWaterFogColor()),
-                    1.0F);
+            return getBiomeColor(player.level().getBiome(player.blockPosition()), attribute, defaultColor);
         } else {
-            vec3 = ((ClientLevel) player.level()).effects()
-                    .getBrightnessDependentFogColor(BiomeSampler.sampleBiomesVec3(player.level(), player.position(),
-                            biomeHolder -> Vec3.fromRGB24(biomeHolder.value().getWaterFogColor())), 1.0F);
+            return BiomeSampler.sampleBiomesVec3(player.level(), player.position(), biomeHolder -> getBiomeColor(biomeHolder, attribute, defaultColor));
         }
-        return vec3;
+    }
+
+    private static Vec3 getBiomeColor(Holder<Biome> biome, EnvironmentAttribute<Vector3fc> attribute, int defaultColor) {
+        Vector3fc color = biome.value().getAttributes().applyModifier(attribute, ARGB.vector3fFromRGB24(defaultColor));
+        return new Vec3(color.x(), color.y(), color.z());
     }
 
     @SubscribeEvent
@@ -1163,7 +1133,7 @@ public class ClientEvents {
                 ItemStack stack = player.getItemInHand(hand);
                 if (stack.getItem() instanceof RaygunItem || stack.getItem() instanceof ResistorShieldItem
                         || stack.getItem() instanceof GalenaGauntletItem || stack.getItem() instanceof DreadbowItem) {
-                    stack.getItem().inventoryTick(stack, minecraft.level, player, 0, hand == InteractionHand.MAIN_HAND);
+                    stack.getItem().clientInventoryTick(stack, minecraft.level, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
                 }
             }
         }
@@ -1171,22 +1141,19 @@ public class ClientEvents {
 
     @SubscribeEvent
     public void onClientTick(ClientTickEvent.Post event) {
-        Entity cameraEntity = Minecraft.getInstance().cameraEntity;
+        Entity cameraEntity = Minecraft.getInstance().getCameraEntity();
         float partialTicks = AlexsCaves.PROXY.getPartialTicks();
         // Tick down bubbled effect visual timers
         ClientProxy.tickBubbledEffects();
         tickItemsOfOtherPlayers();
-        if (ClientProxy.shaderLoadAttemptCooldown > 0) {
-            ClientProxy.shaderLoadAttemptCooldown--;
-        }
         ClientProxy.prevPrimordialBossActiveAmount = ClientProxy.primordialBossActiveAmount;
         ClientProxy.prevNukeFlashAmount = ClientProxy.nukeFlashAmount;
         if (cameraEntity != null) {
             ClientProxy.acSkyOverrideAmount = ACBiomeRegistry.calculateBiomeSkyOverride(cameraEntity);
             if (ClientProxy.acSkyOverrideAmount > 0) {
                 ClientProxy.acSkyOverrideColor = BiomeSampler.sampleBiomesVec3(Minecraft.getInstance().level,
-                        Minecraft.getInstance().cameraEntity.position(),
-                        biomeHolder -> Vec3.fromRGB24(biomeHolder.value().getSkyColor()));
+                        cameraEntity.position(),
+                        biomeHolder -> getBiomeColor(biomeHolder, EnvironmentAttributes.SKY_COLOR, 0X78A7FF));
             }
             ClientProxy.lastBiomeLightColorPrev = ClientProxy.lastBiomeLightColor;
             ClientProxy.lastBiomeLightColor = calculateBiomeLightColor(cameraEntity);
@@ -1256,7 +1223,7 @@ public class ClientEvents {
         } else if (ClientProxy.possessionStrengthAmount > 0F) {
             ClientProxy.possessionStrengthAmount = Math.max(ClientProxy.possessionStrengthAmount - 0.05F, 0F);
         }
-        if (Minecraft.getInstance().screen instanceof AdvancementsScreen advancementsScreen) {
+        if (Minecraft.getInstance().gui.screen() instanceof AdvancementsScreen advancementsScreen) {
             AdvancementTab selectedTab = ((AdvancementsScreenAccessor) advancementsScreen).getSelectedTab();
             if (selectedTab != null) {
                 AdvancementWidget rootWidget = ((AdvancementTabAccessor) selectedTab).getRootWidget();
@@ -1291,21 +1258,42 @@ public class ClientEvents {
     }
 
     @SubscribeEvent
-    public void onRenderBlockScreenEffect(RenderBlockScreenEffectEvent event) {
+    public void onRenderBlockScreenEffect(ExtractBlockScreenEffectEvent event) {
         Player player = event.getPlayer();
         if (player.isPassenger() && player.getVehicle() instanceof SubmarineEntity
-                && event.getOverlayType() == RenderBlockScreenEffectEvent.OverlayType.WATER) {
+                && event.getOverlayType() == ExtractBlockScreenEffectEvent.OverlayType.WATER) {
             event.setCanceled(true);
         }
     }
 
     @SubscribeEvent
+    public void onRenderItemInFrame(RenderItemInFrameEvent event) {
+        ItemFrameRenderState state = event.getItemFrameRenderState();
+        if (ClientProxy.getRenderedEntity(state) instanceof ItemFrame itemFrame && itemFrame.getItem().is(ACItemRegistry.CAVE_MAP.get()) && CaveMapItem.isFilled(itemFrame.getItem())) {
+            event.setCanceled(true);
+            PoseStack poseStack = event.getPoseStack();
+            poseStack.pushPose();
+            // the game has already moved it to where items are, the map starts from the center of the frame
+            poseStack.translate(0.0F, 0.0F, state.isInvisible ? -0.5F : -0.4375F);
+            int j = state.rotation % 4 * 2;
+            poseStack.rotate(Axis.ZP.rotationDegrees((float) j * 360.0F / 8.0F));
+            poseStack.rotate(Axis.ZP.rotationDegrees(180.0F));
+            float scale = 1F / 128F;
+            poseStack.scale(scale, scale, scale);
+            try (SubmittingBufferSource source = new SubmittingBufferSource(event.getSubmitNodeCollector())) {
+                CaveMapRenderer.getMapFor(itemFrame.getItem(), false).render(poseStack, source, itemFrame.getItem(), true, state.lightCoords);
+            }
+            poseStack.popPose();
+        }
+    }
+
+    @SubscribeEvent
     public void onComputeFOV(ViewportEvent.ComputeFov event) {
-        if (event.getCamera().getEntity() instanceof PossessesCamera) {
+        if (event.getCamera().entity() instanceof PossessesCamera) {
             event.setFOV(90);
         }
         Player player = Minecraft.getInstance().player;
-        FogType fogtype = event.getCamera().getFluidInCamera();
+        FogType fogtype = event.getCamera().getFogType();
         if (player != null && player.isPassenger() && player.getVehicle() instanceof SubmarineEntity
                 && fogtype == FogType.WATER) {
             float f = (float) Mth.lerp(Minecraft.getInstance().options.fovEffectScale().get(), 1.0D, 0.85714287F);
@@ -1327,15 +1315,6 @@ public class ClientEvents {
                 }
                 event.setNewFovModifier(event.getFovModifier() * (1.0F - f1 * 0.15F));
             }
-        }
-    }
-
-    @SubscribeEvent
-    public void onSplashTextRender(EventRenderSplashText.Pre event) {
-        if (ClientProxy.hasACSplashText) {
-            event.setResult(TriState.TRUE);
-            event.setSplashText("30k downloads max");
-            event.setSplashTextColor(0X00B6D5);
         }
     }
 
@@ -1365,9 +1344,10 @@ public class ClientEvents {
     public static void renderVanillaMapDecoration(MapDecoration mapdecoration, int k) {
         // In 1.21, mapdecoration.type() returns Holder<MapDecorationType>
         if (ACVanillaMapUtil.isUndergroundCabinDecoration(mapdecoration.type())) {
-            MultiBufferSource multiBufferSource = lastVanillaMapRenderBuffer == null
-                    ? Minecraft.getInstance().renderBuffers().bufferSource()
-                    : lastVanillaMapRenderBuffer;
+            if (lastVanillaMapRenderBuffer == null) {
+                return;
+            }
+            SubmittingBufferSource multiBufferSource = new SubmittingBufferSource(lastVanillaMapRenderBuffer);
             PoseStack poseStack = lastVanillaMapPoseStack == null ? new PoseStack() : lastVanillaMapPoseStack;
             poseStack.pushPose();
             poseStack.translate(0.0F + (float) mapdecoration.x() / 2.0F + 64.0F,
@@ -1392,6 +1372,7 @@ public class ClientEvents {
             vertexconsumer1.addVertex(matrix4f1, -1.0F, -1.0F, (float) k * -0.001F).setColor(255, 255, 255, 255)
                     .setUv(f1, f4).setLight(lastVanillaMapRenderPackedLight);
             poseStack.popPose();
+            multiBufferSource.close();
             // mapdecoration.name() returns Optional<Component> in 1.21
             mapdecoration.name().ifPresent(component -> {
                 Font font = Minecraft.getInstance().font;
@@ -1402,8 +1383,8 @@ public class ClientEvents {
                         0.0F + (float) mapdecoration.y() / 2.0F + 64.0F + 4.0F, -0.025F);
                 poseStack.scale(f7, f7, 1.0F);
                 poseStack.translate(0.0F, 0.0F, -0.1F);
-                font.drawInBatch(component, 0.0F, 0.0F, -1, false, poseStack.last().pose(), multiBufferSource,
-                        Font.DisplayMode.NORMAL, Integer.MIN_VALUE, lastVanillaMapRenderPackedLight);
+                multiBufferSource.collector().submitText(poseStack, 0.0F, 0.0F, component.getVisualOrderText(), false,
+                        Font.DisplayMode.NORMAL, lastVanillaMapRenderPackedLight, -1, Integer.MIN_VALUE, 0);
                 poseStack.popPose();
             });
         }

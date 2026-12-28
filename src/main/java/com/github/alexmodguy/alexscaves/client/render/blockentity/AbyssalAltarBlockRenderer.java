@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.client.render.blockentity;
 
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.SubmittingBufferSource;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import com.github.alexmodguy.alexscaves.client.render.entity.ClassicModels;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.AbyssalAltarBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -7,9 +10,7 @@ import net.minecraft.client.Minecraft;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -37,10 +38,10 @@ public class AbyssalAltarBlockRenderer<T extends AbyssalAltarBlockEntity> implem
             poseStack.translate(0, 0, slideBy);
             poseStack.rotate(Axis.XP.rotationDegrees(90));
             poseStack.scale(0.5F, 0.5F, 0.5F);
-            ItemRenderer renderer = Minecraft.getInstance().getItemRenderer();
-            BakedModel bakedModel = renderer.getModel(itemStack, altar.getLevel(), null, 0);
+            ItemStackRenderState itemState = ClassicModels.itemState(itemStack, ItemDisplayContext.FIXED, altar.getLevel(), 0);
 
-            boolean flag = bakedModel.isGui3d();
+            // same meaning as the old isGui3d
+            boolean flag = itemState.usesBlockLight();
             if (!flag) {
                 float f7 = -0.0F * (float) (j - 1) * 0.5F;
                 float f8 = -0.0F * (float) (j - 1) * 0.5F;
@@ -63,7 +64,7 @@ public class AbyssalAltarBlockRenderer<T extends AbyssalAltarBlockEntity> implem
                     }
                 }
 
-                renderer.render(itemStack, ItemDisplayContext.FIXED, false, poseStack, bufferIn, combinedLightIn, OverlayTexture.NO_OVERLAY, bakedModel);
+                itemState.submit(poseStack, SubmittingBufferSource.collector(bufferIn), combinedLightIn, OverlayTexture.NO_OVERLAY, 0);
                 poseStack.popPose();
                 if (!flag) {
                     poseStack.translate(0.0, 0.0, 0.09375F);

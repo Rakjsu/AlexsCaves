@@ -1,7 +1,9 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
-import com.mojang.serialization.MapCodec;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.ACBlockEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.TeslaBulbBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -31,19 +33,14 @@ import org.jetbrains.annotations.Nullable;
 
 public class TeslaBulbBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
 
-    public static final MapCodec<TeslaBulbBlock> CODEC = simpleCodec((properties) -> new TeslaBulbBlock());
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final BooleanProperty DOWN = BooleanProperty.create("down");
 
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
-    }
     public static final VoxelShape SHAPE_DOWN = Block.box(3, 1, 3, 11, 15, 11);
     public static final VoxelShape SHAPE_UP = Block.box(3, 1, 3, 11, 15, 11);
 
     public TeslaBulbBlock() {
-        super(Properties.of().mapColor(DyeColor.WHITE).strength(3.0F, 10.0F).sound(BlockSoundSets.GLASS).lightLevel((i) -> 15).emissiveRendering((state, level, pos) -> true));
+        super(Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.SNOW).strength(3.0F, 10.0F).sound(BlockSoundSets.GLASS).lightLevel((i) -> 15).emissiveRendering(state -> true));
         this.registerDefaultState(this.defaultBlockState().setValue(WATERLOGGED, Boolean.valueOf(false)).setValue(DOWN, Boolean.valueOf(false)));
     }
 
@@ -59,7 +56,7 @@ public class TeslaBulbBlock extends BaseEntityBlock implements SimpleWaterlogged
     @javax.annotation.Nullable
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         boolean down = context.getClickedFace() == Direction.DOWN;
-        return this.defaultBlockState().setValue(DOWN, down).setValue(WATERLOGGED, Boolean.valueOf(context.getLevel().getFluidState(context.getClickedPos()).getType() == Fluids.WATER));
+        return this.defaultBlockState().setValue(DOWN, down).setValue(WATERLOGGED, Boolean.valueOf(context.getLevel().getFluidState(context.getClickedPos()).isSourceOfType(Fluids.WATER)));
     }
 
     public void onProjectileHit(Level level, BlockState blockState, BlockHitResult hitResult, Projectile projectile) {
@@ -87,15 +84,13 @@ public class TeslaBulbBlock extends BaseEntityBlock implements SimpleWaterlogged
         }
     }
 
-
     @Override
-    public BlockState updateShape(BlockState state, Direction direction, BlockState state1, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos1) {
+    public BlockState updateShape(BlockState state, LevelReader levelAccessor, ScheduledTickAccess ticks, BlockPos blockPos, Direction direction, BlockPos blockPos1, BlockState state1, RandomSource random) {
         if (state.getValue(WATERLOGGED)) {
-            levelAccessor.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
+            ticks.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
         }
-        return state.canSurvive(levelAccessor, blockPos) ? super.updateShape(state, direction, state1, levelAccessor, blockPos, blockPos1) : Blocks.AIR.defaultBlockState();
+        return state.canSurvive(levelAccessor, blockPos) ? super.updateShape(state, levelAccessor, ticks, blockPos, direction, blockPos1, state1, random) : Blocks.AIR.defaultBlockState();
     }
-
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter getter, BlockPos pos, CollisionContext context) {
@@ -108,9 +103,8 @@ public class TeslaBulbBlock extends BaseEntityBlock implements SimpleWaterlogged
         return new TeslaBulbBlockEntity(pos, state);
     }
 
-
     public FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> blockStateBuilder) {

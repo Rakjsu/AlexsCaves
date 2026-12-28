@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelReader;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,7 +32,7 @@ public class IceCreamBlock extends Block {
     private final int dripColor;
 
     public IceCreamBlock(int dripColor) {
-        super(Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).requiresCorrectToolForDrops().strength(3F).sound(ACSoundTypes.SQUISHY_CANDY));
+        super(Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.TERRACOTTA_WHITE).requiresCorrectToolForDrops().strength(3F).sound(ACSoundTypes.SQUISHY_CANDY));
         this.registerDefaultState(this.defaultBlockState().setValue(TYPE, 0));
         this.dripColor = dripColor;
     }
@@ -46,7 +48,7 @@ public class IceCreamBlock extends Block {
     }
 
     @Override
-    public BlockState updateShape(BlockState state, Direction direction, BlockState state1, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos1) {
+    public BlockState updateShape(BlockState state, LevelReader levelAccessor, ScheduledTickAccess ticks, BlockPos blockPos, Direction direction, BlockPos blockPos1, BlockState state1, RandomSource random) {
         return state.setValue(TYPE, getType(levelAccessor, blockPos));
     }
 
@@ -58,7 +60,7 @@ public class IceCreamBlock extends Block {
         blockStateBuilder.add(TYPE);
     }
 
-    public int getType(LevelAccessor levelAccessor, BlockPos iceCreamPos) {
+    public int getType(LevelReader levelAccessor, BlockPos iceCreamPos) {
         BlockState beneathState = levelAccessor.getBlockState(iceCreamPos.below());
         if (beneathState.is(this)) {
             return 0;
@@ -91,7 +93,7 @@ public class IceCreamBlock extends Block {
         }
     }
 
-    public boolean propagatesSkylightDown(BlockState state, BlockGetter getter, BlockPos blockPos) {
+    public boolean propagatesSkylightDown(BlockState state) {
         return true;
     }
 
@@ -104,7 +106,7 @@ public class IceCreamBlock extends Block {
     }
 
     @Override
-    public VoxelShape getOcclusionShape(BlockState state, BlockGetter getter, BlockPos blockPos) {
+    public VoxelShape getOcclusionShape(BlockState state) {
         return state.getValue(TYPE) == 2 ? DRIPPING_SHAPE : ABOVE_OCCLUDE_SHAPE;
     }
 }

@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.potion;
 
+import net.minecraft.server.level.ServerLevel;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
@@ -10,7 +11,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 
-public class StunnedEffect extends MobEffect {
+public class StunnedEffect extends MobEffect implements ACClientTickingEffect {
 
     protected StunnedEffect() {
         super(MobEffectCategory.HARMFUL, 0XFFFBC5);
@@ -18,7 +19,12 @@ public class StunnedEffect extends MobEffect {
     }
 
     @Override
-    public boolean applyEffectTick(LivingEntity entity, int amplifier) {
+    public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int amplifier) {
+        return tickEffect(entity, amplifier);
+    }
+
+    @Override
+    public boolean tickEffect(LivingEntity entity, int amplifier) {
         if (entity.getDeltaMovement().y > 0) {
             entity.setDeltaMovement(entity.getDeltaMovement().multiply(1, 0.1D, 1));
         }

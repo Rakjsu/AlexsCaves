@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.potion;
 
+import net.minecraft.server.level.ServerLevel;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.message.UpdateEffectVisualityEntityMessage;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
@@ -11,17 +12,20 @@ import net.minecraft.world.effect.MobEffectUtil;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.EffectCure;
-import net.neoforged.neoforge.common.EffectCures;
 
-public class BubbledEffect extends MobEffect {
+public class BubbledEffect extends MobEffect implements ACClientTickingEffect {
 
     protected BubbledEffect() {
         super(MobEffectCategory.HARMFUL, 0X21B5FF);
     }
 
     @Override
-    public boolean applyEffectTick(LivingEntity entity, int amplifier) {
+    public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int amplifier) {
+        return tickEffect(entity, amplifier);
+    }
+
+    @Override
+    public boolean tickEffect(LivingEntity entity, int amplifier) {
         // Periodically sync effect to clients to ensure visual stays in sync
         if (!entity.level().isClientSide() && entity.tickCount % 40 == 0) {
             MobEffectInstance instance = entity.getEffect(ACEffectRegistry.BUBBLED);
@@ -31,7 +35,7 @@ public class BubbledEffect extends MobEffect {
         }
         // In 1.21, MobType was removed, so we check canBreatheUnderwater instead
         if (entity.canBreatheUnderwater()) {
-            if (!entity.getType().is(ACTagRegistry.RESISTS_BUBBLED)) {
+            if (!entity.is(ACTagRegistry.RESISTS_BUBBLED)) {
                 entity.setAirSupply(entity.getMaxAirSupply());
                 if (!entity.onGround()) {
                     entity.setDeltaMovement(entity.getDeltaMovement().add(0, -0.08, 0));
@@ -72,8 +76,4 @@ public class BubbledEffect extends MobEffect {
         }
     }
 
-    @Override
-    public void fillEffectCures(java.util.Set<EffectCure> cures, MobEffectInstance instance) {
-        cures.add(EffectCures.PROTECTED_BY_TOTEM);
-    }
 }

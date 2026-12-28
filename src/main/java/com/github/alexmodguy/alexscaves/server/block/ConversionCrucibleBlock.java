@@ -1,6 +1,5 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
-import com.mojang.serialization.MapCodec;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.ACBlockEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.ConversionCrucibleBlockEntity;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.CopperValveBlockEntity;
@@ -34,7 +33,6 @@ import org.jetbrains.annotations.Nullable;
 
 public class ConversionCrucibleBlock extends BaseEntityBlock {
 
-
     private static final VoxelShape INSIDE = box(3.0D, 3.0D, 3.0D, 13.0D, 16.0D, 13.0D);
     private static final VoxelShape SHAPE = Shapes.join(Shapes.block(), Shapes.or(
             box(0.0D, 0.0D, 3.0D, 16.0D, 2.0D, 13.0D),
@@ -45,12 +43,7 @@ public class ConversionCrucibleBlock extends BaseEntityBlock {
     private static final VoxelShape SUCK = Shapes.or(INSIDE, ABOVE);
 
     public ConversionCrucibleBlock() {
-        super(Properties.of().mapColor(MapColor.GOLD).requiresCorrectToolForDrops().strength(5F, 12.0F).sound(BlockSoundSets.METAL));
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return MapCodec.unit(this);
+        super(Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.GOLD).requiresCorrectToolForDrops().strength(5F, 12.0F).sound(BlockSoundSets.METAL));
     }
 
     public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos pos, CollisionContext context) {
@@ -62,7 +55,7 @@ public class ConversionCrucibleBlock extends BaseEntityBlock {
     }
 
     public RenderShape getRenderShape(BlockState state) {
-        return RenderShape.ENTITYBLOCK_ANIMATED;
+        return RenderShape.MODEL;
     }
 
     @javax.annotation.Nullable
@@ -75,7 +68,6 @@ public class ConversionCrucibleBlock extends BaseEntityBlock {
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new ConversionCrucibleBlockEntity(pos, state);
     }
-
 
     @Override
     public InteractionResult useItemOn(ItemStack playerItem, BlockState state, Level worldIn, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
@@ -112,7 +104,6 @@ public class ConversionCrucibleBlock extends BaseEntityBlock {
         }
         return super.useItemOn(playerItem, state, worldIn, pos, player, handIn, hit);
     }
-
 
     public static VoxelShape getSuckShape() {
         return SUCK;

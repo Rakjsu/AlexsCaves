@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
@@ -69,7 +71,7 @@ public class GammaroachEntity extends PathfinderMob implements IAnimatedEntity {
         this.goalSelector.addGoal(3, new LookAtPlayerGoal(this, Player.class, 15.0F));
         this.goalSelector.addGoal(4, new RandomLookAroundGoal(this));
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 20, false, true, IRRADIATED_TARGET));
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 20, false, true, (mob, serverLevel) -> IRRADIATED_TARGET.test(mob)));
     }
 
     public static boolean isValidLightLevel(ServerLevelAccessor levelAccessor, BlockPos blockPos, RandomSource randomSource) {
@@ -140,8 +142,8 @@ public class GammaroachEntity extends PathfinderMob implements IAnimatedEntity {
         if (this.getAnimation() == ANIMATION_SPRAY) {
             if (this.getAnimationTick() == 10) {
                 AreaEffectCloud areaeffectcloud = new AreaEffectCloud(this.level(), this.getX(), this.getY() + 0.2F, this.getZ());
-                areaeffectcloud.setParticle(ACParticleRegistry.GAMMAROACH.get());
-                areaeffectcloud.setPotionContents(new PotionContents(java.util.Optional.empty(), java.util.Optional.of(0X77D60E), java.util.List.of()));
+                areaeffectcloud.setCustomParticle(ACParticleRegistry.GAMMAROACH.get());
+                areaeffectcloud.setPotionContents(new PotionContents(java.util.Optional.empty(), java.util.Optional.of(0X77D60E), java.util.List.of(), java.util.Optional.empty()));
                 areaeffectcloud.addEffect(new MobEffectInstance(ACEffectRegistry.IRRADIATED, 2000));
                 areaeffectcloud.setRadius(2.3F);
                 areaeffectcloud.setDuration(200);
@@ -190,8 +192,8 @@ public class GammaroachEntity extends PathfinderMob implements IAnimatedEntity {
         }
     }
 
-    public boolean hurt(DamageSource damageSource, float damageAmount) {
-        boolean prev = super.hurt(damageSource, damageAmount);
+    public boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float damageAmount) {
+        boolean prev = super.hurtServer(serverLevel, damageSource, damageAmount);
         Entity hurter = damageSource.getEntity();
         if (prev && hurter instanceof LivingEntity living && !living.hasEffect(ACEffectRegistry.IRRADIATED)) {
             triggerSpraying();
@@ -219,7 +221,7 @@ public class GammaroachEntity extends PathfinderMob implements IAnimatedEntity {
     public void calculateEntityAnimation(boolean flying) {
         float f1 = (float) Mth.length(this.getX() - this.xo, flying ? this.getY() - this.yo : 0, this.getZ() - this.zo);
         float f2 = Math.min(f1 * 8.0F, 1.0F);
-        this.walkAnimation.update(f2, 0.4F);
+        this.walkAnimation.update(f2, 0.4F, 1.0F);
     }
 
     @Override
@@ -251,7 +253,7 @@ public class GammaroachEntity extends PathfinderMob implements IAnimatedEntity {
             ItemStack itemstack = new ItemStack(ACItemRegistry.SPELUNKIE.get());
             for (int i = 0; i < 8; ++i) {
                 Vec3 headPos = (new Vec3(0D, 0.1D, 0.5D)).xRot(-this.getXRot() * ((float) Math.PI / 180F)).yRot(-this.yBodyRot * ((float) Math.PI / 180F));
-                this.level().addParticle(new ItemParticleOption(ParticleTypes.ITEM, itemstack), this.getX() + headPos.x, this.getY(0.5) + headPos.y, this.getZ() + headPos.z, (random.nextFloat() - 0.5F) * 0.1F, random.nextFloat() * 0.15F, (random.nextFloat() - 0.5F) * 0.1F);
+                this.level().addParticle(new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(itemstack)), this.getX() + headPos.x, this.getY(0.5) + headPos.y, this.getZ() + headPos.z, (random.nextFloat() - 0.5F) * 0.1F, random.nextFloat() * 0.15F, (random.nextFloat() - 0.5F) * 0.1F);
             }
         } else {
             super.handleEntityEvent(b);
@@ -333,7 +335,7 @@ public class GammaroachEntity extends PathfinderMob implements IAnimatedEntity {
                     GammaroachEntity.this.getNavigation().moveTo(pickupMonster, 1.0D);
                     GammaroachEntity.this.lookAt(pickupMonster, 180, 30);
                     if (GammaroachEntity.this.distanceTo(pickupMonster) < 1.5F + pickupMonster.getBbWidth()) {
-                        pickupMonster.startRiding(GammaroachEntity.this, true);
+                        pickupMonster.startRiding(GammaroachEntity.this, true, true);
                         pickupMonster.hurt(damageSources().cactus(), 1);
                     }
                 } else {

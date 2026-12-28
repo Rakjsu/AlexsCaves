@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import com.github.alexmodguy.alexscaves.server.entity.util.LegacyInterpolation;
+import net.minecraft.world.entity.InterpolationHandler;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
@@ -37,7 +40,6 @@ import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.FlyingAnimal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -56,7 +58,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, FlyingAnimal, KeybindUsingMount, FlyingMount {
+public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, KeybindUsingMount, FlyingMount {
 
     private static final EntityDataAccessor<Boolean> FLYING = SynchedEntityData.defineId(SubterranodonEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> HOVERING = SynchedEntityData.defineId(SubterranodonEntity.class, EntityDataSerializers.BOOLEAN);
@@ -318,7 +320,12 @@ public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, F
         lastStepZ = this.zo;
     }
 
-    public void lerpTo(double x, double y, double z, float yr, float xr, int steps, boolean b) {
+    @Override
+    protected InterpolationHandler createInterpolationHandler() {
+        return new LegacyInterpolation(this, this::lerpTo);
+    }
+
+    public void lerpTo(double x, double y, double z, float yr, float xr, int steps) {
         this.lx = x;
         this.ly = y;
         this.lz = z;
@@ -329,10 +336,10 @@ public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, F
     }
 
     @Override
-    public void lerpMotion(double lerpX, double lerpY, double lerpZ) {
-        this.lxd = lerpX;
-        this.lyd = lerpY;
-        this.lzd = lerpZ;
+    public void lerpMotion(Vec3 movement) {
+        this.lxd = movement.x;
+        this.lyd = movement.y;
+        this.lzd = movement.z;
         this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
     }
 
@@ -374,7 +381,7 @@ public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, F
         }
     }
 
-    public boolean doHurtTarget(Entity entityIn) {
+    public boolean doHurtTarget(ServerLevel level, Entity entityIn) {
         this.entityData.set(ATTACK_TICK, 7);
         return true;
     }
@@ -485,7 +492,8 @@ public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, F
         return (prevTailYaw + (tailYaw - prevTailYaw) * partialTick);
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
+        this.resetFallDistance();
     }
 
     public void resetPackFlags() {
@@ -515,7 +523,7 @@ public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, F
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob mob) {
-        return ACEntityRegistry.SUBTERRANODON.get().create(serverLevel);
+        return ACEntityRegistry.SUBTERRANODON.get().create(serverLevel, EntitySpawnReason.BREEDING);
     }
 
     public AABB getBoundingBoxForCulling() {
@@ -541,7 +549,7 @@ public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, F
                 if (!level().isClientSide()) {
                     if (getRandom().nextInt(3) == 0) {
                         this.tame(player);
-                        this.clearRestriction();
+                        this.clearHome();
                         this.level().broadcastEntityEvent(this, (byte) 7);
                     } else {
                         this.level().broadcastEntityEvent(this, (byte) 6);
@@ -608,7 +616,7 @@ public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, F
     public void calculateEntityAnimation(boolean flying) {
         float f1 = (float) Mth.length(this.getX() - this.lastStepX, 0, this.getZ() - this.lastStepZ);
         float f2 = Math.min(f1 * 4.0F, 1.0F);
-        this.walkAnimation.update(f2, 0.4F);
+        this.walkAnimation.update(f2, 0.4F, 1.0F);
     }
 
     @Override
@@ -693,5 +701,11 @@ public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, F
                 }
             }
         }
+    }
+
+    // replaces the FlyingAnimal interface: air drag and walk animation include the vertical axis
+    @Override
+    protected boolean omnidirectionalAirMover() {
+        return true;
     }
 }

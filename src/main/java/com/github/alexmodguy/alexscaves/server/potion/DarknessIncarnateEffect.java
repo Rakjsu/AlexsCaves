@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.potion;
 
+import net.minecraft.world.attribute.EnvironmentAttributes;
+import net.minecraft.server.level.ServerLevel;
 import com.github.alexmodguy.alexscaves.server.entity.util.DarknessIncarnateUserAccessor;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import net.minecraft.core.BlockPos;
@@ -11,10 +13,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.LightLayer;
-import net.neoforged.neoforge.common.EffectCure;
-import net.neoforged.neoforge.common.EffectCures;
 
-public class DarknessIncarnateEffect extends MobEffect {
+public class DarknessIncarnateEffect extends MobEffect implements ACClientTickingEffect {
 
     private static final String FLIGHT_BEFORE_KEY = "alexscaves:mayfly_before_darkness";
 
@@ -27,7 +27,12 @@ public class DarknessIncarnateEffect extends MobEffect {
 
 
     @Override
-    public boolean applyEffectTick(LivingEntity entity, int amplifier) {
+    public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int amplifier) {
+        return tickEffect(entity, amplifier);
+    }
+
+    @Override
+    public boolean tickEffect(LivingEntity entity, int amplifier) {
         toggleFlight(entity, true);
         if (entity.onGround()) {
             entity.setDeltaMovement(entity.getDeltaMovement().add(0, 0.1, 0));
@@ -36,11 +41,6 @@ public class DarknessIncarnateEffect extends MobEffect {
             entity.playSound(ACSoundRegistry.DARKNESS_INCARNATE_IDLE.get());
         }
         return true;
-    }
-
-    @Override
-    public void fillEffectCures(java.util.Set<EffectCure> cures, MobEffectInstance instance) {
-        cures.add(EffectCures.PROTECTED_BY_TOTEM);
     }
 
     @Override
@@ -97,7 +97,7 @@ public class DarknessIncarnateEffect extends MobEffect {
                 if (!player.isSpectator()) {
                     player.getAbilities().flying = false;
                     if(!player.isCreative()){
-                        player.getAbilities().mayfly = player.getPersistentData().getBoolean(FLIGHT_BEFORE_KEY);
+                        player.getAbilities().mayfly = player.getPersistentData().getBooleanOr(FLIGHT_BEFORE_KEY, false);
                     }
                     if(player instanceof DarknessIncarnateUserAccessor darknessIncarnateUserAccessor){
                         darknessIncarnateUserAccessor.setSlowFallingFlag(true);
@@ -132,7 +132,7 @@ public class DarknessIncarnateEffect extends MobEffect {
     public static boolean isInLight(LivingEntity living, int threshold) {
         BlockPos samplePos = living.getRootVehicle().blockPosition();
         int lightLevel = living.level().getBrightness(LightLayer.BLOCK, samplePos);
-        float timeOfDay = living.level().getTimeOfDay(1.0F); //night starts at 0.259 and ends at 0.74
+        float timeOfDay = living.level().environmentAttributes().getValue(EnvironmentAttributes.SUN_ANGLE, samplePos) / 360.0F; //night starts at 0.259 and ends at 0.74
         if (living.level().canSeeSky(samplePos) && (timeOfDay < 0.259 || timeOfDay > 0.74)) {
             lightLevel = 15;
         }

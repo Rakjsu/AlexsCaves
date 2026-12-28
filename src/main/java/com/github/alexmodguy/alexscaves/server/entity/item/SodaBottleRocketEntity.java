@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
@@ -194,8 +195,8 @@ public class SodaBottleRocketEntity extends FireworkRocketEntity {
 
     @Override
     protected void onHitBlock(BlockHitResult result) {
-        BlockPos blockpos = new BlockPos(result.getBlockPos());
-        this.level().getBlockState(blockpos).entityInside(this.level(), blockpos, this);
+        BlockPos blockpos = result.getBlockPos().immutable();
+        this.level().getBlockState(blockpos).entityInside(this.level(), blockpos, this, InsideBlockEffectApplier.NOOP, true);
         if (!this.level().isClientSide() && this.hasExplosion()) {
             this.explode();
         }

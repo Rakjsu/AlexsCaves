@@ -5,6 +5,7 @@ import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
@@ -24,7 +25,10 @@ public class BlockColorFinder {
         int colorizer = -1;
         if(!blockState.is(ACBlockRegistry.BLOCK_OF_FROSTED_CHOCOLATE.get())){
             try{
-                colorizer = Minecraft.getInstance().getBlockColors().getColor(blockState, level, pos, 0);
+                BlockTintSource tintSource = Minecraft.getInstance().getBlockColors().getTintSource(blockState, 0);
+                if(tintSource != null){
+                    colorizer = level == null || pos == null ? tintSource.color(blockState) : tintSource.colorInWorld(blockState, level, pos);
+                }
             }catch (Exception e){
                 AlexsCaves.LOGGER.warn("Another mod did not use block colorizers correctly.");
             }
@@ -61,13 +65,13 @@ public class BlockColorFinder {
         int vMax = image.contents().height();
         for (float i = 0; i < uMax; i++)
             for (float j = 0; j < vMax; j++) {
-                int alpha = image.getPixelRGBA(0, (int) i, (int) j) >> 24 & 0xFF;
+                int alpha = image.getPixelARGB(0, (int) i, (int) j) >> 24 & 0xFF;
                 if (alpha == 0) {
                     continue;
                 }
-                red += image.getPixelRGBA(0, (int) i, (int) j) >> 0 & 0xFF;
-                green += image.getPixelRGBA(0, (int) i, (int) j) >> 8 & 0xFF;
-                blue += image.getPixelRGBA(0, (int) i, (int) j) >> 16 & 0xFF;
+                red += image.getPixelARGB(0, (int) i, (int) j) >> 16 & 0xFF;
+                green += image.getPixelARGB(0, (int) i, (int) j) >> 8 & 0xFF;
+                blue += image.getPixelARGB(0, (int) i, (int) j) >> 0 & 0xFF;
                 count++;
             }
         //Average color
@@ -75,6 +79,6 @@ public class BlockColorFinder {
     }
 
     private static TextureAtlasSprite getTextureAtlas(BlockState state) {
-        return Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getBlockModel(state).getParticleIcon();
+        return Minecraft.getInstance().getModelManager().getBlockStateModelSet().getParticleMaterial(state).sprite();
     }
 }

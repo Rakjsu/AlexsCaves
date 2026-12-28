@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.potion;
 
+import net.minecraft.server.level.ServerLevel;
 import com.github.alexmodguy.alexscaves.server.entity.living.RaycatEntity;
 import com.github.alexmodguy.alexscaves.server.item.HazmatArmorItem;
 import com.github.alexmodguy.alexscaves.server.misc.ACDamageTypes;
@@ -8,8 +9,6 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.common.EffectCure;
-import net.neoforged.neoforge.common.EffectCures;
 
 public class IrradiatedEffect extends MobEffect {
 
@@ -20,14 +19,14 @@ public class IrradiatedEffect extends MobEffect {
     }
 
     @Override
-    public boolean applyEffectTick(LivingEntity entity, int tick) {
+    public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int tick) {
         int hazmat = HazmatArmorItem.getWornAmount(entity);
         float damageScale = 1F - hazmat * 0.25F;
         if (entity instanceof Player player && hazmat == 0) {
             player.causeFoodExhaustion(0.4F);
         }
         if (!(entity instanceof RaycatEntity) && entity.level().getRandom().nextFloat() < damageScale + 0.1F) {
-            entity.hurt(ACDamageTypes.causeRadiationDamage(entity.level().registryAccess()), damageScale);
+            entity.hurtServer(level, ACDamageTypes.causeRadiationDamage(entity.level().registryAccess()), damageScale);
         }
         return true;
     }
@@ -43,11 +42,6 @@ public class IrradiatedEffect extends MobEffect {
         } else {
             return true;
         }
-    }
-
-    @Override
-    public void fillEffectCures(java.util.Set<EffectCure> cures, MobEffectInstance instance) {
-        cures.add(EffectCures.PROTECTED_BY_TOTEM);
     }
 
 }

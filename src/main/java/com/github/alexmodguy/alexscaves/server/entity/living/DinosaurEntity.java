@@ -62,6 +62,12 @@ public abstract class DinosaurEntity extends TamableAnimal implements IDancesToJ
         super(entityType, level);
     }
 
+    // babies keep a scale of 1 here: the renderer already speeds up their legs
+    @Override
+    protected void updateWalkAnimation(float distance) {
+        this.walkAnimation.update(Math.min(distance * 4.0F, 1.0F), 0.4F, 1.0F);
+    }
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
@@ -194,7 +200,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements IDancesToJ
         this.setHasEgg(compound.getBooleanOr("Egg", false));
         int altSkin = compound.getIntOr("AltSkin", 0);
         //compatibility with pre 1.1.0 saves
-        if (compound.contains("Retro") && compound.getBooleanOr("Retro", false)) {
+        if (compound.getBooleanOr("Retro", false)) {
             altSkin = 1;
         }
         this.setAltSkin(altSkin);
@@ -223,7 +229,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements IDancesToJ
     }
 
     public void onLayEggTick(BlockPos belowEgg, int time) {
-        this.walkAnimation.update(0.5F, 0.4F);
+        this.walkAnimation.update(0.5F, 0.4F, 1.0F);
         this.level().broadcastEntityEvent(this, (byte) 77);
     }
 
@@ -244,7 +250,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements IDancesToJ
                 BlockState groundState = this.level().getBlockState(ground.below());
                 if (groundState.isSolid()) {
                     if (level().isClientSide()) {
-                        level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, groundState), true, this.getX() + extraX, ground.getY(), this.getZ() + extraZ, motionX, motionY, motionZ);
+                        level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, groundState), true, false, this.getX() + extraX, ground.getY(), this.getZ() + extraZ, motionX, motionY, motionZ);
                     }
                 }
             }
@@ -324,7 +330,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements IDancesToJ
                     return InteractionResult.SUCCESS;
                 } else if (canOwnerMount(player)) {
                     if (this.getType() == ACEntityRegistry.SUBTERRANODON.get() && this.canAddPassenger(player)) {
-                        this.moveTo(this.getX(), this.getY() + player.getBbHeight() + 0.5F, this.getZ());
+                        this.snapTo(this.getX(), this.getY() + player.getBbHeight() + 0.5F, this.getZ());
                     }
                     if (!level().isClientSide() && player.startRiding(this)) {
                         return InteractionResult.CONSUME;
@@ -336,8 +342,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements IDancesToJ
         return type;
     }
 
-    public boolean startRiding(Entity entity, boolean force) {
-        boolean flag = super.startRiding(entity, force);
+    public boolean startRiding(Entity entity, boolean force, boolean sendEventAndTriggers) {
+        boolean flag = super.startRiding(entity, force, sendEventAndTriggers);
         if (flag && entity instanceof AbstractMinecart) {
             List<EntityType> nearbyDinosaurEntityTypes = new ArrayList<>();
             double advancementRange = 30.0D;
@@ -359,7 +365,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements IDancesToJ
     }
 
     @Override
-    public boolean isAlliedTo(Entity entityIn) {
+    protected boolean considersEntityAsAlly(Entity entityIn) {
         if (this.isTame()) {
             LivingEntity livingentity = this.getOwner();
             if (entityIn == livingentity) {
@@ -372,7 +378,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements IDancesToJ
                 return livingentity.isAlliedTo(entityIn);
             }
         }
-        return super.isAlliedTo(entityIn);
+        return super.considersEntityAsAlly(entityIn);
     }
 
     public boolean canOwnerMount(Player player) {

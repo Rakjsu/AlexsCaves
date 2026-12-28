@@ -1,6 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
-import com.mojang.serialization.MapCodec;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelReader;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.ACBlockEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.GeothermalVentBlockEntity;
 import com.github.alexmodguy.alexscaves.server.block.fluid.ACFluidRegistry;
@@ -37,17 +39,11 @@ import org.jetbrains.annotations.Nullable;
 
 public class GeothermalVentBlock extends BaseEntityBlock {
 
-    public static final MapCodec<GeothermalVentBlock> CODEC = simpleCodec((properties) -> new GeothermalVentBlock());
     public static final IntegerProperty SMOKE_TYPE = IntegerProperty.create("smoke_type", 0, 3);
     public static final BooleanProperty SPAWNING_PARTICLES = BooleanProperty.create("spawning_particles");
 
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
-    }
-
     public GeothermalVentBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(2F, 5.0F).sound(BlockSoundSets.TUFF));
+        super(BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(2F, 5.0F).sound(BlockSoundSets.TUFF));
         this.registerDefaultState(this.stateDefinition.any().setValue(SMOKE_TYPE, Integer.valueOf(0)).setValue(SPAWNING_PARTICLES, true));
     }
 
@@ -57,7 +53,7 @@ public class GeothermalVentBlock extends BaseEntityBlock {
         return this.defaultBlockState().setValue(SMOKE_TYPE, getSmokeType(levelaccessor, blockpos)).setValue(SPAWNING_PARTICLES, isSpawningParticles(blockpos, levelaccessor));
     }
 
-    public BlockState updateShape(BlockState state, Direction direction, BlockState state1, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos1) {
+    public BlockState updateShape(BlockState state, LevelReader levelAccessor, ScheduledTickAccess ticks, BlockPos blockPos, Direction direction, BlockPos blockPos1, BlockState state1, RandomSource random) {
         return state.setValue(SMOKE_TYPE, getSmokeType(levelAccessor, blockPos)).setValue(SPAWNING_PARTICLES, isSpawningParticles(blockPos, levelAccessor));
     }
 
@@ -65,12 +61,12 @@ public class GeothermalVentBlock extends BaseEntityBlock {
         builder.add(SMOKE_TYPE, SPAWNING_PARTICLES);
     }
 
-    public int getSmokeType(LevelAccessor level, BlockPos blockpos) {
+    public int getSmokeType(LevelReader level, BlockPos blockpos) {
         BlockState state = level.getBlockState(blockpos.below());
         if (state.getBlock() instanceof GeothermalVentBlock) {
             return state.getValue(SMOKE_TYPE);
         }
-        if (state.getFluidState().getFluidType() == ACFluidRegistry.ACID_FLUID_TYPE.get()) {
+        if (ACFluidRegistry.isAcid(state.getFluidState())) {
             return 3;
         } else if (state.getFluidState().is(FluidTags.WATER)) {
             return 1;
@@ -80,9 +76,9 @@ public class GeothermalVentBlock extends BaseEntityBlock {
         return 0;
     }
 
-    public boolean isSpawningParticles(BlockPos pos, LevelAccessor level) {
+    public boolean isSpawningParticles(BlockPos pos, LevelReader level) {
         BlockState above = level.getBlockState(pos.above());
-        return (above.isAir() || !above.blocksMotion());
+        return (above.isAir() || (!above.isSolid() || above.is(Blocks.COBWEB)));
     }
 
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource randomSource) {
@@ -94,7 +90,7 @@ public class GeothermalVentBlock extends BaseEntityBlock {
         if (heldItem.is(Items.GLASS_BOTTLE) && blockState.getValue(SMOKE_TYPE) == 3 && blockState.getValue(SPAWNING_PARTICLES)) {
             ItemStack bottle = new ItemStack(ACItemRegistry.RADON_BOTTLE.get());
             if (!player.addItem(bottle)) {
-                player.drop(bottle, false);
+                player.drop(bottle, false, net.minecraft.util.Prediction.PREDICTED);
             }
             if (!player.isCreative()) {
                 heldItem.shrink(1);

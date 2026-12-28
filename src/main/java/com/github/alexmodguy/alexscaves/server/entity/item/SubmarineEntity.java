@@ -1,5 +1,13 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.core.Holder;
+import net.minecraft.core.particles.BubbleColumnUpParticleOptions;
+import com.github.alexmodguy.alexscaves.server.entity.util.LegacyInterpolation;
+import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
@@ -29,9 +37,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.NeoForgeMod;
-import net.neoforged.neoforge.common.ItemAbilities;
-import net.neoforged.neoforge.fluids.FluidType;
 
 import javax.annotation.Nullable;
 
@@ -98,10 +103,10 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
         this.setDamageLevel(tag.getIntOr("DamageLevel", 0));
         this.setWaxed(tag.getBooleanOr("Waxed", false));
         this.setLightsOn(tag.getBooleanOr("LightsOn", false));
-        if (tag.contains("OxidizeTime")) {
+        if (tag.getInt("OxidizeTime").isPresent()) {
             this.oxidizeTime = tag.getIntOr("OxidizeTime", 0);
         }
-        if (tag.contains("DamageSustained")) {
+        if (tag.getInt("DamageSustained").isPresent()) {
             this.damageSustained = tag.getIntOr("DamageSustained", 0);
         }
     }
@@ -181,7 +186,7 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
         }
         
         // Movement logic runs on both sides when controlled by local instance, or server-side only otherwise
-        if (this.isControlledByLocalInstance()) {
+        if (this.isLocalInstanceAuthoritative()) {
             // Handle player control input (steering and acceleration)
             if (this.getControllingPassenger() instanceof Player player) {
                 this.tickController(player);
@@ -238,7 +243,7 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
                     float offsetX = 0.5F - random.nextFloat();
                     float offsetY = 0.5F - random.nextFloat();
                     float offsetZ = 0.5F - random.nextFloat();
-                    level().addParticle(ParticleTypes.BUBBLE_COLUMN_UP, this.getX() + offsetX + bubblesAt.x, this.getY(0.5F) + offsetY + bubblesAt.y, this.getZ() + offsetZ + bubblesAt.z, 0, 0, 0);
+                    level().addParticle(new BubbleColumnUpParticleOptions(0.0F), this.getX() + offsetX + bubblesAt.x, this.getY(0.5F) + offsetY + bubblesAt.y, this.getZ() + offsetZ + bubblesAt.z, 0, 0, 0);
                 }
             }
             if (submergedTicks < 10) {
@@ -264,7 +269,7 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
             wereLightsOn = this.areLightsOn();
         }
         // everyone else receives the tilt, and has no motion here to compute it from
-        if (this.isControlledByLocalInstance()) {
+        if (this.isLocalInstanceAuthoritative()) {
             this.setXRot(ACMath.approachRotation(this.getXRot(), Math.clamp(getDamageLevel() >= 4 ? 0 : xRotSet, -50, 50), 2));
         }
         prevLeftPropellerRot = leftPropellerRot;
@@ -281,10 +286,15 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
     @Override
     protected void addPassenger(Entity passenger) {
         super.addPassenger(passenger);
-        if (this.isControlledByLocalInstance() && this.lSteps > 0) {
+        if (this.isLocalInstanceAuthoritative() && this.lSteps > 0) {
             this.lSteps = 0;
-            this.absMoveTo(this.lx, this.ly, this.lz, (float) this.lyr, (float) this.lxr);
+            this.absSnapTo(this.lx, this.ly, this.lz, (float) this.lyr, (float) this.lxr);
         }
+    }
+
+    @Override
+    protected InterpolationHandler createInterpolationHandler() {
+        return new LegacyInterpolation(this, this::lerpTo);
     }
 
     public void lerpTo(double x, double y, double z, float yr, float xr, int steps) {
@@ -297,23 +307,29 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
         this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
     }
 
+    private void stepTowards(int steps, double targetX, double targetY, double targetZ, double targetYRot, double targetXRot) {
+        double alpha = 1.0D / (double) steps;
+        this.setPos(Mth.lerp(alpha, this.getX(), targetX), Mth.lerp(alpha, this.getY(), targetY), Mth.lerp(alpha, this.getZ(), targetZ));
+        this.setRot((float) Mth.rotLerp(alpha, (double) this.getYRot(), targetYRot), (float) Mth.lerp(alpha, (double) this.getXRot(), targetXRot));
+    }
+
     private void tickLerp() {
-        if (this.isControlledByLocalInstance()) {
+        if (this.isLocalInstanceAuthoritative()) {
             this.lSteps = 0;
             this.syncPacketPositionCodec(this.getX(), this.getY(), this.getZ());
         }
         
         if (this.lSteps > 0) {
-            this.lerpPositionAndRotationStep(this.lSteps, this.lx, this.ly, this.lz, this.lyr, this.lxr);
+            this.stepTowards(this.lSteps, this.lx, this.ly, this.lz, this.lyr, this.lxr);
             --this.lSteps;
         }
     }
 
     @Override
-    public void lerpMotion(double lerpX, double lerpY, double lerpZ) {
-        this.lxd = lerpX;
-        this.lyd = lerpY;
-        this.lzd = lerpZ;
+    public void lerpMotion(Vec3 movement) {
+        this.lxd = movement.x;
+        this.lyd = movement.y;
+        this.lzd = movement.z;
         this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
     }
 
@@ -358,8 +374,8 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
     }
 
     @Override
-    public boolean canBeRiddenUnderFluidType(FluidType type, Entity rider) {
-        return type.supportsBoating(null);
+    public boolean dismountsUnderFluid(Holder<Fluid> fluid, Entity rider) {
+        return !fluid.value().supportsBoating(null);
     }
 
     @Nullable
@@ -407,16 +423,16 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
                 this.level().addParticle(ParticleTypes.WAX_OFF, this.getRandomX(0.9D), this.getRandomY(), this.getRandomZ(0.9D), (random.nextFloat() - 0.5F) * 0.1F, random.nextFloat() * 0.15F, (random.nextFloat() - 0.5F) * 0.1F);
             }
         } else if (b == 47) {
-            Block particleState = Blocks.COPPER_BLOCK;
+            Block particleState = Blocks.COPPER_BLOCK.weathering().unaffected();
             switch (this.getOxidizationLevel()) {
                 case 1:
-                    particleState = Blocks.EXPOSED_COPPER;
+                    particleState = Blocks.COPPER_BLOCK.weathering().exposed();
                     break;
                 case 2:
-                    particleState = Blocks.WEATHERED_COPPER;
+                    particleState = Blocks.COPPER_BLOCK.weathering().weathered();
                     break;
                 case 3:
-                    particleState = Blocks.OXIDIZED_COPPER;
+                    particleState = Blocks.COPPER_BLOCK.weathering().oxidized();
                     break;
             }
             for (int i = 0; i < 10; i++) {
@@ -452,13 +468,13 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
     }
 
     @Override
-    public InteractionResult interact(Player player, InteractionHand hand) {
+    public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
         if (player.isSecondaryUseActive()) {
             return InteractionResult.PASS;
         } else {
             ItemStack itemStack = player.getItemInHand(hand);
-            if (itemStack.canPerformAction(ItemAbilities.AXE_SCRAPE) && (this.getOxidizationLevel() > 0 || this.isWaxed())) {
-                player.swing(hand);
+            if (itemStack.is(ItemTags.AXES) && (this.getOxidizationLevel() > 0 || this.isWaxed())) {
+                player.swing(hand, itemStack.getInteractAnimation(), false);
                 if (!player.isCreative()) {
                     itemStack.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
                 }
@@ -473,7 +489,7 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
                 this.resetOxidizeTime();
                 return InteractionResult.CONSUME;
             } else if (itemStack.is(Items.HONEYCOMB) && !this.isWaxed()) {
-                player.swing(hand);
+                player.swing(hand, itemStack.getInteractAnimation(), false);
                 if (!player.isCreative()) {
                     itemStack.shrink(1);
                 }
@@ -482,7 +498,7 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
                 this.level().broadcastEntityEvent(this, (byte) 45);
                 return InteractionResult.CONSUME;
             } else if (itemStack.is(Items.COPPER_INGOT) && this.getDamageLevel() > 0) {
-                player.swing(hand);
+                player.swing(hand, itemStack.getInteractAnimation(), false);
                 if (!player.isCreative()) {
                     itemStack.shrink(1);
                 }
@@ -565,7 +581,7 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
         this.entityData.set(ACCELERATION, f);
     }
 
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(@Nullable Entity other) {
         return !this.isRemoved();
     }
 
@@ -590,7 +606,7 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
     }
 
     public float getWaterHeight() {
-        return (float) getFluidTypeHeight(NeoForgeMod.WATER_TYPE.value());
+        return (float) getFluidHeight(FluidTags.WATER);
     }
 
     @Override
@@ -610,9 +626,9 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
     }
 
     @Override
-    public void onAboveBubbleCol(boolean b) {
+    public void onAboveBubbleColumn(boolean b, BlockPos pos) {
         if (!isVehicle()) {
-            super.onAboveBubbleCol(b);
+            super.onAboveBubbleColumn(b, pos);
         }
     }
 
@@ -625,11 +641,16 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
     }
 
     public boolean isInvulnerableTo(DamageSource damageSource) {
-        return super.isInvulnerableTo(damageSource) || damageSource.is(DamageTypes.DROWN) || damageSource.is(DamageTypes.DRY_OUT) || damageSource.is(DamageTypes.CACTUS) || damageSource.is(DamageTypes.HOT_FLOOR) || damageSource.is(DamageTypes.IN_FIRE) || damageSource.is(DamageTypes.ON_FIRE) || damageSource.is(DamageTypes.FALL);
+        return this.isInvulnerableToBase(damageSource) || damageSource.is(DamageTypes.DROWN) || damageSource.is(DamageTypes.DRY_OUT) || damageSource.is(DamageTypes.CACTUS) || damageSource.is(DamageTypes.HOT_FLOOR) || damageSource.is(DamageTypes.IN_FIRE) || damageSource.is(DamageTypes.ON_FIRE) || damageSource.is(DamageTypes.FALL);
     }
 
     @Override
-    public boolean hurt(DamageSource damageSource, float damageValue) {
+    public boolean hurtClient(DamageSource damageSource) {
+        return !this.isInvulnerableTo(damageSource);
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float damageValue) {
         if (this.isInvulnerableTo(damageSource)) {
             return false;
         } else {
@@ -642,7 +663,7 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
                 if (this.getDamageLevel() >= 4) {
                     if (!this.isRemoved()) {
                         for (int i = 0; i < 2 + random.nextInt(3); i++) {
-                            this.spawnAtLocation(Items.COPPER_INGOT);
+                            this.spawnAtLocation(serverLevel, Items.COPPER_INGOT);
                         }
                     }
                     this.remove(RemovalReason.KILLED);

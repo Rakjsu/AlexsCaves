@@ -34,7 +34,7 @@ public class GingerbarrelBlock extends BarrelBlock {
     public static final VoxelShape SHAPE_Y_DOWN = Block.box(4, 6, 4, 12, 16, 12);
     public static final VoxelShape SHAPE_Z = Block.box(4, 0, 3, 12, 8, 13);
     public GingerbarrelBlock() {
-        super(Properties.of().mapColor(MapColor.COLOR_BROWN).strength(1.5F).sound(ACSoundTypes.DENSE_CANDY).noOcclusion());
+        super(Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.COLOR_BROWN).strength(1.5F).sound(ACSoundTypes.DENSE_CANDY).noOcclusion());
     }
 
     public InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult result) {
@@ -45,7 +45,7 @@ public class GingerbarrelBlock extends BarrelBlock {
             if (blockentity instanceof GingerbarrelBlockEntity) {
                 player.openMenu((GingerbarrelBlockEntity) blockentity);
                 player.awardStat(Stats.OPEN_BARREL);
-                PiglinAi.angerNearbyPiglins(player, true);
+                PiglinAi.angerNearbyPiglins((ServerLevel) level, player, true);
             }
             return InteractionResult.CONSUME;
         }
@@ -72,16 +72,9 @@ public class GingerbarrelBlock extends BarrelBlock {
         }
     }
 
-    public void onRemove(BlockState state, Level level, BlockPos blockPos, BlockState newState, boolean force) {
-        if (state.hasBlockEntity() && (!(newState.getBlock() instanceof GingerbarrelBlock) || !newState.hasBlockEntity())) {
-            BlockEntity blockentity = level.getBlockEntity(blockPos);
-            if (blockentity instanceof Container) {
-                Containers.dropContents(level, blockPos, (Container)blockentity);
-                level.updateNeighbourForOutputSignal(blockPos, this);
-            }
-
-            level.removeBlockEntity(blockPos);
-        }
+    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        Containers.updateNeighboursAfterDestroy(state, level, pos);
     }
 
     @Override
@@ -96,5 +89,11 @@ public class GingerbarrelBlock extends BarrelBlock {
             default:
                 return SHAPE_Y_UP;
         }
+    }
+
+    // rusting swaps the block: the inventory has to stay
+    @Override
+    public boolean shouldChangedStateKeepBlockEntity(BlockState oldState) {
+        return oldState.getBlock() instanceof GingerbarrelBlock;
     }
 }

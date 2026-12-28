@@ -4,20 +4,23 @@ package com.github.alexmodguy.alexscaves.mixin.client;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.ClientProxy;
 import com.github.alexmodguy.alexscaves.client.render.entity.SubmarineRenderer;
-import com.github.alexmodguy.alexscaves.client.render.entity.layer.ACPotionEffectLayer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.SubmittingBufferSource;
 import com.github.alexmodguy.alexscaves.server.entity.item.SubmarineEntity;
-import com.github.alexmodguy.alexscaves.server.potion.ACEffectRegistry;
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.Camera;
-import net.minecraft.client.DeltaTracker;
+import com.mojang.renderpearl.api.commands.RenderPass;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
-import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
-import net.minecraft.client.renderer.RenderBuffers;
+import net.minecraft.client.renderer.RenderPassLayouts;
+import net.minecraft.client.renderer.SubmitNodeStorage;
+import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
+import net.minecraft.client.renderer.state.OptionsRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Quaternionf;
+import org.joml.Matrix4fStack;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -29,15 +32,23 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class GameRendererMixin {
 
     @Shadow
-    private float darkenWorldAmount;
+    private float bossOverlayWorldDarkening;
 
     @Shadow
     @Final
-    private RenderBuffers renderBuffers;
+    private RenderTarget mainRenderTarget;
 
     @Shadow
     @Final
-    private Camera mainCamera;
+    private RenderTarget hud3DTarget;
+
+    @Shadow
+    @Final
+    private FeatureRenderDispatcher featureRenderDispatcher;
+
+    @Shadow
+    @Final
+    private SubmitNodeStorage handAndScreenSubmitNodeStorage;
 
     @Inject(
             method = {"Lnet/minecraft/client/renderer/GameRenderer;tick()V"},
@@ -45,74 +56,39 @@ public abstract class GameRendererMixin {
             at = @At(value = "TAIL")
     )
     public void ac_tick(CallbackInfo ci) {
-        if (((ClientProxy) AlexsCaves.PROXY).renderNukeSkyDarkFor > 0 && darkenWorldAmount < 1.0F) {
-            darkenWorldAmount = Math.min(darkenWorldAmount + 0.3F, 1.0F);
+        if (((ClientProxy) AlexsCaves.PROXY).renderNukeSkyDarkFor > 0 && bossOverlayWorldDarkening < 1.0F) {
+            bossOverlayWorldDarkening = Math.min(bossOverlayWorldDarkening + 0.3F, 1.0F);
         }
     }
 
-    // In 1.21, render method signature changed: render(FJZ)V -> render(DeltaTracker, Z)V
+    // The world is finished here, with its own projection still set and its post effects done. The hand comes right after
     @Inject(
-            method = {"Lnet/minecraft/client/renderer/GameRenderer;render(Lnet/minecraft/client/DeltaTracker;Z)V"},
+            method = {"Lnet/minecraft/client/renderer/GameRenderer;render3dHud(Lnet/minecraft/client/renderer/state/level/CameraRenderState;Lnet/minecraft/client/renderer/state/level/PlayerRenderState;Lnet/minecraft/client/renderer/state/OptionsRenderState;Z)V"},
             remap = true,
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lcom/mojang/blaze3d/platform/Lighting;setupFor3DItems()V",
-                    shift = At.Shift.AFTER
-            )
+            at = @At(value = "HEAD")
     )
-    public void ac_render(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo ci) {
-        float partialTick = deltaTracker.getGameTimeDeltaPartialTick(true);
-        ((ClientProxy) AlexsCaves.PROXY).preScreenRender(partialTick);
-    }
-
-
-    // In 1.21, renderLevel signature changed: renderLevel(FJPoseStack)V -> renderLevel(DeltaTracker)V
-    // Also renderItemInHand changed: renderItemInHand(PoseStack, Camera, F)V -> renderItemInHand(Camera, F, Matrix4f)V
-    @Inject(
-            method = {"Lnet/minecraft/client/renderer/GameRenderer;renderLevel(Lnet/minecraft/client/DeltaTracker;)V"},
-            remap = true,
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/renderer/GameRenderer;renderItemInHand(Lnet/minecraft/client/Camera;FLorg/joml/Matrix4f;)V",
-                    shift = At.Shift.BEFORE
-            )
-    )
-    public void ac_renderLevel(DeltaTracker deltaTracker, CallbackInfo ci) {
-        float partialTicks = deltaTracker.getGameTimeDeltaPartialTick(true);
-        Entity player = Minecraft.getInstance().cameraEntity;
+    public void ac_renderLevel(CameraRenderState cameraState, PlayerRenderState playerState, OptionsRenderState optionsState, boolean consistentDepthRequired, CallbackInfo ci) {
+        float partialTicks = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
+        Entity player = Minecraft.getInstance().getCameraEntity();
         if (player != null && player.isPassenger() && player.getVehicle() instanceof SubmarineEntity submarine && SubmarineRenderer.isFirstPersonFloodlightsMode(submarine)) {
             Vec3 offset = submarine.getPosition(partialTicks).subtract(player.getEyePosition(partialTicks));
-            // In 1.21, we need to create our own PoseStack with camera rotation applied
+            RenderTarget depthTarget = consistentDepthRequired ? this.hud3DTarget : this.mainRenderTarget;
+            RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(depthTarget.getDepthTexture(), 0.0);
             PoseStack poseStack = new PoseStack();
-            // Apply camera rotation (conjugate to get the view matrix rotation)
-            Quaternionf cameraRotation = mainCamera.rotation().conjugate(new Quaternionf());
-            poseStack.rotate(cameraRotation);
-            poseStack.pushPose();
             poseStack.translate(offset.x, offset.y, offset.z);
-            SubmarineRenderer.renderSubFirstPerson(submarine, partialTicks, poseStack, renderBuffers.bufferSource());
-            // Draw it now: renderItemInHand replaces the projection and model-view matrices, and batching mods would only draw it after that
-            renderBuffers.bufferSource().endBatch();
-            poseStack.popPose();
-        }
-    }
-
-    @Inject(
-            method = {"Lnet/minecraft/client/renderer/GameRenderer;renderLevel(Lnet/minecraft/client/DeltaTracker;)V"},
-            remap = true,
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/renderer/GameRenderer;renderItemInHand(Lnet/minecraft/client/Camera;FLorg/joml/Matrix4f;)V",
-                    shift = At.Shift.AFTER
-            )
-    )
-    public void ac_renderLevelAfterHand(DeltaTracker deltaTracker, CallbackInfo ci) {
-        if (Minecraft.getInstance().getCameraEntity() instanceof LivingEntity living && living.hasEffect(ACEffectRegistry.BUBBLED) && Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
-            MultiBufferSource.BufferSource multibuffersource$buffersource = Minecraft.getInstance().renderBuffers().bufferSource();
-            // For first-person screen overlay effects, we don't apply camera rotation
-            // The effect should stay fixed on screen regardless of where the player looks
-            PoseStack poseStack = new PoseStack();
-            ACPotionEffectLayer.renderBubbledFirstPerson(poseStack);
-            multibuffersource$buffersource.endBatch();
+            Matrix4fStack modelViewStack = RenderSystem.getModelViewStack();
+            modelViewStack.pushMatrix().mul(cameraState.viewRotationMatrix);
+            try (SubmittingBufferSource source = new SubmittingBufferSource(this.handAndScreenSubmitNodeStorage)) {
+                SubmarineRenderer.renderSubFirstPerson(submarine, partialTicks, poseStack, source);
+            }
+            try (
+                    FeatureRenderDispatcher.PreparedFrame frame = this.featureRenderDispatcher.prepareFrame(this.handAndScreenSubmitNodeStorage);
+                    RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Submarine in first person", RenderPassLayouts.COLOR_DEPTH, this.mainRenderTarget.getColorTextureView(), depthTarget.getDepthTextureView())
+            ) {
+                RenderSystem.bindDefaultUniforms(renderPass);
+                FeatureRenderDispatcher.renderAllFeatures(renderPass, frame);
+            }
+            modelViewStack.popMatrix();
         }
     }
 }

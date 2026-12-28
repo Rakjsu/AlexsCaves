@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.world.entity.EntitySpawnReason;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.block.PewenBranchBlock;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
@@ -197,7 +198,7 @@ public class RelicheirusEntity extends DinosaurEntity implements IAnimatedEntity
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob mob) {
-        return ACEntityRegistry.RELICHEIRUS.get().create(level);
+        return ACEntityRegistry.RELICHEIRUS.get().create(level, EntitySpawnReason.BREEDING);
     }
 
     private Vec3 getTrilocarisPos() {
@@ -302,7 +303,8 @@ public class RelicheirusEntity extends DinosaurEntity implements IAnimatedEntity
         return new Animation[]{ANIMATION_SPEAK_1, ANIMATION_SPEAK_2, ANIMATION_EAT_TREE, ANIMATION_EAT_TRILOCARIS, ANIMATION_PUSH_TREE, ANIMATION_SCRATCH_1, ANIMATION_SCRATCH_2, ANIMATION_SHAKE, ANIMATION_MELEE_SLASH_1, ANIMATION_MELEE_SLASH_2};
     }
 
-    public float getScale() {
+    @Override
+    protected float sanitizeScale(float attributeScale) {
         return this.isBaby() ? 0.25F : 1.0F;
     }
 

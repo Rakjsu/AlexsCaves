@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import com.github.alexmodguy.alexscaves.server.entity.ACEntityDataRegistry;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
@@ -56,8 +58,8 @@ import java.util.function.Predicate;
 
 public class MagnetronEntity extends Monster {
 
-    private static final EntityDataAccessor<CompoundTag> BLOCKSTATES = SynchedEntityData.defineId(MagnetronEntity.class, EntityDataSerializers.COMPOUND_TAG);
-    private static final EntityDataAccessor<CompoundTag> BLOCK_POSES = SynchedEntityData.defineId(MagnetronEntity.class, EntityDataSerializers.COMPOUND_TAG);
+    private static final EntityDataAccessor<CompoundTag> BLOCKSTATES = SynchedEntityData.defineId(MagnetronEntity.class, ACEntityDataRegistry.COMPOUND_TAG);
+    private static final EntityDataAccessor<CompoundTag> BLOCK_POSES = SynchedEntityData.defineId(MagnetronEntity.class, ACEntityDataRegistry.COMPOUND_TAG);
     private static final EntityDataAccessor<Boolean> FORMED = SynchedEntityData.defineId(MagnetronEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> ATTACK_POSE = SynchedEntityData.defineId(MagnetronEntity.class, EntityDataSerializers.INT);
 
@@ -156,11 +158,12 @@ public class MagnetronEntity extends Monster {
         }
     }
 
-    public boolean causeFallDamage(float distance, float damageMultiplier, DamageSource source) {
+    public boolean causeFallDamage(double distance, float damageMultiplier, DamageSource source) {
         return false;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
+        this.resetFallDistance();
     }
 
     public void buildParts() {
@@ -302,7 +305,7 @@ public class MagnetronEntity extends Monster {
     private void returnBlocks() {
         if (this.isFormed()) {
             for (MagnetronPartEntity part : allParts) {
-                if (tookBlocks && part.getBlockState() != null && level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+                if (tookBlocks && part.getBlockState() != null && (!(level() instanceof ServerLevel ruleLevel) || ruleLevel.getGameRules().get(GameRules.MOB_GRIEFING))) {
                     BlockPos placeAt = part.blockPosition();
                     while (!level().getBlockState(placeAt).isAir() && placeAt.getY() < (level().getMaxY() + 1)) {
                         placeAt = placeAt.above();
@@ -344,14 +347,10 @@ public class MagnetronEntity extends Monster {
     public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
         this.droppedHeart = compound.getBooleanOr("DroppedHeart", false);
-        this.tookBlocks = !compound.contains("TookBlocks") || compound.getBooleanOr("TookBlocks", false);
+        this.tookBlocks = compound.getBooleanOr("TookBlocks", true);
         this.setFormed(compound.getBooleanOr("Formed", false));
-        if (compound.contains("Blockstates", 10)) {
-            this.entityData.set(BLOCKSTATES, compound.getCompoundOrEmpty("Blockstates"));
-        }
-        if (compound.contains("BlockPoses", 10)) {
-            this.entityData.set(BLOCK_POSES, compound.getCompoundOrEmpty("BlockPoses"));
-        }
+        compound.read("Blockstates", CompoundTag.CODEC).ifPresent(tag -> this.entityData.set(BLOCKSTATES, tag));
+        compound.read("BlockPoses", CompoundTag.CODEC).ifPresent(tag -> this.entityData.set(BLOCK_POSES, tag));
     }
 
     @Override
@@ -360,13 +359,13 @@ public class MagnetronEntity extends Monster {
         compound.putBoolean("DroppedHeart", this.droppedHeart);
         compound.putBoolean("TookBlocks", this.tookBlocks);
         compound.putBoolean("Formed", this.isFormed());
-        compound.put("Blockstates", this.entityData.get(BLOCKSTATES));
-        compound.put("BlockPoses", this.entityData.get(BLOCK_POSES));
+        compound.store("Blockstates", CompoundTag.CODEC, this.entityData.get(BLOCKSTATES));
+        compound.store("BlockPoses", CompoundTag.CODEC, this.entityData.get(BLOCK_POSES));
 
     }
 
-    public boolean hurt(DamageSource damageSource, float f) {
-        boolean prev = super.hurt(damageSource, f);
+    public boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
+        boolean prev = super.hurtServer(serverLevel, damageSource, f);
         if (prev && damageSource.getEntity() instanceof Player player && !player.isCreative() && !isFormed() && !this.isNoAi()) {
             this.startForming();
         }
@@ -456,7 +455,7 @@ public class MagnetronEntity extends Monster {
         List<BlockState> list = new ArrayList<>();
         CompoundTag data = this.entityData.get(BLOCKSTATES);
         if (data.contains("BlockData")) {
-            ListTag listTag = data.getList("BlockData", 10);
+            ListTag listTag = data.getListOrEmpty("BlockData");
             for (int i = 0; i < listTag.size(); ++i) {
                 CompoundTag innerTag = listTag.getCompoundOrEmpty(i);
                 list.add(NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), innerTag));
@@ -479,10 +478,10 @@ public class MagnetronEntity extends Monster {
         List<BlockPos> list = new ArrayList<>();
         CompoundTag data = this.entityData.get(BLOCK_POSES);
         if (data.contains("BlockPos")) {
-            ListTag listTag = data.getList("BlockPos", 10);
+            ListTag listTag = data.getListOrEmpty("BlockPos");
             for (int i = 0; i < listTag.size(); ++i) {
                 CompoundTag innerTag = listTag.getCompoundOrEmpty(i);
-                NbtUtils.readBlockPos(innerTag, "pos").ifPresent(list::add);
+                innerTag.read("pos", BlockPos.CODEC).ifPresent(list::add);
             }
         }
         return list;
@@ -493,7 +492,7 @@ public class MagnetronEntity extends Monster {
         ListTag listTag = new ListTag();
         for (BlockPos pos : list) {
             CompoundTag posTag = new CompoundTag();
-            posTag.put("pos", NbtUtils.writeBlockPos(pos));
+            posTag.store("pos", BlockPos.CODEC, pos);
             listTag.add(posTag);
         }
         tag.put("BlockPos", listTag);
@@ -528,7 +527,6 @@ public class MagnetronEntity extends Monster {
         return (prevAttackPoseProgress + (this.attackPoseProgress - prevAttackPoseProgress) * partialTick) / 10F;
     }
 
-    @Override
     public AABB getBoundingBoxForCulling() {
         return isFormed() ? this.getBoundingBox().inflate(3.5F, 5, 3.5F) : this.getBoundingBox();
     }
@@ -560,7 +558,7 @@ public class MagnetronEntity extends Monster {
             this.setFormed(true);
             this.setAllBlockPos(poses);
             List<BlockState> saved = new ArrayList<>();
-            tookBlocks = net.neoforged.neoforge.event.EventHooks.canEntityGrief(level(), this);
+            tookBlocks = (!(level() instanceof ServerLevel griefLevel) || net.neoforged.neoforge.event.EventHooks.canEntityGrief(griefLevel, this));
             for (MagnetronPartEntity entity : this.allParts) {
                 if (entity.getBlockState() == null && entity.getStartPosition() != null) {
                     BlockState state = level().getBlockState(entity.getStartPosition());
@@ -652,7 +650,7 @@ public class MagnetronEntity extends Monster {
                 BlockState state = this.level().getBlockState(ground);
                 if (state.isSolid()) {
                     if (level().isClientSide()) {
-                        level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, state), true, center.x + extraX, ground.getY() + extraY, center.z + extraZ, motionX, motionY, motionZ);
+                        level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, state), true, false, center.x + extraX, ground.getY() + extraY, center.z + extraZ, motionX, motionY, motionZ);
                     }
                 }
             }

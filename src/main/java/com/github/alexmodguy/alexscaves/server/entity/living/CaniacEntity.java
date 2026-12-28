@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.server.level.ServerLevel;
 import com.github.alexmodguy.alexscaves.server.entity.ai.CaniacMeleeGoal;
 import com.github.alexmodguy.alexscaves.server.entity.util.PossessedByLicowitch;
 import com.github.alexmodguy.alexscaves.server.misc.ACMath;
@@ -212,7 +213,7 @@ public class CaniacEntity extends Monster implements IAnimatedEntity, PossessedB
         BlockPos ground = BlockPos.containing(ACMath.getGroundBelowPosition(level(), armDustPosition)).below();
         BlockState state = this.level().getBlockState(ground);
         if (state.isSolid()) {
-            level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, state), true, armDustPosition.x, ground.getY() + 1, armDustPosition.z, dustMotion.x, dustMotion.y, dustMotion.z);
+            level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, state), true, false, armDustPosition.x, ground.getY() + 1, armDustPosition.z, dustMotion.x, dustMotion.y, dustMotion.z);
         }
     }
 
@@ -226,15 +227,15 @@ public class CaniacEntity extends Monster implements IAnimatedEntity, PossessedB
         AABB hurtBox = new AABB(armHurtPosition.x - 1.0F, armHurtPosition.y - 1.0F, armHurtPosition.z - 1.0F, armHurtPosition.x + 1.0F, armHurtPosition.y + 1.0F, armHurtPosition.z + 1.0F);
         DamageSource damageSource = this.damageSources().mobAttack(this);
         for(LivingEntity living : level().getEntitiesOfClass(LivingEntity.class, hurtBox, EntitySelector.NO_CREATIVE_OR_SPECTATOR)){
-            if(!living.is(this) && !living.isAlliedTo(this) && living.getType() != this.getType()){
+            if(living != this && !living.isAlliedTo(this) && living.getType() != this.getType()){
                 if(this.getPossessedByLicowitchId() != -1){
                     LicowitchEntity witch = this.getPossessingLicowitch(level());
                     if(witch != null && witch.isFriendlyFire(living)){
                         return;
                     }
                 }
-                if(living.distanceTo(this) < 3.15F && living.hurt(damageSource, damageAmount)){
-                    living.knockback(knockbackAmount, this.getX() - living.getX(), this.getZ() - living.getZ());
+                if(living.distanceTo(this) < 3.15F && living.hurtOrSimulate(damageSource, damageAmount)){
+                    living.knockback(knockbackAmount, this.getX() - living.getX(), this.getZ() - living.getZ(), damageSource, damageAmount);
                 }
             }
         }
@@ -263,8 +264,8 @@ public class CaniacEntity extends Monster implements IAnimatedEntity, PossessedB
     }
 
     @Override
-    protected boolean shouldDropLoot() {
-        return super.shouldDropLoot() && getPossessedByLicowitchId() == -1;
+    protected boolean shouldDropLoot(ServerLevel level) {
+        return super.shouldDropLoot(level) && getPossessedByLicowitchId() == -1;
     }
 
     @Override

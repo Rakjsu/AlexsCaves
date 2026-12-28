@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
@@ -62,7 +64,7 @@ public class MeltedCaramelEntity extends Entity {
 
     @Override
     protected void readAdditionalSaveData(ValueInput compoundTag) {
-        if(compoundTag.contains("DespawnsIn")){
+        if(compoundTag.getInt("DespawnsIn").isPresent()){
             this.despawnsIn = compoundTag.getIntOr("DespawnsIn", 0);
         }
     }
@@ -83,5 +85,13 @@ public class MeltedCaramelEntity extends Entity {
 
     public float getYRenderOffset() {
         return yRenderOffset;
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (!this.isInvulnerableToBase(source)) {
+            this.markHurt();
+        }
+        return false;
     }
 }

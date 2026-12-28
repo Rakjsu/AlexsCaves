@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.lib.server.entity.LibSerializers;
@@ -118,10 +120,10 @@ public class LicowitchEntity extends Monster implements IAnimatedEntity {
 
     public static boolean isWithinTowerSpawnBounds(ServerLevelAccessor level, BlockPos pos) {
         ResourceKey<Structure> structureKey = ResourceKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "licowitch_tower"));
-        Structure structure = level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(structureKey);
+        Structure structure = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue(structureKey);
         if (structure != null) {
             StructureStart structureStart = level.getLevel().structureManager().getStructureAt(pos, structure);
-            if (structureStart.isValid()) {
+            if (structureStart != null) {
                 //stop spawning on the roof and floor
                 return pos.getY() < structureStart.getBoundingBox().maxY() - 9 && pos.getY() > structureStart.getBoundingBox().minY() + 2;
             }
@@ -262,7 +264,11 @@ public class LicowitchEntity extends Monster implements IAnimatedEntity {
             this.postTeleport();
         }
         if (this.getAnimation() == ANIMATION_EAT && this.getAnimationTick() < 90 && this.getAnimationTick() % 4 == 0) {
-            this.triggerItemUseEffects(this.getItemInHand(InteractionHand.MAIN_HAND), 2);
+            ItemStack eating = this.getItemInHand(InteractionHand.MAIN_HAND);
+            net.minecraft.world.item.component.Consumable consumable = eating.get(net.minecraft.core.component.DataComponents.CONSUMABLE);
+            if (this.isUsingItem() && consumable != null) {
+                consumable.emitParticlesAndSounds(this.random, this, eating, 2);
+            }
         }
         if (teleportCooldown > 0) {
             teleportCooldown--;
@@ -317,13 +323,7 @@ public class LicowitchEntity extends Monster implements IAnimatedEntity {
     public void addAdditionalSaveData(ValueOutput compoundTag) {
         super.addAdditionalSaveData(compoundTag);
         List<UUID> list = this.getPossessedUUIDs();
-        ListTag listtag = new ListTag();
-        for (UUID uuid : list) {
-            if (uuid != null) {
-                listtag.add(NbtUtils.createUUID(uuid));
-            }
-        }
-        compoundTag.put("Possessed", listtag);
+        compoundTag.store("Possessed", UUIDUtil.CODEC.listOf(), list.stream().filter(uuid -> uuid != null).toList());
 
         BlockPos cruciblePos = getLastCruciblePos();
         if (cruciblePos != null) {
@@ -336,22 +336,24 @@ public class LicowitchEntity extends Monster implements IAnimatedEntity {
 
     public void readAdditionalSaveData(ValueInput compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        ListTag listtag = compoundTag.getListOrEmpty("Possessed");
-        for (int i = 0; i < listtag.size(); ++i) {
-            this.addPossessedUUID(NbtUtils.loadUUID(listtag.get(i)));
-        }
-        if (compoundTag.contains("CrucibleX") && compoundTag.contains("CrucibleY") && compoundTag.contains("CrucibleZ")) {
+        compoundTag.read("Possessed", UUIDUtil.CODEC.listOf()).ifPresent(list -> list.forEach(this::addPossessedUUID));
+        if (compoundTag.getInt("CrucibleX").isPresent() && compoundTag.getInt("CrucibleY").isPresent() && compoundTag.getInt("CrucibleZ").isPresent()) {
             this.setLastCruciblePos(new BlockPos(compoundTag.getIntOr("CrucibleX", 0), compoundTag.getIntOr("CrucibleY", 0), compoundTag.getIntOr("CrucibleZ", 0)));
         }
         teleportCooldown = compoundTag.getIntOr("TeleportCooldown", 0);
     }
 
     @Override
-    protected float getEquipmentDropChance(EquipmentSlot slot) {
-        return slot.isArmor() ? super.getEquipmentDropChance(slot) : 0.0F;
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource damageSource, boolean recentlyHit) {
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            if (!slot.isArmor()) {
+                this.setDropChance(slot, 0.0F);
+            }
+        }
+        super.dropCustomDeathLoot(level, damageSource, recentlyHit);
     }
 
-    protected int calculateFallDamage(float f, float f1) {
+    protected int calculateFallDamage(double f, float f1) {
         return super.calculateFallDamage(f, f1) - 2;
     }
 
@@ -409,7 +411,7 @@ public class LicowitchEntity extends Monster implements IAnimatedEntity {
             int id = possessed.getPossessedByLicowitchId();
             return id == this.getId();
         }
-        return entity instanceof Witch || entity.is(this);
+        return entity instanceof Witch || entity == this;
     }
 
     public Vec3 getStaffPosition() {
@@ -464,17 +466,17 @@ public class LicowitchEntity extends Monster implements IAnimatedEntity {
     public Mob createRandomPossessedMob() {
         float chance = random.nextFloat();
         if (chance < 0.1F) {
-            return ACEntityRegistry.CANDICORN.get().create(level());
+            return ACEntityRegistry.CANDICORN.get().create(level(), EntitySpawnReason.MOB_SUMMONED);
         } else if (chance < 0.2F) {
-            return ACEntityRegistry.GUMMY_BEAR.get().create(level());
+            return ACEntityRegistry.GUMMY_BEAR.get().create(level(), EntitySpawnReason.MOB_SUMMONED);
         } else if (chance < 0.5F) {
-            return ACEntityRegistry.GUMBEEPER.get().create(level());
+            return ACEntityRegistry.GUMBEEPER.get().create(level(), EntitySpawnReason.MOB_SUMMONED);
         } else if (chance < 0.65F) {
-            return ACEntityRegistry.CARAMEL_CUBE.get().create(level());
+            return ACEntityRegistry.CARAMEL_CUBE.get().create(level(), EntitySpawnReason.MOB_SUMMONED);
         } else if (chance < 0.75F) {
-            return ACEntityRegistry.GINGERBREAD_MAN.get().create(level());
+            return ACEntityRegistry.GINGERBREAD_MAN.get().create(level(), EntitySpawnReason.MOB_SUMMONED);
         } else {
-            return ACEntityRegistry.CANIAC.get().create(level());
+            return ACEntityRegistry.CANIAC.get().create(level(), EntitySpawnReason.MOB_SUMMONED);
         }
     }
 
@@ -483,8 +485,8 @@ public class LicowitchEntity extends Monster implements IAnimatedEntity {
     }
 
     @Override
-    public void awardKillScore(Entity entity, int deathScore, DamageSource damageSource) {
-        super.awardKillScore(entity, deathScore, damageSource);
+    public void awardKillScore(Entity entity, DamageSource damageSource) {
+        super.awardKillScore(entity, damageSource);
         this.level().playSound((Player) null, this.blockPosition(), ACSoundRegistry.LICOWITCH_CELEBRATE.get(), SoundSource.HOSTILE, 0.3F, 0.9F + this.level().getRandom().nextFloat() * 0.2F);
     }
 

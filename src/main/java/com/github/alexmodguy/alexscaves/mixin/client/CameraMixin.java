@@ -12,7 +12,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -50,18 +49,23 @@ public abstract class CameraMixin {
 
     @Shadow
     private boolean initialized;
+    @Shadow
+    private boolean detached;
+    @Shadow
+    private Entity entity;
 
     @Inject(
-            method = {"Lnet/minecraft/client/Camera;setup(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/world/entity/Entity;ZZF)V"},
+            method = {"Lnet/minecraft/client/Camera;alignWithEntity(F)V"},
             remap = true,
             at = @At(value = "TAIL")
     )
-    public void ac_onSyncedDataUpdated(BlockGetter level, Entity entity, boolean detatched, boolean mirrored, float partialTicks, CallbackInfo ci) {
+    public void ac_onSyncedDataUpdated(float partialTicks, CallbackInfo ci) {
+        boolean mirrored = Minecraft.getInstance().options.getCameraType().isMirrored();
         // Handle magnetic attachment
         Direction dir = MagnetUtil.getEntityMagneticDirection(entity);
         if (dir != Direction.DOWN && dir != Direction.UP) {
             this.setPosition(MagnetUtil.getEyePositionForAttachment(entity, dir, partialTicks));
-            if (detatched) {
+            if (this.detached) {
                 if (mirrored) {
                     this.setRotation(this.yRot + 180.0F, -this.xRot);
                 }
@@ -112,12 +116,12 @@ public abstract class CameraMixin {
     }
 
     @Inject(
-            method = {"Lnet/minecraft/client/Camera;getFluidInCamera()Lnet/minecraft/world/level/material/FogType;"},
+            method = {"Lnet/minecraft/client/Camera;calculateFogType()Lnet/minecraft/world/level/material/FogType;"},
             remap = true,
             cancellable = true,
             at = @At(value = "HEAD")
     )
-    public void ac_getFluidInCamera(CallbackInfoReturnable<FogType> cir) {
+    public void ac_calculateFogType(CallbackInfoReturnable<FogType> cir) {
         if (initialized && Minecraft.getInstance().player != null && Minecraft.getInstance().player.hasEffect(ACEffectRegistry.BUBBLED) && Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
             cir.setReturnValue(FogType.WATER);
         }

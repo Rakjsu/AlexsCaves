@@ -1,21 +1,25 @@
 package com.github.alexmodguy.alexscaves.client;
 
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import org.lwjgl.glfw.GLFW;
+import org.lwjgl.sdl.SDLMouse;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.event.ClientEvents;
 import com.github.alexmodguy.alexscaves.client.gui.NuclearFurnaceScreen;
 import com.github.alexmodguy.alexscaves.client.gui.SpelunkeryTableScreen;
+import com.github.alexmodguy.alexscaves.client.gui.book.CaveBookPictureRenderer;
+import com.github.alexmodguy.alexscaves.client.gui.book.CaveBookRenderState;
 import com.github.alexmodguy.alexscaves.client.gui.book.CaveBookScreen;
 import com.github.alexmodguy.alexscaves.client.model.baked.BakedModelShadeLayerFullbright;
 import com.github.alexmodguy.alexscaves.client.particle.*;
-import com.github.alexmodguy.alexscaves.client.render.ACInternalShaders;
 import com.github.alexmodguy.alexscaves.client.render.blockentity.*;
 import com.github.alexmodguy.alexscaves.client.render.entity.*;
 import com.github.alexmodguy.alexscaves.client.render.entity.layer.ClientLayerRegistry;
 import com.github.alexmodguy.alexscaves.client.render.item.ACArmorRenderProperties;
+import com.github.alexmodguy.alexscaves.client.render.item.ACItemModel;
+import com.github.alexmodguy.alexscaves.client.render.item.ACItemModelProperty;
 import com.github.alexmodguy.alexscaves.client.render.item.ACItemRenderProperties;
+import com.github.alexmodguy.alexscaves.client.render.item.ACItemTintSource;
 import com.github.alexmodguy.alexscaves.client.render.item.tooltip.ClientSackOfSatingTooltip;
 import com.github.alexmodguy.alexscaves.client.sound.*;
 import com.github.alexmodguy.alexscaves.mixin.client.SoundEngineAccessor;
@@ -26,7 +30,6 @@ import com.github.alexmodguy.alexscaves.server.block.AcidBlock;
 import com.github.alexmodguy.alexscaves.server.block.ActivatedByAltar;
 import com.github.alexmodguy.alexscaves.server.block.FrostedChocolateBlock;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.*;
-import com.github.alexmodguy.alexscaves.server.block.fluid.ACFluidRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.item.BeholderEyeEntity;
 import com.github.alexmodguy.alexscaves.server.entity.item.QuarrySmasherEntity;
@@ -41,59 +44,70 @@ import com.github.alexmodguy.alexscaves.lib.client.shader.PostEffectRegistry;
 import com.github.alexmodguy.alexscaves.lib.client.tick.ClientTickRateTracker;
 import com.github.alexmodguy.alexscaves.lib.server.tick.ServerTickRateTracker;
 import com.google.common.collect.ImmutableList;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.serialization.MapCodec;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.MenuScreens;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.client.color.item.ItemTintSource;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.*;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
-import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.FallingBlockRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
-import net.minecraft.client.renderer.item.ItemProperties;
-import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.item.ItemModel;
+import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.sounds.SoundEngine;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.*;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
+import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModList;
-import net.neoforged.fml.ModContainer;
 
 import javax.annotation.Nullable;
-import java.io.IOException;
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class ClientProxy extends CommonProxy {
+
+    private static final DependentDeferredRegister.EntityRenderers ENTITY_RENDERERS = DependentDeferredRegister.createEntityRenderers(AlexsCaves.MODID);
+    private static final DependentDeferredRegister.BlockEntityRenderers BLOCK_ENTITY_RENDERERS = DependentDeferredRegister.createBlockEntityRenderers(AlexsCaves.MODID);
+    private static final DependentDeferredRegister.ParticleProviders PARTICLE_PROVIDERS = DependentDeferredRegister.createParticleProviders(AlexsCaves.MODID);
+    private static final DependentDeferredRegister.MenuScreen MENU_SCREENS = DependentDeferredRegister.createMenuScreens(AlexsCaves.MODID);
+    private static final DeferredRegister<MapCodec<? extends ItemModel.Unbaked>> ITEM_MODELS = DeferredRegister.create(ClientRegistries.ITEM_MODEL_TYPE, AlexsCaves.MODID);
+    private static final DeferredRegister<MapCodec<? extends RangeSelectItemModelProperty>> ITEM_PROPERTIES = DeferredRegister.create(ClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE, AlexsCaves.MODID);
+    private static final DeferredRegister<MapCodec<? extends ItemTintSource>> ITEM_TINTS = DeferredRegister.create(ClientRegistries.ITEM_TINT_SOURCE_TYPE, AlexsCaves.MODID);
+    private static final ContextKey<Entity> RENDERED_ENTITY = new ContextKey<>(Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "rendered_entity"));
 
     private static final List<String> FULLBRIGHTS = ImmutableList.of("alexscaves:ambersol#",
             "alexscaves:radrock_uranium_ore#", "alexscaves:acidic_radrock#", "alexscaves:uranium_rod#axis=x",
@@ -105,11 +119,11 @@ public class ClientProxy extends CommonProxy {
     public static final Identifier WATCHER_EFFECT = Identifier.fromNamespaceAndPath(AlexsCaves.MODID,
             "textures/misc/watcher_effect.png");
     public static final Identifier IRRADIATED_SHADER = Identifier.fromNamespaceAndPath(AlexsCaves.MODID,
-            "shaders/post/irradiated.json");
+            "irradiated");
     public static final Identifier HOLOGRAM_SHADER = Identifier.fromNamespaceAndPath(AlexsCaves.MODID,
-            "shaders/post/hologram.json");
+            "hologram");
     public static final Identifier PURPLE_WITCH_SHADER = Identifier.fromNamespaceAndPath(AlexsCaves.MODID,
-            "shaders/post/purple_witch.json");
+            "purple_witch");
     public static final RandomSource random = RandomSource.create();
     public static int lastTremorTick = -1;
     public static float[] randomTremorOffsets = new float[3];
@@ -138,7 +152,6 @@ public class ClientProxy extends CommonProxy {
     public static boolean spelunkeryTutorialComplete;
     public static boolean hasACSplashText = false;
     public static CameraType lastPOV = CameraType.FIRST_PERSON;
-    public static int shaderLoadAttemptCooldown = 0;
     public static Vec3 lastBiomeLightColor = Vec3.ZERO;
     public static float lastBiomeAmbientLightAmount = 0;
     public static Vec3 lastBiomeLightColorPrev = Vec3.ZERO;
@@ -166,369 +179,327 @@ public class ClientProxy extends CommonProxy {
         }
     }
 
-    @SuppressWarnings("removal")
     @Override
     public void commonInit(IEventBus modEventBus) {
-        modEventBus.addListener(this::setupParticles);
+        registerRenderers();
+        setupParticles();
+        MENU_SCREENS.registerScreen(ACMenuRegistry.SPELUNKERY_TABLE_MENU, SpelunkeryTableScreen::new);
+        MENU_SCREENS.registerScreen(ACMenuRegistry.NUCLEAR_FURNACE_MENU, NuclearFurnaceScreen::new);
+        ITEM_MODELS.register("item_renderer", () -> ACItemModel.Unbaked.MAP_CODEC);
+        for (ACItemModelProperty property : ACItemModelProperty.values()) {
+            ITEM_PROPERTIES.register(property.id(), property::type);
+        }
+        for (ACItemTintSource tintSource : ACItemTintSource.values()) {
+            ITEM_TINTS.register(tintSource.id(), tintSource::type);
+        }
+        ENTITY_RENDERERS.register(modEventBus);
+        BLOCK_ENTITY_RENDERERS.register(modEventBus);
+        PARTICLE_PROVIDERS.register(modEventBus);
+        MENU_SCREENS.register(modEventBus);
+        ITEM_MODELS.register(modEventBus);
+        ITEM_PROPERTIES.register(modEventBus);
+        ITEM_TINTS.register(modEventBus);
         modEventBus.addListener(this::registerKeybinds);
-        modEventBus.addListener(this::onItemColors);
         modEventBus.addListener(this::onBlockColors);
         modEventBus.addListener(this::onRegisterTooltips);
-        modEventBus.addListener(this::onRegisterMenuScreens);
+        modEventBus.addListener(this::registerRenderStateModifiers);
+        modEventBus.addListener(this::registerPictureRenderers);
         // not in clientInit: it runs while the models are baking, and may register this too late
         modEventBus.addListener(this::bakeModels);
-    }
-
-    public void onRegisterMenuScreens(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) {
-        event.register(ACMenuRegistry.SPELUNKERY_TABLE_MENU.get(), SpelunkeryTableScreen::new);
-        event.register(ACMenuRegistry.NUCLEAR_FURNACE_MENU.get(), NuclearFurnaceScreen::new);
+        modEventBus.addListener(ClientLayerRegistry::addLayers);
+        modEventBus.addListener((EntityRenderersEvent.AddLayers event) -> ACArmorRenderProperties.clearModels());
+        NeoForge.EVENT_BUS.addListener(ClientRecipes::onRecipesReceived);
     }
 
     @SuppressWarnings("removal")
     @Override
     public void clientInit(IEventBus modEventBus) {
         NeoForge.EVENT_BUS.register(new ClientEvents());
-        modEventBus.addListener(ClientLayerRegistry::addLayers);
-        modEventBus.addListener(this::registerShaders);
-        EntityRenderers.register(ACEntityRegistry.BOAT.get(), (context) -> {
-            return new AlexsCavesBoatRenderer(context, false);
-        });
-        EntityRenderers.register(ACEntityRegistry.CHEST_BOAT.get(), (context) -> {
-            return new AlexsCavesBoatRenderer(context, true);
-        });
-        BlockEntityRenderers.register(ACBlockEntityRegistry.MAGNET.get(), MagnetBlockRenderer::new);
-        BlockEntityRenderers.register(ACBlockEntityRegistry.TESLA_BULB.get(), TelsaBulbBlockRenderer::new);
-        BlockEntityRenderers.register(ACBlockEntityRegistry.HOLOGRAM_PROJECTOR.get(),
-                HologramProjectorBlockRenderer::new);
-        BlockEntityRenderers.register(ACBlockEntityRegistry.QUARRY.get(), QuarryBlockRenderer::new);
-        BlockEntityRenderers.register(ACBlockEntityRegistry.AMBERSOL.get(), AmbersolBlockRenderer::new);
-        BlockEntityRenderers.register(ACBlockEntityRegistry.AMBER_MONOLITH.get(), AmberMonolithBlockRenderer::new);
-        BlockEntityRenderers.register(ACBlockEntityRegistry.NUCLEAR_FURNACE.get(), NuclearFurnaceBlockRenderer::new);
-        BlockEntityRenderers.register(ACBlockEntityRegistry.SIREN_LIGHT.get(), SirenLightBlockRenderer::new);
-        BlockEntityRenderers.register(ACBlockEntityRegistry.ABYSSAL_ALTAR.get(), AbyssalAltarBlockRenderer::new);
-        BlockEntityRenderers.register(ACBlockEntityRegistry.COPPER_VALVE.get(), CopperValveBlockRenderer::new);
-        BlockEntityRenderers.register(ACBlockEntityRegistry.BEHOLDER.get(), BeholderBlockRenderer::new);
-        BlockEntityRenderers.register(ACBlockEntityRegistry.GOBTHUMPER.get(), GobthumperBlockRenderer::new);
-        BlockEntityRenderers.register(ACBlockEntityRegistry.CONVERSION_CRUCIBLE.get(),
-                ConversionCrucibleBlockRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.MOVING_METAL_BLOCK.get(), MovingMetalBlockRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.TELETOR.get(), TeletorRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.MAGNETIC_WEAPON.get(), MagneticWeaponRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.MAGNETRON.get(), MagnetronRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.BOUNDROID.get(), BoundroidRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.BOUNDROID_WINCH.get(), BoundroidWinchRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.FERROUSLIME.get(), FerrouslimeRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.NOTOR.get(), NotorRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.QUARRY_SMASHER.get(), QuarrySmasherRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.SEEKING_ARROW.get(), SeekingArrowRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.SUBTERRANODON.get(), SubterranodonRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.VALLUMRAPTOR.get(), VallumraptorRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.GROTTOCERATOPS.get(), GrottoceratopsRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.TRILOCARIS.get(), TrilocarisRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.TREMORSAURUS.get(), TremorsaurusRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.RELICHEIRUS.get(), RelicheirusRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.FALLING_TREE_BLOCK.get(), FallingTreeBlockRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.CRUSHED_BLOCK.get(), CrushedBlockRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.LIMESTONE_SPEAR.get(), LimestoneSpearRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.EXTINCTION_SPEAR.get(), ExtinctionSpearRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.DINOSAUR_SPIRIT.get(), DinosaurSpiritRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.LUXTRUCTOSAURUS.get(), LuxtructosaurusRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.TEPHRA.get(), TephraRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.ATLATITAN.get(), AtlatitanRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.NUCLEAR_EXPLOSION.get(), EmptyRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.NUCLEAR_BOMB.get(), NuclearBombRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.NUCLEEPER.get(), NucleeperRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.RADGILL.get(), RadgillRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.BRAINIAC.get(), BrainiacRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.THROWN_WASTE_DRUM.get(), ThrownWasteDrumEntityRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.GAMMAROACH.get(), GammaroachRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.RAYCAT.get(), RaycatRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.CINDER_BRICK.get(), (context) -> {
-            return new ThrownItemRenderer<>(context, 1.25F, false);
-        });
-        EntityRenderers.register(ACEntityRegistry.TREMORZILLA.get(), TremorzillaRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.LANTERNFISH.get(), LanternfishRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.SEA_PIG.get(), SeaPigRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.SUBMARINE.get(), SubmarineRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.HULLBREAKER.get(), HullbreakerRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.GOSSAMER_WORM.get(), GossamerWormRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.TRIPODFISH.get(), TripodfishRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.DEEP_ONE.get(), DeepOneRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.INK_BOMB.get(), (context) -> {
-            return new ThrownItemRenderer<>(context, 1.25F, false);
-        });
-        EntityRenderers.register(ACEntityRegistry.DEEP_ONE_KNIGHT.get(), DeepOneKnightRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.DEEP_ONE_MAGE.get(), DeepOneMageRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.WATER_BOLT.get(), WaterBoltRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.WAVE.get(), WaveRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.MINE_GUARDIAN.get(), MineGuardianRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.MINE_GUARDIAN_ANCHOR.get(), MineGuardianAnchorRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.DEPTH_CHARGE.get(), (context) -> {
-            return new ThrownItemRenderer<>(context, 1.75F, true);
-        });
-        EntityRenderers.register(ACEntityRegistry.FLOATER.get(), FloaterRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.GUANO.get(), (context) -> {
-            return new ThrownItemRenderer<>(context, 1.25F, false);
-        });
-        EntityRenderers.register(ACEntityRegistry.FALLING_GUANO.get(), FallingBlockRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.GLOOMOTH.get(), GloomothRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.UNDERZEALOT.get(), UnderzealotRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.WATCHER.get(), WatcherRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.CORRODENT.get(), CorrodentRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.VESPER.get(), VesperRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.FORSAKEN.get(), ForsakenRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.BEHOLDER_EYE.get(), EmptyRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.DESOLATE_DAGGER.get(), DesolateDaggerRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.BURROWING_ARROW.get(), BurrowingArrowRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.DARK_ARROW.get(), DarkArrowRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.SWEETISH_FISH.get(), SweetishFishRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.CANIAC.get(), CaniacRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.GUMBEEPER.get(), GumbeeperRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.GUMBALL.get(), GumballRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.CANDICORN.get(), CandicornRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.GUM_WORM.get(), GumWormRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.GUM_WORM_SEGMENT.get(), GumWormSegmentRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.CARAMEL_CUBE.get(), CaramelCubeRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.MELTED_CARAMEL.get(), MeltedCaramelRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.GUMMY_BEAR.get(), GummyBearRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.LICOWITCH.get(), LicowitchRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.SPINNING_PEPPERMINT.get(), SpinningPeppermintRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.SUGAR_STAFF_HEX.get(), SugarStaffHexRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.GINGERBREAD_MAN.get(), GingerbreadManRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.FALLING_FROSTMINT.get(), FallingBlockRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.CANDY_CANE_HOOK.get(), CandyCaneHookRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.SODA_BOTTLE_ROCKET.get(), (render) -> {
-            return new ThrownItemRenderer<>(render, 1.25F, true);
-        });
-        EntityRenderers.register(ACEntityRegistry.FROSTMINT_SPEAR.get(), FrostmintSpearRenderer::new);
-        EntityRenderers.register(ACEntityRegistry.THROWN_ICE_CREAM_SCOOP.get(), (context) -> {
-            return new ThrownItemRenderer<>(context, 1.25F, false);
-        });
-        Sheets.addWoodType(ACBlockRegistry.PEWEN_WOOD_TYPE);
-        Sheets.addWoodType(ACBlockRegistry.THORNWOOD_WOOD_TYPE);
-        ItemProperties.register(ACItemRegistry.HOLOCODER.get(), Identifier.withDefaultNamespace("bound"),
-                (stack, level, living, j) -> {
-                    return HolocoderItem.isBound(stack) ? 1.0F : 0.0F;
-                });
-        ItemProperties.register(ACItemRegistry.DINOSAUR_NUGGET.get(), Identifier.withDefaultNamespace("nugget"),
-                (stack, level, living, j) -> {
-                    return (stack.getCount() % 4) / 4F;
-                });
-        ItemProperties.register(ACItemRegistry.LIMESTONE_SPEAR.get(), Identifier.withDefaultNamespace("throwing"),
-                (stack, level, living, j) -> {
-                    return living != null && living.isUsingItem() && living.getUseItem() == stack ? 1.0F : 0.0F;
-                });
-        ItemProperties.register(ACItemRegistry.EXTINCTION_SPEAR.get(),
-                Identifier.withDefaultNamespace("throwing"), (stack, level, living, j) -> {
-                    return living != null && living.isUsingItem() && living.getUseItem() == stack ? 1.0F : 0.0F;
-                });
-        ItemProperties.register(ACItemRegistry.REMOTE_DETONATOR.get(), Identifier.withDefaultNamespace("active"),
-                (stack, level, living, j) -> {
-                    return RemoteDetonatorItem.isActive(stack) ? 1.0F : 0.0F;
-                });
-        ItemProperties.register(ACItemRegistry.MAGIC_CONCH.get(), Identifier.withDefaultNamespace("tooting"),
-                (stack, level, living, j) -> {
-                    return living != null && living.isUsingItem() && living.getUseItem() == stack ? 1.0F : 0.0F;
-                });
-        ItemProperties.register(ACItemRegistry.ORTHOLANCE.get(), Identifier.withDefaultNamespace("charging"),
-                (stack, level, living, j) -> {
-                    return living != null && living.isUsingItem() && living.getUseItem() == stack ? 1.0F : 0.0F;
-                });
-        ItemProperties.register(ACItemRegistry.TOTEM_OF_POSSESSION.get(),
-                Identifier.withDefaultNamespace("totem"), (stack, level, living, j) -> {
-                    return TotemOfPossessionItem.isBound(stack)
-                            ? living != null && living.isUsingItem() && living.getUseItem() == stack ? 1.0F : 0.5F
-                            : 0.0F;
-                });
-        ItemProperties.register(ACItemRegistry.CANDY_CANE_HOOK.get(), Identifier.withDefaultNamespace("cast"),
-                (stack, level, holder, i) -> {
-                    return holder != null && CandyCaneHookItem.isActive(stack) ? 1.0F : 0.0F;
-                });
-        ItemProperties.register(ACItemRegistry.SACK_OF_SATING.get(), Identifier.withDefaultNamespace("open"),
-                (stack, level, living, j) -> {
-                    return level != null && SackOfSatingItem.isChewing(stack, level.getGameTime()) ? 1.0F
-                            : stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).isEmpty()
-                                    || living instanceof Player player && player.containerMenu != null
-                                            && SackOfSatingItem.calculateWholeStackHungerValue(
-                                                    player.containerMenu.getCarried(), player) > 0 ? 0.5F : 0.0F;
-                });
-        ItemProperties.register(ACItemRegistry.FROSTMINT_SPEAR.get(), Identifier.withDefaultNamespace("throwing"),
-                (stack, level, living, j) -> {
-                    return living != null && living.isUsingItem() && living.getUseItem() == stack ? 1.0F : 0.0F;
-                });
         blockedParticleLocations.clear();
         PostEffectRegistry.registerEffect(IRRADIATED_SHADER);
         PostEffectRegistry.registerEffect(HOLOGRAM_SHADER);
         PostEffectRegistry.registerEffect(PURPLE_WITCH_SHADER);
-        // Menu screens are now registered via RegisterMenuScreensEvent in commonInit
+        // Menu screens are registered in commonInit
         hasACSplashText = random.nextInt(300) == 0;
-        ItemBlockRenderTypes.setRenderLayer(ACFluidRegistry.ACID_FLUID_SOURCE.get(), RenderType.cutoutMipped());
-        ItemBlockRenderTypes.setRenderLayer(ACFluidRegistry.ACID_FLUID_FLOWING.get(), RenderType.cutoutMipped());
-        ItemBlockRenderTypes.setRenderLayer(ACFluidRegistry.PURPLE_SODA_FLUID_SOURCE.get(), RenderType.translucent());
-        ItemBlockRenderTypes.setRenderLayer(ACFluidRegistry.PURPLE_SODA_FLUID_FLOWING.get(), RenderType.translucent());
     }
 
-    public void setupParticles(RegisterParticleProvidersEvent registry) {
-        AlexsCaves.LOGGER.debug("Registered particle factories");
-        registry.registerSpecial(ACParticleRegistry.SCARLET_MAGNETIC_ORBIT.get(),
-                new MagneticOrbitParticle.ScarletFactory());
-        registry.registerSpecial(ACParticleRegistry.AZURE_MAGNETIC_ORBIT.get(),
-                new MagneticOrbitParticle.AzureFactory());
-        registry.registerSpecial(ACParticleRegistry.SCARLET_MAGNETIC_FLOW.get(),
-                new MagneticFlowParticle.ScarletFactory());
-        registry.registerSpecial(ACParticleRegistry.AZURE_MAGNETIC_FLOW.get(), new MagneticFlowParticle.AzureFactory());
-        registry.registerSpecial(ACParticleRegistry.TESLA_BULB_LIGHTNING.get(),
-                new TeslaBulbLightningParticle.Factory());
-        registry.registerSpecial(ACParticleRegistry.MAGNET_LIGHTNING.get(), new MagnetLightningParticle.Factory());
-        registry.registerSpriteSet(ACParticleRegistry.GALENA_DEBRIS.get(), GalenaDebrisParticle.Factory::new);
-        registry.registerSpecial(ACParticleRegistry.MAGNETIC_CAVES_AMBIENT.get(),
-                new MagneticCavesAmbientParticle.Factory());
-        registry.registerSpriteSet(ACParticleRegistry.FERROUSLIME.get(), FerrouslimeParticle.Factory::new);
-        registry.registerSpecial(ACParticleRegistry.QUARRY_BORDER_LIGHTING.get(),
-                new QuarryBorderLightningParticle.Factory());
-        registry.registerSpecial(ACParticleRegistry.AZURE_SHIELD_LIGHTNING.get(),
-                new ResistorShieldLightningParticle.AzureFactory());
-        registry.registerSpecial(ACParticleRegistry.SCARLET_SHIELD_LIGHTNING.get(),
-                new ResistorShieldLightningParticle.ScarletFactory());
-        registry.registerSpriteSet(ACParticleRegistry.FLY.get(), FlyParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.WATER_TREMOR.get(), WaterTremorParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.AMBER_MONOLITH.get(), AmberMonolithParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.AMBER_EXPLOSION.get(), SmallExplosionParticle.AmberFactory::new);
-        registry.registerSpecial(ACParticleRegistry.DINOSAUR_TRANSFORMATION_AMBER.get(),
-                new DinosaurTransformParticle.AmberFactory());
-        registry.registerSpecial(ACParticleRegistry.DINOSAUR_TRANSFORMATION_TECTONIC.get(),
-                new DinosaurTransformParticle.TectonicFactory());
-        registry.registerSpecial(ACParticleRegistry.STUN_STAR.get(), new StunStarParticle.Factory());
-        registry.registerSpriteSet(ACParticleRegistry.TEPHRA.get(), TephraParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.TEPHRA_SMALL.get(), TephraParticle.SmallFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.TEPHRA_FLAME.get(), TephraParticle.FlameFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.LUXTRUCTOSAURUS_SPIT.get(),
+    private void registerRenderers() {
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.BOAT, (context) -> {
+            return new AlexsCavesBoatRenderer(context, false);
+        });
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.CHEST_BOAT, (context) -> {
+            return new AlexsCavesBoatRenderer(context, true);
+        });
+        BLOCK_ENTITY_RENDERERS.registerRenderer(ACBlockEntityRegistry.MAGNET, MagnetBlockRenderer::new);
+        BLOCK_ENTITY_RENDERERS.registerRenderer(ACBlockEntityRegistry.TESLA_BULB, TelsaBulbBlockRenderer::new);
+        BLOCK_ENTITY_RENDERERS.registerRenderer(ACBlockEntityRegistry.HOLOGRAM_PROJECTOR,
+                HologramProjectorBlockRenderer::new);
+        BLOCK_ENTITY_RENDERERS.registerRenderer(ACBlockEntityRegistry.QUARRY, QuarryBlockRenderer::new);
+        BLOCK_ENTITY_RENDERERS.registerRenderer(ACBlockEntityRegistry.AMBERSOL, AmbersolBlockRenderer::new);
+        BLOCK_ENTITY_RENDERERS.registerRenderer(ACBlockEntityRegistry.AMBER_MONOLITH, AmberMonolithBlockRenderer::new);
+        BLOCK_ENTITY_RENDERERS.registerRenderer(ACBlockEntityRegistry.NUCLEAR_FURNACE, NuclearFurnaceBlockRenderer::new);
+        BLOCK_ENTITY_RENDERERS.registerRenderer(ACBlockEntityRegistry.SIREN_LIGHT, SirenLightBlockRenderer::new);
+        BLOCK_ENTITY_RENDERERS.registerRenderer(ACBlockEntityRegistry.ABYSSAL_ALTAR, AbyssalAltarBlockRenderer::new);
+        BLOCK_ENTITY_RENDERERS.registerRenderer(ACBlockEntityRegistry.COPPER_VALVE, CopperValveBlockRenderer::new);
+        BLOCK_ENTITY_RENDERERS.registerRenderer(ACBlockEntityRegistry.BEHOLDER, BeholderBlockRenderer::new);
+        BLOCK_ENTITY_RENDERERS.registerRenderer(ACBlockEntityRegistry.GOBTHUMPER, GobthumperBlockRenderer::new);
+        BLOCK_ENTITY_RENDERERS.registerRenderer(ACBlockEntityRegistry.CONVERSION_CRUCIBLE,
+                ConversionCrucibleBlockRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.MOVING_METAL_BLOCK, MovingMetalBlockRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.TELETOR, TeletorRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.MAGNETIC_WEAPON, MagneticWeaponRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.MAGNETRON, MagnetronRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.BOUNDROID, BoundroidRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.BOUNDROID_WINCH, BoundroidWinchRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.FERROUSLIME, FerrouslimeRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.NOTOR, NotorRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.QUARRY_SMASHER, QuarrySmasherRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.SEEKING_ARROW, SeekingArrowRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.SUBTERRANODON, SubterranodonRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.VALLUMRAPTOR, VallumraptorRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.GROTTOCERATOPS, GrottoceratopsRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.TRILOCARIS, TrilocarisRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.TREMORSAURUS, TremorsaurusRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.RELICHEIRUS, RelicheirusRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.FALLING_TREE_BLOCK, FallingTreeBlockRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.CRUSHED_BLOCK, CrushedBlockRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.LIMESTONE_SPEAR, LimestoneSpearRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.EXTINCTION_SPEAR, ExtinctionSpearRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.DINOSAUR_SPIRIT, DinosaurSpiritRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.LUXTRUCTOSAURUS, LuxtructosaurusRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.TEPHRA, TephraRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.ATLATITAN, AtlatitanRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.NUCLEAR_EXPLOSION, EmptyRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.NUCLEAR_BOMB, NuclearBombRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.NUCLEEPER, NucleeperRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.RADGILL, RadgillRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.BRAINIAC, BrainiacRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.THROWN_WASTE_DRUM, ThrownWasteDrumEntityRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.GAMMAROACH, GammaroachRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.RAYCAT, RaycatRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.CINDER_BRICK, (context) -> {
+            return new ThrownItemRenderer<>(context, 1.25F, false);
+        });
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.TREMORZILLA, TremorzillaRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.LANTERNFISH, LanternfishRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.SEA_PIG, SeaPigRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.SUBMARINE, SubmarineRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.HULLBREAKER, HullbreakerRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.GOSSAMER_WORM, GossamerWormRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.TRIPODFISH, TripodfishRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.DEEP_ONE, DeepOneRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.INK_BOMB, (context) -> {
+            return new ThrownItemRenderer<>(context, 1.25F, false);
+        });
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.DEEP_ONE_KNIGHT, DeepOneKnightRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.DEEP_ONE_MAGE, DeepOneMageRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.WATER_BOLT, WaterBoltRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.WAVE, WaveRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.MINE_GUARDIAN, MineGuardianRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.MINE_GUARDIAN_ANCHOR, MineGuardianAnchorRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.DEPTH_CHARGE, (context) -> {
+            return new ThrownItemRenderer<>(context, 1.75F, true);
+        });
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.FLOATER, FloaterRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.GUANO, (context) -> {
+            return new ThrownItemRenderer<>(context, 1.25F, false);
+        });
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.FALLING_GUANO, FallingBlockRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.GLOOMOTH, GloomothRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.UNDERZEALOT, UnderzealotRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.WATCHER, WatcherRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.CORRODENT, CorrodentRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.VESPER, VesperRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.FORSAKEN, ForsakenRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.BEHOLDER_EYE, EmptyRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.DESOLATE_DAGGER, DesolateDaggerRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.BURROWING_ARROW, BurrowingArrowRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.DARK_ARROW, DarkArrowRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.SWEETISH_FISH, SweetishFishRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.CANIAC, CaniacRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.GUMBEEPER, GumbeeperRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.GUMBALL, GumballRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.CANDICORN, CandicornRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.GUM_WORM, GumWormRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.GUM_WORM_SEGMENT, GumWormSegmentRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.CARAMEL_CUBE, CaramelCubeRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.MELTED_CARAMEL, MeltedCaramelRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.GUMMY_BEAR, GummyBearRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.LICOWITCH, LicowitchRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.SPINNING_PEPPERMINT, SpinningPeppermintRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.SUGAR_STAFF_HEX, SugarStaffHexRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.GINGERBREAD_MAN, GingerbreadManRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.FALLING_FROSTMINT, FallingBlockRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.CANDY_CANE_HOOK, CandyCaneHookRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.SODA_BOTTLE_ROCKET, (render) -> {
+            return new ThrownItemRenderer<>(render, 1.25F, true);
+        });
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.FROSTMINT_SPEAR, FrostmintSpearRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ACEntityRegistry.THROWN_ICE_CREAM_SCOOP, (context) -> {
+            return new ThrownItemRenderer<>(context, 1.25F, false);
+        });
+    }
+
+    private void setupParticles() {
+        PARTICLE_PROVIDERS.registerProvider(ACParticleRegistry.SCARLET_MAGNETIC_ORBIT,
+                MagneticOrbitParticle.ScarletFactory::new);
+        PARTICLE_PROVIDERS.registerProvider(ACParticleRegistry.AZURE_MAGNETIC_ORBIT,
+                MagneticOrbitParticle.AzureFactory::new);
+        PARTICLE_PROVIDERS.registerProvider(ACParticleRegistry.SCARLET_MAGNETIC_FLOW,
+                MagneticFlowParticle.ScarletFactory::new);
+        PARTICLE_PROVIDERS.registerProvider(ACParticleRegistry.AZURE_MAGNETIC_FLOW, MagneticFlowParticle.AzureFactory::new);
+        PARTICLE_PROVIDERS.registerProvider(ACParticleRegistry.TESLA_BULB_LIGHTNING,
+                TeslaBulbLightningParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerProvider(ACParticleRegistry.MAGNET_LIGHTNING, MagnetLightningParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.GALENA_DEBRIS, GalenaDebrisParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerProvider(ACParticleRegistry.MAGNETIC_CAVES_AMBIENT,
+                MagneticCavesAmbientParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.FERROUSLIME, FerrouslimeParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerProvider(ACParticleRegistry.QUARRY_BORDER_LIGHTING,
+                QuarryBorderLightningParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerProvider(ACParticleRegistry.AZURE_SHIELD_LIGHTNING,
+                ResistorShieldLightningParticle.AzureFactory::new);
+        PARTICLE_PROVIDERS.registerProvider(ACParticleRegistry.SCARLET_SHIELD_LIGHTNING,
+                ResistorShieldLightningParticle.ScarletFactory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.FLY, FlyParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.WATER_TREMOR, WaterTremorParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.AMBER_MONOLITH, AmberMonolithParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.AMBER_EXPLOSION, SmallExplosionParticle.AmberFactory::new);
+        PARTICLE_PROVIDERS.registerProvider(ACParticleRegistry.DINOSAUR_TRANSFORMATION_AMBER,
+                DinosaurTransformParticle.AmberFactory::new);
+        PARTICLE_PROVIDERS.registerProvider(ACParticleRegistry.DINOSAUR_TRANSFORMATION_TECTONIC,
+                DinosaurTransformParticle.TectonicFactory::new);
+        PARTICLE_PROVIDERS.registerProvider(ACParticleRegistry.STUN_STAR, StunStarParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.TEPHRA, TephraParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.TEPHRA_SMALL, TephraParticle.SmallFactory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.TEPHRA_FLAME, TephraParticle.FlameFactory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.LUXTRUCTOSAURUS_SPIT,
                 LuxtructosaurusSpitParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.LUXTRUCTOSAURUS_ASH.get(),
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.LUXTRUCTOSAURUS_ASH,
                 LuxtructosaurusAshParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.HAPPINESS.get(), HappinessParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.ACID_BUBBLE.get(), AcidBubbleParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.BLACK_VENT_SMOKE.get(), VentSmokeParticle.BlackFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.WHITE_VENT_SMOKE.get(), VentSmokeParticle.WhiteFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.GREEN_VENT_SMOKE.get(), VentSmokeParticle.GreenFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.RED_VENT_SMOKE.get(), VentSmokeParticle.RedFactory::new);
-        registry.registerSpecial(ACParticleRegistry.MUSHROOM_CLOUD.get(), new MushroomCloudParticle.Factory());
-        registry.registerSpriteSet(ACParticleRegistry.MUSHROOM_CLOUD_SMOKE.get(),
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.HAPPINESS, HappinessParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.ACID_BUBBLE, AcidBubbleParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.BLACK_VENT_SMOKE, VentSmokeParticle.BlackFactory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.WHITE_VENT_SMOKE, VentSmokeParticle.WhiteFactory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.GREEN_VENT_SMOKE, VentSmokeParticle.GreenFactory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.RED_VENT_SMOKE, VentSmokeParticle.RedFactory::new);
+        PARTICLE_PROVIDERS.registerProvider(ACParticleRegistry.MUSHROOM_CLOUD, MushroomCloudParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.MUSHROOM_CLOUD_SMOKE,
                 SmallExplosionParticle.NukeFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.MUSHROOM_CLOUD_EXPLOSION.get(),
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.MUSHROOM_CLOUD_EXPLOSION,
                 SmallExplosionParticle.NukeFactory::new);
-        registry.registerSpecial(ACParticleRegistry.PROTON.get(), new ProtonParticle.Factory());
-        registry.registerSpriteSet(ACParticleRegistry.FALLOUT.get(), FalloutParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.GAMMAROACH.get(), GammaroachParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.HAZMAT_BREATHE.get(), HazmatBreatheParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.BLUE_HAZMAT_BREATHE.get(),
+        PARTICLE_PROVIDERS.registerProvider(ACParticleRegistry.PROTON, ProtonParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.FALLOUT, FalloutParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.GAMMAROACH, GammaroachParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.HAZMAT_BREATHE, HazmatBreatheParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.BLUE_HAZMAT_BREATHE,
                 HazmatBreatheParticle.BlueFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.RADGILL_SPLASH.get(), RadgillSplashParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.ACID_DROP.get(), AcidDropParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.NUCLEAR_SIREN_SONAR.get(),
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.RADGILL_SPLASH, RadgillSplashParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.ACID_DROP, AcidDropParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.NUCLEAR_SIREN_SONAR,
                 NuclearSirenSonarParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.RAYGUN_EXPLOSION.get(),
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.RAYGUN_EXPLOSION,
                 SmallExplosionParticle.RaygunFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.BLUE_RAYGUN_EXPLOSION.get(),
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.BLUE_RAYGUN_EXPLOSION,
                 SmallExplosionParticle.BlueRaygunFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.RAYGUN_BLAST.get(), RaygunBlastParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.TREMORZILLA_EXPLOSION.get(),
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.RAYGUN_BLAST, RaygunBlastParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.TREMORZILLA_EXPLOSION,
                 SmallExplosionParticle.TremorzillaFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.TREMORZILLA_RETRO_EXPLOSION.get(),
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.TREMORZILLA_RETRO_EXPLOSION,
                 SmallExplosionParticle.TremorzillaRetroFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.TREMORZILLA_TECTONIC_EXPLOSION.get(),
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.TREMORZILLA_TECTONIC_EXPLOSION,
                 SmallExplosionParticle.TremorzillaTectonicFactory::new);
-        registry.registerSpecial(ACParticleRegistry.TREMORZILLA_PROTON.get(), new TremorzillaProtonParticle.Factory());
-        registry.registerSpecial(ACParticleRegistry.TREMORZILLA_RETRO_PROTON.get(),
-                new TremorzillaProtonParticle.RetroFactory());
-        registry.registerSpecial(ACParticleRegistry.TREMORZILLA_TECTONIC_PROTON.get(),
-                new TremorzillaProtonParticle.TectonicFactory());
-        registry.registerSpriteSet(ACParticleRegistry.TREMORZILLA_LIGHTNING.get(),
+        PARTICLE_PROVIDERS.registerProvider(ACParticleRegistry.TREMORZILLA_PROTON, TremorzillaProtonParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerProvider(ACParticleRegistry.TREMORZILLA_RETRO_PROTON,
+                TremorzillaProtonParticle.RetroFactory::new);
+        PARTICLE_PROVIDERS.registerProvider(ACParticleRegistry.TREMORZILLA_TECTONIC_PROTON,
+                TremorzillaProtonParticle.TectonicFactory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.TREMORZILLA_LIGHTNING,
                 TremorzillaLightningParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.TREMORZILLA_RETRO_LIGHTNING.get(),
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.TREMORZILLA_RETRO_LIGHTNING,
                 TremorzillaLightningParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.TREMORZILLA_TECTONIC_LIGHTNING.get(),
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.TREMORZILLA_TECTONIC_LIGHTNING,
                 TremorzillaLightningParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.TREMORZILLA_BLAST.get(),
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.TREMORZILLA_BLAST,
                 RaygunBlastParticle.TremorzillaFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.TREMORZILLA_STEAM.get(), TremorzillaSteamParticle.Factory::new);
-        registry.registerSpecial(ACParticleRegistry.TUBE_WORM.get(), new TubeWormParticle.Factory());
-        registry.registerSpriteSet(ACParticleRegistry.DEEP_ONE_MAGIC.get(), DeepOneMagicParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.WATER_FOAM.get(), WaterFoamParticle.Factory::new);
-        registry.registerSpecial(ACParticleRegistry.BIG_SPLASH.get(), new BigSplashParticle.Factory());
-        registry.registerSpriteSet(ACParticleRegistry.BIG_SPLASH_EFFECT.get(), BigSplashEffectParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.MINE_EXPLOSION.get(), SmallExplosionParticle.MineFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.BIO_POP.get(), BioPopParticle.Factory::new);
-        registry.registerSpecial(ACParticleRegistry.WATCHER_APPEARANCE.get(), new WatcherAppearanceParticle.Factory());
-        registry.registerSpecial(ACParticleRegistry.VOID_BEING_CLOUD.get(), new VoidBeingCloudParticle.Factory());
-        registry.registerSpecial(ACParticleRegistry.VOID_BEING_TENDRIL.get(), new VoidBeingTendrilParticle.Factory());
-        registry.registerSpecial(ACParticleRegistry.VOID_BEING_EYE.get(), new VoidBeingEyeParticle.Factory());
-        registry.registerSpriteSet(ACParticleRegistry.UNDERZEALOT_MAGIC.get(), UnderzealotMagicParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.UNDERZEALOT_EXPLOSION.get(),
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.TREMORZILLA_STEAM, TremorzillaSteamParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerProvider(ACParticleRegistry.TUBE_WORM, TubeWormParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.DEEP_ONE_MAGIC, DeepOneMagicParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.WATER_FOAM, WaterFoamParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerProvider(ACParticleRegistry.BIG_SPLASH, BigSplashParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.BIG_SPLASH_EFFECT, BigSplashEffectParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.MINE_EXPLOSION, SmallExplosionParticle.MineFactory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.BIO_POP, BioPopParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerProvider(ACParticleRegistry.WATCHER_APPEARANCE, WatcherAppearanceParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerProvider(ACParticleRegistry.VOID_BEING_CLOUD, VoidBeingCloudParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerProvider(ACParticleRegistry.VOID_BEING_TENDRIL, VoidBeingTendrilParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerProvider(ACParticleRegistry.VOID_BEING_EYE, VoidBeingEyeParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.UNDERZEALOT_MAGIC, UnderzealotMagicParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.UNDERZEALOT_EXPLOSION,
                 SmallExplosionParticle.UnderzealotFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.FALLING_GUANO.get(), FallingGuanoParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.MOTH_DUST.get(), MothDustParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.FORSAKEN_SPIT.get(), ForsakenSpitParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.FORSAKEN_SONAR.get(), ForsakenSonarParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.FORSAKEN_SONAR_LARGE.get(),
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.FALLING_GUANO, FallingGuanoParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.MOTH_DUST, MothDustParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.FORSAKEN_SPIT, ForsakenSpitParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.FORSAKEN_SONAR, ForsakenSonarParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.FORSAKEN_SONAR_LARGE,
                 ForsakenSonarParticle.LargeFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.TOTEM_EXPLOSION.get(), SmallExplosionParticle.TotemFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.ICE_CREAM_DRIP.get(), IceCreamDripParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.ICE_CREAM_SPLASH.get(), IceCreamSplashParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.PURPLE_SODA_BUBBLE.get(), PurpleSodaBubbleParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.PURPLE_SODA_BUBBLE_EMITTER.get(),
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.TOTEM_EXPLOSION, SmallExplosionParticle.TotemFactory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.ICE_CREAM_DRIP, IceCreamDripParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.ICE_CREAM_SPLASH, IceCreamSplashParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.PURPLE_SODA_BUBBLE, PurpleSodaBubbleParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.PURPLE_SODA_BUBBLE_EMITTER,
                 PurpleSodaBubbleEmitterParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.PURPLE_SODA_FIZZ.get(), PurpleSodaFizzParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.SUNDROP.get(), SundropParticle.Factory::new);
-        registry.registerSpecial(ACParticleRegistry.RAINBOW.get(), new RainbowParticle.Factory());
-        registry.registerSpecial(ACParticleRegistry.PLAYER_RAINBOW.get(), new PlayerRainbowParticle.Factory());
-        registry.registerSpriteSet(ACParticleRegistry.CANDICORN_CHARGE.get(), CandicornChargeParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.BIG_BLOCK_DUST.get(), BigBlockDustParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.CARAMEL_DROP.get(), CaramelDropParticle.Factory::new);
-        registry.registerSpecial(ACParticleRegistry.JELLY_BEAN_EAT.get(), new JellyBeanEatParticle.Factory());
-        registry.registerSpriteSet(ACParticleRegistry.SLEEP.get(), SleepParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.WITCH_COOKIE.get(), WitchCookieParticle.Factory::new);
-        registry.registerSpecial(ACParticleRegistry.PURPLE_WITCH_MAGIC.get(), new PurpleWitchMagicParticle.Factory());
-        registry.registerSpriteSet(ACParticleRegistry.PURPLE_WITCH_EXPLOSION.get(),
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.PURPLE_SODA_FIZZ, PurpleSodaFizzParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.SUNDROP, SundropParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerProvider(ACParticleRegistry.RAINBOW, RainbowParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerProvider(ACParticleRegistry.PLAYER_RAINBOW, PlayerRainbowParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.CANDICORN_CHARGE, CandicornChargeParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.BIG_BLOCK_DUST, BigBlockDustParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.CARAMEL_DROP, CaramelDropParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerProvider(ACParticleRegistry.JELLY_BEAN_EAT, JellyBeanEatParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.SLEEP, SleepParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.WITCH_COOKIE, WitchCookieParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerProvider(ACParticleRegistry.PURPLE_WITCH_MAGIC, PurpleWitchMagicParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.PURPLE_WITCH_EXPLOSION,
                 SmallExplosionParticle.PurpleWitchFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.GOBTHUMPER.get(), GobthumperParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.COLORED_DUST.get(), ColoredDustParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.SMALL_COLORED_DUST.get(), ColoredDustParticle.SmallFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.CONVERSION_CRUCIBLE_EXPLOSION.get(),
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.GOBTHUMPER, GobthumperParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.COLORED_DUST, ColoredDustParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.SMALL_COLORED_DUST, ColoredDustParticle.SmallFactory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.CONVERSION_CRUCIBLE_EXPLOSION,
                 SmallExplosionParticle.ConversionCrucibleFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.FROSTMINT_EXPLOSION.get(),
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.FROSTMINT_EXPLOSION,
                 SmallExplosionParticle.FrostmintFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.SUGAR_FLAKE.get(), SugarFlakeParticle.Factory::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(ACParticleRegistry.SUGAR_FLAKE, SugarFlakeParticle.Factory::new);
     }
 
-    public void onItemColors(RegisterColorHandlersEvent.Item event) {
-        event.register(
-                (stack, colorIn) -> colorIn != 1 ? -1
-                        : CaveInfoItem.getBiomeColorOf(Minecraft.getInstance().level, stack, false) | 0xFF000000,
-                ACItemRegistry.CAVE_TABLET.get());
-        event.register(
-                (stack, colorIn) -> colorIn != 1 ? -1
-                        : CaveInfoItem.getBiomeColorOf(Minecraft.getInstance().level, stack, false) | 0xFF000000,
-                ACItemRegistry.CAVE_CODEX.get());
-        event.register((stack, colorIn) -> colorIn != 0 ? -1 : GazingPearlItem.getPearlColor(stack),
-                ACItemRegistry.GAZING_PEARL.get());
-        event.register((stack, colorIn) -> colorIn != 0 ? -1 : JellyBeanItem.getBeanColor(stack),
-                ACItemRegistry.JELLY_BEAN.get());
-        event.register(
-                (stack, colorIn) -> colorIn != 1 ? -1
-                        : BiomeTreatItem.getBiomeTreatColorOf(Minecraft.getInstance().level, stack) | 0xFF000000,
-                ACItemRegistry.BIOME_TREAT.get());
+    public void onBlockColors(RegisterColorHandlersEvent.BlockTintSources event) {
+        BlockTintSource frosting = new BlockTintSource() {
+            @Override
+            public int color(BlockState state) {
+                return ARGB.opaque(FrostedChocolateBlock.calculateFrostingColor(null));
+            }
+
+            @Override
+            public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+                return ARGB.opaque(FrostedChocolateBlock.calculateFrostingColor(pos));
+            }
+        };
+        event.register(List.of(frosting), ACBlockRegistry.BLOCK_OF_FROSTED_CHOCOLATE.get(), ACBlockRegistry.BLOCK_OF_FROSTING.get());
     }
 
-    public void onBlockColors(RegisterColorHandlersEvent.Block event) {
-        event.register(
-                (blockState, blockAndTintGetter, blockPos, colorIn) -> colorIn != 0 ? -1
-                        : FrostedChocolateBlock.calculateFrostingColor(blockPos),
-                ACBlockRegistry.BLOCK_OF_FROSTED_CHOCOLATE.get());
-        event.register(
-                (blockState, blockAndTintGetter, blockPos, colorIn) -> colorIn != 0 ? -1
-                        : FrostedChocolateBlock.calculateFrostingColor(blockPos),
-                ACBlockRegistry.BLOCK_OF_FROSTING.get());
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private void registerRenderStateModifiers(RegisterRenderStateModifiersEvent event) {
+        event.registerEntityModifier((Class) EntityRenderer.class, (Entity entity, EntityRenderState state) -> state.setRenderData(RENDERED_ENTITY, entity));
+    }
+
+    /** The entity a render state was extracted from, for what the game does not keep in the state. */
+    @Nullable
+    public static Entity getRenderedEntity(EntityRenderState state) {
+        return state.getRenderData(RENDERED_ENTITY);
+    }
+
+    private void registerPictureRenderers(RegisterPictureInPictureRenderersEvent event) {
+        event.register(CaveBookRenderState.class, CaveBookPictureRenderer::new);
     }
 
     private void onRegisterTooltips(RegisterClientTooltipComponentFactoriesEvent registry) {
@@ -538,51 +509,17 @@ public class ClientProxy extends CommonProxy {
     private void bakeModels(final ModelEvent.ModifyBakingResult e) {
         if (AlexsCaves.CLIENT_CONFIG.emissiveBlockModels.get()) {
             long time = System.currentTimeMillis();
-            for (ModelResourceLocation id : e.getModels().keySet()) {
-                if (FULLBRIGHTS.stream().anyMatch(str -> id.toString().startsWith(str))) {
-                    e.getModels().put(id, new BakedModelShadeLayerFullbright(e.getModels().get(id)));
-                }
-            }
+            e.getBakingResult().blockStateModels().replaceAll((state, model) -> {
+                String id = getModelName(state);
+                return FULLBRIGHTS.stream().anyMatch(id::startsWith) ? new BakedModelShadeLayerFullbright(model) : model;
+            });
             AlexsCaves.LOGGER.info("Loaded emissive block models in {} ms", System.currentTimeMillis() - time);
 
         }
     }
 
-    private void registerShaders(final RegisterShadersEvent e) {
-        try {
-            e.registerShader(new ShaderInstance(e.getResourceProvider(),
-                    Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "rendertype_ferrouslime_gel"),
-                    DefaultVertexFormat.NEW_ENTITY), ACInternalShaders::setRenderTypeFerrouslimeGelShader);
-            e.registerShader(new ShaderInstance(e.getResourceProvider(),
-                    Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "rendertype_hologram"),
-                    DefaultVertexFormat.POSITION_COLOR), ACInternalShaders::setRenderTypeHologramShader);
-            e.registerShader(
-                    new ShaderInstance(e.getResourceProvider(),
-                            Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "rendertype_irradiated"),
-                            DefaultVertexFormat.NEW_ENTITY),
-                    ACInternalShaders::setRenderTypeIrradiatedShader);
-            e.registerShader(
-                    new ShaderInstance(e.getResourceProvider(),
-                            Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "rendertype_blue_irradiated"),
-                            DefaultVertexFormat.NEW_ENTITY),
-                    ACInternalShaders::setRenderTypeBlueIrradiatedShader);
-            e.registerShader(new ShaderInstance(e.getResourceProvider(),
-                    Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "rendertype_bubbled"),
-                    DefaultVertexFormat.NEW_ENTITY), ACInternalShaders::setRenderTypeBubbledShader);
-            e.registerShader(new ShaderInstance(e.getResourceProvider(),
-                    Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "rendertype_sepia"),
-                    DefaultVertexFormat.NEW_ENTITY), ACInternalShaders::setRenderTypeSepiaShader);
-            e.registerShader(new ShaderInstance(e.getResourceProvider(),
-                    Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "rendertype_red_ghost"),
-                    DefaultVertexFormat.NEW_ENTITY), ACInternalShaders::setRenderTypeRedGhostShader);
-            e.registerShader(new ShaderInstance(e.getResourceProvider(),
-                    Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "rendertype_purple_witch"),
-                    DefaultVertexFormat.NEW_ENTITY), ACInternalShaders::setRenderTypePurpleWitchShader);
-            AlexsCaves.LOGGER.info("registered internal shaders");
-        } catch (IOException exception) {
-            AlexsCaves.LOGGER.error("could not register internal shaders");
-            exception.printStackTrace();
-        }
+    private static String getModelName(BlockState state) {
+        return BuiltInRegistries.BLOCK.getKey(state.getBlock()) + "#" + state.getValues().map(Property.Value::toString).collect(Collectors.joining(","));
     }
 
     private void registerKeybinds(RegisterKeyMappingsEvent e) {
@@ -626,7 +563,7 @@ public class ClientProxy extends CommonProxy {
         if (blocked.contains(at)) {
             return false;
         } else {
-            blocked.add(new BlockPos(at));
+            blocked.add(at.immutable());
             return true;
         }
     }
@@ -671,11 +608,10 @@ public class ClientProxy extends CommonProxy {
             return minecraft.options.keySprint.isDown();
         }
         InputConstants.Key key = minecraft.options.keySprint.getKey();
-        if (minecraft.screen != null || key.equals(InputConstants.UNKNOWN)) {
+        if (minecraft.gui.screen() != null || key.equals(InputConstants.UNKNOWN)) {
             return false;
         }
-        long window = minecraft.getWindow().getWindow();
-        return key.getType() == InputConstants.Type.MOUSE ? GLFW.glfwGetMouseButton(window, key.getValue()) == GLFW.GLFW_PRESS : InputConstants.isKeyDown(window, key.getValue());
+        return key.getType() == InputConstants.Type.MOUSE ? (SDLMouse.SDL_GetMouseState(null, null) & 1 << key.getValue() - 1) != 0 : InputConstants.isKeyDown(key.getValue());
     }
 
     @Override
@@ -689,7 +625,7 @@ public class ClientProxy extends CommonProxy {
     }
 
     public float getPartialTicks() {
-        return Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+        return Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
     }
 
     public void setSpelunkeryTutorialComplete(boolean completedTutorial) {
@@ -708,7 +644,7 @@ public class ClientProxy extends CommonProxy {
             Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
         }
         if (lastCameraEntity != Minecraft.getInstance().getCameraEntity()) {
-            Minecraft.getInstance().levelRenderer.allChanged();
+            Minecraft.getInstance().levelExtractor.allChanged();
             lastCameraEntity = Minecraft.getInstance().getCameraEntity();
         }
     }
@@ -720,7 +656,7 @@ public class ClientProxy extends CommonProxy {
             Minecraft.getInstance().options.setCameraType(lastPOV);
         }
         if (lastCameraEntity != Minecraft.getInstance().getCameraEntity()) {
-            Minecraft.getInstance().levelRenderer.allChanged();
+            Minecraft.getInstance().levelExtractor.allChanged();
             lastCameraEntity = Minecraft.getInstance().getCameraEntity();
         }
     }
@@ -749,7 +685,7 @@ public class ClientProxy extends CommonProxy {
             // If entity doesn't exist on client and we have spawn data, create it
             // This is necessary when viewing a Beholder from far away (unloaded chunks)
             if (watcher == null && active && playerSided.getUUID().equals(usingPlayerUUID)) {
-                BeholderEyeEntity beholderEye = ACEntityRegistry.BEHOLDER_EYE.get().create(clientLevel);
+                BeholderEyeEntity beholderEye = ACEntityRegistry.BEHOLDER_EYE.get().create(clientLevel, EntitySpawnReason.LOAD);
                 if (beholderEye != null) {
                     beholderEye.setId(beholderId);
                     beholderEye.setPos(x, y, z);
@@ -1221,61 +1157,31 @@ public class ClientProxy extends CommonProxy {
         return Minecraft.getInstance().player == null ? 0 : Minecraft.getInstance().player.tickCount;
     }
 
-    public void preScreenRender(float partialTick) {
+    public void preScreenRender(GuiGraphicsExtractor guiGraphics, float partialTick) {
         float screenEffectIntensity = Minecraft.getInstance().options.screenEffectScale().get().floatValue();
         float watcherPossessionStrength = getPossessionStrengthAmount(partialTick);
         float nukeFlashAmount = getNukeFlashAmount(partialTick);
         if (nukeFlashAmount > 0 && (AlexsCaves.CLIENT_CONFIG.nuclearBombFlash.get())) {
-            int screenWidth = Minecraft.getInstance().getWindow().getGuiScaledWidth();
-            int screenHeight = Minecraft.getInstance().getWindow().getGuiScaledHeight();
-            RenderSystem.disableDepthTest();
-            RenderSystem.depthMask(false);
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-            RenderSystem.setShader(GameRenderer::getPositionTexShader);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, nukeFlashAmount * screenEffectIntensity);
-            RenderSystem.setShaderTexture(0, ClientProxy.BOMB_FLASH);
-            Tesselator tesselator = Tesselator.getInstance();
-            BufferBuilder bufferbuilder = tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-            bufferbuilder.addVertex(0.0F, (float) screenHeight, -90.0F).setUv(0.0F, 1.0F);
-            bufferbuilder.addVertex((float) screenWidth, (float) screenHeight, -90.0F).setUv(1.0F, 1.0F);
-            bufferbuilder.addVertex((float) screenWidth, 0.0F, -90.0F).setUv(1.0F, 0.0F);
-            bufferbuilder.addVertex(0.0F, 0.0F, -90.0F).setUv(0.0F, 0.0F);
-            BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());
-            RenderSystem.depthMask(true);
-            RenderSystem.enableDepthTest();
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            blitFullScreen(guiGraphics, ClientProxy.BOMB_FLASH, nukeFlashAmount * screenEffectIntensity);
         }
         if (watcherPossessionStrength > 0) {
-            int screenWidth = Minecraft.getInstance().getWindow().getGuiScaledWidth();
-            int screenHeight = Minecraft.getInstance().getWindow().getGuiScaledHeight();
-            RenderSystem.disableDepthTest();
-            RenderSystem.depthMask(false);
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-            RenderSystem.setShader(GameRenderer::getPositionTexShader);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, watcherPossessionStrength * screenEffectIntensity);
-            RenderSystem.setShaderTexture(0, ClientProxy.WATCHER_EFFECT);
-            Tesselator tesselator2 = Tesselator.getInstance();
-            BufferBuilder bufferbuilder2 = tesselator2.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-            bufferbuilder2.addVertex(0.0F, (float) screenHeight, -90.0F).setUv(0.0F, 1.0F);
-            bufferbuilder2.addVertex((float) screenWidth, (float) screenHeight, -90.0F).setUv(1.0F, 1.0F);
-            bufferbuilder2.addVertex((float) screenWidth, 0.0F, -90.0F).setUv(1.0F, 0.0F);
-            bufferbuilder2.addVertex(0.0F, 0.0F, -90.0F).setUv(0.0F, 0.0F);
-            BufferUploader.drawWithShader(bufferbuilder2.buildOrThrow());
-            RenderSystem.depthMask(true);
-            RenderSystem.enableDepthTest();
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            blitFullScreen(guiGraphics, ClientProxy.WATCHER_EFFECT, watcherPossessionStrength * screenEffectIntensity);
         }
     }
 
+    private static void blitFullScreen(GuiGraphicsExtractor guiGraphics, Identifier texture, float alpha) {
+        int screenWidth = guiGraphics.guiWidth();
+        int screenHeight = guiGraphics.guiHeight();
+        guiGraphics.blit(GuiPipeline.TEXTURED, texture, 0, 0, 0.0F, 0.0F, screenWidth, screenHeight, screenWidth, screenHeight, ARGB.white(Math.clamp(alpha, 0.0F, 1.0F)));
+    }
+
     public boolean isFirstPersonPlayer(Entity entity) {
-        return entity.equals(Minecraft.getInstance().cameraEntity)
+        return entity.equals(Minecraft.getInstance().getCameraEntity())
                 && Minecraft.getInstance().options.getCameraType().isFirstPerson();
     }
 
     public void openBookGUI(ItemStack itemStackIn) {
-        Minecraft.getInstance().setScreen(new CaveBookScreen());
+        Minecraft.getInstance().gui.setScreen(new CaveBookScreen());
     }
 
     @Override
@@ -1321,7 +1227,7 @@ public class ClientProxy extends CommonProxy {
 
     @Override
     public boolean isFarFromCamera(double x, double y, double z) {
-        return Minecraft.getInstance().gameRenderer.getMainCamera().position().distanceToSqr(x, y, z) >= 256.0D;
+        return Minecraft.getInstance().gameRenderer.mainCamera().position().distanceToSqr(x, y, z) >= 256.0D;
     }
 
     public void renderVanillaMapDecoration(MapDecoration mapDecoration, int index) {

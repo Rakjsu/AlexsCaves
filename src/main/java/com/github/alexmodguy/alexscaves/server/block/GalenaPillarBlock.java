@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -21,7 +24,7 @@ public class GalenaPillarBlock extends RotatedPillarBlock {
     public static final IntegerProperty SHAPE = IntegerProperty.create("shape", 0, 3);
 
     public GalenaPillarBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(3.5F, 10.0F).sound(BlockSoundSets.DEEPSLATE));
+        super(BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.COLOR_PURPLE).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(3.5F, 10.0F).sound(BlockSoundSets.DEEPSLATE));
         this.registerDefaultState(this.defaultBlockState().setValue(AXIS, Direction.Axis.Y).setValue(SHAPE, 3));
     }
 
@@ -32,7 +35,7 @@ public class GalenaPillarBlock extends RotatedPillarBlock {
         return this.defaultBlockState().setValue(AXIS, axis).setValue(SHAPE, getShapeInt(levelaccessor, context.getClickedPos(), axis));
     }
 
-    public int getShapeInt(LevelAccessor levelAccessor, BlockPos pos, Direction.Axis axis) {
+    public int getShapeInt(LevelReader levelAccessor, BlockPos pos, Direction.Axis axis) {
         Direction belowDir = Direction.UP;
         Direction aboveDir = Direction.UP;
         switch (axis) {
@@ -63,7 +66,7 @@ public class GalenaPillarBlock extends RotatedPillarBlock {
     }
 
     @Override
-    public BlockState updateShape(BlockState state, Direction direction, BlockState state1, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos1) {
+    public BlockState updateShape(BlockState state, LevelReader levelAccessor, ScheduledTickAccess ticks, BlockPos blockPos, Direction direction, BlockPos blockPos1, BlockState state1, RandomSource random) {
         return state.setValue(SHAPE, getShapeInt(levelAccessor, blockPos, state.getValue(AXIS)));
     }
 

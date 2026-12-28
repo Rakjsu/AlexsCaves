@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.world.entity.ConversionParams;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.block.MothBallBlock;
@@ -161,7 +162,7 @@ public class GloomothEntity extends PathfinderMob implements UnderzealotSacrific
                     underzealot.triggerIdleDigging();
                 }
                 this.stopRiding();
-                WatcherEntity watcherEntity = this.convertTo(ACEntityRegistry.WATCHER.get(), true);
+                WatcherEntity watcherEntity = this.convertTo(ACEntityRegistry.WATCHER.get(), ConversionParams.single(this, true, true), converted -> {});
                 this.playSound(ACSoundRegistry.WATCHER_SPAWN.get(), 8.0F, 1.0F);
                 if (watcherEntity != null) {
                     net.neoforged.neoforge.event.EventHooks.onLivingConvert(this, watcherEntity);
@@ -231,11 +232,12 @@ public class GloomothEntity extends PathfinderMob implements UnderzealotSacrific
         return (prevFlightRoll + (flightRoll - prevFlightRoll) * partialTick);
     }
 
-    public boolean causeFallDamage(float distance, float damageMultiplier, DamageSource source) {
+    public boolean causeFallDamage(double distance, float damageMultiplier, DamageSource source) {
         return false;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
+        this.resetFallDistance();
     }
 
     protected void playStepSound(BlockPos pos, BlockState state) {
@@ -252,13 +254,13 @@ public class GloomothEntity extends PathfinderMob implements UnderzealotSacrific
     public void calculateEntityAnimation(boolean flying) {
         float f1 = (float) Mth.length(this.getX() - this.xo, this.getY() - this.yo, this.getZ() - this.zo);
         float f2 = Math.min(f1 * 6.0F, 1.0F);
-        this.walkAnimation.update(f2, 0.4F);
+        this.walkAnimation.update(f2, 0.4F, 1.0F);
     }
 
     @Override
-    protected void dropFromLootTable(DamageSource damageSource, boolean idk) {
+    protected void dropFromLootTable(ServerLevel level, DamageSource damageSource, boolean idk) {
         if(!(damageSource.getEntity() instanceof ForsakenEntity || damageSource.getEntity() instanceof VesperEntity)){
-            super.dropFromLootTable(damageSource, idk);
+            super.dropFromLootTable(level, damageSource, idk);
         }
     }
 
@@ -293,7 +295,7 @@ public class GloomothEntity extends PathfinderMob implements UnderzealotSacrific
 
     public BlockPos getNearestMothBall(ServerLevel world, BlockPos to, int range) {
         PoiManager pointofinterestmanager = world.getPoiManager();
-        return pointofinterestmanager.findClosest(poiTypeHolder -> poiTypeHolder.is(ACPOIRegistry.MOTH_BALL.getKey()), blockPos -> isWithinMothBallRange(blockPos, range), to, range, PoiManager.Occupancy.ANY).orElse(null);
+        return pointofinterestmanager.findClosest(poiTypeHolder -> poiTypeHolder.is(ACPOIRegistry.MOTH_BALL.unwrapKey().orElseThrow()), blockPos -> isWithinMothBallRange(blockPos, range), to, range, PoiManager.Occupancy.ANY).orElse(null);
     }
 
     private boolean isWithinMothBallRange(BlockPos blockPos, int range) {

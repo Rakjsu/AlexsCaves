@@ -1,6 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.misc;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
@@ -18,22 +19,27 @@ import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nonnull;
+import java.util.List;
 import java.util.function.Predicate;
 
 public class CabinMapLootModifier implements IGlobalLootModifier {
     public static final MapCodec<CabinMapLootModifier> CODEC =
             RecordCodecBuilder.mapCodec(inst ->
                     inst.group(
-                                    LOOT_CONDITIONS_CODEC.fieldOf("conditions").forGetter(lm -> lm.conditions)
+                                    LootItemCondition.DIRECT_CODEC.listOf().fieldOf("conditions").forGetter(lm -> lm.conditions),
+                                    Codec.INT.optionalFieldOf("priority", DEFAULT_PRIORITY).forGetter(lm -> lm.priority)
                             )
                             .apply(inst, CabinMapLootModifier::new));
 
-    private final LootItemCondition[] conditions;
+    private final List<LootItemCondition> conditions;
+
+    private final int priority;
 
     private final Predicate<LootContext> orConditions;
 
-    protected CabinMapLootModifier(LootItemCondition[] conditionsIn) {
+    protected CabinMapLootModifier(List<LootItemCondition> conditionsIn, int priority) {
         this.conditions = conditionsIn;
+        this.priority = priority;
         this.orConditions = (context) -> {
             for (LootItemCondition condition : conditionsIn) {
                 if (condition.test(context)) return true;
@@ -50,9 +56,9 @@ public class CabinMapLootModifier implements IGlobalLootModifier {
 
     @Nonnull
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
-        if (context.getRandom().nextFloat() < getChance() && context.hasParam(LootContextParams.ORIGIN)) {
+        if (context.getRandom().nextFloat() < getChance() && context.hasParameter(LootContextParams.ORIGIN)) {
             ServerLevel serverlevel = context.getLevel();
-            BlockPos chestPos = BlockPos.containing(context.getParam(LootContextParams.ORIGIN));
+            BlockPos chestPos = BlockPos.containing(context.getOptional(LootContextParams.ORIGIN));
             BlockPos blockpos = serverlevel.findNearestMapStructure(ACTagRegistry.ON_UNDERGROUND_CABIN_MAPS, chestPos, 100, true);
             if(blockpos != null){
                 ItemStack itemstack = MapItem.create(serverlevel, blockpos.getX(), blockpos.getZ(), (byte)2, true, true);
@@ -68,6 +74,11 @@ public class CabinMapLootModifier implements IGlobalLootModifier {
 
     private float getChance() {
         return AlexsCaves.COMMON_CONFIG.cabinMapLootChance.get().floatValue();
+    }
+
+    @Override
+    public int priority() {
+        return this.priority;
     }
 
     @Override

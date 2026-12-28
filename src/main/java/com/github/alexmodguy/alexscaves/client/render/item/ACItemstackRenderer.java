@@ -15,22 +15,37 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.ClassicEntities;
 import com.github.alexmodguy.alexscaves.lib.client.render.classic.MultiBufferSource;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.RecordedGeometry;
+import com.github.alexmodguy.alexscaves.lib.client.render.classic.SubmittingBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.special.SpecialModelRenderer;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
-public class ACItemstackRenderer extends BlockEntityWithoutLevelRenderer {
+import javax.annotation.Nullable;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Consumer;
+
+public class ACItemstackRenderer implements SpecialModelRenderer<ACItemstackRenderer.Argument> {
+    public static final ACItemstackRenderer INSTANCE = new ACItemstackRenderer();
     private static final Identifier GALENA_GAUNTLET_TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/galena_gauntlet.png");
     private static final Identifier GALENA_GAUNTLET_RED_TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/galena_gauntlet_red.png");
     private static final Identifier GALENA_GAUNTLET_BLUE_TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/galena_gauntlet_blue.png");
@@ -82,21 +97,88 @@ public class ACItemstackRenderer extends BlockEntityWithoutLevelRenderer {
 
     private Entity renderedDreadbowArrow = null;
 
-    public ACItemstackRenderer() {
-        super(null, null);
+    private static final Vector3fc[] SPRITE_EXTENTS = boxCorners(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+    // the game raises dropped items by their lowest point, this keeps them as high as they always were
+    private static final Vector3fc[] DROPPED_EXTENTS = boxCorners(0.0F, 0.25F, 0.0F, 1.0F, 1.0F, 1.0F);
+    private static final Map<Item, Vector3fc[]> GUI_EXTENTS = new HashMap<>();
+
+    public record Argument(ItemStack stack, ItemDisplayContext context) {
+    }
+
+    @Nullable
+    @Override
+    public Argument extractArgument(ItemStack stack) {
+        return new Argument(stack, ItemDisplayContext.NONE);
     }
 
     @Override
+    public void submit(@Nullable Argument argument, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords, int overlayCoords, boolean hasFoil, int outlineColor) {
+        if (argument == null) {
+            return;
+        }
+        poseStack.pushPose();
+        try (SubmittingBufferSource source = new SubmittingBufferSource(submitNodeCollector, outlineColor)) {
+            renderByItem(argument.stack(), argument.context(), poseStack, source, lightCoords, overlayCoords);
+        }
+        poseStack.popPose();
+    }
+
+    @Override
+    public void getExtents(Consumer<Vector3fc> output) {
+        for (Vector3fc corner : SPRITE_EXTENTS) {
+            output.accept(corner);
+        }
+    }
+
+    public static Vector3fc[] getExtents(Argument argument) {
+        if (argument.context() == ItemDisplayContext.GROUND) {
+            return DROPPED_EXTENTS;
+        }
+        ItemStack stack = argument.stack();
+        if (argument.context() == ItemDisplayContext.GUI && isModelInGui(stack)) {
+            return GUI_EXTENTS.computeIfAbsent(stack.getItem(), item -> measureInGui(stack));
+        }
+        return SPRITE_EXTENTS;
+    }
+
+    private static boolean isModelInGui(ItemStack stack) {
+        return stack.is(ACItemRegistry.GALENA_GAUNTLET.get()) || stack.is(ACItemRegistry.RESISTOR_SHIELD.get()) || stack.is(ACItemRegistry.RAYGUN.get())
+                || stack.is(ACItemRegistry.SHOT_GUM.get()) || stack.is(ACBlockRegistry.SIREN_LIGHT.get().asItem()) || stack.is(ACBlockRegistry.COPPER_VALVE.get().asItem())
+                || stack.is(ACBlockRegistry.BEHOLDER.get().asItem()) || stack.is(ACBlockRegistry.GOBTHUMPER.get().asItem());
+    }
+
+    private static Vector3fc[] measureInGui(ItemStack stack) {
+        Vector3f min = new Vector3f(Float.POSITIVE_INFINITY);
+        Vector3f max = new Vector3f(Float.NEGATIVE_INFINITY);
+        RecordedGeometry measure = new RecordedGeometry() {
+            @Override
+            public VertexConsumer addVertex(float x, float y, float z) {
+                min.min(new Vector3f(x, y, z));
+                max.max(new Vector3f(x, y, z));
+                return super.addVertex(x, y, z);
+            }
+        };
+        INSTANCE.renderByItem(stack, ItemDisplayContext.GUI, new PoseStack(), renderType -> measure, 240, OverlayTexture.NO_OVERLAY);
+        return measure.isEmpty() ? SPRITE_EXTENTS : boxCorners(min.x, min.y, min.z, max.x, max.y, max.z);
+    }
+
+    private static Vector3fc[] boxCorners(float minX, float minY, float minZ, float maxX, float maxY, float maxZ) {
+        Vector3fc[] corners = new Vector3fc[8];
+        for (int i = 0; i < corners.length; i++) {
+            corners[i] = new Vector3f((i & 1) == 0 ? minX : maxX, (i & 2) == 0 ? minY : maxY, (i & 4) == 0 ? minZ : maxZ);
+        }
+        return corners;
+    }
+
     public void renderByItem(ItemStack itemStackIn, ItemDisplayContext transformType, PoseStack poseStack, MultiBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn) {
         ClientLevel level = Minecraft.getInstance().level;
-        float partialTick = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+        float partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
         boolean heldIn3d = transformType == ItemDisplayContext.THIRD_PERSON_LEFT_HAND || transformType == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND || transformType == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND || transformType == ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
         boolean left = transformType == ItemDisplayContext.THIRD_PERSON_LEFT_HAND || transformType == ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
 
         if (itemStackIn.is(ACItemRegistry.CAVE_MAP.get())) {
             poseStack.translate(0.5F, 0.5F, 0.5F);
-            ItemStack spriteItem = new ItemStack(ACItemRegistry.CAVE_MAP_SPRITE.get());
-            spriteItem.applyComponents(itemStackIn.getComponents());
+            ItemStack spriteItem = createSprite(itemStackIn, ACItemRegistry.CAVE_MAP_SPRITE.get());
             boolean done = CaveMapItem.isFilled(itemStackIn) && !CaveMapItem.isLoading(itemStackIn);
             if(done){
                 spriteItem = new ItemStack(ACItemRegistry.CAVE_MAP_FILLED_SPRITE.get());
@@ -175,8 +257,7 @@ public class ACItemstackRenderer extends BlockEntityWithoutLevelRenderer {
 
         if (itemStackIn.is(ACItemRegistry.PRIMITIVE_CLUB.get())) {
             poseStack.translate(0.5F, 0.5F, 0.5F);
-            ItemStack spriteItem = new ItemStack(ACItemRegistry.PRIMITIVE_CLUB_SPRITE.get());
-            spriteItem.applyComponents(itemStackIn.getComponents());
+            ItemStack spriteItem = createSprite(itemStackIn, ACItemRegistry.PRIMITIVE_CLUB_SPRITE.get());
             if (heldIn3d) {
                 poseStack.pushPose();
                 poseStack.rotate(Axis.XP.rotationDegrees(-180));
@@ -185,7 +266,7 @@ public class ACItemstackRenderer extends BlockEntityWithoutLevelRenderer {
                     poseStack.translate(0, 0.1F, 0);
                     poseStack.scale(0.8F, 0.8F, 0.8F);
                 }
-                VertexConsumer vertexconsumer = ItemRenderer.getArmorFoilBuffer(bufferIn, RenderTypes.armorCutoutNoCull(PRIMITIVE_CLUB_TEXTURE), itemStackIn.hasFoil());
+                VertexConsumer vertexconsumer = getFoilBuffer(bufferIn, RenderTypes.armorCutoutNoCull(PRIMITIVE_CLUB_TEXTURE), PRIMITIVE_CLUB_TEXTURE, itemStackIn.hasFoil());
                 PRIMITIVE_CLUB_MODEL.renderToBuffer(poseStack, vertexconsumer, combinedLightIn, combinedOverlayIn, -1);
                 poseStack.popPose();
             } else {
@@ -195,8 +276,7 @@ public class ACItemstackRenderer extends BlockEntityWithoutLevelRenderer {
 
         if (itemStackIn.is(ACItemRegistry.LIMESTONE_SPEAR.get())) {
             poseStack.translate(0.5F, 0.5F, 0.5F);
-            ItemStack spriteItem = new ItemStack(ACItemRegistry.LIMESTONE_SPEAR_SPRITE.get());
-            spriteItem.applyComponents(itemStackIn.getComponents());
+            ItemStack spriteItem = createSprite(itemStackIn, ACItemRegistry.LIMESTONE_SPEAR_SPRITE.get());
             if (heldIn3d) {
                 poseStack.pushPose();
                 poseStack.rotate(Axis.XP.rotationDegrees(-180));
@@ -205,7 +285,7 @@ public class ACItemstackRenderer extends BlockEntityWithoutLevelRenderer {
                     poseStack.translate(0, 0.5F, 0F);
                     poseStack.scale(0.75F, 0.75F, 0.75F);
                 }
-                VertexConsumer vertexconsumer = ItemRenderer.getArmorFoilBuffer(bufferIn, RenderTypes.armorCutoutNoCull(LIMESTONE_SPEAR_TEXTURE), itemStackIn.hasFoil());
+                VertexConsumer vertexconsumer = getFoilBuffer(bufferIn, RenderTypes.armorCutoutNoCull(LIMESTONE_SPEAR_TEXTURE), LIMESTONE_SPEAR_TEXTURE, itemStackIn.hasFoil());
                 LIMESTONE_SPEAR_MODEL.renderToBuffer(poseStack, vertexconsumer, combinedLightIn, combinedOverlayIn, -1);
                 poseStack.popPose();
             } else {
@@ -215,8 +295,7 @@ public class ACItemstackRenderer extends BlockEntityWithoutLevelRenderer {
 
         if (itemStackIn.is(ACItemRegistry.EXTINCTION_SPEAR.get())) {
             poseStack.translate(0.5F, 0.5F, 0.5F);
-            ItemStack spriteItem = new ItemStack(ACItemRegistry.EXTINCTION_SPEAR_SPRITE.get());
-            spriteItem.applyComponents(itemStackIn.getComponents());
+            ItemStack spriteItem = createSprite(itemStackIn, ACItemRegistry.EXTINCTION_SPEAR_SPRITE.get());
             if (heldIn3d) {
                 poseStack.pushPose();
                 poseStack.rotate(Axis.XP.rotationDegrees(-180));
@@ -226,9 +305,9 @@ public class ACItemstackRenderer extends BlockEntityWithoutLevelRenderer {
                     poseStack.scale(0.75F, 0.75F, 0.75F);
                 }
                 EXTINCTION_SPEAR_MODEL.resetToDefaultPose();
-                VertexConsumer vertexconsumer1 = ItemRenderer.getArmorFoilBuffer(bufferIn, RenderTypes.entityCutout(EXTINCTION_SPEAR_TEXTURE), itemStackIn.hasFoil());
+                VertexConsumer vertexconsumer1 = getFoilBuffer(bufferIn, RenderTypes.entityCutout(EXTINCTION_SPEAR_TEXTURE), EXTINCTION_SPEAR_TEXTURE, itemStackIn.hasFoil());
                 EXTINCTION_SPEAR_MODEL.renderToBuffer(poseStack, vertexconsumer1, 240, combinedOverlayIn, -1);
-                VertexConsumer vertexconsumer2 = ItemRenderer.getArmorFoilBuffer(bufferIn, RenderTypes.entityTranslucent(EXTINCTION_SPEAR_TEXTURE), itemStackIn.hasFoil());
+                VertexConsumer vertexconsumer2 = getFoilBuffer(bufferIn, RenderTypes.entityTranslucent(EXTINCTION_SPEAR_TEXTURE), EXTINCTION_SPEAR_TEXTURE, itemStackIn.hasFoil());
                 EXTINCTION_SPEAR_MODEL.renderToBuffer(poseStack, vertexconsumer2, 240, combinedOverlayIn, -1);
                 poseStack.popPose();
             } else {
@@ -277,8 +356,7 @@ public class ACItemstackRenderer extends BlockEntityWithoutLevelRenderer {
 
         if (itemStackIn.is(ACItemRegistry.SEA_STAFF.get())) {
             poseStack.translate(0.5F, 0.5F, 0.5F);
-            ItemStack spriteItem = new ItemStack(ACItemRegistry.SEA_STAFF_SPRITE.get());
-            spriteItem.applyComponents(itemStackIn.getComponents());
+            ItemStack spriteItem = createSprite(itemStackIn, ACItemRegistry.SEA_STAFF_SPRITE.get());
             if (heldIn3d) {
                 poseStack.pushPose();
                 poseStack.rotate(Axis.XP.rotationDegrees(-180));
@@ -286,7 +364,7 @@ public class ACItemstackRenderer extends BlockEntityWithoutLevelRenderer {
                 if (transformType.firstPerson()) {
                     poseStack.scale(0.6F, 0.6F, 0.6F);
                 }
-                VertexConsumer vertexconsumer = ItemRenderer.getArmorFoilBuffer(bufferIn, RenderTypes.armorCutoutNoCull(SEA_STAFF_TEXTURE), itemStackIn.hasFoil());
+                VertexConsumer vertexconsumer = getFoilBuffer(bufferIn, RenderTypes.armorCutoutNoCull(SEA_STAFF_TEXTURE), SEA_STAFF_TEXTURE, itemStackIn.hasFoil());
                 SEA_STAFF_MODEL.renderToBuffer(poseStack, vertexconsumer, combinedLightIn, combinedOverlayIn, -1);
                 poseStack.popPose();
             } else {
@@ -296,8 +374,7 @@ public class ACItemstackRenderer extends BlockEntityWithoutLevelRenderer {
 
         if (itemStackIn.is(ACItemRegistry.ORTHOLANCE.get())) {
             poseStack.translate(0.5F, 0.5F, 0.5F);
-            ItemStack spriteItem = new ItemStack(ACItemRegistry.ORTHOLANCE_SPRITE.get());
-            spriteItem.applyComponents(itemStackIn.getComponents());
+            ItemStack spriteItem = createSprite(itemStackIn, ACItemRegistry.ORTHOLANCE_SPRITE.get());
             if (heldIn3d) {
                 poseStack.pushPose();
                 poseStack.rotate(Axis.XP.rotationDegrees(-180));
@@ -343,8 +420,7 @@ public class ACItemstackRenderer extends BlockEntityWithoutLevelRenderer {
                 pullAmount = 0;
             }
             poseStack.translate(0.5F, 0.5F, 0.5F);
-            ItemStack spriteItem = new ItemStack(pullAmount >= 0.8F ? ACItemRegistry.DREADBOW_PULLING_2_SPRITE.get() : pullAmount >= 0.5F ? ACItemRegistry.DREADBOW_PULLING_1_SPRITE.get() : pullAmount > 0.0F ? ACItemRegistry.DREADBOW_PULLING_0_SPRITE.get() : ACItemRegistry.DREADBOW_SPRITE.get());
-            spriteItem.applyComponents(itemStackIn.getComponents());
+            ItemStack spriteItem = createSprite(itemStackIn, pullAmount >= 0.8F ? ACItemRegistry.DREADBOW_PULLING_2_SPRITE.get() : pullAmount >= 0.5F ? ACItemRegistry.DREADBOW_PULLING_1_SPRITE.get() : pullAmount > 0.0F ? ACItemRegistry.DREADBOW_PULLING_0_SPRITE.get() : ACItemRegistry.DREADBOW_SPRITE.get());
             if (heldIn3d) {
                 poseStack.pushPose();
                 if (transformType.firstPerson()) {
@@ -359,15 +435,14 @@ public class ACItemstackRenderer extends BlockEntityWithoutLevelRenderer {
                 DREADBOW_MODEL.setupAnim(null, pullAmount, ageInTicks,  0, 0, 0);
                 if(Minecraft.getInstance().player != null && Minecraft.getInstance().player.isUsingItem() && pullAmount > 0 && type != null && Minecraft.getInstance().level != null){
                     if(renderedDreadbowArrow == null || renderedDreadbowArrow.getType() != type){
-                        renderedDreadbowArrow = type.create(Minecraft.getInstance().level);
+                        renderedDreadbowArrow = type.create(Minecraft.getInstance().level, EntitySpawnReason.LOAD);
                     }
-                    EntityRenderDispatcher manager = Minecraft.getInstance().getEntityRenderDispatcher();
                     poseStack.pushPose();
                     DREADBOW_MODEL.translateToBowString(poseStack);
                     poseStack.rotate(Axis.XP.rotationDegrees(180));
                     poseStack.rotate(Axis.YP.rotationDegrees(left ? 7 : -7));
                     poseStack.translate(0, 0.0F, 0.75F);
-                    manager.render(renderedDreadbowArrow, 0.0D, 0.0D, 0.0D, 0.0F, 1.0F, poseStack, bufferIn, DreadbowItem.isConvertibleArrow (renderedDreadbowArrow) ? (int) (Math.round(240 * (1F - pullAmount))) : combinedLightIn);
+                    ClassicEntities.render(renderedDreadbowArrow, 1.0F, poseStack, bufferIn, DreadbowItem.isConvertibleArrow (renderedDreadbowArrow) ? (int) (Math.round(240 * (1F - pullAmount))) : combinedLightIn);
                     poseStack.popPose();
                 }
                 VertexConsumer vertexconsumer = getVertexConsumerFoil(bufferIn, RenderTypes.entityCutout(DREADBOW_TEXTURE), DREADBOW_TEXTURE, itemStackIn.hasFoil());
@@ -409,8 +484,7 @@ public class ACItemstackRenderer extends BlockEntityWithoutLevelRenderer {
         if (itemStackIn.is(ACItemRegistry.SUGAR_STAFF.get())) {
             float ageInTicks = Minecraft.getInstance().player == null ? 0F : Minecraft.getInstance().player.tickCount + partialTick;
             poseStack.translate(0.5F, 0.5F, 0.5F);
-            ItemStack spriteItem = new ItemStack(ACItemRegistry.SUGAR_STAFF_SPRITE.get());
-            spriteItem.applyComponents(itemStackIn.getComponents());
+            ItemStack spriteItem = createSprite(itemStackIn, ACItemRegistry.SUGAR_STAFF_SPRITE.get());
             if (heldIn3d) {
                 poseStack.pushPose();
                 poseStack.rotate(Axis.XP.rotationDegrees(-180));
@@ -419,7 +493,7 @@ public class ACItemstackRenderer extends BlockEntityWithoutLevelRenderer {
                     poseStack.translate(0, 0.4F, 0);
                     poseStack.scale(0.6F, 0.6F, 0.6F);
                 }
-                VertexConsumer vertexconsumer = ItemRenderer.getArmorFoilBuffer(bufferIn, RenderTypes.armorCutoutNoCull(SUGAR_STAFF_TEXTURE), itemStackIn.hasFoil());
+                VertexConsumer vertexconsumer = getFoilBuffer(bufferIn, RenderTypes.armorCutoutNoCull(SUGAR_STAFF_TEXTURE), SUGAR_STAFF_TEXTURE, itemStackIn.hasFoil());
                 SUGAR_STAFF_MODEL.setupAnim(null, 0.0F, 0.0F,  ageInTicks, 0, 0);
                 SUGAR_STAFF_MODEL.renderToBuffer(poseStack, vertexconsumer, combinedLightIn, combinedOverlayIn, -1);
                 poseStack.popPose();
@@ -430,8 +504,7 @@ public class ACItemstackRenderer extends BlockEntityWithoutLevelRenderer {
 
         if (itemStackIn.is(ACItemRegistry.FROSTMINT_SPEAR.get())) {
             poseStack.translate(0.5F, 0.5F, 0.5F);
-            ItemStack spriteItem = new ItemStack(ACItemRegistry.FROSTMINT_SPEAR_SPRITE.get());
-            spriteItem.applyComponents(itemStackIn.getComponents());
+            ItemStack spriteItem = createSprite(itemStackIn, ACItemRegistry.FROSTMINT_SPEAR_SPRITE.get());
             if (heldIn3d) {
                 poseStack.pushPose();
                 poseStack.rotate(Axis.XP.rotationDegrees(-180));
@@ -441,7 +514,7 @@ public class ACItemstackRenderer extends BlockEntityWithoutLevelRenderer {
                     poseStack.scale(0.75F, 0.75F, 0.75F);
                 }
                 FROSTMINT_SPEAR_MODEL.resetToDefaultPose();
-                VertexConsumer vertexconsumer1 = ItemRenderer.getArmorFoilBuffer(bufferIn, RenderTypes.entityCutout(FROSTMINT_SPEAR_TEXTURE), itemStackIn.hasFoil());
+                VertexConsumer vertexconsumer1 = getFoilBuffer(bufferIn, RenderTypes.entityCutout(FROSTMINT_SPEAR_TEXTURE), FROSTMINT_SPEAR_TEXTURE, itemStackIn.hasFoil());
                 FROSTMINT_SPEAR_MODEL.renderToBuffer(poseStack, vertexconsumer1, combinedLightIn, combinedOverlayIn, -1);
                 poseStack.popPose();
             } else {
@@ -450,26 +523,41 @@ public class ACItemstackRenderer extends BlockEntityWithoutLevelRenderer {
         }
     }
 
+    /** The model component must stay the one of the sprite, or it would be drawn by this renderer again. */
+    private static ItemStack createSprite(ItemStack stack, Item spriteItem) {
+        ItemStack sprite = new ItemStack(spriteItem);
+        sprite.applyComponents(stack.getComponentsPatch());
+        sprite.set(DataComponents.ITEM_MODEL, BuiltInRegistries.ITEM.getKey(spriteItem));
+        return sprite;
+    }
+
     private void renderStaticItemSprite(ItemStack spriteItem, ItemDisplayContext transformType, int combinedLightIn, int combinedOverlayIn, PoseStack poseStack, MultiBufferSource bufferIn, ClientLevel level) {
-        if(sepiaFlag){
-            BakedModel bakedmodel = Minecraft.getInstance().getItemRenderer().getModel(spriteItem, Minecraft.getInstance().level, null, 0);
-            ItemWidget.renderSepiaItem(poseStack, bakedmodel, spriteItem, Minecraft.getInstance().renderBuffers().bufferSource());
-        }else{
-            Minecraft.getInstance().getItemRenderer().renderStatic(spriteItem, transformType, transformType == ItemDisplayContext.GROUND ? combinedLightIn : 240, combinedOverlayIn, poseStack, bufferIn, level, 0);
-        }
+        renderSprite(spriteItem, transformType, transformType == ItemDisplayContext.GROUND ? combinedLightIn : 240, combinedOverlayIn, poseStack, bufferIn, level);
     }
 
     private void renderStaticItemSpriteWithLighting(ItemStack spriteItem, ItemDisplayContext transformType, int combinedLightIn, int combinedOverlayIn, PoseStack poseStack, MultiBufferSource bufferIn, ClientLevel level) {
+        renderSprite(spriteItem, transformType, transformType != ItemDisplayContext.GUI ? combinedLightIn : 240, combinedOverlayIn, poseStack, bufferIn, level);
+    }
+
+    private static void renderSprite(ItemStack spriteItem, ItemDisplayContext transformType, int light, int overlay, PoseStack poseStack, MultiBufferSource bufferIn, ClientLevel level) {
         if(sepiaFlag){
-            BakedModel bakedmodel = Minecraft.getInstance().getItemRenderer().getModel(spriteItem, Minecraft.getInstance().level, null, 0);
-            ItemWidget.renderSepiaItem(poseStack, bakedmodel, spriteItem, Minecraft.getInstance().renderBuffers().bufferSource());
+            ItemWidget.renderSepiaItem(poseStack, spriteItem, bufferIn);
         }else{
-            Minecraft.getInstance().getItemRenderer().renderStatic(spriteItem, transformType, transformType != ItemDisplayContext.GUI ? combinedLightIn : 240, combinedOverlayIn, poseStack, bufferIn, level, 0);
+            ItemStackRenderState state = new ItemStackRenderState();
+            Minecraft.getInstance().getItemModelResolver().updateForTopItem(state, spriteItem, transformType, level, null, 0);
+            state.submit(poseStack, SubmittingBufferSource.collector(bufferIn), light, overlay, ((SubmittingBufferSource) bufferIn).outlineColor());
         }
     }
 
+    private static VertexConsumer getFoilBuffer(MultiBufferSource bufferIn, RenderType _default, Identifier texture, boolean foil){
+        if(!foil){
+            return bufferIn.getBuffer(_default);
+        }
+        return bufferIn.getBuffer(_default.hasBlending() ? RenderTypes.itemTranslucentGlint(texture) : RenderTypes.armorCutoutNoCullGlint(texture));
+    }
+
     private static VertexConsumer getVertexConsumerFoil(MultiBufferSource bufferIn, RenderType _default, Identifier resourceLocation, boolean foil){
-        return sepiaFlag ? bufferIn.getBuffer(ACRenderTypes.getBookWidget(resourceLocation, true)) : ItemRenderer.getFoilBuffer(bufferIn, _default, false, foil);
+        return sepiaFlag ? bufferIn.getBuffer(ACRenderTypes.getBookWidget(resourceLocation, true)) : getFoilBuffer(bufferIn, _default, resourceLocation, foil);
     }
     private static VertexConsumer getVertexConsumer(MultiBufferSource bufferIn, RenderType _default, Identifier resourceLocation){
         return sepiaFlag ? bufferIn.getBuffer(ACRenderTypes.getBookWidget(resourceLocation, true)) : bufferIn.getBuffer(_default);

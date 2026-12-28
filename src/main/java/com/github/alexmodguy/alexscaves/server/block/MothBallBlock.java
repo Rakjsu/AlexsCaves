@@ -1,5 +1,9 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
@@ -36,7 +40,7 @@ public class MothBallBlock extends Block implements SimpleWaterloggedBlock {
     public static final IntegerProperty BALLS = IntegerProperty.create("balls", 1, 5);
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public MothBallBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).noCollision().strength(0.5F).sound(ACSoundTypes.MOTH_BALL));
+        super(BlockBehaviour.Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.COLOR_LIGHT_GRAY).noCollision().strength(0.5F).sound(ACSoundTypes.MOTH_BALL));
         this.registerDefaultState(this.defaultBlockState().setValue(WATERLOGGED, Boolean.valueOf(false)).setValue(BALLS, 1));
     }
 
@@ -46,14 +50,14 @@ public class MothBallBlock extends Block implements SimpleWaterloggedBlock {
         return belowState.isFaceSturdy(level, pos.below(), Direction.UP, SupportType.FULL);
     }
 
-    public BlockState updateShape(BlockState state, Direction direction, BlockState state1, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos1) {
+    public BlockState updateShape(BlockState state, LevelReader levelAccessor, ScheduledTickAccess ticks, BlockPos blockPos, Direction direction, BlockPos blockPos1, BlockState state1, RandomSource random) {
         if (state.getValue(WATERLOGGED)) {
-            levelAccessor.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
+            ticks.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
         }
         if(!state.canSurvive(levelAccessor, blockPos)){
             return Blocks.AIR.defaultBlockState();
         }
-        return super.updateShape(state, direction, state1, levelAccessor, blockPos, blockPos1);
+        return super.updateShape(state, levelAccessor, ticks, blockPos, direction, blockPos1, state1, random);
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter worldIn, BlockPos pos, CollisionContext context) {
@@ -65,7 +69,7 @@ public class MothBallBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     public FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
     @Nullable
@@ -73,7 +77,7 @@ public class MothBallBlock extends Block implements SimpleWaterloggedBlock {
         LevelAccessor levelaccessor = context.getLevel();
         BlockPos blockpos = context.getClickedPos();
         BlockState blockstate = levelaccessor.getBlockState(blockpos);
-        return blockstate.getBlock() == this ? blockstate.setValue(BALLS, Integer.valueOf(Math.min(5, blockstate.getValue(BALLS) + 1))) : super.getStateForPlacement(context).setValue(WATERLOGGED, Boolean.valueOf(levelaccessor.getFluidState(blockpos).getType() == Fluids.WATER));
+        return blockstate.getBlock() == this ? blockstate.setValue(BALLS, Integer.valueOf(Math.min(5, blockstate.getValue(BALLS) + 1))) : super.getStateForPlacement(context).setValue(WATERLOGGED, Boolean.valueOf(levelaccessor.getFluidState(blockpos).isSourceOfType(Fluids.WATER)));
     }
 
     protected void removeOneBall(Level worldIn, BlockPos pos, BlockState state) {
@@ -88,7 +92,7 @@ public class MothBallBlock extends Block implements SimpleWaterloggedBlock {
 
     }
 
-    public void playerDestroy(Level worldIn, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity te, ItemStack stack) {
+    public void playerDestroy(ServerLevel worldIn, ServerPlayer player, BlockPos pos, BlockState state, @Nullable BlockEntity te, ItemStack stack) {
         // one per hit; the loot table drops the whole pile when the block is removed any other way
         super.playerDestroy(worldIn, player, pos, state.setValue(BALLS, 1), te, stack);
         this.removeOneBall(worldIn, pos, state);

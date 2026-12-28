@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
+import net.minecraft.world.level.redstone.Orientation;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.message.WorldEventMessage;
 import com.github.alexmodguy.alexscaves.server.misc.ACMath;
@@ -10,7 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.Tuple;
+import com.mojang.datafixers.util.Pair;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -29,7 +30,7 @@ import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.minecraft.world.level.material.Fluid;
 
 import java.util.List;
 import java.util.Queue;
@@ -45,7 +46,7 @@ public class DrainBlock extends TransparentBlock {
     private static final int DRAIN_TIME = 20;
 
     public DrainBlock() {
-        super(Properties.of().mapColor(MapColor.METAL).pushReaction(PushReaction.IGNORE).noOcclusion().requiresCorrectToolForDrops().strength(5F, 15.0F).sound(BlockSoundSets.METAL));
+        super(Properties.of().setId(ACBlockRegistry.registeringId).mapColor(MapColor.METAL).pushReaction(PushReaction.IGNORE_ENTITY).noOcclusion().requiresCorrectToolForDrops().strength(5F, 15.0F).sound(BlockSoundSets.METAL));
         this.registerDefaultState(this.defaultBlockState().setValue(OPEN, Boolean.valueOf(false)));
     }
 
@@ -57,7 +58,7 @@ public class DrainBlock extends TransparentBlock {
         return this.defaultBlockState().setValue(OPEN, Boolean.valueOf(context.getLevel().hasNeighborSignal(context.getClickedPos())));
     }
 
-    public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, BlockPos fromPos, boolean isMoving) {
+    public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, @javax.annotation.Nullable Orientation fromPos, boolean isMoving) {
         if (!worldIn.isClientSide()) {
             this.updateState(state, worldIn, pos, blockIn);
         }
@@ -98,11 +99,11 @@ public class DrainBlock extends TransparentBlock {
                 }
                 lowestAir.move(0, 1, 0);
                 BlockPos lowest = lowestAir.immutable();
-                BlockState fullBlock = copyState.getType() instanceof FlowingFluid flowing ? flowing.getSource(false).createLegacyBlock() : copyState.createLegacyBlock();
+                BlockState fullBlock = copyState.getType() instanceof FlowingFluid flowing ? flowing.getSource().createLegacyBlock() : copyState.createLegacyBlock();
                 boolean flag = false;
                 for (int i = 0; i < count; i++) {
                     List<BlockPos> ignoredPoses = Lists.newArrayList();
-                    BlockPos setPos = getFirstEmptyNeighborPosition(worldIn, lowest, copyState.getFluidType(), 0, ignoredPoses);
+                    BlockPos setPos = getFirstEmptyNeighborPosition(worldIn, lowest, copyState.getType(), 0, ignoredPoses);
                     if (setPos == null) {
                         lowest = lowest.above();
                         if (lowest.getY() >= pos.getY()) {
@@ -134,24 +135,24 @@ public class DrainBlock extends TransparentBlock {
 
     private BlockPos findHighestWater(Level level, BlockPos pos) {
         BlockPos highest = pos;
-        Queue<Tuple<BlockPos, Integer>> queue = Lists.newLinkedList();
-        queue.add(new Tuple<>(pos, 0));
+        Queue<Pair<BlockPos, Integer>> queue = Lists.newLinkedList();
+        queue.add(new Pair<>(pos, 0));
         int i = 0;
         int maxDist = 5;
         while (!queue.isEmpty()) {
-            Tuple<BlockPos, Integer> tuple = queue.poll();
-            BlockPos blockpos = tuple.getA();
+            Pair<BlockPos, Integer> tuple = queue.poll();
+            BlockPos blockpos = tuple.getFirst();
             if (blockpos.getY() > highest.getY()) {
                 highest = blockpos;
             }
-            int j = tuple.getB();
+            int j = tuple.getSecond();
             for (Direction direction : FIND_WATER_DIRECTIONS) {
                 BlockPos blockpos1 = blockpos.relative(direction);
                 BlockState blockstate = level.getBlockState(blockpos1);
                 if (!blockstate.getFluidState().isEmpty() && !(blockstate.getBlock() instanceof SimpleWaterloggedBlock)) {
                     ++i;
                     if (j < maxDist) {
-                        queue.add(new Tuple<>(blockpos1, j + 1));
+                        queue.add(new Pair<>(blockpos1, j + 1));
                     }
                 }
             }
@@ -162,7 +163,7 @@ public class DrainBlock extends TransparentBlock {
         return highest;
     }
 
-    private BlockPos getFirstEmptyNeighborPosition(Level level, BlockPos pos, FluidType ourType, int tries, List<BlockPos> ignoredPoses) {
+    private BlockPos getFirstEmptyNeighborPosition(Level level, BlockPos pos, Fluid ourType, int tries, List<BlockPos> ignoredPoses) {
         if (tries < 20 && !ignoredPoses.contains(pos)) {
             ignoredPoses.add(pos);
             if (canMergeWith(level, pos)) {
@@ -172,7 +173,7 @@ public class DrainBlock extends TransparentBlock {
                 BlockPos pos1 = pos.relative(direction);
                 if (canMergeWith(level, pos1)) {
                     return pos1;
-                } else if (level.getFluidState(pos1).getFluidType() == ourType) {
+                } else if (level.getFluidState(pos1).getType() == ourType) {
                     BlockPos pos2 = getFirstEmptyNeighborPosition(level, pos1, ourType, tries + 1, ignoredPoses);
                     if (pos2 != null) {
                         return pos2;
@@ -190,17 +191,17 @@ public class DrainBlock extends TransparentBlock {
 
     // counts only the sources taken, since each one is placed back below as a source
     private int removeWaterBreadthFirstSearch(Level level, BlockPos pos) {
-        Queue<Tuple<BlockPos, Integer>> queue = Lists.newLinkedList();
-        queue.add(new Tuple<>(pos, 0));
+        Queue<Pair<BlockPos, Integer>> queue = Lists.newLinkedList();
+        queue.add(new Pair<>(pos, 0));
         Set<BlockPos> visited = Sets.newHashSet(pos);
         int i = 0;
         int sources = 0;
-        FluidType fluidType = level.getFluidState(pos).getFluidType();
+        Fluid fluidType = level.getFluidState(pos).getType();
         while (!queue.isEmpty()) {
-            Tuple<BlockPos, Integer> tuple = queue.poll();
-            BlockPos blockpos = tuple.getA();
+            Pair<BlockPos, Integer> tuple = queue.poll();
+            BlockPos blockpos = tuple.getFirst();
             BlockState state = level.getBlockState(blockpos);
-            int j = tuple.getB();
+            int j = tuple.getSecond();
             // only the start is still wet when polled, neighbors are emptied as they are found
             if (!state.getFluidState().isEmpty()) {
                 sources += removeFluid(level, blockpos, state);
@@ -209,7 +210,7 @@ public class DrainBlock extends TransparentBlock {
                 BlockPos blockpos1 = blockpos.relative(direction);
                 BlockState blockstate = level.getBlockState(blockpos1);
                 FluidState fluidstate = level.getFluidState(blockpos1);
-                if (!fluidstate.isEmpty() && fluidstate.getFluidType() != fluidType) {
+                if (!fluidstate.isEmpty() && fluidstate.getType() != fluidType) {
                     continue;
                 }
                 boolean breaks = blockstate.is(ACTagRegistry.DRAIN_BREAKS);
@@ -228,7 +229,7 @@ public class DrainBlock extends TransparentBlock {
                 }
                 ++i;
                 if (j < MAX_FLUID_SPREAD) {
-                    queue.add(new Tuple<>(blockpos1, j + 1));
+                    queue.add(new Pair<>(blockpos1, j + 1));
                 }
             }
             if (i > MAXIMUM_BLOCKS_DRAINED) {

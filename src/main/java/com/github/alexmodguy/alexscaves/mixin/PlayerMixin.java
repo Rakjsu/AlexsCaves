@@ -26,7 +26,7 @@ public abstract class PlayerMixin extends LivingEntity implements IModifiesTime 
 
 
     @Inject(
-            method = {"Lnet/minecraft/world/entity/player/Player;getSpeed()F"},
+            method = {"getSpeed()F"},
             remap = true,
             cancellable = true,
             at = @At(value = "RETURN")
@@ -38,7 +38,7 @@ public abstract class PlayerMixin extends LivingEntity implements IModifiesTime 
     }
 
     @Inject(
-            method = {"Lnet/minecraft/world/entity/player/Player;getFlyingSpeed()F"},
+            method = {"getFlyingSpeed()F"},
             remap = true,
             cancellable = true,
             at = @At(value = "RETURN")

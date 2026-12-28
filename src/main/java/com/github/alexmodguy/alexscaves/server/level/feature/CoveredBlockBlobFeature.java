@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.state.BlockState;
 import com.github.alexmodguy.alexscaves.lib.server.generation.feature.Feature;
 import com.github.alexmodguy.alexscaves.lib.server.generation.feature.FeaturePlaceContext;
@@ -24,7 +25,7 @@ public class CoveredBlockBlobFeature extends Feature<CoveredBlockBlobConfigurati
         for (blockstateconfiguration = context.config(); blockpos.getY() > worldgenlevel.getMinY() + 3; blockpos = blockpos.below()) {
             if (!worldgenlevel.isEmptyBlock(blockpos.below())) {
                 BlockState blockstate = worldgenlevel.getBlockState(blockpos.below());
-                if (isDirt(blockstate) || isStone(blockstate)) {
+                if (blockstate.is(BlockTags.SUBSTRATE_OVERWORLD) || blockstate.is(BlockTags.BASE_STONE_OVERWORLD)) {
                     break;
                 }
             }
@@ -41,10 +42,10 @@ public class CoveredBlockBlobFeature extends Feature<CoveredBlockBlobConfigurati
                 double radius = (double) (f * f);
                 for (BlockPos blockpos1 : BlockPos.betweenClosed(blockpos.offset(-i, -j, -k), blockpos.offset(i, j, k))) {
                     if (blockpos1.distSqr(blockpos) <= radius) {
-                        worldgenlevel.setBlock(blockpos1, blockstateconfiguration.block.getState(randomsource, blockpos1), 3);
+                        worldgenlevel.setBlock(blockpos1, blockstateconfiguration.block.value().getState(worldgenlevel, randomsource, blockpos1), 3);
                         BlockPos blockpos2 = blockpos1.above();
                         if (blockpos2.distSqr(blockpos) > radius && worldgenlevel.getBlockState(blockpos2).isAir()) {
-                            worldgenlevel.setBlock(blockpos2, blockstateconfiguration.coverBlock.getState(randomsource, blockpos2), 3);
+                            worldgenlevel.setBlock(blockpos2, blockstateconfiguration.coverBlock.value().getState(worldgenlevel, randomsource, blockpos2), 3);
                         }
                     }
                 }

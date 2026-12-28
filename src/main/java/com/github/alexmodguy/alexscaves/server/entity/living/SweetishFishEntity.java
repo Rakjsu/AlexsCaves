@@ -1,5 +1,9 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.server.block.fluid.ACFluidRegistry;
@@ -119,7 +123,7 @@ public class SweetishFishEntity extends WaterAnimal implements Bucketable, HasGu
     }
 
     public static boolean checkSweetishFishSpawnRules(EntityType<? extends LivingEntity> type, ServerLevelAccessor level, EntitySpawnReason spawnType, BlockPos pos, RandomSource randomSource) {
-        return spawnType == EntitySpawnReason.SPAWNER || !level.getFluidState(pos).isEmpty() && level.getFluidState(pos).getFluidType() == ACFluidRegistry.PURPLE_SODA_FLUID_TYPE.get();
+        return spawnType == EntitySpawnReason.SPAWNER || !level.getFluidState(pos).isEmpty() && ACFluidRegistry.isPurpleSoda(level.getFluidState(pos));
     }
 
     @Override
@@ -149,10 +153,10 @@ public class SweetishFishEntity extends WaterAnimal implements Bucketable, HasGu
     }
 
     private boolean isInSoda() {
-        return this.getFluidTypeHeight(ACFluidRegistry.PURPLE_SODA_FLUID_TYPE.get()) > 0;
+        return ACFluidRegistry.getPurpleSodaHeight(this) > 0;
     }
 
-    protected void handleAirSupply(int prevAir) {
+    protected void handleAirSupply(ServerLevel level, int prevAir) {
         if (this.isAlive() && !isInLiquidInternal()) {
             this.setAirSupply(prevAir - 1);
             if (this.getAirSupply() == -20) {
@@ -169,8 +173,9 @@ public class SweetishFishEntity extends WaterAnimal implements Bucketable, HasGu
         if (this.hasCustomName()) {
             bucket.set(DataComponents.CUSTOM_NAME, this.getCustomName());
         }
-        CompoundTag platTag = new CompoundTag();
-        this.addAdditionalSaveData(platTag);
+        TagValueOutput platOutput = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, this.registryAccess());
+        this.addAdditionalSaveData(platOutput);
+        CompoundTag platTag = platOutput.buildResult();
         CompoundTag outerTag = new CompoundTag();
         outerTag.put("FishBucketTag", platTag);
         bucket.set(DataComponents.BUCKET_ENTITY_DATA, CustomData.of(outerTag));
@@ -179,7 +184,7 @@ public class SweetishFishEntity extends WaterAnimal implements Bucketable, HasGu
     @Override
     public void loadFromBucketTag(@Nonnull CompoundTag compound) {
         if (compound.contains("FishBucketTag")) {
-            this.readAdditionalSaveData(compound.getCompoundOrEmpty("FishBucketTag"));
+            this.readAdditionalSaveData(TagValueInput.create(ProblemReporter.DISCARDING, this.registryAccess(), compound.getCompoundOrEmpty("FishBucketTag")));
         }
         this.setAirSupply(400);
     }
@@ -294,7 +299,7 @@ public class SweetishFishEntity extends WaterAnimal implements Bucketable, HasGu
     public void calculateEntityAnimation(boolean flying) {
         float f1 = (float) Mth.length(this.getX() - this.xo, this.getY() - this.yo, this.getZ() - this.zo);
         float f2 = Math.min(f1 * 6.0F, 1.0F);
-        this.walkAnimation.update(f2, 0.4F);
+        this.walkAnimation.update(f2, 0.4F, 1.0F);
     }
 
     @Override
@@ -332,7 +337,7 @@ public class SweetishFishEntity extends WaterAnimal implements Bucketable, HasGu
 
         private boolean isLiquidAt(BlockPos pos) {
             FluidState state = SweetishFishEntity.this.level().getFluidState(pos);
-            return state.is(FluidTags.WATER) || state.getFluidType() == ACFluidRegistry.PURPLE_SODA_FLUID_TYPE.get();
+            return state.is(FluidTags.WATER) || ACFluidRegistry.isPurpleSoda(state);
         }
 
         private BlockPos findMoveToPos() {

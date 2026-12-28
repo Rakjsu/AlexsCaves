@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.block.ConversionCrucibleBlock;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.ConversionCrucibleBlockEntity;
@@ -42,7 +44,7 @@ public class CaveInfoItem extends Item {
 
     public static int getBiomeColorOf(Level level, ItemStack stack, boolean darken) {
         CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
-        if (customData != null && customData.copyTag().getBoolean("Rainbow")) {
+        if (customData != null && customData.copyTag().getBooleanOr("Rainbow", false)) {
             float hue = (System.currentTimeMillis() % 4000) / 4000f;
             int rainbow = Color.HSBtoRGB(hue, 1f, 0.8f);
             return rainbow;
@@ -67,9 +69,9 @@ public class CaveInfoItem extends Item {
         int color = ACBiomeRegistry.getBiomeTabletColor(biomeResourceKey);
         if (color == -1) {
             if (level != null) {
-                Registry<Biome> registry = level.registryAccess().registry(Registries.BIOME).orElse(null);
-                if (registry != null && registry.getHolder(biomeResourceKey).isPresent()) {
-                    return ConversionCrucibleBlockEntity.calculateBiomeColor(registry.getHolder(biomeResourceKey));
+                Registry<Biome> registry = level.registryAccess().lookup(Registries.BIOME).orElse(null);
+                if (registry != null && registry.get(biomeResourceKey).isPresent()) {
+                    return ConversionCrucibleBlockEntity.calculateBiomeColor(registry.get(biomeResourceKey));
                 }
             }
             return 0;
@@ -82,14 +84,14 @@ public class CaveInfoItem extends Item {
         ItemStack itemstack = player.getItemInHand(hand);
         ResourceKey<Biome> biomeResourceKey = getCaveBiome(itemstack);
         if(itemstack.is(ACItemRegistry.CAVE_CODEX.get()) && biomeResourceKey != null){
-            String biomeStr = biomeResourceKey.location().toString();
+            String biomeStr = biomeResourceKey.identifier().toString();
             CaveBookProgress progress = CaveBookProgress.getCaveBookProgress(player);
             if(progress.unlockNextFor(biomeStr)){
-                player.swing(hand);
+                player.swing(hand, player.getItemInHand(hand).getInteractAnimation(), false);
                 if(!level.isClientSide()){
                     CaveBookProgress.saveCaveBookProgress(progress, player);
                     CaveBookProgress.Subcategory subcategory = progress.getLastUnlockedCategory(biomeStr);
-                    Component biomeTitle = Component.translatable("biome." + biomeResourceKey.location().toString().replace(":", "."));
+                    Component biomeTitle = Component.translatable("biome." + biomeResourceKey.identifier().toString().replace(":", "."));
                     if(AlexsCaves.COMMON_CONFIG.onlyOneResearchNeeded.get()){
                         player.sendOverlayMessage(Component.translatable("item.alexscaves.cave_codex.add_all", biomeTitle));
                     }else{
@@ -116,19 +118,22 @@ public class CaveInfoItem extends Item {
         ItemStack map = new ItemStack(item);
         if(biomeResourceKey != null){
             map.set(ACDataComponentRegistry.CAVE_BIOME.get(), biomeResourceKey);
+            if (item instanceof BiomeTreatItem) {
+                map.set(DataComponents.FOOD, ACFoods.BIOME_TREAT_DONE);
+            }
         }
         return map;
     }
 
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flagIn) {
         ResourceKey<Biome> biomeResourceKey = getCaveBiome(stack);
         if (biomeResourceKey != null && !this.hideCaveId) {
-            String biomeName = "biome." + biomeResourceKey.location().toString().replace(":", ".");
-            tooltip.add(Component.translatable(biomeName).withStyle(ChatFormatting.GRAY));
+            String biomeName = "biome." + biomeResourceKey.identifier().toString().replace(":", ".");
+            tooltip.accept(Component.translatable(biomeName).withStyle(ChatFormatting.GRAY));
         }
-        super.appendHoverText(stack, context, tooltip, flagIn);
+        super.appendHoverText(stack, context, display, tooltip, flagIn);
     }
 
     public static ResourceKey<Biome> getCaveBiome(ItemStack stack) {

@@ -29,7 +29,7 @@ public class UnderzealotBreakLightGoal extends MoveToBlockGoal {
 
     @Override
     public boolean canUse() {
-        return super.canUse() && net.neoforged.neoforge.event.EventHooks.canEntityGrief(mob.level(), mob) && !isTargetBlocked(blockPos.getCenter());
+        return super.canUse() && net.neoforged.neoforge.event.EventHooks.canEntityGrief(getServerLevel(mob), mob) && !isTargetBlocked(Vec3.atCenterOf(blockPos));
     }
 
     public boolean isTargetBlocked(Vec3 target) {

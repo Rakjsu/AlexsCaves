@@ -37,7 +37,7 @@ public abstract class AbstractPathJobMixin {
     @Shadow
     private int maxNavigableGroundDist;
 
-    @Inject(method = "<init>(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;ILcom/github/alexthe666/citadel/server/entity/pathfinding/raycoms/PathResult;Lnet/minecraft/world/entity/LivingEntity;)V", at = @At("TAIL"))
+    @Inject(method = "<init>(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;ILcom/github/alexmodguy/alexscaves/lib/server/entity/pathfinding/raycoms/PathResult;Lnet/minecraft/world/entity/LivingEntity;)V", at = @At("TAIL"))
     private void ac_init(Level world, BlockPos start, BlockPos end, int range, PathResult<?> result, LivingEntity mob, CallbackInfo ci) {
         if (end.getY() < start.getY() && ac_isOurs(mob)) {
             maxNavigableGroundDist = 1;
@@ -52,7 +52,7 @@ public abstract class AbstractPathJobMixin {
     @Shadow
     protected abstract boolean isPassable(BlockPos pos, MNode parent);
 
-    @Inject(method = "isPassableBB(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;Lcom/github/alexthe666/citadel/server/entity/pathfinding/raycoms/MNode;)Z", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "isPassableBB(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;Lcom/github/alexmodguy/alexscaves/lib/server/entity/pathfinding/raycoms/MNode;)Z", at = @At("HEAD"), cancellable = true)
     private void ac_isPassableBB(BlockPos parentPos, BlockPos pos, MNode parent, CallbackInfoReturnable<Boolean> cir) {
         if (parentPos.getX() != pos.getX() || parentPos.getZ() != pos.getZ()) {
             return;

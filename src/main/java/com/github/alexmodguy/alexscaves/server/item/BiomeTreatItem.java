@@ -1,5 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
+import net.minecraft.world.item.ItemStackTemplate;
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.level.biome.ACBiomeRegistry;
 import net.minecraft.ChatFormatting;
@@ -8,13 +11,11 @@ import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
@@ -26,15 +27,15 @@ import java.util.List;
 
 public class BiomeTreatItem extends CaveInfoItem {
 
-    public BiomeTreatItem() {
-        super(new Item.Properties().stacksTo(1).food(ACFoods.BIOME_TREAT), false);
+    public BiomeTreatItem(Item.Properties properties) {
+        super(ACFoods.apply(properties.stacksTo(1), ACFoods.BIOME_TREAT, ACFoods.drink(SoundEvents.GENERIC_EAT)), false);
     }
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack itemstack = player.getItemInHand(hand);
         if (itemstack.has(DataComponents.FOOD) && getCaveBiome(itemstack) == null) {
-            if (player.canEat(itemstack.getFoodProperties(player).canAlwaysEat())) {
+            if (player.canEat(itemstack.get(DataComponents.FOOD).canAlwaysEat())) {
                 player.startUsingItem(hand);
                 return InteractionResult.CONSUME;
             } else {
@@ -46,12 +47,12 @@ public class BiomeTreatItem extends CaveInfoItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flagIn) {
         ResourceKey<Biome> biomeResourceKey = getCaveBiome(stack);
         if (biomeResourceKey == null) {
-            tooltip.add(Component.translatable("item.alexscaves.biome_treat.desc").withStyle(ChatFormatting.GRAY));
+            tooltip.accept(Component.translatable("item.alexscaves.biome_treat.desc").withStyle(ChatFormatting.GRAY));
         }
-        super.appendHoverText(stack, context, tooltip, flagIn);
+        super.appendHoverText(stack, context, display, tooltip, flagIn);
     }
 
     public static int getBiomeTreatColorOf(Level level, ItemStack stack) {
@@ -75,16 +76,6 @@ public class BiomeTreatItem extends CaveInfoItem {
     }
 
     @Override
-    public FoodProperties getFoodProperties(ItemStack stack, @Nullable LivingEntity entity) {
-        return getCaveBiome(stack) == null ? ACFoods.BIOME_TREAT : ACFoods.BIOME_TREAT_DONE;
-    }
-
-    @Override
-    public SoundEvent getDrinkingSound() {
-        return SoundEvents.GENERIC_EAT;
-    }
-
-    @Override
     public ItemUseAnimation getUseAnimation(ItemStack itemStack) {
         return ItemUseAnimation.DRINK;
     }
@@ -100,9 +91,9 @@ public class BiomeTreatItem extends CaveInfoItem {
         vec31 = vec31.yRot(-living.getYRot() * ((float) Math.PI / 180F));
         vec31 = vec31.add(living.getX(), living.getEyeY(), living.getZ());
         if (level instanceof ServerLevel) {
-            ((ServerLevel) level).sendParticles(new ItemParticleOption(ACParticleRegistry.JELLY_BEAN_EAT.get(), stack), vec31.x, vec31.y, vec31.z, 1, vec3.x, vec3.y + 0.05D, vec3.z, 0.0D);
+            ((ServerLevel) level).sendParticles(new ItemParticleOption(ACParticleRegistry.JELLY_BEAN_EAT.get(), ItemStackTemplate.fromNonEmptyStack(stack)), vec31.x, vec31.y, vec31.z, 1, vec3.x, vec3.y + 0.05D, vec3.z, 0.0D);
         } else {
-            level.addParticle(new ItemParticleOption(ACParticleRegistry.JELLY_BEAN_EAT.get(), stack), vec31.x, vec31.y, vec31.z, vec3.x, vec3.y + 0.05D, vec3.z);
+            level.addParticle(new ItemParticleOption(ACParticleRegistry.JELLY_BEAN_EAT.get(), ItemStackTemplate.fromNonEmptyStack(stack)), vec31.x, vec31.y, vec31.z, vec3.x, vec3.y + 0.05D, vec3.z);
         }
 
     }

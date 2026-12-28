@@ -9,7 +9,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
-import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.world.entity.Entity;
@@ -41,11 +40,6 @@ public class MagneticCavesAmbientParticle extends CustomParticle {
     @Override
     public void render(MultiBufferSource source, Camera p_107262_, float p_107263_) {
 
-    }
-
-    @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.NO_RENDER;
     }
 
     public static Vec3 getStartPosition(ClientLevel level, boolean goUp, double x, double y, double z) {

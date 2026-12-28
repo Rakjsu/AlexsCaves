@@ -5,7 +5,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.WatcherModel;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -37,8 +36,7 @@ public class WatcherAppearanceParticle extends CustomParticle {
 
 
     public void render(MultiBufferSource source, Camera camera, float partialTick) {
-        float fogBefore = RenderSystem.getShaderFogEnd();
-        RenderSystem.setShaderFogEnd(40);
+        // PORTE: the fog end was pushed to 40 while this drew, shader fog can no longer be set from here
         float age = this.age + partialTick;
         float f = (age - 5) / (float) (this.lifetime - 5);
         float initalFlip = Math.min(f, 0.1F) / 0.1F;
@@ -58,7 +56,6 @@ public class WatcherAppearanceParticle extends CustomParticle {
         this.model.positionForParticle(partialTick, age);
         this.model.renderToBuffer(posestack, vertexconsumer, 240, OverlayTexture.NO_OVERLAY, color);
         posestack.popPose();
-        RenderSystem.setShaderFogEnd(fogBefore);
     }
 
     public static class Factory implements ParticleProvider<SimpleParticleType> {

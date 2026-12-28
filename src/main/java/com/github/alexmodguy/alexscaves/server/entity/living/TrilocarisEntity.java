@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.server.entity.ai.SemiAquaticPathNavigator;
@@ -103,7 +104,7 @@ public class TrilocarisEntity extends WaterAnimal implements Bucketable {
         return worldIn.getFluidState(pos.below()).isEmpty() && worldIn.getFluidState(pos).is(FluidTags.WATER) ? 10.0F : super.getWalkTargetValue(pos, worldIn);
     }
 
-    protected void handleAirSupply(int air) {
+    protected void handleAirSupply(ServerLevel level, int air) {
 
     }
 
@@ -250,9 +251,9 @@ public class TrilocarisEntity extends WaterAnimal implements Bucketable {
         return !this.fromBucket() && !this.hasCustomName();
     }
 
-    public boolean doHurtTarget(Entity entityIn) {
+    public boolean doHurtTarget(ServerLevel level, Entity entityIn) {
         this.entityData.set(ATTACK_TICK, 5);
-        return super.doHurtTarget(entityIn);
+        return super.doHurtTarget(level, entityIn);
     }
 
 
@@ -260,7 +261,7 @@ public class TrilocarisEntity extends WaterAnimal implements Bucketable {
         float speedMod = !this.onGround() ? 4.0F : 16.0F;
         float f1 = (float) Mth.length(this.getX() - this.xo, this.getY() - this.yo, this.getZ() - this.zo);
         float f2 = Math.min(f1 * speedMod, 1.0F);
-        this.walkAnimation.update(f2, 0.4F);
+        this.walkAnimation.update(f2, 0.4F, 1.0F);
 
     }
 
@@ -373,7 +374,7 @@ public class TrilocarisEntity extends WaterAnimal implements Bucketable {
                     TrilocarisEntity.this.getNavigation().moveTo(target, 1F);
                 }
                 if (TrilocarisEntity.this.distanceTo(target) < 1.2F && cooldown == 0) {
-                    TrilocarisEntity.this.doHurtTarget(target);
+                    TrilocarisEntity.this.doHurtTarget((ServerLevel) TrilocarisEntity.this.level(), target);
                     cooldown = 30;
                 }
             }

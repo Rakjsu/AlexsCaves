@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
@@ -44,7 +45,6 @@ import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.FlyingAnimal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
@@ -141,7 +141,7 @@ public class TremorsaurusEntity extends DinosaurEntity implements KeybindUsingMo
         if (screenShakeAmount > 0) {
             screenShakeAmount = Math.max(0, screenShakeAmount - 0.34F);
         }
-        if (this.onGround() && !this.isInFluidType() && this.walkAnimation.speed() > 0.1F && !this.isBaby()) {
+        if (this.onGround() && !this.isInLiquid() && this.walkAnimation.speed() > 0.1F && !this.isBaby()) {
             float f = (float) Math.cos(this.walkAnimation.position() * 0.8F - 1.5F);
             if (Math.abs(f) < 0.2) {
                 if (screenShakeAmount <= 0.3) {
@@ -193,7 +193,7 @@ public class TremorsaurusEntity extends DinosaurEntity implements KeybindUsingMo
                 if (this.hasLineOfSight(riderHitEntity) && this.distanceTo(riderHitEntity) < this.getBbWidth() + riderHitEntity.getBbWidth() + 2.0D) {
                     riderHitEntity.hurt(riderHitEntity.damageSources().mobAttack(this), (float) this.getAttribute(Attributes.ATTACK_DAMAGE).getValue());
                     if (riderHitEntity instanceof LivingEntity living) {
-                        living.knockback(0.5D, this.getX() - riderHitEntity.getX(), this.getZ() - riderHitEntity.getZ());
+                        living.knockback(0.5D, this.getX() - riderHitEntity.getX(), this.getZ() - riderHitEntity.getZ(), riderHitEntity.damageSources().mobAttack(this), (float) this.getAttribute(Attributes.ATTACK_DAMAGE).getValue());
                     }
                     riderHitEntity = null;
                 }
@@ -264,7 +264,7 @@ public class TremorsaurusEntity extends DinosaurEntity implements KeybindUsingMo
         }
         List<LivingEntity> list = this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(30, 10, 30));
         for (LivingEntity e : list) {
-            if (!e.getType().is(ACTagRegistry.RESISTS_TREMORSAURUS_ROAR) && !isAlliedTo(e)) {
+            if (!e.is(ACTagRegistry.RESISTS_TREMORSAURUS_ROAR) && !isAlliedTo(e)) {
                 if (e instanceof PathfinderMob mob && (!(mob instanceof TamableAnimal) || !((TamableAnimal) mob).isInSittingPose())) {
                     mob.setTarget(null);
                     mob.setLastHurtByMob(null);
@@ -375,7 +375,7 @@ public class TremorsaurusEntity extends DinosaurEntity implements KeybindUsingMo
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob mob) {
-        return ACEntityRegistry.TREMORSAURUS.get().create(level);
+        return ACEntityRegistry.TREMORSAURUS.get().create(level, EntitySpawnReason.BREEDING);
     }
 
     @Override
@@ -393,7 +393,8 @@ public class TremorsaurusEntity extends DinosaurEntity implements KeybindUsingMo
         super.travel(vec3d);
     }
 
-    public float getScale() {
+    @Override
+    protected float sanitizeScale(float attributeScale) {
         return this.isBaby() ? 0.25F : 1.0F;
     }
 
@@ -411,7 +412,7 @@ public class TremorsaurusEntity extends DinosaurEntity implements KeybindUsingMo
             walkSpeed = 2.0F;
         }
         float f2 = Math.min(f1 * walkSpeed, 1.0F);
-        walkAnimation.update(f2, 0.4F);
+        walkAnimation.update(f2, 0.4F, 1.0F);
     }
 
     public void playAmbientSound() {
@@ -598,13 +599,13 @@ public class TremorsaurusEntity extends DinosaurEntity implements KeybindUsingMo
             }
             if (type == 3) {
                 if (this.getAnimation() == NO_ANIMATION || this.getAnimation() == null) {
-                    HitResult hitresult = ProjectileUtil.getHitResultOnViewVector(keyPresser, entity -> !entity.is(this) && !this.isAlliedTo(entity), 10.0F);
+                    HitResult hitresult = ProjectileUtil.getHitResultOnViewVector(keyPresser, entity -> entity != this && !this.isAlliedTo(entity), 10.0F);
                     this.setYHeadRot(keyPresser.getYHeadRot());
                     this.setXRot(keyPresser.getXRot());
                     boolean flag = false;
                     if (hitresult instanceof EntityHitResult entityHitResult) {
                         riderHitEntity = entityHitResult.getEntity();
-                        if (this.getRandom().nextBoolean() && riderHitEntity.getBbWidth() < 2.0F || riderHitEntity instanceof FlyingAnimal) {
+                        if (this.getRandom().nextBoolean() && riderHitEntity.getBbWidth() < 2.0F || riderHitEntity instanceof SubterranodonEntity || riderHitEntity instanceof net.minecraft.world.entity.animal.bee.Bee || riderHitEntity instanceof net.minecraft.world.entity.animal.parrot.Parrot) {
                             flag = true;
                         }
                     } else {
