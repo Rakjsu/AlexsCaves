@@ -6,7 +6,7 @@
   },
   "passes": [
     {
-      "vertex_shader": "minecraft:core/screentriangle",
+      "vertex_shader": "minecraft:core/screenquad",
       "fragment_shader": "alexscaves:post/blur",
       "inputs": [
         {
@@ -34,7 +34,7 @@
       }
     },
     {
-      "vertex_shader": "minecraft:core/screentriangle",
+      "vertex_shader": "minecraft:core/screenquad",
       "fragment_shader": "alexscaves:post/blur",
       "inputs": [
         {
@@ -62,7 +62,7 @@
       }
     },
     {
-      "vertex_shader": "minecraft:core/screentriangle",
+      "vertex_shader": "minecraft:core/screenquad",
       "fragment_shader": "alexscaves:post/watcher_blur",
       "inputs": [
         {
@@ -77,7 +77,7 @@
       "output": "temp"
     },
     {
-      "vertex_shader": "minecraft:core/screentriangle",
+      "vertex_shader": "minecraft:core/screenquad",
       "fragment_shader": "minecraft:post/blit",
       "inputs": [
         {
