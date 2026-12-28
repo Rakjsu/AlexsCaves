@@ -174,6 +174,8 @@ public class ClientProxy extends CommonProxy {
         modEventBus.addListener(this::onBlockColors);
         modEventBus.addListener(this::onRegisterTooltips);
         modEventBus.addListener(this::onRegisterMenuScreens);
+        // not in clientInit: it runs while the models are baking, and may register this too late
+        modEventBus.addListener(this::bakeModels);
     }
 
     public void onRegisterMenuScreens(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) {
@@ -186,7 +188,6 @@ public class ClientProxy extends CommonProxy {
     public void clientInit(IEventBus modEventBus) {
         NeoForge.EVENT_BUS.register(new ClientEvents());
         modEventBus.addListener(ClientLayerRegistry::addLayers);
-        modEventBus.addListener(this::bakeModels);
         modEventBus.addListener(this::registerShaders);
         EntityRenderers.register(ACEntityRegistry.BOAT.get(), (context) -> {
             return new AlexsCavesBoatRenderer(context, false);
@@ -805,7 +806,7 @@ public class ClientProxy extends CommonProxy {
                 if (soundEmitter instanceof NucleeperEntity nucleeper) {
                     NucleeperSound sound;
                     AbstractTickableSoundInstance old = ENTITY_SOUND_INSTANCE_MAP.get(nucleeper.getId());
-                    if (old == null || !(old instanceof NucleeperSound nucleeperSound
+                    if (old == null || old.isStopped() || !(old instanceof NucleeperSound nucleeperSound
                             && nucleeperSound.isSameEntity(nucleeper))) {
                         sound = new NucleeperSound(nucleeper);
                         ENTITY_SOUND_INSTANCE_MAP.put(nucleeper.getId(), sound);
@@ -821,7 +822,7 @@ public class ClientProxy extends CommonProxy {
                 if (soundEmitter instanceof NotorEntity notor) {
                     NotorHologramSound sound;
                     AbstractTickableSoundInstance old = ENTITY_SOUND_INSTANCE_MAP.get(notor.getId());
-                    if (old == null || !(old instanceof NotorHologramSound hologramSound
+                    if (old == null || old.isStopped() || !(old instanceof NotorHologramSound hologramSound
                             && hologramSound.isSameEntity(notor))) {
                         sound = new NotorHologramSound(notor);
                         ENTITY_SOUND_INSTANCE_MAP.put(notor.getId(), sound);
@@ -870,7 +871,7 @@ public class ClientProxy extends CommonProxy {
                 if (soundEmitter instanceof UnderzealotEntity underzealot) {
                     UnderzealotSound sound;
                     AbstractTickableSoundInstance old = ENTITY_SOUND_INSTANCE_MAP.get(underzealot.getId());
-                    if (old == null || !(old instanceof UnderzealotSound underzealotSound
+                    if (old == null || old.isStopped() || !(old instanceof UnderzealotSound underzealotSound
                             && underzealotSound.isSameEntity(underzealot))) {
                         sound = new UnderzealotSound(underzealot);
                         ENTITY_SOUND_INSTANCE_MAP.put(underzealot.getId(), sound);
@@ -886,7 +887,7 @@ public class ClientProxy extends CommonProxy {
                 if (soundEmitter instanceof CorrodentEntity corrodent) {
                     CorrodentSound sound;
                     AbstractTickableSoundInstance old = ENTITY_SOUND_INSTANCE_MAP.get(corrodent.getId());
-                    if (old == null || !(old instanceof CorrodentSound corrodentSound
+                    if (old == null || old.isStopped() || !(old instanceof CorrodentSound corrodentSound
                             && corrodentSound.isSameEntity(corrodent))) {
                         sound = new CorrodentSound(corrodent);
                         ENTITY_SOUND_INSTANCE_MAP.put(corrodent.getId(), sound);
@@ -918,8 +919,7 @@ public class ClientProxy extends CommonProxy {
                 if (soundEmitter instanceof LivingEntity livingEntity) {
                     RaygunSound sound;
                     AbstractTickableSoundInstance old = ENTITY_SOUND_INSTANCE_MAP.get(livingEntity.getId());
-                    if (old == null
-                            || !(old instanceof RaygunSound raygunSound && raygunSound.isSameEntity(livingEntity))) {
+                    if (old == null || old.isStopped() || !(old instanceof RaygunSound raygunSound && raygunSound.isSameEntity(livingEntity))) {
                         sound = new RaygunSound(livingEntity);
                         ENTITY_SOUND_INSTANCE_MAP.put(livingEntity.getId(), sound);
                     } else {
@@ -934,7 +934,7 @@ public class ClientProxy extends CommonProxy {
                 if (soundEmitter instanceof LivingEntity livingEntity) {
                     ResistorShieldSound sound;
                     AbstractTickableSoundInstance old = ENTITY_SOUND_INSTANCE_MAP.get(livingEntity.getId());
-                    if (old == null || !(old instanceof ResistorShieldSound resistorShieldSound
+                    if (old == null || old.isStopped() || !(old instanceof ResistorShieldSound resistorShieldSound
                             && resistorShieldSound.isSameEntity(livingEntity) && !resistorShieldSound.isAzure())) {
                         sound = new ResistorShieldSound(livingEntity, false);
                         ENTITY_SOUND_INSTANCE_MAP.put(livingEntity.getId(), sound);
@@ -950,7 +950,7 @@ public class ClientProxy extends CommonProxy {
                 if (soundEmitter instanceof LivingEntity livingEntity) {
                     ResistorShieldSound sound;
                     AbstractTickableSoundInstance old = ENTITY_SOUND_INSTANCE_MAP.get(livingEntity.getId());
-                    if (old == null || !(old instanceof ResistorShieldSound resistorShieldSound
+                    if (old == null || old.isStopped() || !(old instanceof ResistorShieldSound resistorShieldSound
                             && resistorShieldSound.isSameEntity(livingEntity) && resistorShieldSound.isAzure())) {
                         sound = new ResistorShieldSound(livingEntity, true);
                         ENTITY_SOUND_INSTANCE_MAP.put(livingEntity.getId(), sound);
@@ -966,7 +966,7 @@ public class ClientProxy extends CommonProxy {
                 if (soundEmitter instanceof LivingEntity livingEntity) {
                     GalenaGauntletSound sound;
                     AbstractTickableSoundInstance old = ENTITY_SOUND_INSTANCE_MAP.get(livingEntity.getId());
-                    if (old == null || !(old instanceof GalenaGauntletSound gauntletSound
+                    if (old == null || old.isStopped() || !(old instanceof GalenaGauntletSound gauntletSound
                             && gauntletSound.isSameEntity(livingEntity))) {
                         sound = new GalenaGauntletSound(livingEntity);
                         ENTITY_SOUND_INSTANCE_MAP.put(livingEntity.getId(), sound);
@@ -982,7 +982,7 @@ public class ClientProxy extends CommonProxy {
                 if (soundEmitter instanceof BoundroidEntity boundroid) {
                     BoundroidSound sound;
                     AbstractTickableSoundInstance old = ENTITY_SOUND_INSTANCE_MAP.get(boundroid.getId());
-                    if (old == null || !(old instanceof BoundroidSound boundroidSound
+                    if (old == null || old.isStopped() || !(old instanceof BoundroidSound boundroidSound
                             && boundroidSound.isSameEntity(boundroid))) {
                         sound = new BoundroidSound(boundroid);
                         ENTITY_SOUND_INSTANCE_MAP.put(boundroid.getId(), sound);
@@ -998,7 +998,7 @@ public class ClientProxy extends CommonProxy {
                 if (soundEmitter instanceof FerrouslimeEntity ferrouslime) {
                     FerrouslimeSound sound;
                     AbstractTickableSoundInstance old = ENTITY_SOUND_INSTANCE_MAP.get(ferrouslime.getId());
-                    if (old == null || !(old instanceof FerrouslimeSound ferrouslimeSound
+                    if (old == null || old.isStopped() || !(old instanceof FerrouslimeSound ferrouslimeSound
                             && ferrouslimeSound.isSameEntity(ferrouslime))) {
                         sound = new FerrouslimeSound(ferrouslime);
                         ENTITY_SOUND_INSTANCE_MAP.put(ferrouslime.getId(), sound);
@@ -1014,7 +1014,7 @@ public class ClientProxy extends CommonProxy {
                 if (soundEmitter instanceof QuarrySmasherEntity quarrySmasher) {
                     QuarrySmasherSound sound;
                     AbstractTickableSoundInstance old = ENTITY_SOUND_INSTANCE_MAP.get(quarrySmasher.getId());
-                    if (old == null || !(old instanceof QuarrySmasherSound quarrySmasherSound
+                    if (old == null || old.isStopped() || !(old instanceof QuarrySmasherSound quarrySmasherSound
                             && quarrySmasherSound.isSameEntity(quarrySmasher))) {
                         sound = new QuarrySmasherSound(quarrySmasher);
                         ENTITY_SOUND_INSTANCE_MAP.put(quarrySmasher.getId(), sound);
@@ -1030,7 +1030,7 @@ public class ClientProxy extends CommonProxy {
                 if (soundEmitter instanceof SubmarineEntity submarine) {
                     SubmarineSound sound;
                     AbstractTickableSoundInstance old = ENTITY_SOUND_INSTANCE_MAP.get(submarine.getId());
-                    if (old == null || !(old instanceof SubmarineSound submarineSound
+                    if (old == null || old.isStopped() || !(old instanceof SubmarineSound submarineSound
                             && submarineSound.isSameEntity(submarine))) {
                         sound = new SubmarineSound(submarine);
                         ENTITY_SOUND_INSTANCE_MAP.put(submarine.getId(), sound);
@@ -1046,7 +1046,7 @@ public class ClientProxy extends CommonProxy {
                 if (soundEmitter instanceof TremorzillaEntity tremorzilla) {
                     TremorzillaBeamSound sound;
                     AbstractTickableSoundInstance old = ENTITY_SOUND_INSTANCE_MAP.get(tremorzilla.getId());
-                    if (old == null || !(old instanceof TremorzillaBeamSound tremorzillaBeamSound
+                    if (old == null || old.isStopped() || !(old instanceof TremorzillaBeamSound tremorzillaBeamSound
                             && tremorzillaBeamSound.isSameEntity(tremorzilla))) {
                         sound = new TremorzillaBeamSound(tremorzilla);
                         ENTITY_SOUND_INSTANCE_MAP.put(tremorzilla.getId(), sound);
@@ -1062,8 +1062,7 @@ public class ClientProxy extends CommonProxy {
                 if (soundEmitter instanceof GumWormEntity gumWorm) {
                     GumWormSound sound;
                     AbstractTickableSoundInstance old = ENTITY_SOUND_INSTANCE_MAP.get(gumWorm.getId());
-                    if (old == null
-                            || !(old instanceof GumWormSound gumWormSound && gumWormSound.isSameEntity(gumWorm))) {
+                    if (old == null || old.isStopped() || !(old instanceof GumWormSound gumWormSound && gumWormSound.isSameEntity(gumWorm))) {
                         sound = new GumWormSound(gumWorm);
                         ENTITY_SOUND_INSTANCE_MAP.put(gumWorm.getId(), sound);
                     } else {
@@ -1078,7 +1077,7 @@ public class ClientProxy extends CommonProxy {
                 if (soundEmitter instanceof LivingEntity livingEntity) {
                     SugarRushSound sound;
                     AbstractTickableSoundInstance old = ENTITY_SOUND_INSTANCE_MAP.get(livingEntity.getId());
-                    if (old == null || !(old instanceof SugarRushSound sugarRushSound
+                    if (old == null || old.isStopped() || !(old instanceof SugarRushSound sugarRushSound
                             && sugarRushSound.isSameEntity(livingEntity))) {
                         sound = new SugarRushSound(livingEntity);
                         ENTITY_SOUND_INSTANCE_MAP.put(livingEntity.getId(), sound);
@@ -1094,7 +1093,7 @@ public class ClientProxy extends CommonProxy {
                 if (soundEmitter instanceof CandicornEntity candicorn) {
                     CandicornSound sound;
                     AbstractTickableSoundInstance old = ENTITY_SOUND_INSTANCE_MAP.get(candicorn.getId());
-                    if (old == null || !(old instanceof CandicornSound candicornSound
+                    if (old == null || old.isStopped() || !(old instanceof CandicornSound candicornSound
                             && candicornSound.isSameEntity(candicorn))) {
                         sound = new CandicornSound(candicorn);
                         ENTITY_SOUND_INSTANCE_MAP.put(candicorn.getId(), sound);
