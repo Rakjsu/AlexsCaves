@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
 
+import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.entity.util.MovingBlockData;
 import net.minecraft.core.BlockPos;
@@ -99,6 +100,11 @@ public abstract class AbstractMovingBlockEntity extends Entity {
                         }
                     }
                     updatePlacedShapes(pos, targets);
+                    // block changes are only sent next tick, without this the blocks vanish for a moment
+                    for (int i = 0; i < this.getData().size(); i++) {
+                        BlockPos set = targets == null ? pos.offset(this.getData().get(i).getOffset()) : targets.get(i);
+                        ((ServerLevel) level()).getChunkSource().broadcast(this, new ClientboundBlockUpdatePacket(level(), set));
+                    }
                     this.remove(RemovalReason.KILLED);
 
                 } else {

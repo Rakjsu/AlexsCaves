@@ -1,5 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.block.blockentity;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
@@ -103,6 +105,10 @@ public class MagnetBlockEntity extends BlockEntity {
                             metalBlockEntity.setAllBlockData(MovingMetalBlockEntity.createTagFromData(allData));
                             metalBlockEntity.setPlacementCooldown(1);
                             level.addFreshEntity(metalBlockEntity);
+                            // the entity is sent right away and the block changes next tick: they would overlap for a moment
+                            for (BlockPos pos : gathered) {
+                                ((ServerLevel) level).getChunkSource().broadcast(metalBlockEntity, new ClientboundBlockUpdatePacket(level, pos));
+                            }
                         }
                     }
                 }
